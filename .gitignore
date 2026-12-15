@@ -20,6 +20,7 @@ venv/
 .DS_Store
 *.swp
 *.swo
+gen/
 
 # MATLAB artifacts
 *.asv
