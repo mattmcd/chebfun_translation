@@ -1,0 +1,19 @@
+# Classic Exploring ODEs boundary-layer BVP:
+#   eps * u''(x) + u'(x) = 1   on [0, 1],   u(0) = 0, u(1) = 0
+name: exploring_odes_advection_diffusion
+domain: [0.0, 1.0]
+params:
+  eps: 0.05
+operator:
+  - order: 2
+    coeff: eps
+  - order: 1
+    coeff: 1.0
+rhs: 1.0
+bcs:
+  - at: left
+    kind: dirichlet
+    value: 0.0
+  - at: right
+    kind: dirichlet
+    value: 0.0
