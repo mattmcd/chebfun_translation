@@ -9,6 +9,7 @@ resolution-markers = [
 [manifest]
 members = [
     "matlab-antlr",
+    "matlab-ir",
     "matlab-oracle",
 ]
 default-groups = ["dev", "matlab"]
@@ -227,6 +228,17 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [{ name = "antlr4-python3-runtime", specifier = ">=4.13.2,<4.14.0" }]
+
+[[package]]
+name = "matlab-ir"
+version = "0.1.0"
+source = { editable = "packages/matlab-ir" }
+dependencies = [
+    { name = "matlab-antlr" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "matlab-antlr", editable = "packages/matlab-antlr" }]
 
 [[package]]
 name = "matlab-oracle"

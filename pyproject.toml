@@ -16,7 +16,9 @@ matlab = [
 default-groups = ["dev", "matlab"]
 
 [tool.uv.sources]
+matlab-antlr = { workspace = true }
 matlab-oracle = { workspace = true }
+matlab-ir = { workspace = true }
 
 [tool.ruff]
 target-version = "py312"
@@ -30,11 +32,18 @@ select = ["E", "F", "I", "UP", "B"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
+namespace_packages = true
+explicit_package_bases = true
+mypy_path = ["packages/matlab-oracle/src", "packages/matlab-antlr/src", "packages/matlab-ir/src"]
 exclude = ["^vendor/", "/generated/"]
 
 [[tool.mypy.overrides]]
 module = ["matlab", "matlab.*", "antlr4", "antlr4.*", "matlab_antlr.generated", "matlab_antlr.generated.*"]
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["matlab_ir.lowering"]
+disallow_untyped_calls = false
 
 [tool.pytest.ini_options]
 addopts = "-ra"
