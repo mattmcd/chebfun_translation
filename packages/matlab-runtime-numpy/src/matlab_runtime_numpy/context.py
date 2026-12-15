@@ -87,6 +87,11 @@ class MatlabStruct:
 class MatlabObject:
     """Base class for translated MATLAB value classes supporting Copy-on-Write."""
 
+    # Ensure NumPy arrays defer binary operators (e.g. ``(1, 1) * chebfun``)
+    # to the MatlabObject's reflected dunder methods instead of producing
+    # object-dtype ndarrays.
+    __array_ufunc__: Any = None
+
     def copy(self) -> Any:
         cloned = copy.copy(self)
         for k, v in list(cloned.__dict__.items()):

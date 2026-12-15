@@ -1,0 +1,128 @@
+[
+  {
+    "id": "guide_ch1_started",
+    "group": "Chebfun Guide",
+    "title": "Ch. 1 — Getting Started",
+    "description": "Construct a smooth chebfun on [0, 10], inspect its degree, integral, and L2 norm.",
+    "sliders": [],
+    "matlab": "% Chebfun Guide Ch. 1: Getting Started\nx = chebfun('x', [0, 10]);\nf = sin(x) + sin(x.^2);\n\nplot(f)\ntitle('f(x) = sin(x) + sin(x^2)')\nxlabel('x'), ylabel('f(x)'), grid on\n\nfprintf('length(f) = %d\\n', length(f))\nfprintf('sum(f)    = %.10f\\n', sum(f))\nfprintf('norm(f)   = %.10f\\n', norm(f))\n",
+    "yaml": null
+  },
+  {
+    "id": "guide_ch2_calculus",
+    "group": "Chebfun Guide",
+    "title": "Ch. 2 — Calculus (diff & cumsum)",
+    "description": "Compute derivatives and indefinite integrals using translated Chebyshev recurrences.",
+    "sliders": [],
+    "matlab": "% Chebfun Guide Ch. 2: Integration & Differentiation\nx = chebfun('x', [0, 2*pi]);\nf = exp(-0.3*x) .* sin(2*x);\ndf = diff(f);\nF = cumsum(f);\n\nplot(f), hold on\nplot(df, 'r--')\nplot(F, 'g-.')\nlegend('f(x)', 'diff(f)', 'cumsum(f)')\ntitle('Function, Derivative, and Indefinite Integral')\nxlabel('x'), grid on\n\nfprintf('int f(x) dx = %.10f\\n', sum(f))\nfprintf('F(2*pi)     = %.10f\\n', F(2*pi))\n",
+    "yaml": null
+  },
+  {
+    "id": "guide_ch3_roots_extrema",
+    "group": "Chebfun Guide",
+    "title": "Ch. 3 — Roots & Extrema",
+    "description": "Find all zeros via Chebyshev colleague matrices and locate global min & max.",
+    "sliders": [],
+    "matlab": "% Chebfun Guide Ch. 3: Rootfinding and Minima/Maxima\nx = chebfun('x', [0, 8]);\nf = sin(x) + 0.5*cos(2.3*x);\nr = roots(f);\n[vals, pos] = minandmax(f);\n\nplot(f), hold on\nplot(r, f(r), 'ro')\nplot(pos, vals, 'gs')\nlegend('f(x)', 'roots(f)', 'min & max')\ntitle('Roots and Global Extrema')\nxlabel('x'), ylabel('f(x)'), grid on\n\nfprintf('Found %d roots\\n', length(r))\nfprintf('min = %.6f at x = %.6f\\n', vals(1), pos(1))\nfprintf('max = %.6f at x = %.6f\\n', vals(2), pos(2))\n",
+    "yaml": null
+  },
+  {
+    "id": "guide_ch4_runge_coeffs",
+    "group": "Chebfun Guide",
+    "title": "Ch. 4 — Runge & Coefficient Decay",
+    "description": "Inspect geometric decay of Chebyshev coefficients for the Runge function 1/(1 + a*x^2).",
+    "sliders": [
+      {
+        "name": "a",
+        "label": "Runge sharpness a",
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "value": 25
+      }
+    ],
+    "matlab": "% Chebfun Guide Ch. 4: Approximation Theory & plotcoeffs\na = {{a}};\nx = chebfun('x', [-1, 1]);\nf = 1 ./ (1 + a*x.^2);\n\nplotcoeffs(f)\ntitle('Chebyshev Coefficient Decay of 1 / (1 + a*x^2)')\n\nfprintf('a = %g, length(f) = %d\\n', a, length(f))\nfprintf('sum(f) = %.12f\\n', sum(f))\n",
+    "yaml": null
+  },
+  {
+    "id": "guide_ch4_aliasing",
+    "group": "Chebfun Guide",
+    "title": "Ch. 4 — Chebyshev Nodes & Aliasing",
+    "description": "Compare exact function against its N-point Chebyshev interpolant via translated alias().",
+    "sliders": [
+      {
+        "name": "N",
+        "label": "Grid points N",
+        "min": 7,
+        "max": 45,
+        "step": 2,
+        "value": 15
+      }
+    ],
+    "matlab": "% Chebfun Guide Ch. 4: Chebyshev Grid & Aliasing\nN = {{N}};\nx = chebfun('x', [-1, 1]);\nf = 1 ./ (1 + 25*x.^2);\n\n% Alias Chebyshev coefficients down to N points\nc_alias = chebtech2.alias(chebcoeffs(f), N);\nv_alias = chebtech2.coeffs2vals(c_alias);\nxpts = chebtech2.chebpts(N);\nf_approx = chebfun(v_alias, [-1, 1]);\n\nplot(f), hold on\nplot(f_approx, 'r--')\nplot(xpts, v_alias, 'ko')\nlegend('Exact Runge', 'N-pt interpolant', 'Chebyshev nodes')\ntitle('Chebyshev Interpolation on 2nd-Kind Nodes')\nxlabel('x'), grid on\n\nfprintf('Max error (N=%d): %.3e\\n', N, norm(f - f_approx, inf))\n",
+    "yaml": null
+  },
+  {
+    "id": "ode_boundary_layer",
+    "group": "Exploring ODEs",
+    "title": "Boundary Layer (Advection-Diffusion)",
+    "description": "Classic Exploring ODEs BVP: eps*u'' + u' = 1 on [0, 1] with sharp layer near x = 0.",
+    "sliders": [
+      {
+        "name": "eps_val",
+        "label": "Diffusion eps",
+        "min": 0.005,
+        "max": 0.3,
+        "step": 0.005,
+        "value": 0.03
+      }
+    ],
+    "matlab": "% Exploring ODEs: Advection-Diffusion Boundary Layer\neps_val = {{eps_val}};\nL = chebop(0, 1);\nL.op = @(x, u) eps_val*diff(u, 2) + diff(u);\nL.lbc = 0;\nL.rbc = 0;\nu = L \\ 1;\n\nplot(u)\ntitle('Boundary Layer: eps*u'''' + u'' = 1, u(0)=u(1)=0')\nxlabel('x'), ylabel('u(x)'), grid on\n\nfprintf('eps       = %.4f\\n', eps_val)\nfprintf('length(u) = %d\\n', length(u))\nfprintf('sum(u)    = %.10f\\n', sum(u))\n",
+    "yaml": "name: exploring_odes_boundary_layer\ndomain: [0.0, 1.0]\nparams:\n  eps: {{eps_val}}\noperator:\n  - order: 2\n    coeff: eps\n  - order: 1\n    coeff: 1.0\nrhs: 1.0\nbcs:\n  - at: left\n    kind: dirichlet\n    value: 0.0\n  - at: right\n    kind: dirichlet\n    value: 0.0\n"
+  },
+  {
+    "id": "ode_oscillator",
+    "group": "Exploring ODEs",
+    "title": "Driven Harmonic Oscillator",
+    "description": "Explore near-resonance behavior of u'' + w^2*u = sin(3*x) as frequency w approaches 3.",
+    "sliders": [
+      {
+        "name": "w",
+        "label": "Frequency w",
+        "min": 1.0,
+        "max": 10.0,
+        "step": 0.25,
+        "value": 2.5
+      }
+    ],
+    "matlab": "% Exploring ODEs: Driven Harmonic Oscillator\nw = {{w}};\nL = chebop(0, pi);\nL.op = @(x, u) diff(u, 2) + (w^2)*u;\nL.lbc = 0;\nL.rbc = 0;\nx = chebfun('x', [0, pi]);\nu = L \\ sin(3*x);\n\nplot(u)\ntitle('Driven Oscillator: u'''' + w^2 u = sin(3x)')\nxlabel('x'), ylabel('u(x)'), grid on\n\nfprintf('w         = %.2f\\n', w)\nfprintf('length(u) = %d\\n', length(u))\nfprintf('norm(u)   = %.8f\\n', norm(u))\n",
+    "yaml": "name: exploring_odes_driven_oscillator\ndomain: [0.0, 3.141592653589793]\nparams:\n  w: {{w}}\noperator:\n  - order: 2\n    coeff: 1.0\n  - order: 0\n    coeff: w**2\nrhs: sin(3*x)\nbcs:\n  - at: left\n    kind: dirichlet\n    value: 0.0\n  - at: right\n    kind: dirichlet\n    value: 0.0\n"
+  },
+  {
+    "id": "ode_airy",
+    "group": "Exploring ODEs",
+    "title": "Airy Equation (Turning Point)",
+    "description": "Variable-coefficient ODE eps*u'' - x*u = 0 transitioning from oscillatory (x<0) to exponential (x>0).",
+    "sliders": [
+      {
+        "name": "eps_val",
+        "label": "Parameter eps",
+        "min": 0.002,
+        "max": 0.1,
+        "step": 0.002,
+        "value": 0.008
+      }
+    ],
+    "matlab": "% Exploring ODEs: Airy Turning-Point Equation\neps_val = {{eps_val}};\nL = chebop(-1, 1);\nL.op = @(x, u) eps_val*diff(u, 2) - x.*u;\nL.lbc = 1;\nL.rbc = 0;\nu = L \\ 0;\n\nplot(u)\ntitle('Airy Turning Point: eps*u'''' - x*u = 0')\nxlabel('x'), ylabel('u(x)'), grid on\n\nfprintf('eps       = %.4f\\n', eps_val)\nfprintf('length(u) = %d\\n', length(u))\nfprintf('u(0)      = %.8f\\n', u(0))\n",
+    "yaml": "name: exploring_odes_airy\ndomain: [-1.0, 1.0]\nparams:\n  eps: {{eps_val}}\noperator:\n  - order: 2\n    coeff: eps\n  - order: 0\n    coeff: -x\nrhs: 0.0\nbcs:\n  - at: left\n    kind: dirichlet\n    value: 1.0\n  - at: right\n    kind: dirichlet\n    value: 0.0\n"
+  },
+  {
+    "id": "ode_heat_neumann",
+    "group": "Exploring ODEs",
+    "title": "Neumann / Steady-State Heat BVP",
+    "description": "Solve u'' - u = -x on [0, 1] with insulated left boundary u'(0) = 0 and fixed u(1) = 1.",
+    "sliders": [],
+    "matlab": "% Exploring ODEs: Neumann Boundary Condition\nL = chebop(0, 1);\nL.op = @(x, u) diff(u, 2) - u;\nL.lbc = @(u) diff(u);\nL.rbc = 1;\nx = chebfun('x', [0, 1]);\nu = L \\ (-x);\n\nplot(u), hold on\nplot(diff(u), 'r--')\nlegend('u(x)', 'u''(x)')\ntitle('Neumann BVP: u'''' - u = -x, u''(0)=0, u(1)=1')\nxlabel('x'), grid on\n\nfprintf('u(0)  = %.10f\\n', u(0))\nfprintf('u''(0) = %.3e\\n', feval(diff(u), 0))\nfprintf('u(1)  = %.10f\\n', u(1))\n",
+    "yaml": "name: exploring_odes_neumann_heat\ndomain: [0.0, 1.0]\noperator:\n  - order: 2\n    coeff: 1.0\n  - order: 0\n    coeff: -1.0\nrhs: -x\nbcs:\n  - at: left\n    kind: neumann\n    value: 0.0\n  - at: right\n    kind: dirichlet\n    value: 1.0\n"
+  }
+]

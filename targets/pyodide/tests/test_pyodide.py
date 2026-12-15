@@ -81,3 +81,36 @@ def test_phase4_vertical_slice_executes_in_pyodide() -> None:
         f"STDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
     )
     assert "Pyodide Phase 4 vertical-slice test suite PASSED." in proc.stdout
+
+
+def test_build_and_verify_demo_html_in_pyodide() -> None:
+    """Build ``demo/chebfun_playground.html`` and run all 9 MATLAB + 4 YAML examples in Pyodide."""
+    repo_root = _find_repo_root()
+    pyodide_dir = repo_root / "targets" / "pyodide"
+    builder = pyodide_dir / "scripts" / "build_demo_html.py"
+    subprocess.run(["uv", "run", "python", str(builder)], cwd=repo_root, check=True)
+
+    html_path = repo_root / "demo" / "chebfun_playground.html"
+    assert html_path.is_file()
+    html_text = html_path.read_text(encoding="utf-8")
+    assert "__WORKSPACE_ZIP_B64__" not in html_text
+    assert "__EXAMPLES_JSON__" not in html_text
+
+    node_bin = shutil.which("node")
+    if node_bin is None:
+        pytest.skip("Node.js not found on PATH; cannot run Pyodide demo runner.")
+    if not (pyodide_dir / "node_modules" / "pyodide").is_dir():
+        pytest.skip("Pyodide npm package not installed; run `npm install` in targets/pyodide.")
+
+    proc = subprocess.run(
+        [node_bin, str(pyodide_dir / "run_demo_examples_pyodide.mjs")],
+        cwd=pyodide_dir,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, (
+        f"Pyodide playground demo verification failed (rc={proc.returncode}):\n"
+        f"STDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
+    )
+    assert "Pyodide playground verification PASSED (9 MATLAB + 4 YAML examples)." in proc.stdout

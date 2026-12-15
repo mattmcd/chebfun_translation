@@ -105,6 +105,16 @@ VERTICAL_SLICE_SOURCES: tuple[TranslationTarget, ...] = (
         dst_rel="src/chebfun_target/translated/chebtech/diff.py",
     ),
     TranslationTarget(
+        src_rel="@chebtech/cumsum.m",
+        dst_rel="src/chebfun_target/translated/chebtech/cumsum.py",
+        extra_imports=(
+            "def simplify(obj: Any) -> Any:",
+            "    return obj.simplify()",
+            "def get(obj: Any, prop: Any) -> Any:",
+            "    return obj.get(prop)",
+        ),
+    ),
+    TranslationTarget(
         src_rel="@chebtech/sum.m",
         dst_rel="src/chebfun_target/translated/chebtech/sum.py",
     ),

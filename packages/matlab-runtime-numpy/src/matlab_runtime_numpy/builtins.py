@@ -104,6 +104,8 @@ def svd(a: Any, mode: Any = None) -> Any:
 
 def norm(x: Any, p: Any = 2) -> NDArray[np.float64]:
     """MATLAB ``norm(X, p)``."""
+    if isinstance(x, MatlabObject) and hasattr(x, "norm"):
+        return ml_array(x.norm(p))
     a = ml_array(x)
     if a.size == 0:
         return ml_array(0.0)
@@ -289,7 +291,9 @@ def prod(x: Any, dim: Any = None) -> NDArray[Any]:
     return ml_array(np.prod(a, axis=axis, keepdims=True))
 
 
-def cumsum(x: Any, dim: Any = None) -> NDArray[Any]:
+def cumsum(x: Any, dim: Any = None) -> Any:
+    if isinstance(x, MatlabObject) and hasattr(x, "cumsum"):
+        return x.cumsum() if dim is None else x.cumsum(dim)
     a = ml_array(x)
     axis = _reduce_axis(a, dim)
     return np.asarray(np.cumsum(a, axis=axis))
@@ -307,6 +311,8 @@ def diff(x: Any, n: Any = 1, dim: Any = None) -> Any:
 
 
 def max(a: Any, b: Any = None, dim: Any = None) -> Any:
+    if isinstance(a, MatlabObject) and hasattr(a, "max") and b is None:
+        return a.max()
     aa = ml_array(a)
     if b is not None and ml_array(b).size > 0:
         return np.maximum(aa, ml_array(b))
@@ -319,6 +325,8 @@ def max(a: Any, b: Any = None, dim: Any = None) -> Any:
 
 
 def min(a: Any, b: Any = None, dim: Any = None) -> Any:
+    if isinstance(a, MatlabObject) and hasattr(a, "min") and b is None:
+        return a.min()
     aa = ml_array(a)
     if b is not None and ml_array(b).size > 0:
         return np.minimum(aa, ml_array(b))
@@ -346,43 +354,92 @@ def all(x: Any, dim: Any = None) -> NDArray[np.bool_]:
     return np.asarray(np.all(a != 0, axis=axis, keepdims=True), dtype=np.bool_)
 
 
-def sin(x: Any) -> NDArray[Any]:
-    return np.sin(ml_array(x))
+def _unary_math(x: Any, fn: Callable[[Any], Any]) -> Any:
+    if isinstance(x, MatlabObject) and hasattr(x, "compose"):
+        return x.compose(fn)
+    return fn(ml_array(x))
 
 
-def cos(x: Any) -> NDArray[Any]:
-    return np.cos(ml_array(x))
+def sin(x: Any) -> Any:
+    return _unary_math(x, np.sin)
 
 
-def tan(x: Any) -> NDArray[Any]:
-    return np.tan(ml_array(x))
+def cos(x: Any) -> Any:
+    return _unary_math(x, np.cos)
 
 
-def exp(x: Any) -> NDArray[Any]:
-    return np.exp(ml_array(x))
+def tan(x: Any) -> Any:
+    return _unary_math(x, np.tan)
 
 
-def log(x: Any) -> NDArray[Any]:
-    with np.errstate(divide="ignore", invalid="ignore"):
-        return np.log(ml_array(x))
+def exp(x: Any) -> Any:
+    return _unary_math(x, np.exp)
 
 
-def log10(x: Any) -> NDArray[Any]:
-    with np.errstate(divide="ignore", invalid="ignore"):
-        return np.log10(ml_array(x))
+def log(x: Any) -> Any:
+    def _log(arr: Any) -> Any:
+        with np.errstate(divide="ignore", invalid="ignore"):
+            return np.log(arr)
+
+    return _unary_math(x, _log)
 
 
-def log2(x: Any) -> NDArray[Any]:
-    with np.errstate(divide="ignore", invalid="ignore"):
-        return np.log2(ml_array(x))
+def log10(x: Any) -> Any:
+    def _log10(arr: Any) -> Any:
+        with np.errstate(divide="ignore", invalid="ignore"):
+            return np.log10(arr)
+
+    return _unary_math(x, _log10)
 
 
-def sqrt(x: Any) -> NDArray[Any]:
-    return np.sqrt(ml_array(x))
+def log2(x: Any) -> Any:
+    def _log2(arr: Any) -> Any:
+        with np.errstate(divide="ignore", invalid="ignore"):
+            return np.log2(arr)
+
+    return _unary_math(x, _log2)
 
 
-def abs(x: Any) -> NDArray[Any]:
-    return np.abs(ml_array(x))
+def sqrt(x: Any) -> Any:
+    return _unary_math(x, np.sqrt)
+
+
+def abs(x: Any) -> Any:
+    return _unary_math(x, np.abs)
+
+
+def roots(x: Any) -> Any:
+    if isinstance(x, MatlabObject) and hasattr(x, "roots"):
+        return x.roots()
+    c = ml_array(x).ravel(order="F")
+    return ml_array(np.roots(c)).reshape((-1, 1))
+
+
+def minandmax(x: Any) -> Any:
+    if isinstance(x, MatlabObject) and hasattr(x, "minandmax"):
+        return x.minandmax()
+    a = ml_array(x)
+    lo, hi = float(np.min(a)), float(np.max(a))
+    return ml_return(np.array([[lo], [hi]], dtype=np.float64), ml_empty())
+
+
+def chebcoeffs(x: Any, *args: Any) -> Any:
+    if isinstance(x, MatlabObject) and hasattr(x, "chebcoeffs"):
+        return x.chebcoeffs(*args)
+    msg = f"chebcoeffs requires a Chebfun/chebtech object, got {type(x).__name__}"
+    raise TypeError(msg)
+
+
+def mean(x: Any, dim: Any = None) -> Any:
+    if isinstance(x, MatlabObject) and hasattr(x, "mean"):
+        return x.mean()
+    a = ml_array(x)
+    axis = _reduce_axis(a, dim)
+    return ml_array(np.mean(a, axis=axis, keepdims=True))
+
+
+def disp(x: Any) -> None:
+    print(x)
 
 
 def real(x: Any) -> NDArray[Any]:
@@ -537,6 +594,13 @@ def feval(fn: Any, *args: Any) -> Any:
     return fn(*args)
 
 
+def get(obj: Any, prop: Any) -> Any:
+    """MATLAB ``get(obj, prop)`` property lookup."""
+    if isinstance(obj, MatlabObject) and hasattr(obj, "get"):
+        return obj.get(str(prop))
+    return getattr(obj, str(prop))
+
+
 def warning(msg_id_or_msg: Any, *args: Any) -> None:
     msg = str(args[0]) if args else str(msg_id_or_msg)
     warnings.warn(msg, RuntimeWarning, stacklevel=2)
@@ -555,9 +619,34 @@ def strcmpi(a: Any, b: Any) -> NDArray[np.bool_]:
     return np.array([[str(a).lower() == str(b).lower()]], dtype=np.bool_)
 
 
+_MATLAB_ESCAPES: dict[str, str] = {
+    "n": "\n",
+    "t": "\t",
+    "r": "\r",
+    "b": "\b",
+    "\\": "\\",
+}
+
+
+def _unescape_matlab_fmt(fmt: str) -> str:
+    out: list[str] = []
+    i = 0
+    n = len(fmt)
+    while i < n:
+        ch = fmt[i]
+        if ch == "\\" and i + 1 < n and fmt[i + 1] in _MATLAB_ESCAPES:
+            out.append(_MATLAB_ESCAPES[fmt[i + 1]])
+            i += 2
+        else:
+            out.append(ch)
+            i += 1
+    return "".join(out)
+
+
 def sprintf(fmt: str, *args: Any) -> str:
+    decoded = _unescape_matlab_fmt(fmt)
     py_args = tuple(ml_scalar(a) if isinstance(a, np.ndarray) and a.size == 1 else a for a in args)
-    return fmt % py_args
+    return decoded % py_args if py_args else decoded
 
 
 def fprintf(fmt: str, *args: Any) -> None:

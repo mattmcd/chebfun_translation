@@ -493,16 +493,22 @@ def ml_mtimes(a: Any, b: Any) -> Any:
 
 
 def ml_rdivide(a: Any, b: Any) -> Any:
+    if _is_matlab_obj(a) or _is_matlab_obj(b):
+        return a / b
     with np.errstate(divide="ignore", invalid="ignore"):
         return ml_array(a) / ml_array(b)
 
 
 def ml_ldivide(a: Any, b: Any) -> Any:
+    if _is_matlab_obj(a) or _is_matlab_obj(b):
+        return b / a
     with np.errstate(divide="ignore", invalid="ignore"):
         return ml_array(b) / ml_array(a)
 
 
 def ml_mrdivide(a: Any, b: Any) -> Any:
+    if _is_matlab_obj(a) or _is_matlab_obj(b):
+        return a / b
     aa, bb = ml_array(a), ml_array(b)
     if _is_scalar_array(bb):
         with np.errstate(divide="ignore", invalid="ignore"):
@@ -510,7 +516,9 @@ def ml_mrdivide(a: Any, b: Any) -> Any:
     return ml_mldivide(bb.T, aa.T).T
 
 
-def ml_mldivide(a: Any, b: Any) -> NDArray[Any]:
+def ml_mldivide(a: Any, b: Any) -> Any:
+    if _is_matlab_obj(a) and hasattr(a, "__mldivide__"):
+        return a.__mldivide__(b)
     aa, bb = ml_array(a), ml_array(b)
     if _is_scalar_array(aa):
         with np.errstate(divide="ignore", invalid="ignore"):
@@ -521,13 +529,17 @@ def ml_mldivide(a: Any, b: Any) -> NDArray[Any]:
     return ml_array(sol)
 
 
-def ml_power(a: Any, b: Any) -> NDArray[Any]:
+def ml_power(a: Any, b: Any) -> Any:
+    if _is_matlab_obj(a) or _is_matlab_obj(b):
+        return a**b
     aa, bb = ml_array(a), ml_array(b)
     with np.errstate(divide="ignore", invalid="ignore"):
         return np.asarray(np.power(aa, bb))
 
 
-def ml_mpower(a: Any, b: Any) -> NDArray[Any]:
+def ml_mpower(a: Any, b: Any) -> Any:
+    if _is_matlab_obj(a) or _is_matlab_obj(b):
+        return a**b
     aa, bb = ml_array(a), ml_array(b)
     if _is_scalar_array(aa) and _is_scalar_array(bb):
         return np.asarray(np.power(aa, bb))
