@@ -1,0 +1,3 @@
+[submodule "vendor/chebfun"]
+	path = vendor/chebfun
+	url = https://github.com/chebfun/chebfun

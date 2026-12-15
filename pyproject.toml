@@ -1,0 +1,44 @@
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[dependency-groups]
+dev = [
+    "antlr4-python3-runtime>=4.13.2",
+    "mypy>=1.14.0",
+    "pytest>=8.3.0",
+    "ruff>=0.8.0",
+]
+matlab = [
+    "matlab-oracle[matlab]",
+]
+
+[tool.uv]
+default-groups = ["dev", "matlab"]
+
+[tool.uv.sources]
+matlab-oracle = { workspace = true }
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["packages/*/src"]
+exclude = ["vendor"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+exclude = ["^vendor/"]
+
+[[tool.mypy.overrides]]
+module = ["matlab", "matlab.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+addopts = "-ra"
+markers = [
+    "matlab: tests requiring a live MATLAB R2026a Engine session",
+    "chebfun_full: full Chebfun test suite (slow; opt-in)",
+]
