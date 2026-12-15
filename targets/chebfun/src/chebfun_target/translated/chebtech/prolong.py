@@ -1,0 +1,26 @@
+"""Auto-translated from /Users/mattmcd/Work/Projects/chebfun-translation/vendor/chebfun/@chebtech/prolong.m via matlab-backends (NumPy)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import matlab_runtime_numpy as ml
+
+_UNSET: Any = object()
+
+def prolong(f: Any = _UNSET, nOut: Any = _UNSET) -> Any:
+    if f is not _UNSET:
+        f = ml.ml_copy(f)
+    nIn = ml.size(f.coeffs, 1)
+    nDiff = ml.ml_sub(nOut, nIn)
+    if ml.ml_bool(ml.ml_eq(nDiff, 0)):
+        return f
+    if ml.ml_bool(ml.ml_gt(nDiff, 0)):
+        m = ml.size(f.coeffs, 2)
+        f.coeffs = ml.ml_vertcat(f.coeffs, ml.zeros(nDiff, m))
+        return f
+    if ml.ml_bool(ml.ml_lt(nDiff, 0)):
+        m = ml.max(nOut, 0)
+        f.coeffs = ml.ml_get(f.coeffs, ml.ml_colon(1, m), ml.ML_COLON)
+        return f
+    return f

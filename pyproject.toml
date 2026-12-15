@@ -1,5 +1,5 @@
 [tool.uv.workspace]
-members = ["packages/*"]
+members = ["packages/*", "targets/*"]
 
 [dependency-groups]
 dev = [
@@ -19,12 +19,15 @@ default-groups = ["dev", "matlab"]
 matlab-antlr = { workspace = true }
 matlab-oracle = { workspace = true }
 matlab-ir = { workspace = true }
+matlab-runtime-numpy = { workspace = true }
+matlab-backends = { workspace = true }
+chebfun-target = { workspace = true }
 
 [tool.ruff]
 target-version = "py312"
 line-length = 100
-src = ["packages/*/src"]
-exclude = ["vendor", "**/generated"]
+src = ["packages/*/src", "targets/*/src"]
+exclude = ["vendor", "**/generated", "**/translated"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
@@ -34,11 +37,29 @@ python_version = "3.12"
 strict = true
 namespace_packages = true
 explicit_package_bases = true
-mypy_path = ["packages/matlab-oracle/src", "packages/matlab-antlr/src", "packages/matlab-ir/src"]
-exclude = ["^vendor/", "/generated/"]
+mypy_path = [
+    "packages/matlab-oracle/src",
+    "packages/matlab-antlr/src",
+    "packages/matlab-ir/src",
+    "packages/matlab-runtime-numpy/src",
+    "packages/matlab-backends/src",
+    "targets/chebfun/src",
+]
+exclude = ["^vendor/", "/generated/", "/translated/"]
 
 [[tool.mypy.overrides]]
-module = ["matlab", "matlab.*", "antlr4", "antlr4.*", "matlab_antlr.generated", "matlab_antlr.generated.*"]
+module = [
+    "matlab",
+    "matlab.*",
+    "antlr4",
+    "antlr4.*",
+    "scipy",
+    "scipy.*",
+    "matlab_antlr.generated",
+    "matlab_antlr.generated.*",
+    "chebfun_target.translated",
+    "chebfun_target.translated.*",
+]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]

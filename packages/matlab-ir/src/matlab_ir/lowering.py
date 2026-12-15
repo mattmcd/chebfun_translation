@@ -726,7 +726,22 @@ class ParseTreeToIR(MatlabParserVisitor):
     def visitColonExpr(self, ctx: MatlabParser.ColonExprContext) -> ColonExpr:
         exprs = [cast(Expr, self.visit(e)) for e in ctx.expr()]
         if len(exprs) == 2:
-            return ColonExpr(start=exprs[0], step=None, stop=exprs[1], span=_span_of(ctx))
+            left, right = exprs
+            if (
+                isinstance(left, ColonExpr)
+                and left.start is not None
+                and left.step is None
+                and left.stop is not None
+            ):
+                return ColonExpr(start=left.start, step=left.stop, stop=right, span=_span_of(ctx))
+            if (
+                isinstance(right, ColonExpr)
+                and right.start is not None
+                and right.step is None
+                and right.stop is not None
+            ):
+                return ColonExpr(start=left, step=right.start, stop=right.stop, span=_span_of(ctx))
+            return ColonExpr(start=left, step=None, stop=right, span=_span_of(ctx))
         return ColonExpr(start=exprs[0], step=exprs[1], stop=exprs[2], span=_span_of(ctx))
 
     def visitAnonymousFuncExpr(self, ctx: MatlabParser.AnonymousFuncExprContext) -> AnonymousFunc:

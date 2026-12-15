@@ -1,0 +1,30 @@
+"""Auto-translated from /Users/mattmcd/Work/Projects/chebfun-translation/vendor/chebfun/@chebtech/sum.m via matlab-backends (NumPy)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import matlab_runtime_numpy as ml
+
+_UNSET: Any = object()
+
+def sum(f: Any = _UNSET, dim: Any = _UNSET) -> Any:
+    _nargin = len([_a for _a in (f, dim) if _a is not _UNSET])
+    if f is not _UNSET:
+        f = ml.ml_copy(f)
+    out = ml.ml_empty()
+    n = ml.size(f.coeffs, 1)
+    if ml.ml_bool((ml.ml_bool(ml.ml_gt(_nargin, 1)) and ml.ml_bool(ml.ml_eq(dim, 2)))):
+        f.coeffs = sum(f.coeffs, dim)
+        out = f
+        return out
+    if ml.ml_bool(ml.isempty(f)):
+        out = ml.ml_empty()
+        return out
+    elif ml.ml_bool(ml.ml_eq(n, 1)):
+        out = ml.ml_mtimes(2, f.coeffs)
+        return out
+    c = f.coeffs
+    c = ml.ml_set(c, 0, ml.ml_colon(2, ml.ml_end(c, 0, 2), 2), ml.ML_COLON)
+    out = ml.ml_mtimes(ml.ml_horzcat(2, 0, ml.ml_rdivide(2, ml.ml_sub(1, ml.ml_power(ml.ml_colon(2, ml.ml_sub(n, 1)), 2)))), c)
+    return out

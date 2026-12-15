@@ -1,0 +1,6 @@
+"""Pytest configuration for targets/chebfun pure-Python and MATLAB parity tests."""
+
+from __future__ import annotations
+
+pytest_plugins = ["matlab_oracle.pytest_plugin"]
+collect_ignore = ["translated"]
