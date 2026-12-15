@@ -1,0 +1,14 @@
+[project]
+name = "matlab-backends"
+version = "0.1.0"
+description = "Code generation backends lowering matlab-ir to NumPy/SciPy (and future targets)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "matlab-ir",
+    "matlab-runtime-numpy",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.15,<0.14.0"]
+build-backend = "uv_build"
