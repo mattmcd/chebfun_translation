@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import ast
+import math
 from collections.abc import Callable
 from typing import Any, cast
 
@@ -10,6 +12,76 @@ from numpy.typing import NDArray
 
 import matlab_runtime_numpy as ml
 from chebfun_target.chebtech2 import chebtech, chebtech2
+
+
+def _eval_string_expr(expr: str) -> Callable[[NDArray[Any]], Any]:
+    """Safely compile a MATLAB-style 1D string expression like ``'x'`` or ``'sin(x) + x.^2'``."""
+    py_expr = (
+        expr.strip()
+        .replace(".^", "**")
+        .replace("^", "**")
+        .replace(".*", "*")
+        .replace("./", "/")
+    )
+    tree = ast.parse(py_expr, mode="eval")
+    allowed_funcs: dict[str, Any] = {
+        "sin": np.sin,
+        "cos": np.cos,
+        "tan": np.tan,
+        "exp": np.exp,
+        "log": np.log,
+        "sqrt": np.sqrt,
+        "abs": np.abs,
+        "sinh": np.sinh,
+        "cosh": np.cosh,
+        "tanh": np.tanh,
+    }
+
+    def _eval_node(node: ast.AST, x_val: NDArray[Any]) -> Any:
+        if isinstance(node, ast.Expression):
+            return _eval_node(node.body, x_val)
+        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+            return float(node.value)
+        if isinstance(node, ast.Name):
+            if node.id == "x":
+                return x_val
+            if node.id == "pi":
+                return math.pi
+            msg = f"Unknown symbol in chebfun string expression: {node.id!r}"
+            raise ValueError(msg)
+        if isinstance(node, ast.UnaryOp):
+            v = _eval_node(node.operand, x_val)
+            if isinstance(node.op, ast.UAdd):
+                return +v
+            if isinstance(node.op, ast.USub):
+                return -v
+        if isinstance(node, ast.BinOp):
+            lhs = _eval_node(node.left, x_val)
+            rhs = _eval_node(node.right, x_val)
+            if isinstance(node.op, ast.Add):
+                return lhs + rhs
+            if isinstance(node.op, ast.Sub):
+                return lhs - rhs
+            if isinstance(node.op, ast.Mult):
+                return lhs * rhs
+            if isinstance(node.op, ast.Div):
+                return lhs / rhs
+            if isinstance(node.op, ast.Pow):
+                return lhs**rhs
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+            fn = allowed_funcs.get(node.func.id)
+            if fn is None:
+                msg = f"Unsupported function in chebfun string expression: {node.func.id!r}"
+                raise ValueError(msg)
+            return fn(*(_eval_node(a, x_val) for a in node.args))
+        msg = f"Unsupported expression in chebfun string: {expr!r}"
+        raise ValueError(msg)
+
+    def _compiled(x_val: NDArray[Any]) -> Any:
+        res = _eval_node(tree, x_val)
+        return np.asarray(res, dtype=np.float64) if not isinstance(res, np.ndarray) else res
+
+    return _compiled
 
 
 class Chebfun(ml.MatlabObject):
@@ -44,12 +116,24 @@ class Chebfun(ml.MatlabObject):
             return
 
         a, b = self.domain
+        if isinstance(op, str):
+            op = _eval_string_expr(op)
+
         if callable(op):
             def mapped(t: NDArray[Any]) -> Any:
                 x_phys = 0.5 * (b - a) * t + 0.5 * (a + b)
                 return op(x_phys)
 
             self.tech = chebtech2(mapped, tol=tol)
+            if not self.tech.ishappy:
+                msg = (
+                    f"Chebfun did not converge within {self.tech.length()} Chebyshev points "
+                    f"on [{a:g}, {b:g}]. The function likely has a pole, discontinuity, or "
+                    "extreme oscillation inside the domain (single-piece smooth Chebfun does "
+                    "not yet support splitting or poles — try narrowing the domain away from "
+                    "singularities)."
+                )
+                raise ValueError(msg)
             return
 
         # Constant or discrete values at Chebyshev points on [a, b]
@@ -72,15 +156,26 @@ class Chebfun(ml.MatlabObject):
     def vscale(self) -> NDArray[np.float64]:
         return self.tech.vscale()
 
+    def chebcoeffs(self, n: Any = None) -> NDArray[Any]:
+        return self.tech.chebcoeffs(n)
+
     def _to_unit(self, x: Any) -> NDArray[Any]:
         a, b = self.domain
         return (2.0 * ml.ml_array(x) - (a + b)) / (b - a)
+
+    def _from_unit(self, t: NDArray[Any]) -> NDArray[Any]:
+        a, b = self.domain
+        return 0.5 * (b - a) * t + 0.5 * (a + b)
 
     def feval(self, x: Any) -> NDArray[Any]:
         return self.tech.feval(self._to_unit(x))
 
     def __call__(self, x: Any) -> NDArray[Any]:
         return self.feval(x)
+
+    def compose(self, fn: Callable[[Any], Any]) -> Chebfun:
+        """Construct ``Chebfun`` representing ``fn(self(x))`` on ``self.domain``."""
+        return Chebfun(lambda x: fn(self(x)), self.domain)
 
     def _check_same_domain(self, other: Chebfun) -> None:
         if not np.allclose(self.domain, other.domain, rtol=1e-14, atol=1e-14):
@@ -93,45 +188,154 @@ class Chebfun(ml.MatlabObject):
     def __pos__(self) -> Chebfun:
         return Chebfun(domain=self.domain, tech=+self.tech)
 
-    def __add__(self, other: Any) -> Chebfun:
+    def __add__(self, other: Any) -> Any:
         if isinstance(other, Chebfun):
             self._check_same_domain(other)
             return Chebfun(domain=self.domain, tech=self.tech + other.tech)
+        if isinstance(other, ml.MatlabObject):
+            return NotImplemented
         return Chebfun(domain=self.domain, tech=self.tech + other)
 
-    def __radd__(self, other: Any) -> Chebfun:
+    def __radd__(self, other: Any) -> Any:
+        if isinstance(other, ml.MatlabObject):
+            return NotImplemented
         return Chebfun(domain=self.domain, tech=other + self.tech)
 
-    def __sub__(self, other: Any) -> Chebfun:
+    def __sub__(self, other: Any) -> Any:
         if isinstance(other, Chebfun):
             self._check_same_domain(other)
             return Chebfun(domain=self.domain, tech=self.tech - other.tech)
+        if isinstance(other, ml.MatlabObject):
+            return NotImplemented
         return Chebfun(domain=self.domain, tech=self.tech - other)
 
-    def __rsub__(self, other: Any) -> Chebfun:
+    def __rsub__(self, other: Any) -> Any:
+        if isinstance(other, ml.MatlabObject):
+            return NotImplemented
         return Chebfun(domain=self.domain, tech=other - self.tech)
 
-    def __mul__(self, other: Any) -> Chebfun:
+    def __mul__(self, other: Any) -> Any:
         if isinstance(other, Chebfun):
             self._check_same_domain(other)
             return Chebfun(domain=self.domain, tech=self.tech * other.tech)
+        if isinstance(other, ml.MatlabObject):
+            return NotImplemented
         return Chebfun(domain=self.domain, tech=self.tech * other)
 
-    def __rmul__(self, other: Any) -> Chebfun:
+    def __rmul__(self, other: Any) -> Any:
+        if isinstance(other, ml.MatlabObject):
+            return NotImplemented
         return Chebfun(domain=self.domain, tech=other * self.tech)
 
-    def diff(self, k: int = 1) -> Chebfun:
-        if k == 0:
+    def __truediv__(self, other: Any) -> Chebfun:
+        if isinstance(other, Chebfun):
+            self._check_same_domain(other)
+
+            def _div_cf(x: NDArray[Any]) -> Any:
+                with np.errstate(divide="ignore", invalid="ignore"):
+                    return self(x) / other(x)
+
+            return Chebfun(_div_cf, self.domain)
+        scalar = float(ml.ml_scalar(other))
+        if scalar == 0.0:
+            msg = "Division by zero in Chebfun."
+            raise ZeroDivisionError(msg)
+        return Chebfun(domain=self.domain, tech=self.tech * (1.0 / scalar))
+
+    def __rtruediv__(self, other: Any) -> Chebfun:
+        num = ml.ml_array(other)
+
+        def _rdiv(x: NDArray[Any]) -> Any:
+            with np.errstate(divide="ignore", invalid="ignore"):
+                return num / self(x)
+
+        return Chebfun(_rdiv, self.domain)
+
+    def __pow__(self, exponent: Any) -> Chebfun:
+        if isinstance(exponent, Chebfun):
+            self._check_same_domain(exponent)
+            return Chebfun(lambda x: np.power(self(x), exponent(x)), self.domain)
+        p = float(ml.ml_scalar(exponent))
+        return Chebfun(lambda x: np.power(self(x), p), self.domain)
+
+    def __rpow__(self, base: Any) -> Chebfun:
+        b = float(ml.ml_scalar(base))
+        return Chebfun(lambda x: np.power(b, self(x)), self.domain)
+
+    def diff(self, k: int | Any = 1) -> Chebfun:
+        k_int = ml.ml_int(k)
+        if k_int == 0:
             return cast(Chebfun, self.copy())
         a, b = self.domain
-        scale = (2.0 / (b - a)) ** k
-        dtech = self.tech.diff(k)
+        scale = (2.0 / (b - a)) ** k_int
+        dtech = self.tech.diff(k_int)
         dtech.coeffs = dtech.coeffs * scale
         return Chebfun(domain=self.domain, tech=dtech)
+
+    def cumsum(self) -> Chebfun:
+        a, b = self.domain
+        ctech = self.tech.cumsum()
+        ctech.coeffs = ctech.coeffs * (0.5 * (b - a))
+        return Chebfun(domain=self.domain, tech=ctech)
 
     def sum(self) -> NDArray[Any]:
         a, b = self.domain
         return np.asarray(self.tech.sum() * (0.5 * (b - a)))
+
+    def mean(self) -> NDArray[Any]:
+        a, b = self.domain
+        return np.asarray(self.sum() / (b - a))
+
+    def norm(self, p: Any = 2) -> NDArray[np.float64]:
+        if p == ml.inf or (isinstance(p, str) and p.lower() == "inf"):
+            vals = self.tech.minandmax()
+            arr = vals[0] if isinstance(vals, tuple) else vals
+            return ml.ml_array(float(np.max(np.abs(arr))))
+        p_val = float(ml.ml_scalar(p))
+        if p_val == 2.0:
+            return ml.ml_array(float(np.sqrt(ml.ml_scalar((self * self).sum()))))
+        if p_val == 1.0:
+            return ml.ml_array(float(ml.ml_scalar(self.compose(np.abs).sum())))
+        integral = ml.ml_scalar(self.compose(lambda y: np.abs(y) ** p_val).sum())
+        return ml.ml_array(float(np.power(integral, 1.0 / p_val)))
+
+    def roots(self) -> NDArray[np.float64]:
+        r_unit = self.tech.roots()
+        if r_unit.size == 0:
+            return r_unit
+        return self._from_unit(r_unit)
+
+    def minandmax(self) -> Any:
+        req = ml.nargout()
+        with ml.nargout_context(2):
+            vals, pos_unit = self.tech.minandmax()
+        pos_phys = self._from_unit(pos_unit) if pos_unit.size > 0 else pos_unit
+        if req <= 1:
+            return vals
+        return (vals, pos_phys)
+
+    def min(self) -> Any:
+        req = ml.nargout()
+        with ml.nargout_context(2):
+            vals, pos = self.minandmax()
+        v = ml.ml_array(vals[0, 0])
+        if req <= 1:
+            return v
+        return (v, ml.ml_array(pos[0, 0]))
+
+    def max(self) -> Any:
+        req = ml.nargout()
+        with ml.nargout_context(2):
+            vals, pos = self.minandmax()
+        v = ml.ml_array(vals[1, 0])
+        if req <= 1:
+            return v
+        return (v, ml.ml_array(pos[1, 0]))
+
+    def __repr__(self) -> str:
+        a, b = self.domain
+        vs = float(ml.ml_scalar(self.vscale()))
+        return f"chebfun column ([{a:g}, {b:g}], length={self.length()}, vscale={vs:.3g})"
 
 
 def chebfun(

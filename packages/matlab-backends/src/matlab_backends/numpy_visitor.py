@@ -55,15 +55,15 @@ _BUILTIN_CONSTANTS: frozenset[str] = frozenset(
 
 _RUNTIME_BUILTINS: frozenset[str] = frozenset(
     {
-        "abs", "all", "any", "bsxfun", "ceil", "cell", "conj", "cos", "cumsum", "diff",
-        "double", "eps", "error", "exp", "eye", "feval", "fft", "find", "fix", "flip",
-        "fliplr", "flipud", "floor", "fprintf", "ifft", "imag", "isa", "iscell", "ischar",
-        "isempty", "isfinite", "isinf", "islogical", "isnan", "isnumeric", "isreal",
+        "abs", "all", "any", "bsxfun", "ceil", "cell", "chebcoeffs", "conj", "cos", "cumsum",
+        "diff", "disp", "double", "eps", "error", "exp", "eye", "feval", "fft", "find", "fix",
+        "flip", "fliplr", "flipud", "floor", "fprintf", "ifft", "imag", "isa", "iscell",
+        "ischar", "isempty", "isfinite", "isinf", "islogical", "isnan", "isnumeric", "isreal",
         "isstruct", "kron", "length", "linspace", "linsolve", "log", "log10", "log2",
-        "logical", "max", "min", "mod", "ndims", "norm", "numel", "ones", "prod", "qr",
-        "real", "rem", "repmat", "reshape", "round", "sign", "sin", "size", "sort",
-        "sprintf", "sqrt", "strcmp", "strcmpi", "struct", "sum", "svd", "tan", "warning",
-        "zeros",
+        "logical", "max", "mean", "min", "minandmax", "mod", "ndims", "norm", "numel", "ones",
+        "prod", "qr", "real", "rem", "repmat", "reshape", "roots", "round", "sign", "sin",
+        "size", "sort", "sprintf", "sqrt", "strcmp", "strcmpi", "struct", "sum", "svd", "tan",
+        "warning", "zeros",
     }
 )
 
@@ -436,7 +436,9 @@ class NumpyBackendVisitor:
         elif isinstance(stmt, CommandStmt):
             args_str = ", ".join(repr(a) for a in stmt.args)
             self._emit(f"# command: {stmt.command} {' '.join(stmt.args)}")
-            if stmt.command in _RUNTIME_BUILTINS:
+            if stmt.command in self._symbol_aliases:
+                self._emit(f"{self._symbol_aliases[stmt.command]}({args_str})")
+            elif stmt.command in _RUNTIME_BUILTINS:
                 self._emit(f"ml.{stmt.command}({args_str})")
 
     def _emit_block(self, stmts: tuple[Stmt, ...]) -> None:

@@ -9,7 +9,7 @@ import pytest
 from numpy.typing import NDArray
 
 import matlab_runtime_numpy as ml
-from chebfun_target import chebfun, chebtech, chebtech2, standardChop
+from chebfun_target import chebfun, chebop, chebtech, chebtech2, standardChop
 from matlab_oracle.engine import MatlabOracleSession
 
 
@@ -135,4 +135,65 @@ def test_1d_chebfun_operations_parity_against_matlab_r2026a(
         _to_numpy(eng.eval("sum(f_ml .* g_ml)", nargout=1)),
         rtol=1e-12,
         atol=1e-12,
+    )
+
+
+@pytest.mark.matlab
+def test_demo_extensions_and_chebop_parity_against_matlab_r2026a(
+    matlab_oracle: MatlabOracleSession,
+) -> None:
+    """Compare translated cumsum, roots, minandmax, norm, and chebop against MATLAB R2026a."""
+    eng = matlab_oracle.eng
+
+    # 1. cumsum, roots, minandmax, norm parity on [0, 8]
+    x = chebfun("x", [0.0, 8.0])
+    f_py = ml.sin(x) + 0.5 * ml.cos(2.3 * x)
+    xx = np.linspace(0.0, 8.0, 41).reshape((-1, 1))
+
+    eng.eval("x_ml = chebfun('x', [0, 8]);", nargout=0)
+    eng.eval("f_ml = sin(x_ml) + 0.5*cos(2.3*x_ml);", nargout=0)
+    eng.eval("xx_ml = linspace(0, 8, 41).';", nargout=0)
+
+    np.testing.assert_allclose(
+        ml.cumsum(f_py)(xx),
+        _to_numpy(eng.eval("feval(cumsum(f_ml), xx_ml)", nargout=1)),
+        rtol=1e-12,
+        atol=1e-12,
+    )
+    np.testing.assert_allclose(
+        ml.roots(f_py),
+        _to_numpy(eng.eval("roots(f_ml)", nargout=1)),
+        rtol=1e-12,
+        atol=1e-12,
+    )
+    with ml.nargout_context(2):
+        py_vals, py_pos = ml.minandmax(f_py)
+    ml_vals, ml_pos = eng.eval("minandmax(f_ml)", nargout=2)
+    np.testing.assert_allclose(py_vals, _to_numpy(ml_vals), rtol=1e-12, atol=1e-12)
+    np.testing.assert_allclose(py_pos, _to_numpy(ml_pos), rtol=1e-10, atol=1e-10)
+    np.testing.assert_allclose(
+        ml.norm(f_py),
+        _to_numpy(eng.eval("norm(f_ml)", nargout=1)),
+        rtol=1e-12,
+        atol=1e-12,
+    )
+
+    # 2. Airy BVP chebop parity on [-1, 1]
+    op_py = chebop(-1.0, 1.0)
+    op_py.op = lambda xv, u: 0.008 * ml.diff(u, 2) - ml.ml_times(xv, u)
+    op_py.lbc = 1.0
+    op_py.rbc = 0.0
+    u_py = ml.ml_mldivide(op_py, 0.0)
+    xx_airy = np.linspace(-1.0, 1.0, 41).reshape((-1, 1))
+
+    eng.eval("L_ml = chebop(-1, 1);", nargout=0)
+    eng.eval("L_ml.op = @(x, u) 0.008*diff(u, 2) - x.*u;", nargout=0)
+    eng.eval("L_ml.lbc = 1; L_ml.rbc = 0;", nargout=0)
+    eng.eval("u_ml = L_ml \\ 0;", nargout=0)
+    eng.eval("xx_airy = linspace(-1, 1, 41).';", nargout=0)
+    np.testing.assert_allclose(
+        u_py(xx_airy),
+        _to_numpy(eng.eval("feval(u_ml, xx_airy)", nargout=1)),
+        rtol=1e-11,
+        atol=1e-11,
     )
