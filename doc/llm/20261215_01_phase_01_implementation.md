@@ -1,6 +1,6 @@
 # Phase 1 Implementation Summary: Workspace Setup & MATLAB R2026a Oracle
 
-Phase 1 of [IMPLEMENTATION_PLAN](../../IMPLEMENTATION_PLAN) is complete and verified against MATLAB R2026a (`26.1.0.3312084 Update 4`).
+Phase 1 of [IMPLEMENTATION_PLAN](../../IMPLEMENTATION_PLAN.md) is complete and verified against MATLAB R2026a (`26.1.0.3312084 Update 4`).
 
 ## What Was Implemented
 
