@@ -2,5 +2,8 @@
 
 from __future__ import annotations
 
-pytest_plugins = ["matlab_oracle.pytest_plugin"]
+import importlib.util
+
+if importlib.util.find_spec("matlab_oracle") is not None:
+    pytest_plugins = ["matlab_oracle.pytest_plugin"]
 collect_ignore = ["translated"]

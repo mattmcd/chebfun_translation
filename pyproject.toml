@@ -1,5 +1,5 @@
 [tool.uv.workspace]
-members = ["packages/*", "targets/*"]
+members = ["packages/*", "targets/chebfun"]
 
 [dependency-groups]
 dev = [
@@ -11,9 +11,12 @@ dev = [
 matlab = [
     "matlab-oracle[matlab]",
 ]
+jax = [
+    "matlab-backends[jax]",
+]
 
 [tool.uv]
-default-groups = ["dev", "matlab"]
+default-groups = ["dev", "matlab", "jax"]
 
 [tool.uv.sources]
 matlab-antlr = { workspace = true }
@@ -22,6 +25,7 @@ matlab-ir = { workspace = true }
 matlab-runtime-numpy = { workspace = true }
 matlab-backends = { workspace = true }
 chebfun-target = { workspace = true }
+chebfun-dsl = { workspace = true }
 
 [tool.ruff]
 target-version = "py312"
@@ -43,6 +47,7 @@ mypy_path = [
     "packages/matlab-ir/src",
     "packages/matlab-runtime-numpy/src",
     "packages/matlab-backends/src",
+    "packages/chebfun-dsl/src",
     "targets/chebfun/src",
 ]
 exclude = ["^vendor/", "/generated/", "/translated/"]
@@ -55,6 +60,7 @@ module = [
     "antlr4.*",
     "scipy",
     "scipy.*",
+    "yaml",
     "matlab_antlr.generated",
     "matlab_antlr.generated.*",
     "chebfun_target.translated",

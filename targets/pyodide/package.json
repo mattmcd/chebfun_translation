@@ -1,0 +1,13 @@
+{
+  "name": "chebfun-pyodide-runner",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pyodide WebAssembly test runner for matlab-runtime-numpy and targets/chebfun",
+  "scripts": {
+    "test": "node run_pyodide_tests.mjs"
+  },
+  "dependencies": {
+    "pyodide": "^0.27.5"
+  }
+}

@@ -21,6 +21,7 @@ venv/
 *.swp
 *.swo
 gen/
+node_modules/
 
 # MATLAB artifacts
 *.asv
