@@ -1,0 +1,19 @@
+"""Auto-translated from /Users/mattmcd/Work/Projects/chebfun-translation/vendor/chebfun/@chebtech/real.m via matlab-backends (NumPy)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import matlab_runtime_numpy as ml
+
+_UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
+
+def real(f: Any = _UNSET) -> Any:
+    if f is not _UNSET:
+        f = ml.ml_copy(f)
+    f = ml.ml_setfield(f, 'coeffs', ml.real(f.coeffs))
+    if ml.ml_bool(ml.ml_not(ml.any(ml.ml_get(f.coeffs, ml.ML_COLON)))):
+        f = f.make(ml.zeros(1, ml.size(f.coeffs, 2)))
+        f = ml.ml_setfield(f, 'ishappy', 1)
+    return f

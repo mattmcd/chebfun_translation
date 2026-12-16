@@ -1,0 +1,64 @@
+"""Auto-translated from /Users/mattmcd/Work/Projects/chebfun-translation/vendor/chebfun/@chebtech/happinessCheck.m via matlab-backends (NumPy)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import matlab_runtime_numpy as ml
+from chebfun_target.translated._lazy import LazySymbol
+chebtech = LazySymbol('chebfun_target.translated.chebtech._class', 'chebtech')
+
+_UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
+
+def happinessCheck(f: Any = _UNSET, op: Any = _UNSET, values: Any = _UNSET, data: Any = _UNSET, pref: Any = _UNSET) -> Any:
+    _nargout = ml.nargout()
+    with ml.nargout_context(1):
+        _nargin = len([_a for _a in (f, op, values, data, pref) if _a is not _UNSET])
+        if data is not _UNSET:
+            data = ml.ml_copy(data)
+        ishappy = ml.ml_empty()
+        cutoff = ml.ml_empty()
+        if ml.ml_bool(ml.ml_eq(_nargin, 1)):
+            op = ml.ml_empty()
+            pref = f.techPref()
+        elif ml.ml_bool((ml.ml_bool(ml.ml_eq(_nargin, 2)) and ml.ml_bool(ml.isstruct(op)))):
+            pref = op
+            op = ml.ml_empty()
+        elif ml.ml_bool(ml.ml_lt(_nargin, 5)):
+            pref = f.techPref()
+        if ml.ml_bool(ml.ml_lt(_nargin, 3)):
+            values = ml.ml_empty()
+        if ml.ml_bool(ml.ml_lt(_nargin, 4)):
+            data = ml.struct()
+        data = chebtech.parseDataInputs(data, pref)
+        data = ml.ml_setfield(data, 'vscale', ml.max(data.vscale, ml.ml_dispatch('vscale', f)))
+        if ml.ml_bool(ml.strcmpi(pref.happinessCheck, 'standard')):
+            _out_0, _out_1 = ml.ml_call_nargout(2, ml.ml_dispatch, 'standardCheck', f, values, data, pref)
+            ishappy = _out_0
+            cutoff = _out_1
+        elif ml.ml_bool(ml.strcmpi(pref.happinessCheck, 'classic')):
+            _out_0, _out_1 = ml.ml_call_nargout(2, ml.ml_dispatch, 'classicCheck', f, values, data, pref)
+            ishappy = _out_0
+            cutoff = _out_1
+        elif ml.ml_bool(ml.strcmpi(pref.happinessCheck, 'strict')):
+            _out_0, _out_1 = ml.ml_call_nargout(2, ml.ml_dispatch, 'strictCheck', f, values, data, pref)
+            ishappy = _out_0
+            cutoff = _out_1
+        elif ml.ml_bool(ml.strcmpi(pref.happinessCheck, 'loose')):
+            _out_0, _out_1 = ml.ml_call_nargout(2, ml.ml_dispatch, 'looseCheck', f, values, data, pref)
+            ishappy = _out_0
+            cutoff = _out_1
+        elif ml.ml_bool(ml.strcmpi(pref.happinessCheck, 'plateau')):
+            _out_0, _out_1 = ml.ml_call_nargout(2, ml.ml_dispatch, 'plateauCheck', f, values, data, pref)
+            ishappy = _out_0
+            cutoff = _out_1
+        else:
+            _out_0, _out_1 = ml.ml_call_nargout(2, pref.happinessCheck, f, values, data, pref)
+            ishappy = _out_0
+            cutoff = _out_1
+        if ml.ml_bool((ml.ml_bool((ml.ml_bool((ml.ml_bool(ishappy) and ml.ml_bool(ml.ml_not(ml.isempty(op))))) and ml.ml_bool(ml.ml_not(ml.isnumeric(op))))) and ml.ml_bool(pref.sampleTest))):
+            ishappy = ml.ml_dispatch('sampleTest', op, values, f, data, pref)
+            if ml.ml_bool(ml.ml_not(ishappy)):
+                cutoff = ml.size(values, 1)
+        return ml.ml_return_n(_nargout, ishappy, cutoff)

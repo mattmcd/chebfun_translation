@@ -7,6 +7,7 @@ from typing import Any
 import matlab_runtime_numpy as ml
 
 _UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
 
 def vals2coeffs(values: Any = _UNSET) -> Any:
     coeffs = ml.ml_empty()

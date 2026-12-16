@@ -11,6 +11,7 @@ from matlab_ir.nodes import (
     Call,
     CellLiteral,
     CharLiteral,
+    ClassBundle,
     ClassDef,
     ColonExpr,
     CommandStmt,
@@ -53,7 +54,7 @@ from matlab_ir.nodes import (
     UnaryOp,
     WhileLoop,
 )
-from matlab_ir.pipeline import MatlabSyntaxError, lower_file, lower_source
+from matlab_ir.pipeline import MatlabSyntaxError, lower_class_folder, lower_file, lower_source
 from matlab_ir.resolve import resolve_symbols
 from matlab_ir.semantics import tag_semantics
 from matlab_ir.serde import ir_from_dict, ir_from_json, ir_to_dict, ir_to_json, module_from_json
@@ -70,6 +71,7 @@ __all__ = [
     "Call",
     "CellLiteral",
     "CharLiteral",
+    "ClassBundle",
     "ClassDef",
     "ColonExpr",
     "CommandStmt",
@@ -119,6 +121,7 @@ __all__ = [
     "ir_from_json",
     "ir_to_dict",
     "ir_to_json",
+    "lower_class_folder",
     "lower_file",
     "lower_parse_tree",
     "lower_source",

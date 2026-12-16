@@ -5,12 +5,9 @@ from __future__ import annotations
 from typing import Any
 
 import matlab_runtime_numpy as ml
-def simplify(obj: Any) -> Any:
-    return obj.simplify()
-def get(obj: Any, prop: Any) -> Any:
-    return obj.get(prop)
 
 _UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
 
 def cumsum(f: Any = _UNSET, dim: Any = _UNSET) -> Any:
     _nargin = len([_a for _a in (f, dim) if _a is not _UNSET])
@@ -23,7 +20,7 @@ def cumsum(f: Any = _UNSET, dim: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_eq(dim, 1)):
         f = cumsumContinuousDim(f)
     else:
-        f.coeffs = cumsum(f.coeffs, 2)
+        f = ml.ml_setfield(f, 'coeffs', ml.cumsum(f.coeffs, 2))
     return f
 
 def cumsumContinuousDim(f: Any = _UNSET) -> Any:
@@ -40,8 +37,8 @@ def cumsumContinuousDim(f: Any = _UNSET) -> Any:
     v = ml.ones(1, n)
     v = ml.ml_set(v, ml.ml_neg(1), ml.ml_colon(2, ml.ml_end(v, 0, 1), 2))
     b = ml.ml_set(b, ml.ml_mtimes(v, ml.ml_get(b, ml.ml_colon(2, ml.ml_end(b, 0, 2)), ml.ML_COLON)), 1, ml.ML_COLON)
-    f.coeffs = b
-    f = simplify(f)
+    f = ml.ml_setfield(f, 'coeffs', b)
+    f = ml.ml_dispatch('simplify', f)
     lval = ml.get(f, 'lval')
     f.coeffs = ml.ml_set(f.coeffs, ml.ml_sub(ml.ml_get(f.coeffs, 1, ml.ML_COLON), lval), 1, ml.ML_COLON)
     return f

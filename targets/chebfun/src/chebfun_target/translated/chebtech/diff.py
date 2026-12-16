@@ -7,6 +7,7 @@ from typing import Any
 import matlab_runtime_numpy as ml
 
 _UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
 
 def diff(f: Any = _UNSET, k: Any = _UNSET, dim: Any = _UNSET) -> Any:
     _nargin = len([_a for _a in (f, k, dim) if _a is not _UNSET])
@@ -30,7 +31,7 @@ def diffFiniteDim(f: Any = _UNSET, k: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_ge(k, ml.size(f, 2))):
         f = f.make()
     else:
-        f.coeffs = diff(f.coeffs, k, 2)
+        f = ml.ml_setfield(f, 'coeffs', ml.diff(f.coeffs, k, 2))
     return f
 
 def diffContinuousDim(f: Any = _UNSET, k: Any = _UNSET) -> Any:
@@ -44,7 +45,7 @@ def diffContinuousDim(f: Any = _UNSET, k: Any = _UNSET) -> Any:
     for m in ml.ml_iter(ml.ml_colon(1, k)):
         c = computeDerCoeffs(c)
         n = ml.ml_sub(n, 1)
-    f.coeffs = c
+    f = ml.ml_setfield(f, 'coeffs', c)
     return f
 
 def computeDerCoeffs(c: Any = _UNSET) -> Any:

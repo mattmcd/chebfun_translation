@@ -7,6 +7,7 @@ from typing import Any
 import matlab_runtime_numpy as ml
 
 _UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
 
 def sum(f: Any = _UNSET, dim: Any = _UNSET) -> Any:
     _nargin = len([_a for _a in (f, dim) if _a is not _UNSET])
@@ -15,7 +16,7 @@ def sum(f: Any = _UNSET, dim: Any = _UNSET) -> Any:
     out = ml.ml_empty()
     n = ml.size(f.coeffs, 1)
     if ml.ml_bool((ml.ml_bool(ml.ml_gt(_nargin, 1)) and ml.ml_bool(ml.ml_eq(dim, 2)))):
-        f.coeffs = sum(f.coeffs, dim)
+        f = ml.ml_setfield(f, 'coeffs', ml.sum(f.coeffs, dim))
         out = f
         return out
     if ml.ml_bool(ml.isempty(f)):

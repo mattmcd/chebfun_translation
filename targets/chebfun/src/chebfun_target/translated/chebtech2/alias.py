@@ -7,6 +7,7 @@ from typing import Any
 import matlab_runtime_numpy as ml
 
 _UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
 
 def alias(coeffs: Any = _UNSET, m: Any = _UNSET) -> Any:
     if coeffs is not _UNSET:

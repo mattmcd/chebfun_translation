@@ -122,12 +122,26 @@ class Chebfun(ml.MatlabObject):
         if callable(op):
             def mapped(t: NDArray[Any]) -> Any:
                 x_phys = 0.5 * (b - a) * t + 0.5 * (a + b)
-                return op(x_phys)
+                res = op(x_phys)
+                arr = ml.ml_array(res)
+                if arr.size == 1 and t.size > 1:
+                    arr = np.full(t.shape, arr.reshape(-1)[0], dtype=arr.dtype)
+                if arr.size > 0 and not np.all(np.isfinite(arr)):
+                    msg = (
+                        f"Function evaluated to non-finite values (Inf/NaN) on [{a:g}, {b:g}]. "
+                        "Single-piece smooth Chebfun does not yet support poles or singularities."
+                    )
+                    raise ValueError(msg)
+                return arr
 
-            self.tech = chebtech2(mapped, tol=tol)
-            if not self.tech.ishappy:
+            pref = chebtech.techPref()
+            pref.maxLength = 4097
+            if tol is not None:
+                pref.chebfuneps = float(tol)
+            self.tech = chebtech2(mapped, ml.ml_empty(), pref)
+            if not self.ishappy:
                 msg = (
-                    f"Chebfun did not converge within {self.tech.length()} Chebyshev points "
+                    f"Chebfun did not converge within {self.length()} Chebyshev points "
                     f"on [{a:g}, {b:g}]. The function likely has a pole, discontinuity, or "
                     "extreme oscillation inside the domain (single-piece smooth Chebfun does "
                     "not yet support splitting or poles — try narrowing the domain away from "
@@ -137,27 +151,36 @@ class Chebfun(ml.MatlabObject):
             return
 
         # Constant or discrete values at Chebyshev points on [a, b]
-        self.tech = chebtech2(op, tol=tol)
+        pref = chebtech.techPref()
+        if tol is not None:
+            pref.chebfuneps = float(tol)
+        arr_op = ml.ml_array(op)
+        if arr_op.size == 1:
+            self.tech = chebtech2(ml.ml_cell((ml.ml_empty(), arr_op)), ml.ml_empty(), pref)
+        else:
+            self.tech = chebtech2(arr_op, ml.ml_empty(), pref)
 
     @property
     def coeffs(self) -> NDArray[Any]:
-        return self.tech.coeffs
+        return np.asarray(self.tech.coeffs)
 
     @property
     def ishappy(self) -> bool:
-        return self.tech.ishappy
+        return bool(ml.ml_bool(self.tech.ishappy))
 
     def length(self) -> int:
-        return self.tech.length()
+        return ml.ml_int(self.tech.length())
 
     def isempty(self) -> bool:
-        return self.tech.isempty()
+        return bool(ml.ml_bool(self.tech.isempty()))
 
     def vscale(self) -> NDArray[np.float64]:
-        return self.tech.vscale()
+        return np.asarray(self.tech.vscale(), dtype=np.float64)
 
     def chebcoeffs(self, n: Any = None) -> NDArray[Any]:
-        return self.tech.chebcoeffs(n)
+        if n is None:
+            return np.asarray(self.tech.chebcoeffs())
+        return np.asarray(self.tech.chebcoeffs(n))
 
     def _to_unit(self, x: Any) -> NDArray[Any]:
         a, b = self.domain
@@ -168,7 +191,7 @@ class Chebfun(ml.MatlabObject):
         return 0.5 * (b - a) * t + 0.5 * (a + b)
 
     def feval(self, x: Any) -> NDArray[Any]:
-        return self.tech.feval(self._to_unit(x))
+        return np.asarray(self.tech.feval(self._to_unit(x)))
 
     def __call__(self, x: Any) -> NDArray[Any]:
         return self.feval(x)
@@ -300,7 +323,7 @@ class Chebfun(ml.MatlabObject):
         return ml.ml_array(float(np.power(integral, 1.0 / p_val)))
 
     def roots(self) -> NDArray[np.float64]:
-        r_unit = self.tech.roots()
+        r_unit = np.asarray(self.tech.roots(), dtype=np.float64)
         if r_unit.size == 0:
             return r_unit
         return self._from_unit(r_unit)
@@ -309,10 +332,12 @@ class Chebfun(ml.MatlabObject):
         req = ml.nargout()
         with ml.nargout_context(2):
             vals, pos_unit = self.tech.minandmax()
-        pos_phys = self._from_unit(pos_unit) if pos_unit.size > 0 else pos_unit
+        vals_arr = np.asarray(vals)
+        pos_arr = np.asarray(pos_unit)
+        pos_phys = self._from_unit(pos_arr) if pos_arr.size > 0 else pos_arr
         if req <= 1:
-            return vals
-        return (vals, pos_phys)
+            return vals_arr
+        return (vals_arr, pos_phys)
 
     def min(self) -> Any:
         req = ml.nargout()
@@ -336,6 +361,18 @@ class Chebfun(ml.MatlabObject):
         a, b = self.domain
         vs = float(ml.ml_scalar(self.vscale()))
         return f"chebfun column ([{a:g}, {b:g}], length={self.length()}, vscale={vs:.3g})"
+
+    @staticmethod
+    def dct(u: Any, kind: Any = 2) -> Any:
+        from chebfun_target.translated.dct import dct as _dct
+
+        return _dct(u, kind)
+
+    @staticmethod
+    def idct(u: Any, kind: Any = 2) -> Any:
+        from chebfun_target.translated.idct import idct as _idct
+
+        return _idct(u, kind)
 
 
 def chebfun(

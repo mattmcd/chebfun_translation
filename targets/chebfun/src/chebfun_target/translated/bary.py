@@ -5,10 +5,11 @@ from __future__ import annotations
 from typing import Any
 
 import matlab_runtime_numpy as ml
-from chebfun_target.translated.chebtech2.barywts import barywts as _barywts
-from chebfun_target.translated.chebtech2.chebpts import chebpts as _chebpts
+from chebfun_target.translated._lazy import LazySymbol
+chebtech2 = LazySymbol('chebfun_target.translated.chebtech2._class', 'chebtech2')
 
 _UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
 
 def bary(x: Any = _UNSET, fvals: Any = _UNSET, xk: Any = _UNSET, vk: Any = _UNSET) -> Any:
     _nargin = len([_a for _a in (x, fvals, xk, vk) if _a is not _UNSET])
@@ -21,9 +22,9 @@ def bary(x: Any = _UNSET, fvals: Any = _UNSET, xk: Any = _UNSET, vk: Any = _UNSE
     if ml.ml_bool((ml.ml_bool(ml.ml_gt(m, 1)) and ml.ml_bool(ml.ml_gt(ndimsx, 2)))):
         ml.error('CHEBFUN:bary:evalArrayAtNDArray', ml.ml_horzcat('BARY does not support evaluation of vectors of polynomials at ', 'inputs with more than two dimensions.'))
     if ml.ml_bool(ml.ml_lt(_nargin, 3)):
-        xk = _chebpts(n)
+        xk = chebtech2.chebpts(n)
     if ml.ml_bool(ml.ml_lt(_nargin, 4)):
-        vk = _barywts(n)
+        vk = chebtech2.barywts(n)
     if ml.ml_bool(ml.ml_not(ml.all(sizex))):
         fx = x
         return fx
@@ -33,7 +34,7 @@ def bary(x: Any = _UNSET, fvals: Any = _UNSET, xk: Any = _UNSET, vk: Any = _UNSE
         fx = ml.repmat(fvals, ml.length(x), 1)
         return fx
     if ml.ml_bool(ml.any(ml.isnan(fvals))):
-        fx = ml.NaN(ml.length(x), m)
+        fx = ml.ml_nan(ml.length(x), m)
         return fx
     if ml.ml_bool(ml.ml_lt(ml.numel(x), ml.ml_mtimes(4, ml.length(xk)))):
         fx = ml.zeros(ml.size(x, 1), m)

@@ -5,12 +5,15 @@ from __future__ import annotations
 from typing import Any
 
 import matlab_runtime_numpy as ml
-from chebfun_target import chebtech, chebtech2
+from chebfun_target.translated._lazy import LazySymbol
+chebtech = LazySymbol('chebfun_target.translated.chebtech._class', 'chebtech')
+chebtech2 = LazySymbol('chebfun_target.translated.chebtech2._class', 'chebtech2')
 
 _UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
 
-def test_alias(*varargin: Any) -> Any:
-    varargin_cell = [list(varargin)]
+def test_alias(*_varargin: Any) -> Any:
+    varargin = [list(_varargin)] if _varargin else []
     pass_ = ml.ml_empty()
     tol = ml.ml_mtimes(100, ml.eps)
     c0 = ml.ml_ctranspose(ml.ml_colon(10, 1, ml.ml_neg(1)))

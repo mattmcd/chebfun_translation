@@ -1,0 +1,93 @@
+"""Auto-translated from /Users/mattmcd/Work/Projects/chebfun-translation/vendor/chebfun/@chebtech/classicCheck.m via matlab-backends (NumPy)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import matlab_runtime_numpy as ml
+
+_UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
+
+def classicCheck(f: Any = _UNSET, values: Any = _UNSET, data: Any = _UNSET, pref: Any = _UNSET) -> Any:
+    _nargout = ml.nargout()
+    with ml.nargout_context(1):
+        _nargin = len([_a for _a in (f, values, data, pref) if _a is not _UNSET])
+        if data is not _UNSET:
+            data = ml.ml_copy(data)
+        ishappy = ml.ml_empty()
+        cutoff = ml.ml_empty()
+        n = ml.length(f)
+        ishappy = ml.false
+        if ml.ml_bool(ml.ml_eq(_nargin, 1)):
+            pref = f.techPref()
+            epslevel = pref.chebfuneps
+        elif ml.ml_bool(ml.isnumeric(pref)):
+            epslevel = pref
+        else:
+            epslevel = pref.chebfuneps
+        if ml.ml_bool(ml.isscalar(epslevel)):
+            epslevel = ml.repmat(epslevel, 1, ml.size(f.coeffs, 2))
+        if ml.ml_bool(ml.ml_lt(n, 2)):
+            cutoff = n
+            return ml.ml_return_n(_nargout, ishappy, cutoff)
+        if ml.ml_bool(ml.any(ml.isnan(ml.ml_get(f.coeffs, ml.ML_COLON)))):
+            ml.error('CHEBFUN:CHEBTECH:classicCheck:nanEval', 'Function returned NaN when evaluated.')
+        if ml.ml_bool((ml.ml_bool(ml.ml_lt(_nargin, 2)) or ml.ml_bool(ml.isempty(values)))):
+            values = f.coeffs2vals(f.coeffs)
+        if ml.ml_bool(ml.ml_eq(ml.max(data.vscale), 0)):
+            ishappy = ml.true
+            cutoff = 1
+            return ml.ml_return_n(_nargout, ishappy, cutoff)
+        elif ml.ml_bool(ml.any(ml.isinf(data.vscale))):
+            cutoff = n
+            return ml.ml_return_n(_nargout, ishappy, cutoff)
+        else:
+            data.vscale = ml.ml_set(data.vscale, 1, ml.ml_not(data.vscale))
+        ac = ml.bsxfun(ml.ml_rdivide, ml.abs(f.coeffs), data.vscale)
+        _out_0, _out_1 = ml.ml_call_nargout(2, happinessRequirements, values, f.coeffs, f.points(), data, epslevel)
+        testLength = _out_0
+        epslevel = _out_1
+        if ml.ml_bool(ml.all(ml.ml_lt(ml.max(ml.ml_get(ac, ml.ml_colon(ml.ml_add(ml.ml_sub(ml.ml_end(ac, 0, 2), testLength), 1), ml.ml_end(ac, 0, 2)), ml.ML_COLON)), epslevel))):
+            ishappy = ml.true
+            rowsWithLargeCoeffs = ml.any(ml.bsxfun(ml.ml_ge, ac, epslevel), 2)
+            Tloc = ml.ml_add(ml.find(rowsWithLargeCoeffs, 1, 'last'), 1)
+            if ml.ml_bool(ml.isempty(Tloc)):
+                cutoff = 1
+                return ml.ml_return_n(_nargout, ishappy, cutoff)
+            t = ml.ml_mtimes(ml.ml_mtimes(0.25, ml.eps), ml.ones(1, ml.size(ac, 2)))
+            ac = ml.ml_get(ac, ml.ml_colon(ml.ml_end(ac, 0, 2), Tloc, ml.ml_neg(1)), ml.ML_COLON)
+            for k in ml.ml_iter(ml.ml_colon(1, ml.size(ac, 1))):
+                ind = ml.ml_lt(ml.ml_get(ac, k, ml.ML_COLON), t)
+                ac = ml.ml_set(ac, ml.ml_get(t, ind), k, ind)
+                ind = ml.ml_ge(ml.ml_get(ac, k, ml.ML_COLON), t)
+                t = ml.ml_set(t, ml.ml_get(ac, k, ind), ind)
+            bang = ml.log(ml.ml_mtimes(1e3, ml.bsxfun(ml.ml_rdivide, epslevel, ac)))
+            buck = ml.ml_transpose(ml.ml_colon(ml.ml_sub(n, 1), ml.ml_sub(Tloc, 1), ml.ml_neg(1)))
+            Tbpb = ml.bsxfun(ml.ml_rdivide, bang, buck)
+            _out_0, _out_1 = ml.ml_call_nargout(2, ml.max, ml.ml_get(Tbpb, ml.ml_colon(3, ml.ml_add(ml.ml_sub(n, Tloc), 1)), ml.ML_COLON))
+            ignored = _out_0
+            perColTchop = _out_1
+            Tchop = ml.min(perColTchop)
+            cutoff = ml.ml_sub(ml.ml_sub(n, Tchop), 2)
+        else:
+            cutoff = 0
+            epslevel = ml.mean(ml.ml_get(ac, ml.ml_colon(ml.ml_add(ml.ml_sub(ml.ml_end(ac, 0, 2), testLength), 1), ml.ml_end(ac, 0, 2)), ml.ML_COLON))
+        return ml.ml_return_n(_nargout, ishappy, cutoff)
+
+def happinessRequirements(values: Any = _UNSET, coeffs: Any = _UNSET, x: Any = _UNSET, data: Any = _UNSET, epslevel: Any = _UNSET) -> Any:
+    _nargout = ml.nargout()
+    with ml.nargout_context(1):
+        testLength = ml.ml_empty()
+        n = ml.size(values, 1)
+        minPrec = 1e-4
+        testLength = ml.min(n, ml.max(5, ml.round(ml.ml_mrdivide(ml.ml_sub(n, 1), 8))))
+        tailErr = ml.ml_mtimes(ml.eps, testLength)
+        tailErr = ml.min(tailErr, minPrec)
+        dy = ml.diff(values)
+        dx = ml.ml_mtimes(ml.diff(x), ml.ones(1, ml.size(values, 2)))
+        gradEst = ml.max(ml.abs(ml.ml_rdivide(dy, dx)))
+        condEst = ml.ml_times(ml.ml_rdivide(ml.ml_eps(data.hscale), data.vscale), gradEst)
+        condEst = ml.min(condEst, minPrec)
+        epslevel = ml.max(ml.max(epslevel, condEst), tailErr)
+        return ml.ml_return_n(_nargout, testLength, epslevel)

@@ -5,16 +5,17 @@ from __future__ import annotations
 from typing import Any
 
 import matlab_runtime_numpy as ml
-from chebfun_target.translated.bary import bary as _bary_core
-from chebfun_target.translated.chebtech2.barywts import barywts as _barywts
-from chebfun_target.translated.chebtech2.chebpts import chebpts as _chebpts
+from chebfun_target.translated._lazy import LazySymbol
+chebtech2 = LazySymbol('chebfun_target.translated.chebtech2._class', 'chebtech2')
+_root_bary = LazySymbol('chebfun_target.translated.bary', 'bary')
 
 _UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
 
 def bary(x: Any = _UNSET, fvals: Any = _UNSET) -> Any:
     fx = ml.ml_empty()
     n = ml.size(fvals, 1)
-    xk = _chebpts(n)
-    vk = _barywts(n)
-    fx = _bary_core(x, fvals, xk, vk)
+    xk = chebtech2.chebpts(n)
+    vk = chebtech2.barywts(n)
+    fx = _root_bary(x, fvals, xk, vk)
     return fx
