@@ -160,6 +160,8 @@ def _infer_enclosing_class(module: Module) -> str | None:
         parent = Path(module.source_path).resolve().parent
         if parent.name.startswith("@"):
             return parent.name[1:]
+        if parent.name == "private" and parent.parent.name.startswith("@"):
+            return parent.parent.name[1:]
     return None
 
 
@@ -562,11 +564,14 @@ class _SymbolResolver:
         if self._table.is_builtin(name):
             return Call(target=target, args=args, resolution="builtin", span=typed_span)
 
-        if scope.enclosing_class and self._table.is_class_method(scope.enclosing_class, name):
-            return Call(target=target, args=args, resolution="class_method", span=typed_span)
-
         if self._table.is_class(name):
             return Call(target=target, args=args, resolution="class_constructor", span=typed_span)
+
+        if scope.enclosing_class and self._table.is_static_method(scope.enclosing_class, name):
+            return Call(target=target, args=args, resolution="static_method", span=typed_span)
+
+        if scope.enclosing_class and self._table.is_class_method(scope.enclosing_class, name):
+            return Call(target=target, args=args, resolution="class_method", span=typed_span)
 
         if self._table.is_workspace_function(name):
             return Call(target=target, args=args, resolution="workspace_function", span=typed_span)

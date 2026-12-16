@@ -5,12 +5,14 @@ from __future__ import annotations
 from typing import Any
 
 import matlab_runtime_numpy as ml
-from chebfun_target import chebtech2
+from chebfun_target.translated._lazy import LazySymbol
+chebtech2 = LazySymbol('chebfun_target.translated.chebtech2._class', 'chebtech2')
 
 _UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
 
-def test_vals2coeffs(*varargin: Any) -> Any:
-    varargin_cell = [list(varargin)]
+def test_vals2coeffs(*_varargin: Any) -> Any:
+    varargin = [list(_varargin)] if _varargin else []
     pass_ = ml.ml_empty()
     tol = ml.ml_mtimes(100, ml.eps)
     v = ml.sqrt(2)

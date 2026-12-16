@@ -11,6 +11,26 @@ from typing import Any
 _NARGOUT_VAR: ContextVar[int] = ContextVar("matlab_nargout", default=1)
 
 
+class MatlabError(RuntimeError):
+    """MATLAB exception carrying ``identifier`` and ``message`` fields for ``try/catch ME``."""
+
+    def __init__(self, message: str, identifier: str = "MATLAB:error") -> None:
+        super().__init__(message)
+        self.identifier: str = identifier
+        self.message: str = message
+
+
+def ml_wrap_exception(exc: BaseException) -> MatlabError:
+    """Wrap any Python exception as a :class:`MatlabError` for ``catch ME`` blocks."""
+    if isinstance(exc, MatlabError):
+        return exc
+    if isinstance(exc, IndexError):
+        return MatlabError(str(exc), identifier="MATLAB:badsubscript")
+    if isinstance(exc, ValueError):
+        return MatlabError(str(exc), identifier="MATLAB:dimagree")
+    return MatlabError(str(exc), identifier=f"MATLAB:{type(exc).__name__}")
+
+
 def nargout() -> int:
     """Return the active MATLAB ``nargout`` requested by the caller (defaults to 1)."""
     return _NARGOUT_VAR.get()
@@ -32,18 +52,43 @@ def ml_call_nargout(count: int, fn: Callable[..., Any], *args: Any, **kwargs: An
         return fn(*args, **kwargs)
 
 
+def ml_return_n(req: int, *outputs: Any) -> Any:
+    """Pack MATLAB function outputs according to an explicit ``req`` nargout count."""
+    if not outputs:
+        return None
+    if req <= 1:
+        return outputs[0]
+    return outputs[:req]
+
+
 def ml_return(*outputs: Any) -> Any:
     """Return MATLAB function outputs sliced to the active ``nargout()`` count.
 
     - ``nargout() <= 1`` returns the first output (or ``None`` if no outputs).
     - ``nargout() > 1`` returns a tuple of the first ``nargout()`` outputs.
     """
-    if not outputs:
+    return ml_return_n(_NARGOUT_VAR.get(), *outputs)
+
+
+def ml_unpack_varargout(varargout: Any, n_out: int | None = None) -> Any:
+    """Unpack a MATLAB ``varargout`` cell array according to ``nargout``."""
+    req = _NARGOUT_VAR.get() if n_out is None else int(n_out)
+    if req <= 0:
         return None
-    req = _NARGOUT_VAR.get()
-    if req <= 1:
-        return outputs[0]
-    return outputs[:req]
+    flat: list[Any] = []
+    if isinstance(varargout, list):
+        if varargout and isinstance(varargout[0], list):
+            for row in varargout:
+                flat.extend(row)
+        else:
+            flat.extend(varargout)
+    elif isinstance(varargout, tuple):
+        flat.extend(varargout)
+    else:
+        flat.append(varargout)
+    if req == 1:
+        return flat[0] if flat else None
+    return tuple(flat[:req])
 
 
 class MatlabStruct:
@@ -71,6 +116,10 @@ class MatlabStruct:
         fields: dict[str, Any] = object.__getattribute__(self, "_fields")
         return list(fields.keys())
 
+    def to_dict(self) -> dict[str, Any]:
+        fields: dict[str, Any] = object.__getattribute__(self, "_fields")
+        return dict(fields)
+
     def copy(self) -> MatlabStruct:
         fields: dict[str, Any] = object.__getattribute__(self, "_fields")
         return MatlabStruct(**{k: copy.copy(v) for k, v in fields.items()})
@@ -91,6 +140,12 @@ class MatlabObject:
     # to the MatlabObject's reflected dunder methods instead of producing
     # object-dtype ndarrays.
     __array_ufunc__: Any = None
+    __array_priority__: float = 1000.0
+
+    @classmethod
+    def _init_default_props(cls, obj: Any) -> None:
+        """Initialize default MATLAB properties on *obj* (overridden by subclasses)."""
+        return None
 
     def copy(self) -> Any:
         cloned = copy.copy(self)
@@ -101,6 +156,79 @@ class MatlabObject:
 
     def __copy__(self) -> Any:
         cls = self.__class__
-        result = cls.__new__(cls)
+        result = object.__new__(cls)
         result.__dict__.update(self.__dict__)
         return result
+
+
+class MatlabHandleObject(MatlabObject):
+    """Base class for translated MATLAB ``< handle`` classes (reference semantics)."""
+
+    def copy(self) -> Any:
+        return self
+
+
+def ml_find_method_owner(method_name: str, args: tuple[Any, ...]) -> tuple[type[Any], str] | None:
+    """Locate the first :class:`MatlabObject` in *args* defining *method_name* (or ``name_``)."""
+    candidates = (method_name, f"{method_name}_")
+    for arg in args:
+        if isinstance(arg, MatlabObject):
+            cls = type(arg)
+            for cand in candidates:
+                if hasattr(cls, cand):
+                    return cls, cand
+    return None
+
+
+def ml_dispatch(
+    method_name: str,
+    *args: Any,
+    fallback: Callable[..., Any] | None = None,
+) -> Any:
+    """Dispatch a MATLAB function call ``method(a, b, ...)`` to a ``MatlabObject`` method.
+
+    Respects MATLAB's rule that an object may appear in any argument position
+    (e.g., ``sampleTest(op, values, f, data, pref)`` or ``2 + f``).
+    """
+    owner = ml_find_method_owner(method_name, args)
+    if owner is not None:
+        cls, attr_name = owner
+        fn = getattr(cls, attr_name)
+        return fn(*args)
+    if fallback is not None:
+        return fallback(*args)
+    msg = f"No MATLAB method or function {method_name!r} found for arguments"
+    raise AttributeError(msg)
+
+
+def ml_subsref(obj: Any, *indices: Any) -> Any:
+    """Invoke MATLAB ``subsref`` on *obj* for ``()`` indexing."""
+    if isinstance(obj, MatlabObject):
+        if hasattr(obj, "subsref"):
+            s = MatlabStruct(type="()", subs=[list(indices)])
+            return obj.subsref(s)
+        if hasattr(obj, "feval"):
+            return obj.feval(*indices)
+    if callable(obj):
+        return obj(*indices)
+    msg = f"Object of type {type(obj).__name__} does not support MATLAB () indexing"
+    raise TypeError(msg)
+
+
+def ml_subsasgn(obj: Any, value: Any, *indices: Any) -> Any:
+    """Invoke MATLAB ``subsasgn`` on *obj* for ``()`` indexed assignment."""
+    if isinstance(obj, MatlabObject) and hasattr(obj, "subsasgn"):
+        s = MatlabStruct(type="()", subs=[list(indices)])
+        return obj.subsasgn(s, value)
+    msg = f"Object of type {type(obj).__name__} does not support MATLAB () indexed assignment"
+    raise TypeError(msg)
+
+
+def ml_setfield(obj: Any, field: str, value: Any) -> Any:
+    """MATLAB ``obj.field = value`` promoting empty ``[]`` to ``MatlabStruct``."""
+    import numpy as np
+
+    if obj is None or (isinstance(obj, np.ndarray) and obj.size == 0):
+        obj = MatlabStruct()
+    setattr(obj, field, value)
+    return obj

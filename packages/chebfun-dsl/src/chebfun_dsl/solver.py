@@ -11,7 +11,7 @@ from numpy.typing import NDArray
 import matlab_runtime_numpy as ml
 from chebfun_dsl.ast_nodes import BoundaryCondition, Domain, ODEProblem
 from chebfun_dsl.yaml_loader import _eval_coeff_at_nodes
-from chebfun_target import Chebfun, chebtech, chebtech2, standardChop
+from chebfun_target import Chebfun, chebtech, chebtech2, chebtech2_from_coeffs, standardChop
 
 
 def _diffmat_numpy(n: int, order: int, domain: Domain) -> NDArray[np.float64]:
@@ -143,7 +143,7 @@ def _solve_numpy_fixed(problem: ODEProblem, n: int) -> SpectralSolution:
 
     u_vals = np.asarray(ml.linsolve(op_mat, rhs_vec), dtype=np.float64)
     coeffs = np.asarray(chebtech2.vals2coeffs(u_vals), dtype=np.float64)
-    cf = Chebfun(domain=domain.bounds, tech=chebtech2(coeffs=coeffs))
+    cf = Chebfun(domain=domain.bounds, tech=chebtech2_from_coeffs(coeffs))
     return SpectralSolution(
         domain=domain,
         backend="numpy",

@@ -5,16 +5,17 @@ from __future__ import annotations
 from typing import Any
 
 import matlab_runtime_numpy as ml
-def _default_chebfunpref() -> Any:
-    return ml.MatlabStruct(chebfuneps=ml.eps)
+from chebfun_target.translated._lazy import LazySymbol
+chebfunpref = LazySymbol('chebfun_target.prefs', 'chebfunpref')
 
 _UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
 
 def standardChop(coeffs: Any = _UNSET, tol: Any = _UNSET) -> Any:
     _nargin = len([_a for _a in (coeffs, tol) if _a is not _UNSET])
     cutoff = ml.ml_empty()
     if ml.ml_bool(ml.ml_lt(_nargin, 2)):
-        p = _default_chebfunpref()
+        p = chebfunpref()
         tol = p.chebfuneps
     if ml.ml_bool(ml.ml_ge(tol, 1)):
         cutoff = 1

@@ -7,6 +7,7 @@ from typing import Any
 import matlab_runtime_numpy as ml
 
 _UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
 
 def clenshaw(x: Any = _UNSET, c: Any = _UNSET) -> Any:
     y = ml.ml_empty()

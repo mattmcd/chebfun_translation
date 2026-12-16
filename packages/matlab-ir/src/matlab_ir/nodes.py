@@ -443,6 +443,21 @@ class Module:
     span: SourceSpan | None = None
 
 
+@dataclass(frozen=True, slots=True)
+class ClassBundle:
+    """Normalized IR for a complete MATLAB ``@ClassName/`` folder."""
+
+    name: str
+    package: str | None = None
+    classdef_module: Module | None = None
+    method_modules: tuple[tuple[str, Module], ...] = ()
+    private_modules: tuple[tuple[str, Module], ...] = ()
+    superclasses: tuple[str, ...] = ()
+    static_methods: tuple[str, ...] = ()
+    abstract_methods: tuple[str, ...] = ()
+    is_handle: bool = False
+
+
 type IRNode = (
     SourceSpan
     | Expr
@@ -461,6 +476,7 @@ type IRNode = (
     | EnumerationBlock
     | ClassDef
     | Module
+    | ClassBundle
 )
 
 NODE_TYPES: dict[str, type[Any]] = {
@@ -513,5 +529,6 @@ NODE_TYPES: dict[str, type[Any]] = {
         EnumerationBlock,
         ClassDef,
         Module,
+        ClassBundle,
     )
 }

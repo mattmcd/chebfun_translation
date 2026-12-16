@@ -50,22 +50,93 @@ from matlab_ir import (
 )
 
 _BUILTIN_CONSTANTS: frozenset[str] = frozenset(
-    {"eps", "pi", "inf", "Inf", "nan", "NaN", "true", "false"}
+    {
+        "eps",
+        "pi",
+        "inf",
+        "Inf",
+        "nan",
+        "NaN",
+        "true",
+        "false",
+        "realmax",
+        "realmin",
+        "flintmax",
+    }
 )
+
+_CALLABLE_CONSTANTS: dict[str, str] = {
+    "nan": "ml.ml_nan",
+    "NaN": "ml.ml_nan",
+    "inf": "ml.ml_inf",
+    "Inf": "ml.ml_inf",
+    "true": "ml.ml_true",
+    "false": "ml.ml_false",
+    "eps": "ml.ml_eps",
+}
 
 _RUNTIME_BUILTINS: frozenset[str] = frozenset(
     {
-        "abs", "all", "any", "bsxfun", "ceil", "cell", "chebcoeffs", "conj", "cos", "cumsum",
-        "diff", "disp", "double", "eps", "error", "exp", "eye", "feval", "fft", "find", "fix",
-        "flip", "fliplr", "flipud", "floor", "fprintf", "ifft", "imag", "isa", "iscell",
-        "ischar", "isempty", "isfinite", "isinf", "islogical", "isnan", "isnumeric", "isreal",
-        "isstruct", "kron", "length", "linspace", "linsolve", "log", "log10", "log2",
-        "logical", "max", "mean", "min", "minandmax", "mod", "ndims", "norm", "numel", "ones",
-        "prod", "qr", "real", "rem", "repmat", "reshape", "roots", "round", "sign", "sin",
-        "size", "sort", "sprintf", "sqrt", "strcmp", "strcmpi", "struct", "sum", "svd", "tan",
-        "warning", "zeros",
+        "abs", "accumarray", "acos", "acosh", "airy", "all", "angle", "any", "arrayfun", "asin",
+        "asinh", "atan", "atan2", "atanh", "balance", "besselh", "besseli", "besselj", "besselk",
+        "bessely", "beta", "betaln", "blkdiag", "bsxfun", "cat", "ceil", "cell", "cell2mat",
+        "cellfun", "char", "chebcoeffs", "chol", "circshift", "complex", "compose", "cond", "conj",
+        "conv", "cos", "cosd", "cosh", "cot", "coth", "cross", "csc", "csch", "cumprod", "cumsum",
+        "dct", "deal", "deconv", "det", "diag", "diff", "disp", "dot", "double", "eig", "eigs",
+        "eps", "erf", "erfc", "erfcinv", "erfinv", "error", "exist", "exp", "expm", "expm1", "eye",
+        "feval", "fft", "fftshift", "fieldnames", "filter", "find", "fix", "flip", "fliplr",
+        "flipud",
+        "floor", "fprintf", "full", "func2str", "gamma", "gammaln", "get", "getfield", "hankel",
+        "hess", "hypot", "idct", "ifft", "ifftshift", "imag", "ind2sub", "int16", "int2str",
+        "int32", "int64", "int8", "intersect", "intmax", "intmin", "inv", "ipermute", "isa",
+        "iscell", "iscellstr", "ischar", "iscolumn", "isempty", "isequal", "isequaln", "isfield",
+        "isfinite", "isfloat", "isinf", "isinteger", "islogical", "ismatrix", "ismember", "isnan",
+        "isnumeric", "isobject", "isreal", "isrow", "isscalar", "issparse", "isstring", "isstruct",
+        "isvector", "kron", "length", "linsolve", "linspace", "log", "log10", "log1p", "log2",
+        "logical", "logspace", "lower", "lu", "mat2cell", "max", "mean", "median", "meshgrid",
+        "mfilename", "min", "minandmax", "mod", "narginchk", "nargoutchk", "ndgrid", "ndims",
+        "nextpow2", "nnz", "nonzeros", "norm", "nthroot", "null", "num2cell", "num2str", "numel",
+        "ode113", "ode15s", "ode23", "ode45", "odeset", "onCleanup", "ones", "orth", "permute",
+        "pinv", "polyfit", "polyval", "pow2", "prod", "psi", "qr", "rand", "randi", "randn",
+        "randperm", "rank", "rcond", "real", "rem", "repmat", "reshape", "rmfield", "rng",
+        "roots", "rot90", "round", "schur", "sec", "sech", "setdiff", "setfield", "shiftdim",
+        "sign", "sin", "sind", "single", "sinh", "size", "sort", "sortrows", "sparse", "spdiags",
+        "speye", "spones", "sprintf", "sqrt", "squeeze", "std", "str2func", "strcat", "strcmp",
+        "strcmpi", "string", "strjoin", "strncmp", "strncmpi", "strrep", "strsplit", "strtrim",
+        "struct", "sub2ind", "sum", "svd", "sylvester", "tan", "tand", "tanh", "toeplitz",
+        "trace", "tril", "triu", "uint16", "uint32", "uint64", "uint8", "union", "unique",
+        "unwrap", "upper", "var", "verLessThan", "warning", "zeros",
     }
 )
+
+_BUILTIN_CALL_OVERRIDES: dict[str, str] = {
+    "class": "ml.class_",
+    "and": "ml.ml_and",
+    "or": "ml.ml_or",
+    "not": "ml.ml_not",
+    "plus": "ml.ml_add",
+    "minus": "ml.ml_sub",
+    "uminus": "ml.ml_neg",
+    "uplus": "ml.ml_pos",
+    "times": "ml.ml_times",
+    "mtimes": "ml.ml_mtimes",
+    "rdivide": "ml.ml_rdivide",
+    "ldivide": "ml.ml_ldivide",
+    "mrdivide": "ml.ml_mrdivide",
+    "mldivide": "ml.ml_mldivide",
+    "power": "ml.ml_power",
+    "mpower": "ml.ml_mpower",
+    "eq": "ml.ml_eq",
+    "ne": "ml.ml_ne",
+    "lt": "ml.ml_lt",
+    "le": "ml.ml_le",
+    "gt": "ml.ml_gt",
+    "ge": "ml.ml_ge",
+    "transpose": "ml.ml_transpose",
+    "ctranspose": "ml.ml_ctranspose",
+    "horzcat": "ml.ml_horzcat",
+    "vertcat": "ml.ml_vertcat",
+}
 
 _OP_FUNC_HANDLES: dict[str, str] = {
     "plus": "ml.ml_add",
@@ -124,8 +195,8 @@ _UNARY_OP_MAP: dict[str, str] = {
 
 
 def _safe_ident(name: str) -> str:
-    """Escape Python keywords (notably MATLAB's ``pass`` test output variable)."""
-    if keyword.iskeyword(name):
+    """Escape Python keywords and reserved runtime aliases (e.g. ``pass``, ``ml``)."""
+    if keyword.iskeyword(name) or name in ("ml", "_UNSET", "_PERSIST"):
         return f"{name}_"
     return name
 
@@ -157,21 +228,34 @@ class NumpyBackendVisitor:
         *,
         extra_imports: Sequence[str] = (),
         symbol_aliases: Mapping[str, str] | None = None,
+        enclosing_class: str | None = None,
+        private_aliases: Mapping[str, str] | None = None,
+        class_names: frozenset[str] = frozenset(),
+        class_method_names: frozenset[str] = frozenset(),
     ) -> None:
         self._extra_imports = tuple(extra_imports)
         self._symbol_aliases: dict[str, str] = dict(symbol_aliases or {})
+        self._enclosing_class: str | None = enclosing_class
+        self._private_aliases: dict[str, str] = dict(private_aliases or {})
+        self._class_names: frozenset[str] = class_names
+        self._class_method_names: frozenset[str] = class_method_names
         self._lines: list[str] = []
         self._indent: int = 0
         self._local_vars_stack: list[set[str]] = [set()]
         self._out_args_stack: list[tuple[str, ...]] = []
+        self._uses_nargout_var_stack: list[bool] = []
         self._end_target_stack: list[str] = []
+        self._persist_vars_stack: list[dict[str, str]] = [{}]
+        self._func_name_stack: list[str] = []
         self._local_funcs: set[str] = set()
+        self._primary_func_name: str | None = None
 
     def emit(self, module: Module) -> str:
         """Lower *module* to a complete Python source module string."""
         self._lines = []
         self._indent = 0
         self._local_funcs = {fn.name for fn in module.functions}
+        self._primary_func_name = module.functions[0].name if module.functions else None
 
         header_comment = (
             f'"""Auto-translated from {module.source_path} via matlab-backends (NumPy)."""'
@@ -189,6 +273,7 @@ class NumpyBackendVisitor:
             self._emit(imp)
         self._emit("")
         self._emit("_UNSET: Any = object()")
+        self._emit("_PERSIST: dict[str, Any] = {}")
         self._emit("")
 
         for cls in module.classes:
@@ -227,47 +312,142 @@ class NumpyBackendVisitor:
     # ------------------------------------------------------------------
 
     def _emit_class(self, cls: ClassDef) -> None:
-        bases = ", ".join(_safe_ident(b) for b in cls.superclasses) or "ml.MatlabObject"
+        raw_bases = [
+            "ml.MatlabHandleObject" if b == "handle" else _safe_ident(b)
+            for b in cls.superclasses
+        ]
+        bases = ", ".join(raw_bases) or "ml.MatlabObject"
         self._emit(f"class {_safe_ident(cls.name)}({bases}):")
         self._indent += 1
 
-        # Emit default property values on __init__ if no explicit constructor exists
-        has_ctor = any(
-            fn.name == cls.name for mb in cls.method_blocks for fn in mb.functions
-        )
         all_props = [p for pb in cls.property_blocks for p in pb.properties]
-        if all_props and not has_ctor:
-            self._emit("def __init__(self) -> None:")
+        self._emit("@classmethod")
+        self._emit("def _init_default_props(cls, obj: Any) -> None:")
+        self._indent += 1
+        self._emit("super()._init_default_props(obj)")
+        for prop in all_props:
+            default_expr = (
+                self._expr(prop.default) if prop.default is not None else "ml.ml_empty()"
+            )
+            self._emit(f"obj.{_safe_ident(prop.name)} = {default_expr}")
+        self._indent -= 1
+        self._emit("")
+
+        ctor_fn: FunctionDef | None = None
+        for mb in cls.method_blocks:
+            for fn in mb.functions:
+                if fn.name == cls.name:
+                    ctor_fn = fn
+                    break
+
+        if ctor_fn is not None:
+            self._emit("def __new__(cls, *args: Any, **kwargs: Any) -> Any:")
             self._indent += 1
-            for prop in all_props:
-                default_expr = (
-                    self._expr(prop.default) if prop.default is not None else "ml.ml_empty()"
-                )
-                self._emit(f"self.{_safe_ident(prop.name)} = {default_expr}")
+            self._emit("obj = object.__new__(cls)")
+            self._emit("cls._init_default_props(obj)")
+            self._emit("return cls._matlab_ctor(obj, *args, **kwargs)")
+            self._indent -= 1
+            self._emit("")
+            self._emit_constructor(ctor_fn)
+            self._emit("")
+        else:
+            self._emit("def __new__(cls, *args: Any, **kwargs: Any) -> Any:")
+            self._indent += 1
+            self._emit("obj = object.__new__(cls)")
+            self._emit("cls._init_default_props(obj)")
+            self._emit("return obj")
             self._indent -= 1
             self._emit("")
 
-        emitted_any = bool(all_props and not has_ctor)
-        for mb in cls.method_blocks:
-            is_static = any(
-                a.name == "Static"
-                and not a.negated
-                and (
-                    a.value is None
-                    or (isinstance(a.value, Identifier) and a.value.name.lower() == "true")
-                    or (isinstance(a.value, NumberLiteral) and a.value.raw == "1")
+        prev_cls = self._enclosing_class
+        self._enclosing_class = cls.name
+        try:
+            for mb in cls.method_blocks:
+                is_static = any(
+                    a.name == "Static"
+                    and not a.negated
+                    and (
+                        a.value is None
+                        or (isinstance(a.value, Identifier) and a.value.name.lower() == "true")
+                        or (isinstance(a.value, NumberLiteral) and a.value.raw == "1")
+                    )
+                    for a in mb.attributes
                 )
-                for a in mb.attributes
-            )
-            for fn in mb.functions:
-                if is_static:
-                    self._emit("@staticmethod")
-                self._emit_function(fn, is_method=not is_static)
-                self._emit("")
-                emitted_any = True
+                for fn in mb.functions:
+                    if fn.name == cls.name:
+                        continue
+                    if is_static:
+                        self._emit("@staticmethod")
+                    self._emit_function(fn, is_method=not is_static)
+                    self._emit("")
+        finally:
+            self._enclosing_class = prev_cls
 
-        if not emitted_any:
-            self._emit("pass")
+        self._indent -= 1
+
+    def _emit_constructor(self, fn: FunctionDef) -> None:
+        """Emit a MATLAB class constructor as ``_matlab_ctor(obj, ...)`` returning ``obj``."""
+        obj_name = _safe_ident(fn.out_args[0]) if fn.out_args and fn.out_args[0] != "~" else "obj"
+        params_code: list[str] = [f"{obj_name}: Any"]
+        positional_names: list[str] = []
+        has_varargin = False
+        unused_idx = 0
+
+        for p in fn.in_args:
+            if p == "varargin":
+                params_code.append("*_varargin: Any")
+                has_varargin = True
+            elif p == "~":
+                uname = f"_unused_{unused_idx}"
+                unused_idx += 1
+                params_code.append(f"{uname}: Any = _UNSET")
+                positional_names.append(uname)
+            else:
+                sname = _safe_ident(p)
+                params_code.append(f"{sname}: Any = _UNSET")
+                positional_names.append(sname)
+
+        self._emit("@staticmethod")
+        self._emit(f"def _matlab_ctor({', '.join(params_code)}) -> Any:")
+        self._indent += 1
+
+        scope_vars = {p for p in fn.in_args if p != "~"} | {obj_name}
+        self._local_vars_stack.append(scope_vars)
+        self._out_args_stack.append((obj_name,))
+        self._uses_nargout_var_stack.append(False)
+        self._persist_vars_stack.append({})
+        self._func_name_stack.append(fn.name)
+
+        if fn.uses_nargin:
+            pos_tuple = ", ".join(positional_names)
+            if len(positional_names) == 1:
+                pos_tuple += ","
+            base_expr = (
+                f"len([_a for _a in ({pos_tuple}) if _a is not _UNSET])"
+                if positional_names
+                else "0"
+            )
+            if has_varargin:
+                self._emit(f"_nargin = {base_expr} + len(_varargin)")
+            else:
+                self._emit(f"_nargin = {base_expr}")
+
+        if has_varargin:
+            self._emit("varargin = [list(_varargin)] if _varargin else []")
+
+        for nf in fn.nested_functions:
+            self._emit_function(nf)
+            self._emit("")
+
+        for stmt in fn.body:
+            self._emit_stmt(stmt)
+
+        self._emit_return_line()
+        self._func_name_stack.pop()
+        self._persist_vars_stack.pop()
+        self._uses_nargout_var_stack.pop()
+        self._out_args_stack.pop()
+        self._local_vars_stack.pop()
         self._indent -= 1
 
     def _emit_function(self, fn: FunctionDef, *, is_method: bool = False) -> None:
@@ -279,7 +459,7 @@ class NumpyBackendVisitor:
 
         for idx, p in enumerate(fn.in_args):
             if p == "varargin":
-                params_code.append("*varargin: Any")
+                params_code.append("*_varargin: Any")
                 has_varargin = True
             elif p == "~":
                 uname = f"_unused_{unused_idx}"
@@ -300,23 +480,36 @@ class NumpyBackendVisitor:
         scope_vars = {p for p in fn.in_args if p != "~"} | {
             o for o in fn.out_args if o != "~"
         }
+        needs_nargout_iso = fn.uses_nargout or len(fn.out_args) > 1 or fn.uses_varargout
         self._local_vars_stack.append(scope_vars)
         self._out_args_stack.append(fn.out_args)
+        self._uses_nargout_var_stack.append(needs_nargout_iso)
+        self._persist_vars_stack.append({})
+        self._func_name_stack.append(fn_name)
+
+        if needs_nargout_iso:
+            self._emit("_nargout = ml.nargout()")
+            self._emit("with ml.nargout_context(1):")
+            self._indent += 1
 
         # Compute _nargin (avoid `sum(...)` which collides with MATLAB `function ... = sum(...)`)
         if fn.uses_nargin:
             pos_tuple = ", ".join(positional_names)
             if len(positional_names) == 1:
                 pos_tuple += ","
-            base_expr = f"len([_a for _a in ({pos_tuple}) if _a is not _UNSET])"
+            base_expr = (
+                f"len([_a for _a in ({pos_tuple}) if _a is not _UNSET])"
+                if positional_names
+                else "0"
+            )
             if has_varargin:
-                self._emit(f"_nargin = {base_expr} + len(varargin)")
+                self._emit(f"_nargin = {base_expr} + len(_varargin)")
             else:
                 self._emit(f"_nargin = {base_expr}")
 
         # Convert varargin tuple to 1-based MATLAB cell if referenced
         if has_varargin:
-            self._emit("varargin_cell = [list(varargin)]")
+            self._emit("varargin = [list(_varargin)] if _varargin else []")
 
         # Copy-on-Write guards from Phase 3 Semantics Tagging Pass
         for mp in fn.mutated_params:
@@ -329,7 +522,9 @@ class NumpyBackendVisitor:
         # Pre-initialize outputs not already in input parameters
         in_set = set(fn.in_args)
         for out_name in fn.out_args:
-            if out_name != "~" and out_name not in in_set:
+            if out_name == "varargout":
+                self._emit("varargout = ml.ml_cell()")
+            elif out_name != "~" and out_name not in in_set:
                 self._emit(f"{_safe_ident(out_name)} = ml.ml_empty()")
 
         # Nested functions
@@ -343,6 +538,12 @@ class NumpyBackendVisitor:
         # Implicit return at end of function
         self._emit_return_line()
 
+        if needs_nargout_iso:
+            self._indent -= 1
+
+        self._func_name_stack.pop()
+        self._persist_vars_stack.pop()
+        self._uses_nargout_var_stack.pop()
         self._out_args_stack.pop()
         self._local_vars_stack.pop()
         self._indent -= 1
@@ -355,12 +556,21 @@ class NumpyBackendVisitor:
         if not out_args:
             self._emit("return None")
             return
+        use_local_nout = bool(self._uses_nargout_var_stack and self._uses_nargout_var_stack[-1])
+        if len(out_args) == 1 and out_args[0] == "varargout":
+            if use_local_nout:
+                self._emit("return ml.ml_unpack_varargout(varargout, _nargout)")
+            else:
+                self._emit("return ml.ml_unpack_varargout(varargout)")
+            return
         rendered = [
             "ml.ml_empty()" if o == "~" else _safe_ident(o)
             for o in out_args
         ]
         if len(rendered) == 1:
             self._emit(f"return {rendered[0]}")
+        elif use_local_nout:
+            self._emit(f"return ml.ml_return_n(_nargout, {', '.join(rendered)})")
         else:
             self._emit(f"return ml.ml_return({', '.join(rendered)})")
 
@@ -412,11 +622,21 @@ class NumpyBackendVisitor:
         elif isinstance(stmt, TryStmt):
             self._emit("try:")
             self._emit_block(stmt.try_body)
-            catch_name = _safe_ident(stmt.catch_var) if stmt.catch_var else "_exc"
             if stmt.catch_var:
+                catch_name = _safe_ident(stmt.catch_var)
                 self._local_vars.add(stmt.catch_var)
-            self._emit(f"except Exception as {catch_name}:")
-            self._emit_block(stmt.catch_body)
+                self._emit("except Exception as _raw_exc:")
+                self._indent += 1
+                self._emit(f"{catch_name} = ml.ml_wrap_exception(_raw_exc)")
+                if not stmt.catch_body:
+                    self._emit("pass")
+                else:
+                    for c_stmt in stmt.catch_body:
+                        self._emit_stmt(c_stmt)
+                self._indent -= 1
+            else:
+                self._emit("except Exception:")
+                self._emit_block(stmt.catch_body)
         elif isinstance(stmt, SpmdStmt):
             self._emit_block(stmt.body)
         elif isinstance(stmt, GlobalStmt):
@@ -425,7 +645,11 @@ class NumpyBackendVisitor:
             self._emit(f"global {names}")
         elif isinstance(stmt, PersistentStmt):
             self._local_vars.update(stmt.names)
-            self._emit(f"# persistent {', '.join(stmt.names)}")
+            prefix = ".".join(self._func_name_stack) if self._func_name_stack else "_mod"
+            for pname in stmt.names:
+                key = f"{prefix}:{pname}"
+                self._persist_vars_stack[-1][pname] = key
+                self._emit(f"{_safe_ident(pname)} = _PERSIST.get({key!r}, ml.ml_empty())")
         elif isinstance(stmt, JumpStmt):
             if stmt.kind == "break":
                 self._emit("break")
@@ -472,16 +696,26 @@ class NumpyBackendVisitor:
     def _emit_single_assign(self, target: Expr, rhs_code: str) -> None:
         if isinstance(target, Identifier):
             self._local_vars.add(target.name)
-            self._emit(f"{_safe_ident(target.name)} = {rhs_code}")
+            safe_t = _safe_ident(target.name)
+            self._emit(f"{safe_t} = {rhs_code}")
+            if target.name in self._persist_vars_stack[-1]:
+                pkey = self._persist_vars_stack[-1][target.name]
+                self._emit(f"_PERSIST[{pkey!r}] = {safe_t}")
             return
 
         if isinstance(target, FieldAccess):
             base = self._expr(target.target)
-            # Auto-initialize MATLAB struct on assignment to unbound id (`data.vscale = ...`)
-            if isinstance(target.target, Identifier) and target.target.name not in self._local_vars:
-                self._local_vars.add(target.target.name)
-                self._emit(f"{base} = ml.MatlabStruct()")
-            self._emit(f"{base}.{_safe_ident(target.field)} = {rhs_code}")
+            # Auto-initialize or promote empty [] to MATLAB struct on field assignment
+            if isinstance(target.target, Identifier):
+                if target.target.name not in self._local_vars:
+                    self._local_vars.add(target.target.name)
+                    self._emit(f"{base} = ml.MatlabStruct()")
+                    self._emit(f"{base}.{_safe_ident(target.field)} = {rhs_code}")
+                else:
+                    field_lit = repr(_safe_ident(target.field))
+                    self._emit(f"{base} = ml.ml_setfield({base}, {field_lit}, {rhs_code})")
+            else:
+                self._emit(f"{base}.{_safe_ident(target.field)} = {rhs_code}")
             return
 
         if isinstance(target, DynamicFieldAccess):
@@ -502,6 +736,12 @@ class NumpyBackendVisitor:
                 self._end_target_stack.pop()
             setter = "ml.ml_cell_set" if target.is_cell else "ml.ml_set"
             self._emit(f"{base} = {setter}({base}, {rhs_code}, {idx_code})")
+            if (
+                isinstance(target.target, Identifier)
+                and target.target.name in self._persist_vars_stack[-1]
+            ):
+                pkey = self._persist_vars_stack[-1][target.target.name]
+                self._emit(f"_PERSIST[{pkey!r}] = {base}")
             return
 
         self._emit(f"{self._expr(target)} = {rhs_code}")
@@ -510,13 +750,87 @@ class NumpyBackendVisitor:
     # Expressions
     # ------------------------------------------------------------------
 
+    def _format_call_args(self, args: tuple[Expr, ...]) -> list[str]:
+        args_parts: list[str] = []
+        for a in args:
+            if (
+                isinstance(a, IndexAccess)
+                and a.is_cell
+                and isinstance(a.target, Identifier)
+                and a.target.name == "varargin"
+                and len(a.indices) == 1
+                and isinstance(a.indices[0], ColonExpr)
+                and a.indices[0].start is None
+            ):
+                args_parts.append("*(varargin[0] if varargin else ())")
+            else:
+                args_parts.append(self._expr(a))
+        return args_parts
+
+    def _emit_call_expr(self, call: Call, *, n_out: int | None = None) -> str:
+        target = call.target
+        args_parts = self._format_call_args(call.args)
+
+        # Superclass method or constructor call: `method@Super(obj, ...)` or `obj@Super(...)`
+        if isinstance(target, SuperclassAccess):
+            super_cls = _safe_ident(target.superclass)
+            if isinstance(target.target, Identifier):
+                tname = target.target.name
+                if tname in self._local_vars:
+                    callee = f"{super_cls}._matlab_ctor"
+                    call_args = [self._expr(target.target), *args_parts]
+                else:
+                    callee = f"{super_cls}.{_safe_ident(tname)}"
+                    call_args = args_parts
+                joined = ", ".join(call_args)
+                if n_out is not None:
+                    return (
+                        f"ml.ml_call_nargout({n_out}, {callee}, {joined})"
+                        if joined
+                        else f"ml.ml_call_nargout({n_out}, {callee})"
+                    )
+                return f"{callee}({joined})"
+
+        # Bare class_method call inside `@ClassName` or test scripts: dynamic dispatch
+        if (
+            isinstance(target, Identifier)
+            and call.resolution == "class_method"
+            and target.name not in self._symbol_aliases
+            and target.name not in self._local_funcs
+            and target.name not in self._local_vars
+            and target.name not in _BUILTIN_CALL_OVERRIDES
+            and target.name not in _RUNTIME_BUILTINS
+        ):
+            m_lit = repr(target.name)
+            joined_args = ", ".join([m_lit, *args_parts])
+            if n_out is not None:
+                return f"ml.ml_call_nargout({n_out}, ml.ml_dispatch, {joined_args})"
+            return f"ml.ml_dispatch({joined_args})"
+
+        callee = self._resolve_callee(call)
+        joined = ", ".join(args_parts)
+        if n_out is not None:
+            return (
+                f"ml.ml_call_nargout({n_out}, {callee}, {joined})"
+                if joined
+                else f"ml.ml_call_nargout({n_out}, {callee})"
+            )
+        return f"{callee}({joined})"
+
     def _expr_with_nargout(self, expr: Expr, n_out: int) -> str:
         if isinstance(expr, Call):
-            callee = self._resolve_callee(expr)
-            args = ", ".join(self._expr(a) for a in expr.args)
-            if args:
-                return f"ml.ml_call_nargout({n_out}, {callee}, {args})"
-            return f"ml.ml_call_nargout({n_out}, {callee})"
+            return self._emit_call_expr(expr, n_out=n_out)
+        if isinstance(expr, IndexAccess):
+            target_code = self._expr(expr.target)
+            self._end_target_stack.append(target_code)
+            try:
+                indices_code = ", ".join(self._expr(i) for i in expr.indices)
+            finally:
+                self._end_target_stack.pop()
+            getter = "ml.ml_cell_get" if expr.is_cell else "ml.ml_get"
+            if indices_code:
+                return f"ml.ml_call_nargout({n_out}, {getter}, {target_code}, {indices_code})"
+            return f"ml.ml_call_nargout({n_out}, {getter}, {target_code})"
         return self._expr(expr)
 
     def _resolve_callee(self, call: Call) -> str:
@@ -525,15 +839,33 @@ class NumpyBackendVisitor:
             name = target.name
             if name in self._symbol_aliases:
                 return self._symbol_aliases[name]
+            if call.resolution == "private_function" and name in self._private_aliases:
+                return self._private_aliases[name]
+            # Inside an overridden builtin method `@Class/size.m`, calling `size(f.coeffs)`
+            # must dispatch dynamically through `ml.size` (which also handles recursive
+            # calls on MatlabObject instances).
+            if self._enclosing_class and name == self._primary_func_name:
+                if name in _BUILTIN_CALL_OVERRIDES:
+                    return _BUILTIN_CALL_OVERRIDES[name]
+                if name in _RUNTIME_BUILTINS:
+                    return f"ml.{_safe_ident(name)}"
             if name in self._local_funcs or name in self._local_vars:
                 return _safe_ident(name)
+            if name in _CALLABLE_CONSTANTS:
+                return _CALLABLE_CONSTANTS[name]
+            if name in _BUILTIN_CALL_OVERRIDES:
+                return _BUILTIN_CALL_OVERRIDES[name]
+            if call.resolution == "static_method" and self._enclosing_class:
+                return f"{_safe_ident(self._enclosing_class)}.{_safe_ident(name)}"
             if call.resolution == "builtin" or name in _RUNTIME_BUILTINS:
-                return f"ml.{name}"
+                return f"ml.{_safe_ident(name)}"
             return _safe_ident(name)
         if isinstance(target, FieldAccess):
             dotted = self._dotted_name(target)
             if dotted and dotted in self._symbol_aliases:
                 return self._symbol_aliases[dotted]
+            if isinstance(target.target, Identifier) and target.target.name in self._class_names:
+                return f"{_safe_ident(target.target.name)}.{_safe_ident(target.field)}"
             return f"{self._expr(target.target)}.{_safe_ident(target.field)}"
         return self._expr(target)
 
@@ -554,6 +886,8 @@ class NumpyBackendVisitor:
         if isinstance(expr, Identifier):
             name = expr.name
             if name == "nargout":
+                if self._uses_nargout_var_stack and self._uses_nargout_var_stack[-1]:
+                    return "_nargout"
                 return "ml.nargout()"
             if name == "nargin":
                 return "_nargin"
@@ -561,6 +895,8 @@ class NumpyBackendVisitor:
                 return self._symbol_aliases[name]
             if name in _BUILTIN_CONSTANTS and name not in self._local_vars:
                 return f"ml.{name}"
+            if name in self._class_names and name not in self._local_vars:
+                return f"{_safe_ident(name)}()"
             return _safe_ident(name)
 
         if isinstance(expr, NumberLiteral):
@@ -640,9 +976,15 @@ class NumpyBackendVisitor:
             if expr.target in _OP_FUNC_HANDLES:
                 return _OP_FUNC_HANDLES[expr.target]
             if expr.target in _RUNTIME_BUILTINS:
-                return f"ml.{expr.target}"
+                return f"ml.{_safe_ident(expr.target)}"
             if expr.target in self._symbol_aliases:
                 return self._symbol_aliases[expr.target]
+            if (
+                expr.target in self._class_method_names
+                and expr.target not in self._class_names
+                and expr.target not in self._local_funcs
+            ):
+                return f"(lambda *_a: ml.ml_dispatch({expr.target!r}, *_a))"
             return _safe_ident(expr.target)
 
         if isinstance(expr, MetaclassQuery):
@@ -652,6 +994,12 @@ class NumpyBackendVisitor:
             dotted = self._dotted_name(expr)
             if dotted and dotted in self._symbol_aliases:
                 return self._symbol_aliases[dotted]
+            if (
+                isinstance(expr.target, Identifier)
+                and expr.target.name in self._class_names
+                and expr.target.name not in self._local_vars
+            ):
+                return f"{_safe_ident(expr.target.name)}.{_safe_ident(expr.field)}"
             return f"{self._expr(expr.target)}.{_safe_ident(expr.field)}"
 
         if isinstance(expr, DynamicFieldAccess):
@@ -661,32 +1009,10 @@ class NumpyBackendVisitor:
             return f"super({_safe_ident(expr.superclass)}, {self._expr(expr.target)})"
 
         if isinstance(expr, Call):
-            callee = self._resolve_callee(expr)
-            # Support `varargin{:}` expansion in calls
-            args_parts: list[str] = []
-            for a in expr.args:
-                if (
-                    isinstance(a, IndexAccess)
-                    and a.is_cell
-                    and isinstance(a.target, Identifier)
-                    and a.target.name == "varargin"
-                    and len(a.indices) == 1
-                    and isinstance(a.indices[0], ColonExpr)
-                    and a.indices[0].start is None
-                ):
-                    args_parts.append("*varargin")
-                else:
-                    args_parts.append(self._expr(a))
-            return f"{callee}({', '.join(args_parts)})"
+            return self._emit_call_expr(expr)
 
         if isinstance(expr, IndexAccess):
             target_code = self._expr(expr.target)
-            if (
-                expr.is_cell
-                and isinstance(expr.target, Identifier)
-                and expr.target.name == "varargin"
-            ):
-                target_code = "varargin_cell"
             self._end_target_stack.append(target_code)
             try:
                 indices_code = ", ".join(self._expr(i) for i in expr.indices)
@@ -709,11 +1035,15 @@ def emit_module(
     *,
     extra_imports: Sequence[str] = (),
     symbol_aliases: Mapping[str, str] | None = None,
+    enclosing_class: str | None = None,
+    private_aliases: Mapping[str, str] | None = None,
 ) -> str:
     """Emit Python/NumPy source code for an already-lowered ``Module`` IR."""
     return NumpyBackendVisitor(
         extra_imports=extra_imports,
         symbol_aliases=symbol_aliases,
+        enclosing_class=enclosing_class,
+        private_aliases=private_aliases,
     ).emit(module)
 
 
@@ -724,10 +1054,16 @@ def translate_source(
     symbol_table: MatlabSymbolTable | None = None,
     extra_imports: Sequence[str] = (),
     symbol_aliases: Mapping[str, str] | None = None,
+    enclosing_class: str | None = None,
 ) -> str:
     """Parse, lower, resolve, tag, and emit Python/NumPy code from MATLAB source text."""
     mod = lower_source(source, module_name=module_name, symbol_table=symbol_table)
-    return emit_module(mod, extra_imports=extra_imports, symbol_aliases=symbol_aliases)
+    return emit_module(
+        mod,
+        extra_imports=extra_imports,
+        symbol_aliases=symbol_aliases,
+        enclosing_class=enclosing_class,
+    )
 
 
 def translate_file(
@@ -736,7 +1072,13 @@ def translate_file(
     symbol_table: MatlabSymbolTable | None = None,
     extra_imports: Sequence[str] = (),
     symbol_aliases: Mapping[str, str] | None = None,
+    enclosing_class: str | None = None,
 ) -> str:
     """Parse, lower, resolve, tag, and emit Python/NumPy code from a MATLAB ``.m`` file."""
     mod = lower_file(path, symbol_table=symbol_table)
-    return emit_module(mod, extra_imports=extra_imports, symbol_aliases=symbol_aliases)
+    return emit_module(
+        mod,
+        extra_imports=extra_imports,
+        symbol_aliases=symbol_aliases,
+        enclosing_class=enclosing_class,
+    )

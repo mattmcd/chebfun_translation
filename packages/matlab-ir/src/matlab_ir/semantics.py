@@ -115,9 +115,15 @@ def _body_always_exits(stmts: tuple[Stmt, ...]) -> bool:
 
 
 class _SemanticsTagger:
+    def __init__(self, *, is_handle_class: bool = False) -> None:
+        self._is_handle_class = is_handle_class
+
     def tag_module(self, module: Module) -> Module:
         tagged_classes = tuple(self._tag_class(cls) for cls in module.classes)
-        tagged_funcs = tuple(self._tag_function(fn) for fn in module.functions)
+        tagged_funcs = tuple(
+            self._tag_function(fn, is_handle_method=self._is_handle_class)
+            for fn in module.functions
+        )
         script_analysis = _FunctionAnalysis()
         tagged_stmts = tuple(
             self._tag_stmt(stmt, script_analysis, dim_ctx=None) for stmt in module.statements
@@ -130,13 +136,16 @@ class _SemanticsTagger:
         )
 
     def _tag_class(self, cls: ClassDef) -> ClassDef:
+        is_handle = self._is_handle_class or ("handle" in cls.superclasses)
         dummy = _FunctionAnalysis()
         attrs = tuple(self._tag_attr(a, dummy) for a in cls.attributes)
         prop_blocks = tuple(self._tag_prop_block(pb, dummy) for pb in cls.property_blocks)
         method_blocks = tuple(
             MethodBlock(
                 attributes=tuple(self._tag_attr(a, dummy) for a in mb.attributes),
-                functions=tuple(self._tag_function(fn) for fn in mb.functions),
+                functions=tuple(
+                    self._tag_function(fn, is_handle_method=is_handle) for fn in mb.functions
+                ),
                 signatures=mb.signatures,
                 span=mb.span,
             )
@@ -190,7 +199,12 @@ class _SemanticsTagger:
             ),
         )
 
-    def _tag_function(self, fn: FunctionDef) -> FunctionDef:
+    def _tag_function(
+        self,
+        fn: FunctionDef,
+        *,
+        is_handle_method: bool = False,
+    ) -> FunctionDef:
         analysis = _FunctionAnalysis(
             params=frozenset(p for p in fn.in_args if p != "~"),
             uses_varargin=fn.uses_varargin or ("varargin" in fn.in_args),
@@ -208,6 +222,11 @@ class _SemanticsTagger:
         # Nested functions are analyzed independently so nargout/end don't leak across scopes.
         tagged_nested = tuple(self._tag_function(nf) for nf in fn.nested_functions)
 
+        mutated = analysis.ordered_mutated_params(fn.in_args)
+        if is_handle_method and fn.in_args:
+            receiver = fn.in_args[0]
+            mutated = tuple(p for p in mutated if p != receiver)
+
         return replace(
             fn,
             arguments_blocks=tagged_arg_blocks,
@@ -217,7 +236,7 @@ class _SemanticsTagger:
             uses_nargin=analysis.uses_nargin,
             uses_varargin=analysis.uses_varargin,
             uses_varargout=analysis.uses_varargout,
-            mutated_params=analysis.ordered_mutated_params(fn.in_args),
+            mutated_params=mutated,
             uses_end_index=analysis.uses_end_index,
         )
 
@@ -465,6 +484,6 @@ class _SemanticsTagger:
         return expr, False
 
 
-def tag_semantics(module: Module) -> Module:
+def tag_semantics(module: Module, *, is_handle_class: bool = False) -> Module:
     """Run the Semantics Tagging Pass over *module* and return the annotated ``Module``."""
-    return _SemanticsTagger().tag_module(module)
+    return _SemanticsTagger(is_handle_class=is_handle_class).tag_module(module)

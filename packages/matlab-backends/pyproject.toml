@@ -7,6 +7,7 @@ requires-python = ">=3.12"
 dependencies = [
     "matlab-ir",
     "matlab-runtime-numpy",
+    "pyyaml>=6.0",
 ]
 
 [project.optional-dependencies]

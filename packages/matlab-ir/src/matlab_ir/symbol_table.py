@@ -20,14 +20,16 @@ MATLAB_BUILTINS: frozenset[str] = frozenset(
         "rem", "round", "sec", "secd", "sech", "sign", "sin", "sind", "sinh", "sqrt", "tan",
         "tand", "tanh", "unwrap",
         # Constants & special values
-        "eps", "false", "flintmax", "inf", "Inf", "nan", "NaN", "pi", "realmax", "realmin", "true",
+        "eps", "false", "flintmax", "inf", "Inf", "intmax", "intmin", "nan", "NaN", "pi",
+        "realmax", "realmin", "true",
         # Array creation & manipulation
-        "blkdiag", "bsxfun", "cat", "circshift", "colon", "cumsum", "cumprod", "diag", "diff",
-        "eye", "find", "flip", "fliplr", "flipud", "horzcat", "ind2sub", "ipermute", "kron",
-        "length", "linspace", "logspace", "max", "mean", "median", "meshgrid", "min", "ndgrid",
-        "ndims", "nnz", "nonzeros", "numel", "ones", "permute", "prod", "repmat", "reshape",
-        "rot90", "shiftdim", "size", "sort", "sortrows", "sparse", "spdiags", "speye", "squeeze",
-        "std", "sub2ind", "sum", "tril", "triu", "var", "vertcat", "zeros",
+        "accumarray", "blkdiag", "bsxfun", "cat", "circshift", "colon", "cumsum", "cumprod",
+        "diag", "diff", "eye", "filter", "find", "flip", "fliplr", "flipud", "hankel", "horzcat",
+        "ind2sub", "ipermute", "kron", "length", "linspace", "logspace", "max", "mean", "median",
+        "meshgrid", "min", "ndgrid", "ndims", "nnz", "nonzeros", "numel", "ones", "permute",
+        "prod", "repmat", "reshape", "rot90", "shiftdim", "size", "sort", "sortrows", "sparse",
+        "spdiags", "speye", "spones", "squeeze", "std", "sub2ind", "sum", "toeplitz", "tril",
+        "triu", "var", "vertcat", "zeros",
         # Linear algebra & spectral
         "balance", "bicgstab", "chol", "cond", "condeig", "conv", "cross", "dct", "deconv",
         "det", "dot", "eig", "eigs", "expm", "fft", "fft2", "fftn", "fftshift", "full", "gmres",
@@ -58,11 +60,11 @@ MATLAB_BUILTINS: frozenset[str] = frozenset(
         "evalin", "assignin", "exist", "feval", "fprintf", "functions", "getReport", "inputParser",
         "MException", "metaclass", "methods", "mfilename", "nargin", "narginchk", "nargout",
         "nargoutchk", "onCleanup", "properties", "rethrow", "subsasgn", "subsref", "superclasses",
-        "throw", "throwAsCaller", "validateattributes", "varargin", "varargout", "warning",
-        "which",
+        "throw", "throwAsCaller", "validateattributes", "varargin", "varargout", "verLessThan",
+        "warning", "which",
         # RNG, timing, numerical solvers
         "fminbnd", "fminsearch", "fzero", "integral", "integral2", "interp1", "interp2",
-        "ode113", "ode15s", "ode23", "ode45", "quad", "quadgk", "rand", "randi", "randn",
+        "ode113", "ode15s", "ode23", "ode45", "odeset", "quad", "quadgk", "rand", "randi", "randn",
         "randperm", "rng", "tic", "toc",
         # I/O, filesystem, environment, plotting
         "addpath", "axis", "box", "cd", "cla", "clear", "clf", "close", "colorbar", "colormap",
@@ -329,36 +331,61 @@ class MatlabSymbolTable:
     def is_workspace_function(self, name: str) -> bool:
         return name in self.workspace_functions
 
-    def is_class_method(self, class_name: str, method_name: str) -> bool:
-        visited: set[str] = set()
-        stack = [class_name]
-        while stack:
-            current = stack.pop()
+    def get_ancestors(self, class_name: str) -> tuple[str, ...]:
+        """Return superclass names reachable from *class_name* in BFS order (excluding self)."""
+        visited: set[str] = {class_name}
+        ancestors: list[str] = []
+        queue: list[str] = []
+        info = self.classes.get(class_name)
+        if info is not None:
+            queue.extend(info.superclasses)
+        while queue:
+            current = queue.pop(0)
             if current in visited:
                 continue
             visited.add(current)
-            info = self.classes.get(current)
-            if info is None:
-                continue
-            if method_name in info.methods:
+            ancestors.append(current)
+            cur_info = self.classes.get(current)
+            if cur_info is not None:
+                queue.extend(cur_info.superclasses)
+        return tuple(ancestors)
+
+    def is_handle_class(self, class_name: str) -> bool:
+        """True if *class_name* or any ancestor inherits from MATLAB ``handle``."""
+        return "handle" in self.get_ancestors(class_name)
+
+    def is_static_method(self, class_name: str, method_name: str) -> bool:
+        """True if *method_name* is declared ``Static`` on *class_name* or any ancestor."""
+        for cname in (class_name, *self.get_ancestors(class_name)):
+            info = self.classes.get(cname)
+            if info is not None and method_name in info.static_methods:
                 return True
-            stack.extend(info.superclasses)
         return False
 
+    def all_class_methods(self, class_name: str) -> frozenset[str]:
+        """Return all method names defined on *class_name* or any ancestor."""
+        methods: set[str] = set()
+        for cname in (class_name, *self.get_ancestors(class_name)):
+            info = self.classes.get(cname)
+            if info is not None:
+                methods.update(info.methods)
+        return frozenset(methods)
+
+    def private_helpers_for_class(self, class_name: str) -> frozenset[str]:
+        """Return private helper names in ``@<class_name>/private/``."""
+        info = self.classes.get(class_name)
+        if info is None or info.directory is None:
+            return frozenset()
+        return self.private_helpers.get(info.directory.resolve(), frozenset())
+
+    def is_class_method(self, class_name: str, method_name: str) -> bool:
+        return method_name in self.all_class_methods(class_name)
+
     def is_class_property(self, class_name: str, prop_name: str) -> bool:
-        visited: set[str] = set()
-        stack = [class_name]
-        while stack:
-            current = stack.pop()
-            if current in visited:
-                continue
-            visited.add(current)
-            info = self.classes.get(current)
-            if info is None:
-                continue
-            if prop_name in info.properties:
+        for cname in (class_name, *self.get_ancestors(class_name)):
+            info = self.classes.get(cname)
+            if info is not None and prop_name in info.properties:
                 return True
-            stack.extend(info.superclasses)
         return False
 
     def is_any_class_method(self, name: str) -> bool:
@@ -372,4 +399,11 @@ class MatlabSymbolTable:
             return False
         parent = Path(source_path).resolve().parent
         helpers = self.private_helpers.get(parent)
-        return helpers is not None and name in helpers
+        if helpers is not None and name in helpers:
+            return True
+        # A file inside `<dir>/private/` can call sibling private helpers in `<dir>/private/`.
+        if parent.name == "private":
+            parent_helpers = self.private_helpers.get(parent.parent)
+            if parent_helpers is not None and name in parent_helpers:
+                return True
+        return False

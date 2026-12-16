@@ -12,7 +12,7 @@ from numpy.typing import NDArray
 
 import matlab_runtime_numpy as ml
 from chebfun_target.chebfun import Chebfun
-from chebfun_target.chebtech2 import chebtech2
+from chebfun_target.chebtech2 import chebtech2, chebtech2_from_coeffs
 from chebfun_target.translated.standardChop import standardChop
 
 
@@ -154,10 +154,17 @@ class Chebop(ml.MatlabObject):
         lbc: Any = None,
         rbc: Any = None,
     ) -> None:
-        if b is None:
+        if callable(a) and op is None:
+            op = a
+            if b is None:
+                self.domain: tuple[float, float] = (-1.0, 1.0)
+            else:
+                dom = np.asarray(ml.ml_array(b), dtype=np.float64).ravel()
+                self.domain = (float(dom[0]), float(dom[1])) if dom.size == 2 else (-1.0, 1.0)
+        elif b is None:
             dom = np.asarray(ml.ml_array(a), dtype=np.float64).ravel()
             if dom.size == 2:
-                self.domain: tuple[float, float] = (float(dom[0]), float(dom[1]))
+                self.domain = (float(dom[0]), float(dom[1]))
             else:
                 self.domain = (-1.0, 1.0)
         else:
@@ -241,7 +248,7 @@ class Chebop(ml.MatlabObject):
 
         u_vals = np.asarray(ml.linsolve(op_mat, rhs_vec), dtype=np.float64)
         coeffs = np.asarray(chebtech2.vals2coeffs(u_vals), dtype=np.float64)
-        return Chebfun(domain=self.domain, tech=chebtech2(coeffs=coeffs))
+        return Chebfun(domain=self.domain, tech=chebtech2_from_coeffs(coeffs))
 
     def solve(self, rhs: Any, *, tol: float = 1e-13, max_n: int = 513) -> Chebfun:
         """Adaptively solve ``L[u] = rhs`` via translated ``standardChop`` convergence."""
@@ -253,7 +260,7 @@ class Chebop(ml.MatlabObject):
             if cutoff < n:
                 return Chebfun(
                     domain=self.domain,
-                    tech=chebtech2(coeffs=sol.coeffs[:cutoff, :].copy()),
+                    tech=chebtech2_from_coeffs(sol.coeffs[:cutoff, :].copy()),
                 )
             n = 2 * (n - 1) + 1
         return sol
