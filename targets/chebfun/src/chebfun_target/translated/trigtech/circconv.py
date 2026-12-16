@@ -32,7 +32,7 @@ def circconv(f: Any = _UNSET, g: Any = _UNSET) -> Any:
     f = ml.ml_dispatch('simplify', f)
     f = ml.ml_setfield(f, 'ishappy', (ml.ml_bool(ml.ml_getfield(f, 'ishappy')) and ml.ml_bool(ml.ml_getfield(g, 'ishappy'))))
     f = ml.ml_setfield(f, 'isReal', (ml.ml_bool(ml.ml_getfield(f, 'isReal')) and ml.ml_bool(ml.ml_getfield(g, 'isReal'))))
-    _nested_tmp = ml.ml_set(ml.ml_getfield(f, 'values'), ml.real(ml.ml_get(f.values, ml.ML_COLON, ml.ml_getfield(f, 'isReal'))), ml.ML_COLON, ml.ml_getfield(f, 'isReal'))
+    _nested_tmp = ml.ml_set(ml.ml_getfield(f, 'values'), ml.real(ml.ml_get(ml.ml_getfield(f, 'values', False), ml.ML_COLON, ml.ml_getfield(f, 'isReal'))), ml.ML_COLON, ml.ml_getfield(f, 'isReal'))
     f = ml.ml_setfield(f, 'values', _nested_tmp)
     if ml.ml_bool(ml.ml_getfield(f, 'ishappy')):
         f = ml.ml_dispatch('simplify', f)

@@ -11,5 +11,5 @@ _PERSIST: dict[str, Any] = {}
 
 def isfinite(f: Any = _UNSET) -> Any:
     out = ml.ml_empty()
-    out = ml.all(ml.isfinite(ml.ml_get(f.coeffs, ml.ML_COLON)))
+    out = ml.all(ml.isfinite(ml.ml_get(ml.ml_getfield(f, 'coeffs', False), ml.ML_COLON)))
     return out

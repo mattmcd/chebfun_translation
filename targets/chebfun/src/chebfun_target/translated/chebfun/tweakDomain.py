@@ -76,11 +76,11 @@ def tweakDomain(f: Any = _UNSET, g: Any = _UNSET, tol: Any = _UNSET, side: Any =
         newBreaksLocF = ml.max(idx, ml.ml_empty(), 1)
         newBreaksLocG = ml.ml_transpose(ml.max(idx, ml.ml_empty(), 2))
         if ml.ml_bool(ml.ml_eq(side, 0)):
-            newBreaks = ml.ml_mrdivide(ml.ml_add(ml.ml_get(f.domain, newBreaksLocF), ml.ml_get(g.domain, newBreaksLocG)), 2)
+            newBreaks = ml.ml_mrdivide(ml.ml_add(ml.ml_get(ml.ml_getfield(f, 'domain', False), newBreaksLocF), ml.ml_get(ml.ml_getfield(g, 'domain', False), newBreaksLocG)), 2)
         elif ml.ml_bool(ml.ml_lt(side, 0)):
-            newBreaks = ml.ml_get(f.domain, newBreaksLocF)
+            newBreaks = ml.ml_get(ml.ml_getfield(f, 'domain', False), newBreaksLocF)
         else:
-            newBreaks = ml.ml_get(g.domain, newBreaksLocG)
+            newBreaks = ml.ml_get(ml.ml_getfield(g, 'domain', False), newBreaksLocG)
         rndIdx = ml.ml_lt(ml.abs(ml.ml_sub(ml.round(newBreaks), newBreaks)), tol)
         newBreaks = ml.ml_set(newBreaks, ml.round(ml.ml_get(newBreaks, rndIdx)), rndIdx)
         _nested_tmp = ml.ml_set(ml.ml_getfield(f, 'domain'), newBreaks, newBreaksLocF)
@@ -91,28 +91,28 @@ def tweakDomain(f: Any = _UNSET, g: Any = _UNSET, tol: Any = _UNSET, side: Any =
         newBreaksLocG = ml.find(newBreaksLocG)
         for k in ml.ml_iter(newBreaksLocF):
             if ml.ml_bool(ml.ml_eq(k, 1)):
-                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(f.funs, k), ml.ml_get(f.domain, ml.ml_horzcat(k, ml.ml_add(k, 1)))), k)
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_horzcat(k, ml.ml_add(k, 1)))), k)
                 f = ml.ml_setfield(f, 'funs', _nested_tmp)
             elif ml.ml_bool(ml.ml_eq(k, ml.ml_add(ml.numel(ml.ml_getfield(f, 'funs')), 1))):
-                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(f.funs, ml.ml_sub(k, 1)), ml.ml_get(f.domain, ml.ml_horzcat(ml.ml_sub(k, 1), k))), ml.ml_sub(k, 1))
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), ml.ml_sub(k, 1)), ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_horzcat(ml.ml_sub(k, 1), k))), ml.ml_sub(k, 1))
                 f = ml.ml_setfield(f, 'funs', _nested_tmp)
             else:
-                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(f.funs, ml.ml_sub(k, 1)), ml.ml_get(f.domain, ml.ml_horzcat(ml.ml_sub(k, 1), k))), ml.ml_sub(k, 1))
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), ml.ml_sub(k, 1)), ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_horzcat(ml.ml_sub(k, 1), k))), ml.ml_sub(k, 1))
                 f = ml.ml_setfield(f, 'funs', _nested_tmp)
-                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(f.funs, k), ml.ml_get(f.domain, ml.ml_horzcat(k, ml.ml_add(k, 1)))), k)
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_horzcat(k, ml.ml_add(k, 1)))), k)
                 f = ml.ml_setfield(f, 'funs', _nested_tmp)
         for k in ml.ml_iter(newBreaksLocG):
             if ml.ml_bool(ml.ml_not(ml.isa(g, 'chebfun'))):
                 return ml.ml_return_n(_nargout, f, g, newBreaksLocF, newBreaksLocG)
             elif ml.ml_bool(ml.ml_eq(k, 1)):
-                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(g, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(g.funs, k), ml.ml_get(g.domain, ml.ml_horzcat(k, ml.ml_add(k, 1)))), k)
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(g, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), k), ml.ml_get(ml.ml_getfield(g, 'domain', False), ml.ml_horzcat(k, ml.ml_add(k, 1)))), k)
                 g = ml.ml_setfield(g, 'funs', _nested_tmp)
             elif ml.ml_bool(ml.ml_eq(k, ml.ml_add(ml.numel(ml.ml_getfield(g, 'funs')), 1))):
-                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(g, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(g.funs, ml.ml_sub(k, 1)), ml.ml_get(g.domain, ml.ml_horzcat(ml.ml_sub(k, 1), k))), ml.ml_sub(k, 1))
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(g, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), ml.ml_sub(k, 1)), ml.ml_get(ml.ml_getfield(g, 'domain', False), ml.ml_horzcat(ml.ml_sub(k, 1), k))), ml.ml_sub(k, 1))
                 g = ml.ml_setfield(g, 'funs', _nested_tmp)
             else:
-                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(g, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(g.funs, ml.ml_sub(k, 1)), ml.ml_get(g.domain, ml.ml_horzcat(ml.ml_sub(k, 1), k))), ml.ml_sub(k, 1))
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(g, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), ml.ml_sub(k, 1)), ml.ml_get(ml.ml_getfield(g, 'domain', False), ml.ml_horzcat(ml.ml_sub(k, 1), k))), ml.ml_sub(k, 1))
                 g = ml.ml_setfield(g, 'funs', _nested_tmp)
-                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(g, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(g.funs, k), ml.ml_get(g.domain, ml.ml_horzcat(k, ml.ml_add(k, 1)))), k)
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(g, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), k), ml.ml_get(ml.ml_getfield(g, 'domain', False), ml.ml_horzcat(k, ml.ml_add(k, 1)))), k)
                 g = ml.ml_setfield(g, 'funs', _nested_tmp)
         return ml.ml_return_n(_nargout, f, g, newBreaksLocF, newBreaksLocG)

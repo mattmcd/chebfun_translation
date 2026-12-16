@@ -25,15 +25,15 @@ def innerProduct(f: Any = _UNSET, g: Any = _UNSET) -> Any:
     numColsG = ml.ml_dispatch('numColumns', g)
     out = ml.zeros(numColsF, numColsG)
     if ml.ml_bool((ml.ml_bool(ml.ml_eq(ml.numel(f), 1)) and ml.ml_bool(ml.ml_eq(ml.numel(g), 1)))):
-        if ml.ml_bool((ml.ml_bool(ml.ml_not(ml.ml_dispatch('isPeriodicTech', ml.ml_cell_get(f.funs, 1)))) and ml.ml_bool(ml.ml_dispatch('isPeriodicTech', ml.ml_cell_get(g.funs, 1))))):
-            g = chebfun(g, ml.ml_getfield(g, 'domain'), 'tech', ml.get(ml.ml_cell_get(f.funs, 1), 'tech'))
-        elif ml.ml_bool((ml.ml_bool(ml.ml_dispatch('isPeriodicTech', ml.ml_cell_get(f.funs, 1))) and ml.ml_bool(ml.ml_not(ml.ml_dispatch('isPeriodicTech', ml.ml_cell_get(g.funs, 1)))))):
-            f = chebfun(f, ml.ml_getfield(f, 'domain'), 'tech', ml.get(ml.ml_cell_get(g.funs, 1), 'tech'))
+        if ml.ml_bool((ml.ml_bool(ml.ml_not(ml.ml_dispatch('isPeriodicTech', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), 1)))) and ml.ml_bool(ml.ml_dispatch('isPeriodicTech', ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), 1))))):
+            g = chebfun(g, ml.ml_getfield(g, 'domain'), 'tech', ml.get(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), 1), 'tech'))
+        elif ml.ml_bool((ml.ml_bool(ml.ml_dispatch('isPeriodicTech', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), 1))) and ml.ml_bool(ml.ml_not(ml.ml_dispatch('isPeriodicTech', ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), 1)))))):
+            f = chebfun(f, ml.ml_getfield(f, 'domain'), 'tech', ml.get(ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), 1), 'tech'))
         _out_0, _out_1 = ml.ml_call_nargout(2, ml.ml_dispatch, 'overlap', f, g)
         f = _out_0
         g = _out_1
         for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(f, 'funs')))):
-            out = ml.ml_add(out, ml.ml_dispatch('innerProduct', ml.ml_cell_get(f.funs, k), ml.ml_cell_get(g.funs, k)))
+            out = ml.ml_add(out, ml.ml_dispatch('innerProduct', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), k)))
     else:
         f = ml.mat2cell(f)
         g = ml.mat2cell(g)

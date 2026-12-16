@@ -44,7 +44,7 @@ def diffFiniteDim(f: Any = _UNSET, n: Any = _UNSET) -> Any:
         f = ml.ml_copy(f)
     if ml.ml_bool(ml.ml_eq(ml.numel(f), 1)):
         for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(f, 'funs')))):
-            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.diff(ml.ml_cell_get(f.funs, k), n, 2), k)
+            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.diff(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), n, 2), k)
             f = ml.ml_setfield(f, 'funs', _nested_tmp)
     else:
         numCols = ml.numel(f)
@@ -85,7 +85,7 @@ def diffContinuousDim(f: Any = _UNSET, n: Any = _UNSET) -> Any:
 
     funs = ml.ml_getfield(f, 'funs')
     numFuns = ml.numel(funs)
-    numCols = ml.size(ml.ml_cell_get(f.funs, 1), 2)
+    numCols = ml.size(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), 1), 2)
     pref = chebfunpref()
     infVals = ml.ml_empty()
     if ml.ml_bool(ml.ml_not(ml.ml_getfield(pref, 'enableDeltaFunctions'))):

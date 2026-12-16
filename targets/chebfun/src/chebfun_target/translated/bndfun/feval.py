@@ -12,6 +12,6 @@ _PERSIST: dict[str, Any] = {}
 def feval(f: Any = _UNSET, x: Any = _UNSET, *_varargin: Any) -> Any:
     varargin = [list(_varargin)] if _varargin else []
     out = ml.ml_empty()
-    z = ml.ml_get(ml.ml_getfield(f, 'mapping').Inv, x)
+    z = ml.ml_get(ml.ml_getfield(ml.ml_getfield(f, 'mapping'), 'Inv', False), x)
     out = ml.feval(ml.ml_getfield(f, 'onefun'), z)
     return out

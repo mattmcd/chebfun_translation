@@ -41,7 +41,7 @@ def diffbarytrig(zz: Any = _UNSET, zj: Any = _UNSET, fj: Any = _UNSET, wj: Any =
         cst = (lambda z: ml.cot(z))
     elif ml.ml_bool(ml.strcmp(form, 'odd')):
         cst = (lambda z: ml.csc(z))
-    CC = cst(ml.ml_mrdivide(ml.bsxfun(ml.ml_sub, zvp, ml.ml_transpose(zj)), 2))
+    CC = ml.ml_get(cst, ml.ml_mrdivide(ml.bsxfun(ml.ml_sub, zvp, ml.ml_transpose(zj)), 2))
     rpDen = ml.ml_mtimes(CC, wj)
     rn = ml.ml_rdivide(ml.ml_mtimes(CC, ml.ml_times(wj, fj)), ml.ml_mtimes(CC, wj))
     rp = ml.zeros(npts, ml.ml_add(N, 1))
@@ -56,7 +56,7 @@ def diffbarytrig(zz: Any = _UNSET, zj: Any = _UNSET, fj: Any = _UNSET, wj: Any =
         q = ml.permute(ml.ml_colon(1, p), ml.ml_horzcat(1, 3, 2))
         firstSum = ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_rdivide(ml.ml_transpose(wj), wj), ml.sum(ml.bsxfun(ml.ml_times, ml.eye(m), ml.ml_get(D, ml.ML_COLON, ml.ML_COLON, ml.flip(ml.ml_colon(1, p)))), 2)), ml.ml_power(2, ml.ml_neg(q))), diffCstInv(ml.ml_mrdivide(ml.ml_sub(zj, zj), 2), q, form))
         secondSum = ml.ml_times(ml.ml_times(ml.ml_get(D, ml.ML_COLON, ml.ML_COLON, ml.flip(ml.ml_colon(1, p))), ml.ml_power(2, ml.ml_neg(q))), diffCstInv(ml.ml_mrdivide(ml.ml_sub(zj, ml.ml_transpose(zj)), 2), q, form))
-        D1 = ml.ml_times(cst(ml.ml_mrdivide(ml.ml_sub(zj, ml.ml_transpose(zj)), 2)), ml.sum(ml.ml_times(ml.ml_rdivide(ml.factorial(p), ml.ml_times(ml.factorial(q), ml.factorial(ml.ml_sub(p, q)))), ml.ml_sub(firstSum, secondSum)), 3))
+        D1 = ml.ml_times(ml.ml_get(cst, ml.ml_mrdivide(ml.ml_sub(zj, ml.ml_transpose(zj)), 2)), ml.sum(ml.ml_times(ml.ml_rdivide(ml.factorial(p), ml.ml_times(ml.factorial(q), ml.factorial(ml.ml_sub(p, q)))), ml.ml_sub(firstSum, secondSum)), 3))
         D1 = ml.ml_set(D1, 0, ml.ml_colon(1, ml.ml_mpower(m, 2), ml.ml_add(m, 1)))
         D1 = ml.ml_sub(D1, ml.diag(ml.sum(ml.ml_get(D1, ml.ML_COLON, ml.ML_COLON), 2)))
         D = ml.ml_set(D, D1, ml.ML_COLON, ml.ML_COLON, ml.ml_add(p, 1))

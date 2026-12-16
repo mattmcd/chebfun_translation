@@ -42,7 +42,7 @@ def test_lagpoly(prefs: Any = _UNSET) -> Any:
     n = 7
     L = 0
     for i in ml.ml_iter(ml.ml_colon(0, n)):
-        L = ml.ml_add(L, ml.ml_mrdivide(ml.ml_mtimes(ml.ml_mtimes(ml.ml_mpower(ml.ml_neg(1), i), binom(ml.ml_add(n, a), ml.ml_sub(n, i))), ml.ml_power(x, i)), ml.factorial(i)))
+        L = ml.ml_add(L, ml.ml_mrdivide(ml.ml_mtimes(ml.ml_mtimes(ml.ml_mpower(ml.ml_neg(1), i), ml.ml_get(binom, ml.ml_add(n, a), ml.ml_sub(n, i))), ml.ml_power(x, i)), ml.factorial(i)))
     h7a = lagpoly(n, a)
     pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.feval(h7a, x), L)), ml.ml_mtimes(10, tol)), 9)
     return pass_

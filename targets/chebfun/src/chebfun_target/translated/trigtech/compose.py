@@ -33,7 +33,7 @@ def compose(f: Any = _UNSET, op: Any = _UNSET, g: Any = _UNSET, data: Any = _UNS
     elif ml.ml_bool(ml.isa(op, 'trigtech')):
         if ml.ml_bool((ml.ml_bool(ml.ml_gt(ml.size(op, 2), 1)) and ml.ml_bool(ml.ml_gt(ml.size(f, 2), 1)))):
             ml.error('CHEBFUN:TRIGTECH:compose:arrval', 'Cannot compose two array-valued TRIGTECH objects.')
-        if ml.ml_bool(ml.ml_gt(ml.norm(ml.ml_get(f.values, ml.ML_COLON), ml.inf), ml.ml_add(1, ml.ml_mtimes(2, ml.eps)))):
+        if ml.ml_bool(ml.ml_gt(ml.norm(ml.ml_get(ml.ml_getfield(f, 'values', False), ml.ML_COLON), ml.inf), ml.ml_add(1, ml.ml_mtimes(2, ml.eps)))):
             ml.error('CHEBFUN:TRIGTECH:compose:range', 'The range of f is not contained in the domain of g.')
         pref = ml.ml_setfield(pref, 'minSamples', ml.max(ml.ml_getfield(pref, 'minSamples'), ml.length(op)))
     if ml.ml_bool(ml.ischar(ml.ml_getfield(pref, 'refinementFunction'))):

@@ -28,7 +28,7 @@ def times(f: Any = _UNSET, g: Any = _UNSET) -> Any:
     elif ml.ml_bool(ml.isnumeric(g)):
         if ml.ml_bool(ml.ml_eq(ml.numel(f), 1)):
             for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(f, 'funs')))):
-                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.ml_times(ml.ml_cell_get(f.funs, k), g), k)
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.ml_times(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), g), k)
                 f = ml.ml_setfield(f, 'funs', _nested_tmp)
             if ml.ml_bool(ml.ml_gt(ml.numel(g), 1)):
                 f = ml.ml_setfield(f, 'pointValues', ml.bsxfun(ml.ml_times, ml.ml_getfield(f, 'pointValues'), g))
@@ -47,15 +47,15 @@ def times(f: Any = _UNSET, g: Any = _UNSET) -> Any:
             ml.error('CHEBFUN:CHEBFUN:times:matdim', 'Matrix dimensions must agree. (One input is transposed).')
         ml.ml_dispatch('dimCheck', f, g)
         if ml.ml_bool((ml.ml_bool(ml.ml_eq(ml.numel(f), 1)) and ml.ml_bool(ml.ml_eq(ml.numel(g), 1)))):
-            if ml.ml_bool((ml.ml_bool(ml.ml_not(ml.ml_dispatch('isPeriodicTech', ml.ml_cell_get(f.funs, 1)))) and ml.ml_bool(ml.ml_dispatch('isPeriodicTech', ml.ml_cell_get(g.funs, 1))))):
-                g = chebfun(g, ml.ml_getfield(g, 'domain'), 'tech', ml.get(ml.ml_cell_get(f.funs, 1), 'tech'))
-            elif ml.ml_bool((ml.ml_bool(ml.ml_dispatch('isPeriodicTech', ml.ml_cell_get(f.funs, 1))) and ml.ml_bool(ml.ml_not(ml.ml_dispatch('isPeriodicTech', ml.ml_cell_get(g.funs, 1)))))):
-                f = chebfun(f, ml.ml_getfield(f, 'domain'), 'tech', ml.get(ml.ml_cell_get(g.funs, 1), 'tech'))
+            if ml.ml_bool((ml.ml_bool(ml.ml_not(ml.ml_dispatch('isPeriodicTech', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), 1)))) and ml.ml_bool(ml.ml_dispatch('isPeriodicTech', ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), 1))))):
+                g = chebfun(g, ml.ml_getfield(g, 'domain'), 'tech', ml.get(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), 1), 'tech'))
+            elif ml.ml_bool((ml.ml_bool(ml.ml_dispatch('isPeriodicTech', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), 1))) and ml.ml_bool(ml.ml_not(ml.ml_dispatch('isPeriodicTech', ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), 1)))))):
+                f = chebfun(f, ml.ml_getfield(f, 'domain'), 'tech', ml.get(ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), 1), 'tech'))
             _out_0, _out_1 = ml.ml_call_nargout(2, ml.ml_dispatch, 'overlap', f, g)
             f = _out_0
             g = _out_1
             for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(f, 'funs')))):
-                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.ml_times(ml.ml_cell_get(f.funs, k), ml.ml_cell_get(g.funs, k)), k)
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.ml_times(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), k)), k)
                 f = ml.ml_setfield(f, 'funs', _nested_tmp)
             f = ml.ml_setfield(f, 'pointValues', ml.ml_times(ml.ml_getfield(f, 'pointValues'), ml.ml_getfield(g, 'pointValues')))
         else:

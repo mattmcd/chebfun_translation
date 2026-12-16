@@ -26,8 +26,9 @@ class chebfun(ml.MatlabObject):
         obj.isTransposed = 0
 
     def __new__(cls, *args: Any, **kwargs: Any) -> Any:
-        if args and isinstance(args[0], ml.MatlabObject) and not isinstance(args[0], cls) and hasattr(type(args[0]), 'chebfun'):
-            return getattr(type(args[0]), 'chebfun')(*args)
+        _arg0_cls = ml.ml_object_class(args[0]) if args else None
+        if _arg0_cls is not None and not issubclass(_arg0_cls, cls) and hasattr(_arg0_cls, 'chebfun'):
+            return getattr(_arg0_cls, 'chebfun')(*args)
         obj = object.__new__(cls)
         cls._init_default_props(obj)
         return cls._matlab_ctor(obj, *args, **kwargs)
@@ -61,7 +62,7 @@ class chebfun(ml.MatlabObject):
             f = ml.ml_setfield(f, 'funs', _out_0)
             f = ml.ml_setfield(f, 'domain', _out_1)
             if ml.ml_bool(ml.ml_getfield(flags, 'doubleLength')):
-                _nested_tmp = ml.ml_setfield(ml.ml_getfield_or_empty(pref, 'techPrefs'), 'fixedLength', ml.ml_sub(ml.ml_mtimes(2, ml.length(ml.ml_cell_get(f.funs, 1))), 1))
+                _nested_tmp = ml.ml_setfield(ml.ml_getfield_or_empty(pref, 'techPrefs'), 'fixedLength', ml.ml_sub(ml.ml_mtimes(2, ml.length(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), 1))), 1))
                 pref = ml.ml_setfield(pref, 'techPrefs', _nested_tmp)
                 _out_0, _out_1 = ml.ml_call_nargout(2, chebfun.constructor, op, dom, data, pref)
                 f = ml.ml_setfield(f, 'funs', _out_0)
@@ -299,7 +300,7 @@ def parseInputs(op: Any = _UNSET, *_varargin: Any) -> Any:
             pref = chebfunpref(keywordPrefs)
         if ml.ml_bool((ml.ml_bool(ml.ml_not(domainWasPassed)) or ml.ml_bool(ml.isempty(dom)))):
             if ml.ml_bool(ml.isa(op, 'chebfun')):
-                dom = ml.ml_horzcat(ml.ml_get(op.domain, 1), ml.ml_get(op.domain, ml.ml_end(op.domain, 0, 1)))
+                dom = ml.ml_horzcat(ml.ml_get(ml.ml_getfield(op, 'domain', False), 1), ml.ml_get(ml.ml_getfield(op, 'domain', False), ml.ml_end(ml.ml_getfield(op, 'domain', False), 0, 1)))
             else:
                 dom = ml.ml_getfield(pref, 'domain')
         numIntervals = ml.ml_sub(ml.numel(dom), 1)
@@ -321,7 +322,7 @@ def parseInputs(op: Any = _UNSET, *_varargin: Any) -> Any:
         if ml.ml_bool((ml.ml_bool(ml.any(ml.ml_getfield(data, 'exponents'))) or ml.ml_bool(ml.ml_not(ml.isempty(ml.ml_getfield(data, 'singType')))))):
             pref = ml.ml_setfield(pref, 'blowup', ml.true)
         if ml.ml_bool(ml.ml_eq(ml.numel(ml.ml_getfield(data, 'singType')), 1)):
-            singType = ml.ml_cell_get(data.singType, 1)
+            singType = ml.ml_cell_get(ml.ml_getfield(data, 'singType', False), 1)
             data = ml.ml_setfield(data, 'singType', ml.cell(1, ml.ml_mtimes(2, numIntervals)))
             for j in ml.ml_iter(ml.ml_colon(1, ml.ml_mtimes(2, numIntervals))):
                 _nested_tmp = ml.ml_cell_set(ml.ml_getfield(data, 'singType'), singType, j)
@@ -350,32 +351,32 @@ def vectorCheck(op: Any = _UNSET, dom: Any = _UNSET, vectorize: Any = _UNSET) ->
     if ml.ml_bool(vectorize):
         op = vec(op, ml.ml_get(y, 1))
     try:
-        v = op(y)
+        v = ml.ml_get(op, y)
         sv = ml.size(v)
         sy = ml.size(y)
         if ml.ml_bool(ml.ml_eq(ml.ml_get(sv, 1), ml.ml_get(sy, 1))):
             if ml.ml_bool(ml.ml_eq(ml.ml_get(sv, 2), ml.ml_get(sy, 1))):
-                v = op(ml.ml_get(y, 1))
+                v = ml.ml_get(op, ml.ml_get(y, 1))
                 if ml.ml_bool(ml.ml_gt(ml.size(v, 1), 1)):
-                    op = (lambda op=op: (lambda x: ml.ml_transpose(op(x))))()
+                    op = (lambda op=op: (lambda x: ml.ml_transpose(ml.ml_get(op, x))))()
                     ml.warning('CHEBFUN:CHEBFUN:vectorCheck:transpose', ml.ml_horzcat('Chebfun input should return a COLUMN array.\\n', 'Attempting to transpose.'))
                 elif ml.ml_bool(ml.ml_ne(ml.size(v, 2), ml.ml_get(sv, 2))):
                     ml.error('CHEBFUN:CHEBFUN:vectorCheck:numColumns', 'Number of columns increases with length(x).')
         elif ml.ml_bool(ml.all(ml.ml_eq(sv, 1))):
-            op = (lambda op=op: (lambda x: ml.repmat(op(x), ml.length(x), 1)))()
+            op = (lambda op=op: (lambda x: ml.repmat(ml.ml_get(op, x), ml.length(x), 1)))()
         elif ml.ml_bool(ml.any(ml.ml_eq(sv, ml.ml_get(sy, 1)))):
             if ml.ml_bool(ml.ml_eq(ml.any(sv), 1)):
-                v = op(ml.ml_get(y, 1))
+                v = ml.ml_get(op, ml.ml_get(y, 1))
                 if ml.ml_bool(ml.all(ml.ml_eq(ml.size(v), sv))):
-                    op = (lambda op=op: (lambda x: ml.repmat(op(x), ml.length(x), 1)))()
+                    op = (lambda op=op: (lambda x: ml.repmat(ml.ml_get(op, x), ml.length(x), 1)))()
                     return op
-            if ml.ml_bool(ml.ml_gt(ml.size(op(y), 1), 1)):
-                op = (lambda op=op: (lambda x: ml.ml_transpose(op(x))))()
+            if ml.ml_bool(ml.ml_gt(ml.size(ml.ml_get(op, y), 1), 1)):
+                op = (lambda op=op: (lambda x: ml.ml_transpose(ml.ml_get(op, x))))()
                 ml.warning('CHEBFUN:CHEBFUN:vectorCheck:transpose', ml.ml_horzcat('Chebfun input should return a COLUMN array.\\n', 'Attempting to transpose.'))
             else:
                 op = vectorCheck(op, dom, 1)
         elif ml.ml_bool(ml.any(ml.ml_eq(sv, 1))):
-            op = (lambda op=op: (lambda x: ml.repmat(op(x), ml.length(x), 1)))()
+            op = (lambda op=op: (lambda x: ml.repmat(ml.ml_get(op, x), ml.length(x), 1)))()
     except Exception as _raw_exc:
         ME = ml.ml_wrap_exception(_raw_exc)
         if ml.ml_bool(vectorize):

@@ -184,7 +184,7 @@ def roots_scalar(f: Any = _UNSET, *_varargin: Any) -> Any:
         else:
             j = ml.ml_add(j, 1)
     if ml.ml_bool(ml.ml_eq(ml.length(f), 1)):
-        if ml.ml_bool((ml.ml_bool(ml.ml_eq(ml.ml_get(f.coeffs, 1), 0)) and ml.ml_bool(ml.ml_getfield(rootsPref, 'zeroFun')))):
+        if ml.ml_bool((ml.ml_bool(ml.ml_eq(ml.ml_get(ml.ml_getfield(f, 'coeffs', False), 1), 0)) and ml.ml_bool(ml.ml_getfield(rootsPref, 'zeroFun')))):
             out = 0
         else:
             out = ml.ml_empty()

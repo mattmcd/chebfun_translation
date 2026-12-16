@@ -18,7 +18,7 @@ def plus(f: Any = _UNSET, g: Any = _UNSET) -> Any:
     elif ml.ml_bool(ml.isa(g, 'double')):
         if ml.ml_bool((ml.ml_bool(ml.ml_gt(ml.size(g, 2), 1)) and ml.ml_bool(ml.ml_eq(ml.size(ml.ml_getfield(f, 'coeffs'), 2), 1)))):
             f = ml.ml_setfield(f, 'coeffs', ml.repmat(ml.ml_getfield(f, 'coeffs'), 1, ml.size(g, 2)))
-        _nested_tmp = ml.ml_set(ml.ml_getfield(f, 'coeffs'), ml.ml_add(ml.ml_get(f.coeffs, 1, ml.ML_COLON), g), 1, ml.ML_COLON)
+        _nested_tmp = ml.ml_set(ml.ml_getfield(f, 'coeffs'), ml.ml_add(ml.ml_get(ml.ml_getfield(f, 'coeffs', False), 1, ml.ML_COLON), g), 1, ml.ML_COLON)
         f = ml.ml_setfield(f, 'coeffs', _nested_tmp)
     elif ml.ml_bool(ml.isa(f, 'double')):
         f = ml.ml_add(g, f)

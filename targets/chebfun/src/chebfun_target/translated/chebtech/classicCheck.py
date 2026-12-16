@@ -33,7 +33,7 @@ def classicCheck(f: Any = _UNSET, values: Any = _UNSET, data: Any = _UNSET, pref
         if ml.ml_bool(ml.ml_lt(n, 2)):
             cutoff = n
             return ml.ml_return_n(_nargout, ishappy, cutoff)
-        if ml.ml_bool(ml.any(ml.isnan(ml.ml_get(f.coeffs, ml.ML_COLON)))):
+        if ml.ml_bool(ml.any(ml.isnan(ml.ml_get(ml.ml_getfield(f, 'coeffs', False), ml.ML_COLON)))):
             ml.error('CHEBFUN:CHEBTECH:classicCheck:nanEval', 'Function returned NaN when evaluated.')
         if ml.ml_bool((ml.ml_bool(ml.ml_lt(_nargin, 2)) or ml.ml_bool(ml.isempty(values)))):
             values = f.coeffs2vals(ml.ml_getfield(f, 'coeffs'))

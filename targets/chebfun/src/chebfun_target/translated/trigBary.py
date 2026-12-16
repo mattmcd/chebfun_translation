@@ -68,7 +68,7 @@ def trigBary(x: Any = _UNSET, fvals: Any = _UNSET, xk: Any = _UNSET, dom: Any = 
     num = ml.zeros(ml.size(x, 1), m)
     denom = num
     for j in ml.ml_iter(ml.ml_colon(1, ml.length(xk))):
-        tmp = ml.ml_mtimes(ml.ml_get(vk, j), ctsc(ml.ml_mrdivide(ml.ml_sub(x, ml.ml_get(xk, j)), 2)))
+        tmp = ml.ml_mtimes(ml.ml_get(vk, j), ml.ml_get(ctsc, ml.ml_mrdivide(ml.ml_sub(x, ml.ml_get(xk, j)), 2)))
         num = ml.ml_add(num, ml.bsxfun(ml.ml_times, tmp, ml.ml_get(fvals, j, ml.ML_COLON)))
         denom = ml.bsxfun(ml.ml_add, denom, tmp)
     fx = ml.ml_rdivide(num, denom)

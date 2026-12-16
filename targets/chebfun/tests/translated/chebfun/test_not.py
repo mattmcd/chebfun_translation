@@ -51,11 +51,11 @@ def test_not(pref: Any = _UNSET) -> Any:
     domCheck = ml.ml_horzcat(ml.ml_neg(1e6), ml.ml_mtimes(3, ml.pi))
     x = ml.ml_add(ml.ml_mtimes(ml.diff(domCheck), ml.rand(100, 1)), ml.ml_get(domCheck, 1))
     op = (lambda x: ml.ml_add(ml.ml_neg(0.5), ml.exp(ml.ml_power(x, 3))))
-    opExact = (lambda op=op: (lambda x: ml.ml_not(op(x))))()
+    opExact = (lambda op=op: (lambda x: ml.ml_not(ml.ml_get(op, x))))()
     f = chebfun(ml.ml_cell((op, 0)), dom)
     g = ml.ml_not(f)
     gVals = ml.feval(g, x)
-    gExact = opExact(x)
+    gExact = ml.ml_get(opExact, x)
     err = ml.ml_sub(gVals, gExact)
     pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.ml_not(ml.any(err))) and ml.ml_bool(ml.all(ml.ml_eq(ml.ml_getfield(g, 'pointValues'), ml.ml_transpose(ml.ml_horzcat(0, 1, 0, 1)))))), 9)
     return pass_

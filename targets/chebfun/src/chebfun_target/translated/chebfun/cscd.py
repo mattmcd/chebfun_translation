@@ -11,5 +11,5 @@ _PERSIST: dict[str, Any] = {}
 
 def cscd(F: Any = _UNSET, *_varargin: Any) -> Any:
     varargin = [list(_varargin)] if _varargin else []
-    F = ml.compose(F, cscd, *(varargin[0] if varargin else ()))
+    F = ml.compose(F, ml.cscd, *(varargin[0] if varargin else ()))
     return F

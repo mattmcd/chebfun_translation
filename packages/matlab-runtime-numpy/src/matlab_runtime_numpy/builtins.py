@@ -101,8 +101,9 @@ def linsolve(a: Any, b: Any, opts: Any = None) -> Any:
 
 def qr(a: Any, *args: Any) -> Any:
     """MATLAB ``qr(A)`` / ``qr(A, 0)`` / ``[Q, R, E] = qr(A, ...)`` via ``scipy.linalg.qr``."""
-    if isinstance(a, MatlabObject) and hasattr(a, "qr"):
-        return a.qr(*args)
+    cls = ml_object_class(a)
+    if cls is not None and hasattr(cls, "qr"):
+        return cls.qr(a, *args)
     mode = args[0] if args else None
     aa = ml_array(a)
     econ = mode is not None and (
@@ -130,8 +131,9 @@ def qr(a: Any, *args: Any) -> Any:
 
 def svd(a: Any, *args: Any) -> Any:
     """MATLAB ``svd(A)`` / ``svd(A, 0)`` mapped to ``scipy.linalg.svd`` (or object method)."""
-    if isinstance(a, MatlabObject) and hasattr(a, "svd"):
-        return a.svd(*args)
+    cls = ml_object_class(a)
+    if cls is not None and hasattr(cls, "svd"):
+        return cls.svd(a, *args)
     mode = args[0] if args else None
     aa = ml_array(a)
     is_econ_str = isinstance(mode, str) and mode.lower() == "econ"
@@ -154,6 +156,8 @@ def norm(x: Any, p: Any = 2) -> NDArray[np.float64]:
     a = ml_array(x)
     if a.size == 0:
         return ml_array(0.0)
+    while a.ndim > 2 and a.shape[-1] == 1:
+        a = a.reshape(a.shape[:-1])
     if isinstance(p, str):
         pl = p.lower()
         if pl == "fro":
@@ -168,18 +172,45 @@ def norm(x: Any, p: Any = 2) -> NDArray[np.float64]:
     else:
         p_val = ml_scalar(p)
     # Vector norm when either dimension is 1
-    if a.shape[0] == 1 or a.shape[1] == 1:
+    if a.ndim == 1 or a.shape[0] == 1 or a.shape[1] == 1:
         v = a.ravel(order="F")
         return ml_array(float(np.linalg.norm(v, ord=p_val)))
     return ml_array(float(np.linalg.norm(a, ord=p_val)))
 
 
-def kron(a: Any, b: Any) -> NDArray[Any]:
+def kron(a: Any, b: Any, *extra: Any) -> Any:
+    owner = ml_find_method_owner("kron", (a, b, *extra))
+    if owner is not None:
+        cls, attr = owner
+        return getattr(cls, attr)(a, b, *extra)
     return ml_array(np.kron(ml_array(a), ml_array(b)))
 
 
 def bsxfun(func: Callable[[Any, Any], Any], a: Any, b: Any) -> Any:
-    return func(ml_array(a), ml_array(b))
+    aa, bb = ml_array(a), ml_array(b)
+    try:
+        return func(aa, bb)
+    except (ValueError, TypeError):
+        ba, bb_b = np.broadcast_arrays(aa, bb)
+        if aa.ndim == 2 and bb.ndim == 2 and (aa.shape[0] == 1 or bb.shape[0] == 1):
+            try:
+                cols = []
+                for j in range(ba.shape[1]):
+                    aj = aa[:, j : j + 1] if aa.shape[1] > 1 else aa
+                    bj = bb[:, j : j + 1] if bb.shape[1] > 1 else bb
+                    cols.append(ml_array(func(aj, bj)))
+                return np.concatenate(cols, axis=1)
+            except (ValueError, TypeError):
+                pass
+        out = np.empty(ba.shape, dtype=np.result_type(ba.dtype, bb_b.dtype))
+        with np.nditer(
+            [ba, bb_b, out],
+            flags=["refs_ok"],
+            op_flags=[["readonly"], ["readonly"], ["writeonly"]],
+        ) as it:
+            for x_el, y_el, z_el in it:
+                z_el[...] = ml_scalar(func(ml_array(x_el.item()), ml_array(y_el.item())))
+        return out
 
 
 # =========================================================================
@@ -193,7 +224,7 @@ def size(x: Any, dim: Any = None) -> Any:
         fn = cls.size
         return fn(x, dim) if dim is not None else fn(x)
     if isinstance(x, list):
-        if not x:
+        if not x or (len(x) == 1 and isinstance(x[0], list) and len(x[0]) == 0):
             shape: tuple[int, ...] = (0, 0)
         elif isinstance(x[0], list):
             shape = (len(x), len(x[0]))
@@ -232,7 +263,7 @@ def length(x: Any) -> NDArray[np.float64]:
     if cls is not None and hasattr(cls, "length"):
         return ml_array(cls.length(x))
     if isinstance(x, list):
-        if not x:
+        if not x or (len(x) == 1 and isinstance(x[0], list) and len(x[0]) == 0):
             return ml_array(0.0)
         if isinstance(x[0], list):
             return ml_array(float(_py_builtins.max(len(x), len(x[0]))))
@@ -302,7 +333,18 @@ def eye(*args: Any) -> NDArray[np.float64]:
     return np.eye(shape[0], shape[1], dtype=np.float64)
 
 
-def repmat(a: Any, *reps: Any) -> NDArray[Any]:
+def repmat(a: Any, *reps: Any) -> Any:
+    cls = ml_object_class(a)
+    if cls is not None and hasattr(cls, "repmat"):
+        return cls.repmat(a, *reps)
+    if isinstance(a, list):
+        rows_2d = a if (a and isinstance(a[0], list)) else ([a] if a else [])
+        shape = _parse_shape_args(reps)
+        mr = shape[0] if len(shape) >= 1 else 1
+        mc = shape[1] if len(shape) >= 2 else 1
+        if not rows_2d or mr == 0 or mc == 0:
+            return []
+        return [list(row) * mc for _ in range(mr) for row in rows_2d]
     arr = ml_array(a)
     shape = _parse_shape_args(reps)
     return np.tile(arr, shape)
@@ -321,24 +363,34 @@ def reshape(a: Any, *dims: Any) -> NDArray[Any]:
 
 
 def flipud(x: Any) -> Any:
-    if isinstance(x, MatlabObject) and hasattr(x, "flipud"):
-        return x.flipud()
+    cls = ml_object_class(x)
+    if cls is not None and hasattr(cls, "flipud"):
+        return cls.flipud(x)
     return np.flip(ml_array(x), axis=0).copy()
 
 
 def fliplr(x: Any) -> Any:
-    if isinstance(x, MatlabObject) and hasattr(x, "fliplr"):
-        return x.fliplr()
+    cls = ml_object_class(x)
+    if cls is not None and hasattr(cls, "fliplr"):
+        return cls.fliplr(x)
     return np.flip(ml_array(x), axis=1).copy()
 
 
-def flip(x: Any, dim: Any = None) -> NDArray[Any]:
+def flip(x: Any, dim: Any = None) -> Any:
+    cls = ml_object_class(x)
+    if cls is not None and hasattr(cls, "flip"):
+        return cls.flip(x) if dim is None else cls.flip(x, dim)
     a = ml_array(x)
     axis = ml_int(dim) - 1 if dim is not None else _first_nonsingleton_axis(a)
     return np.flip(a, axis=axis).copy()
 
 
-def find(x: Any, k: Any = None, direction: str = "first") -> Any:
+def find(x: Any, *args: Any) -> Any:
+    cls = ml_object_class(x)
+    if cls is not None and hasattr(cls, "find"):
+        return cls.find(x, *args)
+    k = args[0] if len(args) >= 1 else None
+    direction = str(args[1]) if len(args) >= 2 else "first"
     a = ml_array(x)
     flat_nz = np.flatnonzero(a.ravel(order="F") != 0)
     if k is not None:
@@ -396,6 +448,8 @@ def sum(x: Any, *args: Any) -> Any:
     dim = args[0] if args else None
     a = ml_array(x)
     axis = _reduce_axis(a, dim)
+    if axis >= a.ndim:
+        return a.copy()
     return ml_array(np.sum(a, axis=axis, keepdims=True))
 
 
@@ -406,6 +460,8 @@ def prod(x: Any, *args: Any) -> Any:
     dim = args[0] if args else None
     a = ml_array(x)
     axis = _reduce_axis(a, dim)
+    if axis >= a.ndim:
+        return a.copy()
     return ml_array(np.prod(a, axis=axis, keepdims=True))
 
 
@@ -416,6 +472,8 @@ def cumsum(x: Any, *args: Any) -> Any:
     dim = args[0] if args else None
     a = ml_array(x)
     axis = _reduce_axis(a, dim)
+    if axis >= a.ndim:
+        return a.copy()
     return np.asarray(np.cumsum(a, axis=axis))
 
 
@@ -428,6 +486,8 @@ def diff(x: Any, *args: Any) -> Any:
     a = ml_array(x)
     order = ml_int(n) if n is not None and ml_array(n).size > 0 else 1
     axis = _reduce_axis(a, dim)
+    if axis >= a.ndim:
+        return ml_empty()
     return np.asarray(np.diff(a, n=order, axis=axis))
 
 
@@ -525,6 +585,8 @@ def any(x: Any, dim: Any = None) -> Any:
         return np.array([[False]], dtype=np.bool_)
     axis = _reduce_axis(a, dim)
     nonzero = (a != 0) & (~np.isnan(a) if np.issubdtype(a.dtype, np.inexact) else True)
+    if axis >= a.ndim:
+        return np.asarray(nonzero, dtype=np.bool_)
     return np.asarray(np.any(nonzero, axis=axis, keepdims=True), dtype=np.bool_)
 
 
@@ -537,6 +599,8 @@ def all(x: Any, dim: Any = None) -> Any:
     if a.size == 0:
         return np.array([[True]], dtype=np.bool_)
     axis = _reduce_axis(a, dim)
+    if axis >= a.ndim:
+        return np.asarray(a != 0, dtype=np.bool_)
     return np.asarray(np.all(a != 0, axis=axis, keepdims=True), dtype=np.bool_)
 
 
@@ -682,14 +746,20 @@ def floor(x: Any, *extra: Any) -> Any:
     cls = ml_object_class(x)
     if cls is not None and hasattr(cls, "floor"):
         return cls.floor(x, *extra)
-    return np.floor(ml_array(x))
+    a = ml_array(x)
+    if np.iscomplexobj(a):
+        return np.floor(a.real) + 1j * np.floor(a.imag)
+    return np.floor(a)
 
 
 def ceil(x: Any, *extra: Any) -> Any:
     cls = ml_object_class(x)
     if cls is not None and hasattr(cls, "ceil"):
         return cls.ceil(x, *extra)
-    return np.ceil(ml_array(x))
+    a = ml_array(x)
+    if np.iscomplexobj(a):
+        return np.ceil(a.real) + 1j * np.ceil(a.imag)
+    return np.ceil(a)
 
 
 def round(x: Any, *extra: Any) -> Any:
@@ -698,6 +768,10 @@ def round(x: Any, *extra: Any) -> Any:
         return cls.round(x, *extra)
     # MATLAB round ties away from zero: sign(x) * floor(abs(x) + 0.5)
     a = ml_array(x)
+    if np.iscomplexobj(a):
+        re = np.sign(a.real) * np.floor(np.abs(a.real) + 0.5)
+        im = np.sign(a.imag) * np.floor(np.abs(a.imag) + 0.5)
+        return re + 1j * im
     return np.sign(a) * np.floor(np.abs(a) + 0.5)
 
 
@@ -705,7 +779,10 @@ def fix(x: Any, *extra: Any) -> Any:
     cls = ml_object_class(x)
     if cls is not None and hasattr(cls, "fix"):
         return cls.fix(x, *extra)
-    return np.trunc(ml_array(x))
+    a = ml_array(x)
+    if np.iscomplexobj(a):
+        return np.trunc(a.real) + 1j * np.trunc(a.imag)
+    return np.trunc(a)
 
 
 def mod(x: Any, y: Any, *extra: Any) -> Any:
@@ -823,14 +900,20 @@ def isa(x: Any, class_name: str) -> NDArray[np.bool_]:
     return false
 
 
-def double(x: Any) -> NDArray[Any]:
+def double(x: Any) -> Any:
+    cls = ml_object_class(x)
+    if cls is not None and hasattr(cls, "double"):
+        return cls.double(x)
     a = ml_array(x)
     if np.iscomplexobj(a):
         return a.astype(np.complex128)
     return a.astype(np.float64)
 
 
-def logical(x: Any) -> NDArray[np.bool_]:
+def logical(x: Any) -> Any:
+    cls = ml_object_class(x)
+    if cls is not None and hasattr(cls, "logical"):
+        return cls.logical(x)
     return np.asarray(ml_array(x) != 0, dtype=np.bool_)
 
 
@@ -926,6 +1009,12 @@ def strcmp(a: Any, b: Any) -> NDArray[np.bool_]:
             return np.array([[str(a) == str(el) for el in row] for row in rows], dtype=np.bool_)
         ra = a if (a and isinstance(a[0], list)) else [a]
         rb = b if (b and isinstance(b[0], list)) else [b]
+        if len(ra) == 1 and len(ra[0]) == 1:
+            sa = str(ra[0][0])
+            return np.array([[sa == str(eb) for eb in row_b] for row_b in rb], dtype=np.bool_)
+        if len(rb) == 1 and len(rb[0]) == 1:
+            sb = str(rb[0][0])
+            return np.array([[str(ea) == sb for ea in row_a] for row_a in ra], dtype=np.bool_)
         return np.array(
             [
                 [str(ea) == str(eb) for ea, eb in zip(row_a, row_b, strict=True)]
@@ -952,6 +1041,16 @@ def strcmpi(a: Any, b: Any) -> NDArray[np.bool_]:
             )
         ra = a if (a and isinstance(a[0], list)) else [a]
         rb = b if (b and isinstance(b[0], list)) else [b]
+        if len(ra) == 1 and len(ra[0]) == 1:
+            sa = str(ra[0][0]).lower()
+            return np.array(
+                [[sa == str(eb).lower() for eb in row_b] for row_b in rb], dtype=np.bool_
+            )
+        if len(rb) == 1 and len(rb[0]) == 1:
+            sb = str(rb[0][0]).lower()
+            return np.array(
+                [[str(ea).lower() == sb for ea in row_a] for row_a in ra], dtype=np.bool_
+            )
         return np.array(
             [
                 [str(ea).lower() == str(eb).lower() for ea, eb in zip(row_a, row_b, strict=True)]

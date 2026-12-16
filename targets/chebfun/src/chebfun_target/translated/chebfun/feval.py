@@ -26,9 +26,9 @@ def feval(F: Any = _UNSET, x: Any = _UNSET, *_varargin: Any) -> Any:
         return out
     if ml.ml_bool(ml.ischar(x)):
         if ml.ml_bool(ml.any(ml.strcmpi(x, ml.ml_cell(('left', 'start', '-'))))):
-            out = ml.ml_get(F.pointValues, 1, ml.ML_COLON)
+            out = ml.ml_get(ml.ml_getfield(F, 'pointValues', False), 1, ml.ML_COLON)
         elif ml.ml_bool(ml.any(ml.strcmpi(x, ml.ml_cell(('right', 'end', '+'))))):
-            out = ml.ml_get(F.pointValues, ml.ml_end(F.pointValues, 0, 2), ml.ML_COLON)
+            out = ml.ml_get(ml.ml_getfield(F, 'pointValues', False), ml.ml_end(ml.ml_getfield(F, 'pointValues', False), 0, 2), ml.ML_COLON)
         else:
             ml.error('CHEBFUN:CHEBFUN:feval:strInput', 'Unknown input argument "%s".', x)
         if ml.ml_bool(ml.ml_getfield(ml.ml_get(F, 1), 'isTransposed')):
@@ -92,12 +92,12 @@ def columnFeval(f: Any = _UNSET, x: Any = _UNSET, *_varargin: Any) -> Any:
             rvals = ml.get(f, 'rval-local')
             if ml.ml_bool(isTrans):
                 rvals = ml.ml_transpose(rvals)
-            pointValues = ml.ml_vertcat(ml.ml_get(f.pointValues, 1, ml.ML_COLON), rvals)
+            pointValues = ml.ml_vertcat(ml.ml_get(ml.ml_getfield(f, 'pointValues', False), 1, ml.ML_COLON), rvals)
         elif ml.ml_bool(rightFlag):
             lvals = ml.get(f, 'lval-local')
             if ml.ml_bool(isTrans):
                 lvals = ml.ml_transpose(lvals)
-            pointValues = ml.ml_vertcat(lvals, ml.ml_get(f.pointValues, ml.ml_end(f.pointValues, 0, 2), ml.ML_COLON))
+            pointValues = ml.ml_vertcat(lvals, ml.ml_get(ml.ml_getfield(f, 'pointValues', False), ml.ml_end(ml.ml_getfield(f, 'pointValues', False), 0, 2), ml.ML_COLON))
         else:
             pointValues = ml.ml_getfield(f, 'pointValues')
         out = ml.ml_set(out, ml.ml_get(pointValues, ml.ml_get(domIndices, xAtBreaks), ml.ML_COLON), xAtBreaks, ml.ML_COLON)

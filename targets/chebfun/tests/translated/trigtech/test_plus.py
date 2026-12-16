@@ -79,12 +79,12 @@ def test_plus(pref: Any = _UNSET) -> Any:
     f = testclass.make((lambda x: ml.exp(ml.ml_horzcat(ml.sin(ml.ml_mtimes(ml.pi, x)), ml.cos(ml.ml_mtimes(ml.pi, x)), ml.ml_neg(ml.ml_power(ml.sin(ml.ml_mtimes(ml.pi, x)), 2))))))
     g = ml.ml_add(f, ml.ml_horzcat(1, 2, 3))
     g_exact = (lambda x: ml.ml_horzcat(ml.ml_add(ml.exp(ml.sin(ml.ml_mtimes(ml.pi, x))), 1), ml.ml_add(ml.exp(ml.cos(ml.ml_mtimes(ml.pi, x))), 2), ml.ml_add(ml.exp(ml.ml_neg(ml.ml_power(ml.sin(ml.ml_mtimes(ml.pi, x)), 2))), 3)))
-    err = ml.ml_sub(ml.feval(g, x), g_exact(x))
+    err = ml.ml_sub(ml.feval(g, x), ml.ml_get(g_exact, x))
     pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_get(err, ml.ML_COLON), ml.inf), ml.ml_mtimes(10, ml.max(ml.ml_mtimes(ml.ml_dispatch('vscale', g), ml.eps)))), 22)
     f = testclass.make((lambda x: ml.sin(ml.ml_mtimes(ml.pi, x))))
     g = ml.ml_add(f, ml.ml_horzcat(1, 2, 3))
     g_exact = (lambda x: ml.ml_horzcat(ml.ml_add(1, ml.sin(ml.ml_mtimes(ml.pi, x))), ml.ml_add(2, ml.sin(ml.ml_mtimes(ml.pi, x))), ml.ml_add(3, ml.sin(ml.ml_mtimes(ml.pi, x)))))
-    err = ml.ml_sub(ml.feval(g, x), g_exact(x))
+    err = ml.ml_sub(ml.feval(g, x), ml.ml_get(g_exact, x))
     pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.isequal(ml.size(ml.ml_getfield(g, 'coeffs'), 2), 3)) and ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_get(err, ml.ML_COLON), ml.inf), ml.ml_mtimes(10, ml.max(ml.ml_mtimes(ml.ml_dispatch('vscale', g), ml.eps)))))), 23)
     return pass_
 
@@ -94,7 +94,7 @@ def test_add_function_to_scalar(f: Any = _UNSET, f_op: Any = _UNSET, alpha: Any 
     g2 = ml.ml_add(alpha, f)
     result = ml.ml_set(result, ml.isequal(g1, g2), 1)
     g_exact = (lambda alpha=alpha, f_op=f_op: (lambda x: ml.ml_add(ml.ml_get(f_op, x), alpha)))()
-    result = ml.ml_set(result, ml.ml_le(ml.norm(ml.ml_sub(ml.feval(g1, x), g_exact(x)), ml.inf), ml.ml_mtimes(1000, ml.max(ml.ml_mtimes(ml.ml_dispatch('vscale', g1), ml.eps)))), 2)
+    result = ml.ml_set(result, ml.ml_le(ml.norm(ml.ml_sub(ml.feval(g1, x), ml.ml_get(g_exact, x)), ml.inf), ml.ml_mtimes(1000, ml.max(ml.ml_mtimes(ml.ml_dispatch('vscale', g1), ml.eps)))), 2)
     return result
 
 def test_add_function_to_function(f: Any = _UNSET, f_op: Any = _UNSET, g: Any = _UNSET, g_op: Any = _UNSET, x: Any = _UNSET) -> Any:
@@ -103,6 +103,6 @@ def test_add_function_to_function(f: Any = _UNSET, f_op: Any = _UNSET, g: Any = 
     h2 = ml.ml_add(g, f)
     result = ml.ml_set(result, ml.isequal(h1, h2), 1)
     h_exact = (lambda f_op=f_op, g_op=g_op: (lambda x: ml.ml_add(ml.ml_get(f_op, x), ml.ml_get(g_op, x))))()
-    ml.norm(ml.ml_sub(ml.feval(h1, x), h_exact(x)), ml.inf)
-    result = ml.ml_set(result, ml.ml_le(ml.norm(ml.ml_sub(ml.feval(h1, x), h_exact(x)), ml.inf), ml.ml_mtimes(1e3, ml.max(ml.ml_mtimes(ml.ml_dispatch('vscale', h1), ml.eps)))), 2)
+    ml.norm(ml.ml_sub(ml.feval(h1, x), ml.ml_get(h_exact, x)), ml.inf)
+    result = ml.ml_set(result, ml.ml_le(ml.norm(ml.ml_sub(ml.feval(h1, x), ml.ml_get(h_exact, x)), ml.inf), ml.ml_mtimes(1e3, ml.max(ml.ml_mtimes(ml.ml_dispatch('vscale', h1), ml.eps)))), 2)
     return result

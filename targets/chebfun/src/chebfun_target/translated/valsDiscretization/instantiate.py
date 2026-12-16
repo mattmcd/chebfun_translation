@@ -34,7 +34,7 @@ def instantiateOne(disc: Any = _UNSET, item: Any = _UNSET) -> Any:
     A = ml.ml_empty()
     if ml.ml_bool(ml.isa(item, 'linBlock')):
         disc = ml.ml_setfield(disc, 'source', item)
-        A = ml.ml_get(ml.ml_getfield(disc, 'source').stack, disc)
+        A = ml.ml_get(ml.ml_getfield(ml.ml_getfield(disc, 'source'), 'stack', False), disc)
     elif ml.ml_bool(ml.isa(item, 'chebfun')):
         A = disc.toValues(item)
     elif ml.ml_bool(ml.isnumeric(item)):

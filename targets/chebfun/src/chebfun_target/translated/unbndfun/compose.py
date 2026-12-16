@@ -18,7 +18,7 @@ def compose(f: Any = _UNSET, op: Any = _UNSET, g: Any = _UNSET, data: Any = _UNS
     if ml.ml_bool(ml.ml_eq(_nargin, 2)):
         if ml.ml_bool(ml.isa(op, 'unbndfun')):
             g = op
-            fMapped = ml.ml_get(ml.ml_getfield(g, 'mapping').Inv, ml.ml_getfield(f, 'onefun'))
+            fMapped = ml.ml_get(ml.ml_getfield(ml.ml_getfield(g, 'mapping'), 'Inv', False), ml.ml_getfield(f, 'onefun'))
             f = ml.ml_setfield(f, 'onefun', ml.compose(fMapped, ml.ml_getfield(g, 'onefun')))
         else:
             f = ml.ml_setfield(f, 'onefun', ml.compose(ml.ml_getfield(f, 'onefun'), op))

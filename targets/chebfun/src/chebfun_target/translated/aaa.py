@@ -270,7 +270,7 @@ def parseInputs(F: Any = _UNSET, *_varargin: Any) -> Any:
         dampratio = 1
         deriv_deg = 0
         if ml.ml_bool(ml.isa(F, 'chebfun')):
-            dom = ml.ml_get(F.domain, ml.ml_horzcat(1, ml.ml_end(F.domain, 0, 1)))
+            dom = ml.ml_get(ml.ml_getfield(F, 'domain', False), ml.ml_horzcat(1, ml.ml_end(ml.ml_getfield(F, 'domain', False), 0, 1)))
         else:
             dom = ml.ml_horzcat(ml.ml_neg(1), 1)
         cleanup_flag = 1
@@ -313,7 +313,7 @@ def parseInputs(F: Any = _UNSET, *_varargin: Any) -> Any:
                     dom = ml.ml_cell_get(varargin, 2)
                 varargin = ml.ml_set(varargin, ml.ml_empty(), ml.ml_horzcat(1, 2))
                 if ml.ml_bool(ml.isa(F, 'chebfun')):
-                    if ml.ml_bool(ml.ml_not(ml.isequal(dom, ml.ml_get(F.domain, ml.ml_horzcat(1, ml.ml_end(F.domain, 0, 1)))))):
+                    if ml.ml_bool(ml.ml_not(ml.isequal(dom, ml.ml_get(ml.ml_getfield(F, 'domain', False), ml.ml_horzcat(1, ml.ml_end(ml.ml_getfield(F, 'domain', False), 0, 1)))))):
                         ml.warning('AAA:dom', ml.ml_horzcat('Given domain does not match that of the chebfun.\\n', 'Results may be inaccurate.'))
             elif ml.ml_bool(ml.strncmpi(ml.ml_cell_get(varargin, 1), 'cleanuptol', 10)):
                 if ml.ml_bool((ml.ml_bool(ml.isfloat(ml.ml_cell_get(varargin, 2))) and ml.ml_bool(ml.isequal(ml.size(ml.ml_cell_get(varargin, 2)), ml.ml_horzcat(1, 1))))):
@@ -555,7 +555,7 @@ def prz(zj: Any = _UNSET, fj: Any = _UNSET, wj: Any = _UNSET) -> Any:
         pol = ml.ml_get(pol, ml.ml_not(ml.isinf(pol)))
         N = (lambda fj=fj, wj=wj, zj=zj: (lambda t: ml.ml_mtimes(ml.ml_rdivide(1, ml.ml_sub(t, ml.ml_transpose(zj))), ml.ml_times(fj, wj))))()
         Ddiff = (lambda wj=wj, zj=zj: (lambda t: ml.ml_mtimes(ml.ml_neg(ml.ml_power(ml.ml_rdivide(1, ml.ml_sub(t, ml.ml_transpose(zj))), 2)), wj)))()
-        res = ml.ml_rdivide(N(pol), Ddiff(pol))
+        res = ml.ml_rdivide(ml.ml_get(N, pol), ml.ml_get(Ddiff, pol))
         E = ml.ml_vertcat(ml.ml_horzcat(0, ml.ml_transpose(ml.ml_times(wj, fj))), ml.ml_horzcat(ml.ones(m, 1), ml.diag(zj)))
         zer = ml.eig(E, B)
         zer = ml.ml_get(zer, ml.ml_not(ml.isinf(zer)))
@@ -595,11 +595,11 @@ def diffbary(x: Any = _UNSET, zj: Any = _UNSET, fj: Any = _UNSET, wj: Any = _UNS
         k = 1
     D = (lambda x: 0)
     for ii in ml.ml_iter(ml.ml_colon(1, ml.length(zj))):
-        D = (lambda D=D, ii=ii, wj=wj, zj=zj: (lambda x: ml.ml_add(D(x), ml.ml_rdivide(ml.ml_get(wj, ii), ml.ml_sub(x, ml.ml_get(zj, ii))))))()
+        D = (lambda D=D, ii=ii, wj=wj, zj=zj: (lambda x: ml.ml_add(ml.ml_get(D, x), ml.ml_rdivide(ml.ml_get(wj, ii), ml.ml_sub(x, ml.ml_get(zj, ii))))))()
     xx = ml.ml_get(x, ml.ML_COLON)
     for ixx in ml.ml_iter(ml.ml_colon(1, ml.length(xx))):
         if ml.ml_bool(ml.ml_gt(ml.min(ml.abs(ml.ml_sub(ml.ml_get(xx, ixx), zj))), 0)):
-            gam = ml.ml_mrdivide(ml.ml_rdivide(wj, ml.ml_sub(ml.ml_get(xx, ixx), zj)), D(ml.ml_get(xx, ixx)))
+            gam = ml.ml_mrdivide(ml.ml_rdivide(wj, ml.ml_sub(ml.ml_get(xx, ixx), zj)), ml.ml_get(D, ml.ml_get(xx, ixx)))
             delk = fj
             for ii in ml.ml_iter(ml.ml_colon(0, k)):
                 phik = ml.ml_mtimes(ml.ml_transpose(gam), delk)

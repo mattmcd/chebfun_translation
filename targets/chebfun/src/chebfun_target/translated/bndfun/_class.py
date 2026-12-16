@@ -19,8 +19,9 @@ class bndfun(classicfun):
         super()._init_default_props(obj)
 
     def __new__(cls, *args: Any, **kwargs: Any) -> Any:
-        if args and isinstance(args[0], ml.MatlabObject) and not isinstance(args[0], cls) and hasattr(type(args[0]), 'bndfun'):
-            return getattr(type(args[0]), 'bndfun')(*args)
+        _arg0_cls = ml.ml_object_class(args[0]) if args else None
+        if _arg0_cls is not None and not issubclass(_arg0_cls, cls) and hasattr(_arg0_cls, 'bndfun'):
+            return getattr(_arg0_cls, 'bndfun')(*args)
         obj = object.__new__(cls)
         cls._init_default_props(obj)
         return cls._matlab_ctor(obj, *args, **kwargs)
@@ -47,7 +48,7 @@ class bndfun(classicfun):
         data = ml.ml_setfield(data, 'hscale', ml.ml_mrdivide(ml.ml_getfield(data, 'hscale'), ml.diff(ml.ml_getfield(data, 'domain'))))
         linmap = bndfun.createMap(ml.ml_getfield(data, 'domain'))
         if ml.ml_bool((ml.ml_bool((ml.ml_bool(ml.isa(op, 'function_handle')) and ml.ml_bool(ml.ml_not(ml.all(ml.ml_eq(ml.ml_getfield(data, 'domain'), ml.ml_horzcat(ml.ml_neg(1), 1))))))) and ml.ml_bool(ml.ml_not(ml.isnumeric(op))))):
-            op = (lambda linmap=linmap, op=op: (lambda x: op(ml.ml_get(linmap.For, x))))()
+            op = (lambda linmap=linmap, op=op: (lambda x: ml.ml_get(op, ml.ml_get(ml.ml_getfield(linmap, 'For', False), x))))()
         obj = ml.ml_setfield(obj, 'onefun', onefun.constructor(op, data, pref))
         obj = ml.ml_setfield(obj, 'domain', ml.ml_getfield(data, 'domain'))
         obj = ml.ml_setfield(obj, 'mapping', linmap)

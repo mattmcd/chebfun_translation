@@ -90,7 +90,7 @@ def dirac(f: Any = _UNSET, *_varargin: Any) -> Any:
         pointValues = ml.ml_set(pointValues, ml.ml_mtimes(ml.sign(ml.ml_get(deltaMag, ml.ml_end(deltaMag, 0, 1))), ml.inf), 2)
     data = ml.ml_setfield(data, 'deltaMag', ml.ml_transpose(deltaMag))
     data = ml.ml_setfield(data, 'deltaLoc', ml.ml_transpose(r))
-    _nested_tmp = ml.ml_cell_set(ml.ml_getfield(d, 'funs'), deltafun(ml.ml_cell_get(d.funs, 1), data), 1)
+    _nested_tmp = ml.ml_cell_set(ml.ml_getfield(d, 'funs'), deltafun(ml.ml_cell_get(ml.ml_getfield(d, 'funs', False), 1), data), 1)
     d = ml.ml_setfield(d, 'funs', _nested_tmp)
     d = ml.ml_setfield(d, 'pointValues', pointValues)
     return d

@@ -32,7 +32,7 @@ def fracInt(f: Any = _UNSET, mu: Any = _UNSET) -> Any:
             f = ml.ml_cell_set(f, ml.ml_dispatch('fracInt', ml.ml_cell_get(f, k), mu_frac), k)
         f = ml.cat(ml.ml_sub(2, ml.ml_getfield(ml.ml_cell_get(f, 1), 'isTransposed')), *ml.ml_cell_expand(f))
         return f
-    _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.ml_dispatch('fracInt', ml.ml_cell_get(f.funs, 1), mu_frac), 1)
+    _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.ml_dispatch('fracInt', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), 1), mu_frac), 1)
     f = ml.ml_setfield(f, 'funs', _nested_tmp)
     f = ml.ml_setfield(f, 'pointValues', chebfun.getValuesAtBreakpoints(ml.ml_getfield(f, 'funs')))
     return f

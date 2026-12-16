@@ -23,7 +23,7 @@ def columnIsreal(f: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_not(out)):
         return out
     for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(f, 'funs')))):
-        out = ml.isreal(ml.ml_cell_get(f.funs, k))
+        out = ml.isreal(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k))
         if ml.ml_bool(ml.ml_not(out)):
             return out
     return out

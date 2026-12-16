@@ -42,7 +42,7 @@ def roots(f: Any = _UNSET, *_varargin: Any) -> Any:
         r = ml.cell(1, numCols)
         for j in ml.ml_iter(ml.ml_colon(1, numCols)):
             fj = ml.ml_dispatch('simplify', ml.ml_dispatch('extractColumns', f, j))
-            rTemp = ml.roots(ml.ml_get(fj.coeffs, ml.ml_colon(ml.ml_end(fj.coeffs, 0, 2), 1, ml.ml_neg(1)), ml.ML_COLON))
+            rTemp = ml.roots(ml.ml_get(ml.ml_getfield(fj, 'coeffs', False), ml.ml_colon(ml.ml_end(ml.ml_getfield(fj, 'coeffs', False), 0, 2), 1, ml.ml_neg(1)), ml.ML_COLON))
             rTemp = ml.ml_mtimes(ml.ml_mrdivide(ml.ml_neg(1j), ml.pi), ml.log(rTemp))
             if ml.ml_bool(pruneRoots):
                 N = ml.ml_sub(ml.ceil(ml.ml_mrdivide(ml.length(ml.ml_getfield(fj, 'coeffs')), 2)), 1)

@@ -12,8 +12,8 @@ _PERSIST: dict[str, Any] = {}
 def isdecay(f: Any = _UNSET) -> Any:
     out = ml.ml_empty()
     out = ml.ml_dispatch('isdecay', ml.ml_getfield(f, 'smoothPart'))
-    if ml.ml_bool((ml.ml_bool(ml.ml_not(ml.ml_get(out, 1))) and ml.ml_bool(ml.ml_gt(ml.ml_get(f.exponents, 1), 1)))):
+    if ml.ml_bool((ml.ml_bool(ml.ml_not(ml.ml_get(out, 1))) and ml.ml_bool(ml.ml_gt(ml.ml_get(ml.ml_getfield(f, 'exponents', False), 1), 1)))):
         out = ml.ml_set(out, 1, 1)
-    if ml.ml_bool((ml.ml_bool(ml.ml_not(ml.ml_get(out, 2))) and ml.ml_bool(ml.ml_gt(ml.ml_get(f.exponents, 2), 1)))):
+    if ml.ml_bool((ml.ml_bool(ml.ml_not(ml.ml_get(out, 2))) and ml.ml_bool(ml.ml_gt(ml.ml_get(ml.ml_getfield(f, 'exponents', False), 2), 1)))):
         out = ml.ml_set(out, 1, 2)
     return out

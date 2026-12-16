@@ -28,8 +28,8 @@ def test_exp(pref: Any = _UNSET) -> Any:
     f = chebfun(base_op, ml.ml_horzcat(ml.ml_neg(1), ml.ml_neg(0.2), 0.1, 1), pref)
     for k in ml.ml_iter(ml.ml_colon(1, ml.numel(expFunctions), 1)):
         exp_op = ml.ml_cell_get(expFunctions, k)
-        g_exact = (lambda base_op=base_op, exp_op=exp_op: (lambda x: ml.ml_get(exp_op, base_op(x))))()
+        g_exact = (lambda base_op=base_op, exp_op=exp_op: (lambda x: ml.ml_get(exp_op, ml.ml_get(base_op, x))))()
         g = ml.ml_get(exp_op, f, pref)
-        err = ml.ml_sub(ml.feval(g, xr), g_exact(xr))
+        err = ml.ml_sub(ml.feval(g, xr), ml.ml_get(g_exact, xr))
         pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(err, ml.inf), ml.ml_mtimes(ml.ml_mtimes(1e2, ml.ml_dispatch('vscale', g)), ml.eps)), k)
     return pass_

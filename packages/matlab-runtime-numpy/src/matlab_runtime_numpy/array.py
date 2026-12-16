@@ -14,36 +14,27 @@ from scipy.sparse import linalg as sp_sparse_linalg
 from matlab_runtime_numpy.context import (
     MatlabObject,
     MatlabStruct,
+    _caller_inside_class,
+    _CellList,
+    _flatten_csl,
     ml_find_method_owner,
     ml_object_class,
     ml_subsasgn,
+    ml_subsasgn_cell,
     ml_subsref,
+    ml_subsref_cell,
 )
 
 ML_COLON: slice = slice(None)
 
 
 def _is_matlab_obj(x: Any) -> bool:
-    return isinstance(x, (MatlabObject, MatlabStruct))
+    return isinstance(x, (MatlabObject, MatlabStruct)) or ml_object_class(x) is not None
 
 
 def ml_empty(dtype: Any = np.float64) -> NDArray[Any]:
     """Return a canonical MATLAB ``[]`` empty ``(0, 0)`` array."""
     return np.empty((0, 0), dtype=dtype)
-
-
-class _CellList(tuple[Any, ...]):
-    """Expanded MATLAB comma-separated list produced by ``c{:}`` or ``c{idx}``."""
-
-
-def _flatten_csl(items: tuple[Any, ...]) -> list[Any]:
-    out: list[Any] = []
-    for it in items:
-        if isinstance(it, _CellList):
-            out.extend(it)
-        else:
-            out.append(it)
-    return out
 
 
 def ml_array(x: Any) -> NDArray[Any]:
@@ -60,11 +51,15 @@ def ml_array(x: Any) -> NDArray[Any]:
         return ml_array(ml_horzcat(*x))
     if x is None:
         return ml_empty()
+    if sp_sparse.issparse(x):
+        return np.asarray(x.toarray())
     if isinstance(x, np.ndarray):
         if x.ndim == 0:
             return x.reshape((1, 1))
         if x.ndim == 1:
             return x.reshape((1, x.shape[0]))
+        if x.ndim > 2:
+            return _squeeze_trailing_singletons(x)
         return x
     if isinstance(x, (bool, np.bool_)):
         return np.array([[bool(x)]], dtype=np.bool_)
@@ -222,7 +217,12 @@ def ml_horzcat(*items: Any) -> Any:
         return ml_empty()
     # Skip 0-column empties when non-empty rows exist with matching row count
     non_zero = [a for a in non_empty if a.size > 0]
-    chosen = non_zero if non_zero else non_empty
+    if not non_zero:
+        if len({a.shape[0] for a in non_empty}) > 1:
+            return ml_empty()
+        chosen = non_empty
+    else:
+        chosen = non_zero
     max_ndim = max(a.ndim for a in chosen)
     if max_ndim > 2:
         chosen = [a.reshape(a.shape + (1,) * (max_ndim - a.ndim)) for a in chosen]
@@ -259,8 +259,11 @@ def ml_vertcat(*items: Any) -> Any:
     return np.concatenate(chosen, axis=0)
 
 
-def ml_end(arr: Any, dim: int, total_dims: int) -> int:
+def ml_end(arr: Any, dim: int, total_dims: int) -> Any:
     """MATLAB ``end`` keyword inside indexing for 0-based *dim* out of *total_dims*."""
+    obj_cls = ml_object_class(arr)
+    if obj_cls is not None and not _caller_inside_class(arr) and hasattr(obj_cls, "end"):
+        return obj_cls.end(arr, dim + 1, total_dims)
     if isinstance(arr, list):
         if not arr:
             return 0
@@ -273,12 +276,16 @@ def ml_end(arr: Any, dim: int, total_dims: int) -> int:
     if isinstance(arr, str):
         return len(arr) if (total_dims <= 1 or dim == 1) else 1
     if isinstance(arr, MatlabObject):
+        if _caller_inside_class(arr):
+            return 1
         if hasattr(arr, "size"):
             sz = ml_array(arr.size())
             if total_dims <= 1:
-                return int(np.prod(sz))
+                prod_val = float(np.prod(sz))
+                return prod_val if not np.isfinite(prod_val) else int(prod_val)
             flat = sz.ravel(order="F")
-            return int(flat[dim]) if dim < flat.size else 1
+            val = float(flat[dim]) if dim < flat.size else 1.0
+            return val if not np.isfinite(val) else int(val)
         if hasattr(arr, "length"):
             return int(ml_scalar(arr.length()))
     a = ml_array(arr)
@@ -289,9 +296,19 @@ def ml_end(arr: Any, dim: int, total_dims: int) -> int:
     return 1
 
 
+def _is_colon_index(idx: Any) -> bool:
+    if isinstance(idx, slice) and idx == ML_COLON:
+        return True
+    if isinstance(idx, str) and idx == ":":
+        return True
+    if isinstance(idx, np.ndarray) and idx.size == 1 and idx.dtype.kind in ("U", "S", "O"):
+        return bool(idx.flat[0] == ":")
+    return False
+
+
 def _normalize_1d_index(idx: Any, dim_size: int) -> tuple[NDArray[np.intp], bool]:
     """Return ``(0-based intp array, was_scalar)`` for a single MATLAB dimension index."""
-    if isinstance(idx, slice) and idx == ML_COLON:
+    if _is_colon_index(idx):
         return np.arange(dim_size, dtype=np.intp), False
 
     if isinstance(idx, (bool, np.bool_)):
@@ -328,37 +345,34 @@ def _normalize_1d_index(idx: Any, dim_size: int) -> tuple[NDArray[np.intp], bool
     return positions, False
 
 
-def _caller_inside_class(obj: Any) -> bool:
-    """True when caller is a method of ``obj``'s class (MATLAB uses built-in indexing)."""
-    import sys
+def _squeeze_trailing_singletons(arr: NDArray[Any]) -> NDArray[Any]:
+    """Strip trailing singleton dimensions beyond 2D (MATLAB array semantics)."""
+    shape = list(arr.shape)
+    while len(shape) > 2 and shape[-1] == 1:
+        shape.pop()
+    if len(shape) != arr.ndim:
+        return arr.reshape(tuple(shape))
+    return arr
 
-    try:
-        mod_name = str(sys._getframe(2).f_globals.get("__name__", ""))
-    except (AttributeError, ValueError):
-        return False
-    if not mod_name:
-        return False
-    parts = set(mod_name.split("."))
-    obj_cls = ml_object_class(obj)
-    if obj_cls is None:
-        return False
-    for cls in obj_cls.__mro__:
-        if cls is MatlabObject or cls is object:
-            continue
-        if cls.__name__ in parts:
-            return True
+
+def _is_scalar_one(idx: Any) -> bool:
+    if isinstance(idx, (int, float, bool, np.number, np.bool_)):
+        return ml_int(idx) == 1
+    if isinstance(idx, np.ndarray) and idx.size == 1:
+        return ml_int(idx) == 1
     return False
 
 
 def ml_get(arr: Any, *indices: Any) -> Any:
     """1-based MATLAB array indexing ``a(i)`` or ``a(i, j)`` (plus callable/object/cell support)."""
+    indices = tuple(_flatten_csl(indices))
     if isinstance(arr, MatlabStruct):
         if len(indices) == 1:
             idx = indices[0]
-            if (isinstance(idx, slice) and idx == ML_COLON) or ml_int(idx) == 1:
+            if (isinstance(idx, slice) and idx == ML_COLON) or _is_scalar_one(idx):
                 return arr
         if len(indices) == 2 and all(
-            (isinstance(i, slice) and i == ML_COLON) or ml_int(i) == 1 for i in indices
+            (isinstance(i, slice) and i == ML_COLON) or _is_scalar_one(i) for i in indices
         ):
             return arr
         return arr
@@ -368,10 +382,10 @@ def ml_get(arr: Any, *indices: Any) -> Any:
                 idx = indices[0]
                 if isinstance(idx, slice) and idx == ML_COLON:
                     return arr
-                if ml_int(idx) == 1:
+                if _is_scalar_one(idx):
                     return arr
             if len(indices) == 2 and all(
-                (isinstance(i, slice) and i == ML_COLON) or ml_int(i) == 1 for i in indices
+                (isinstance(i, slice) and i == ML_COLON) or _is_scalar_one(i) for i in indices
             ):
                 return arr
         return ml_subsref(arr, *indices)
@@ -413,10 +427,13 @@ def ml_get(arr: Any, *indices: Any) -> Any:
             if isinstance(idx, slice) and idx == ML_COLON:
                 return [[v] for v in flat_cells]
             positions, _ = _normalize_1d_index(idx, len(flat_cells))
-            return [[flat_cells[int(p)] for p in positions]]
+            picked = [flat_cells[int(p)] for p in positions]
+            return [picked] if picked else []
         if len(indices) == 2:
             r_pos, _ = _normalize_1d_index(indices[0], nrows)
             c_pos, _ = _normalize_1d_index(indices[1], ncols)
+            if r_pos.size == 0 or c_pos.size == 0:
+                return []
             return [[rows_2d[int(r)][int(c)] for c in c_pos] for r in r_pos]
 
     a = ml_array(arr)
@@ -428,7 +445,7 @@ def ml_get(arr: Any, *indices: Any) -> Any:
         flat = a.ravel(order="F")
         if isinstance(idx, np.ndarray) and idx.dtype == np.bool_:
             mask = idx.ravel(order="F")
-            selected = flat[mask]
+            selected = flat[np.flatnonzero(mask)]
             if a.ndim == 2 and a.shape[0] == 1 and a.shape[1] > 1:
                 return selected.reshape((1, selected.size))
             return selected.reshape((selected.size, 1))
@@ -456,6 +473,8 @@ def ml_get(arr: Any, *indices: Any) -> Any:
         return selected.reshape(idx_arr.shape, order="F")
 
     if len(indices) == 2:
+        if a.ndim > 2:
+            a = a.reshape((a.shape[0], -1), order="F")
         rows, _ = _normalize_1d_index(indices[0], a.shape[0])
         cols, _ = _normalize_1d_index(indices[1], a.shape[1])
         sub = a[np.ix_(rows, cols)]
@@ -467,14 +486,17 @@ def ml_get(arr: Any, *indices: Any) -> Any:
             return sub.flat[0]
         return sub
 
-    # General N-D indexing (MATLAB allows trailing singleton dimensions)
-    if a.ndim < len(indices):
-        a = a.reshape(a.shape + (1,) * (len(indices) - a.ndim))
+    # General N-D indexing (MATLAB allows trailing singleton dimensions and collapses extra dims)
+    nd = len(indices)
+    if a.ndim < nd:
+        a = a.reshape(a.shape + (1,) * (nd - a.ndim))
+    elif a.ndim > nd:
+        a = a.reshape(a.shape[: nd - 1] + (-1,), order="F")
     norm = [
         _normalize_1d_index(idx, a.shape[d])[0]
         for d, idx in enumerate(indices)
     ]
-    return a[np.ix_(*norm)]
+    return _squeeze_trailing_singletons(a[np.ix_(*norm)])
 
 
 def _promote_dtype_for_set(arr: NDArray[Any], val: NDArray[Any]) -> NDArray[Any]:
@@ -488,7 +510,7 @@ def _promote_dtype_for_set(arr: NDArray[Any], val: NDArray[Any]) -> NDArray[Any]
 
 def _extract_1d_write_positions(idx: Any, current_dim: int) -> tuple[NDArray[np.intp], int]:
     """Return ``(0-based positions, required_dim_size)`` allowing MATLAB auto-growth."""
-    if isinstance(idx, slice) and idx == ML_COLON:
+    if _is_colon_index(idx):
         return np.arange(current_dim, dtype=np.intp), current_dim
 
     if isinstance(idx, (bool, np.bool_)):
@@ -530,14 +552,16 @@ def _grow_2d(arr: NDArray[Any], new_rows: int, new_cols: int) -> NDArray[Any]:
 
 def ml_set(arr: Any, value: Any, *indices: Any) -> Any:
     """1-based MATLAB indexed assignment ``a(i) = v`` or ``a(i, j) = v`` with auto-growth/delete."""
+    indices = tuple(_flatten_csl(indices))
     if isinstance(arr, MatlabObject):
         if _caller_inside_class(arr):
             if len(indices) == 1 and (
                 (isinstance(indices[0], slice) and indices[0] == ML_COLON)
-                or ml_int(indices[0]) == 1
+                or _is_scalar_one(indices[0])
             ):
                 return value
-        return ml_subsasgn(arr, value, *indices)
+        else:
+            return ml_subsasgn(arr, value, *indices)
     obj_cls = ml_object_class(arr)
     if obj_cls is not None and not _caller_inside_class(arr) and hasattr(obj_cls, "subsasgn"):
         return ml_subsasgn(arr, value, *indices)
@@ -663,6 +687,24 @@ def ml_set(arr: Any, value: Any, *indices: Any) -> Any:
                 keep_c = np.ones(a.shape[1], dtype=bool)
                 keep_c[cols] = False
                 return a[:, keep_c].copy()
+        if len(indices) >= 3:
+            nd = len(indices)
+            if a.ndim < nd:
+                a = a.reshape(a.shape + (1,) * (nd - a.ndim))
+            non_colon = [
+                d for d, idx_d in enumerate(indices)
+                if not (isinstance(idx_d, slice) and idx_d == ML_COLON)
+            ]
+            if len(non_colon) == 1:
+                d = non_colon[0]
+                del_pos, _ = _normalize_1d_index(indices[d], a.shape[d])
+                keep_d = np.ones(a.shape[d], dtype=bool)
+                keep_d[del_pos] = False
+                sl: list[Any] = [slice(None)] * a.ndim
+                sl[d] = keep_d
+                return _squeeze_trailing_singletons(a[tuple(sl)].copy())
+            if len(non_colon) == 0:
+                return np.empty((0, 0), dtype=a.dtype)
 
     a = _promote_dtype_for_set(a, val)
 
@@ -762,7 +804,7 @@ def ml_cell(*rows: tuple[Any, ...]) -> list[list[Any]]:
 
 def ml_cell_expand(cell: Any) -> tuple[Any, ...]:
     """Expand a MATLAB cell array ``c{:}`` into a tuple of positional call arguments."""
-    if not cell or not isinstance(cell, list):
+    if not isinstance(cell, list) or not cell:
         return ()
     rows_2d = cell if isinstance(cell[0], list) else [cell]
     nrows = len(rows_2d)
@@ -770,8 +812,12 @@ def ml_cell_expand(cell: Any) -> tuple[Any, ...]:
     return tuple(rows_2d[r][c] for c in range(ncols) for r in range(nrows))
 
 
-def ml_cell_get(cell: list[list[Any]], *indices: Any) -> Any:
-    """1-based MATLAB cell indexing ``c{i}``, ``c{i, j}``, or comma-separated list ``c{:}``."""
+def ml_cell_get(cell: Any, *indices: Any) -> Any:
+    """1-based MATLAB cell indexing ``c{i}``, ``c{i, j}``, ``c{:}``, or object ``subsref``."""
+    indices = tuple(_flatten_csl(indices))
+    obj_cls = ml_object_class(cell)
+    if obj_cls is not None and hasattr(obj_cls, "subsref"):
+        return ml_subsref_cell(cell, *indices)
     if not cell:
         return _CellList()
     rows_2d = cell if isinstance(cell[0], list) else [cell]
@@ -795,37 +841,53 @@ def ml_cell_get(cell: list[list[Any]], *indices: Any) -> Any:
     return selected[0] if len(selected) == 1 else _CellList(selected)
 
 
-def ml_cell_set(cell: Any, value: Any, *indices: Any) -> list[list[Any]]:
-    """1-based MATLAB cell assignment ``c{i} = v`` or ``c{i, j} = v`` (CoW-safe)."""
+def ml_cell_set(cell: Any, value: Any, *indices: Any) -> Any:
+    """1-based MATLAB cell assignment ``c{i} = v``, ``c{i, j} = v``, or object ``subsasgn``."""
+    indices = tuple(_flatten_csl(indices))
+    obj_cls = ml_object_class(cell)
+    if obj_cls is not None and hasattr(obj_cls, "subsasgn"):
+        return ml_subsasgn_cell(cell, value, *indices)
     if isinstance(cell, np.ndarray) and cell.size == 0:
         out: list[list[Any]] = []
     else:
         out = [list(r) if isinstance(r, list) else [r] for r in cell]
     if len(indices) == 1:
-        k = ml_int(indices[0]) - 1
         if not out:
             out = [[]]
         nrows = len(out)
+        ncols = len(out[0]) if nrows else 0
+        positions, req = _extract_1d_write_positions(indices[0], nrows * ncols)
+        vals_seq = list(value) if isinstance(value, _CellList) else None
         if nrows == 1:
-            while len(out[0]) <= k:
+            while len(out[0]) < req:
                 out[0].append(ml_empty())
-            out[0][k] = value
+            for i_pos, pos in enumerate(positions):
+                out[0][int(pos)] = vals_seq[i_pos] if vals_seq is not None else value
             return out
-        col = k // nrows
-        row = k % nrows
+        req_cols = (req + nrows - 1) // nrows
         for r_list in out:
-            while len(r_list) <= col:
+            while len(r_list) < req_cols:
                 r_list.append(ml_empty())
-        out[row][col] = value
+        for i_pos, pos in enumerate(positions):
+            col = int(pos) // nrows
+            row = int(pos) % nrows
+            out[row][col] = vals_seq[i_pos] if vals_seq is not None else value
         return out
-    r = ml_int(indices[0]) - 1
-    c = ml_int(indices[1]) - 1
-    while len(out) <= r:
+    cur_r = len(out)
+    cur_c = len(out[0]) if cur_r else 0
+    r_pos, req_r = _extract_1d_write_positions(indices[0], cur_r)
+    c_pos, req_c = _extract_1d_write_positions(indices[1], cur_c)
+    while len(out) < req_r:
         out.append([])
     for r_list in out:
-        while len(r_list) <= c:
+        while len(r_list) < req_c:
             r_list.append(ml_empty())
-    out[r][c] = value
+    vals_seq = list(value) if isinstance(value, _CellList) else None
+    i_pos = 0
+    for c in c_pos:
+        for r in r_pos:
+            out[int(r)][int(c)] = vals_seq[i_pos] if vals_seq is not None else value
+            i_pos += 1
     return out
 
 
@@ -1004,9 +1066,9 @@ def ml_ldivide(a: Any, b: Any) -> Any:
         return ml_array(b) / ml_array(a)
 
 
-def ml_mrdivide(a: Any, b: Any) -> Any:
+def ml_mrdivide(a: Any, b: Any, *extra: Any) -> Any:
     if _is_matlab_obj(a) or _is_matlab_obj(b):
-        ok, res = _dispatch_binop("mrdivide", a, b)
+        ok, res = _dispatch_binop("mrdivide", a, b, *extra)
         if ok:
             return res
         return a / b
@@ -1017,9 +1079,9 @@ def ml_mrdivide(a: Any, b: Any) -> Any:
     return ml_mldivide(bb.T, aa.T).T
 
 
-def ml_mldivide(a: Any, b: Any) -> Any:
+def ml_mldivide(a: Any, b: Any, *extra: Any) -> Any:
     if _is_matlab_obj(a) or _is_matlab_obj(b):
-        ok, res = _dispatch_binop("mldivide", a, b)
+        ok, res = _dispatch_binop("mldivide", a, b, *extra)
         if ok:
             return res
         if hasattr(a, "__mldivide__"):

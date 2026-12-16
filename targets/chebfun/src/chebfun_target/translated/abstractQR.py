@@ -30,7 +30,7 @@ def abstractQR(A: Any = _UNSET, E: Any = _UNSET, myInnerProduct: Any = _UNSET, m
         for k in ml.ml_iter(ml.ml_colon(1, numCols)):
             I = ml.ml_colon(1, ml.ml_sub(k, 1))
             J = ml.ml_colon(ml.ml_add(k, 1), numCols)
-            scl = ml.max(myNorm(ml.ml_get(E, ml.ML_COLON, k)), myNorm(ml.ml_get(A, ml.ML_COLON, k)))
+            scl = ml.max(ml.ml_get(myNorm, ml.ml_get(E, ml.ML_COLON, k)), ml.ml_get(myNorm, ml.ml_get(A, ml.ML_COLON, k)))
             ex = ml.ml_get(myInnerProduct, ml.ml_get(E, ml.ML_COLON, k), ml.ml_get(A, ml.ML_COLON, k))
             aex = ml.abs(ex)
             if ml.ml_bool(ml.ml_lt(aex, ml.ml_mtimes(tol, scl))):

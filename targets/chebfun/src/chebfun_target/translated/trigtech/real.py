@@ -15,7 +15,7 @@ def real(f: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.isreal(f)):
         return f
     f = ml.ml_setfield(f, 'values', ml.real(ml.ml_getfield(f, 'values')))
-    if ml.ml_bool(ml.ml_not(ml.any(ml.ml_get(f.values, ml.ML_COLON)))):
+    if ml.ml_bool(ml.ml_not(ml.any(ml.ml_get(ml.ml_getfield(f, 'values', False), ml.ML_COLON)))):
         f = f.make(ml.zeros(1, ml.size(ml.ml_getfield(f, 'values'), 2)))
         f = ml.ml_setfield(f, 'ishappy', 1)
     else:

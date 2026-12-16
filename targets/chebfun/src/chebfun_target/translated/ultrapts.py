@@ -527,12 +527,12 @@ def asy2(n: Any = _UNSET, lambda_: Any = _UNSET, nbdy: Any = _UNSET) -> Any:
                         Bk = ml.ml_set(Bk, ml.ml_mrdivide(ml.sum(ml.ml_times(w, ml.ml_get(Bk, ml.ml_colon(2, ml.ml_end(Bk, 0, 1))))), ml.sum(w)), 1)
                         K = ml.ml_mtimes(Cint, ml.ml_times(f2, tBk))
                         Ak1 = ml.ml_sub(ml.ml_sub(ml.ml_mtimes(0.5, ml.ml_mtimes(Dint, tBk)), ml.ml_mtimes(ml.ml_add(0.5, alph), Bk)), ml.ml_mtimes(0.5, K))
-                        Ak1 = ml.ml_sub(Ak1, Ak1(1))
+                        Ak1 = ml.ml_sub(Ak1, ml.ml_get(Ak1, 1))
                         Atemp = Ak1
                         tBk = (lambda t=t, tBk=tBk, v=v: (lambda theta: bary(theta, tBk, t, v)))()
                         Ak1 = (lambda Ak1=Ak1, t=t, v=v: (lambda theta: bary(theta, Ak1, t, v)))()
-                        tBkt = tBk(t)
-                        Ak1t = Ak1(t)
+                        tBkt = ml.ml_get(tBk, t)
+                        Ak1t = ml.ml_get(Ak1, t)
                         dv = ml.ml_add(ml.ml_mrdivide(ml.ml_times(Jb, tBkt), ml.ml_mpower(rho, ml.ml_add(ml.ml_mtimes(2, k), 1))), ml.ml_mrdivide(ml.ml_times(Ja, Ak1t), ml.ml_mpower(rho, ml.ml_add(ml.ml_mtimes(2, k), 2))))
                         dd = ml.ml_add(ml.ml_mrdivide(ml.ml_times(Jbb, tBkt), ml.ml_mpower(rho2, ml.ml_add(ml.ml_mtimes(2, k), 1))), ml.ml_mrdivide(ml.ml_times(Jab, Ak1t), ml.ml_mpower(rho2, ml.ml_add(ml.ml_mtimes(2, k), 2))))
                         del_ = ml.ml_rdivide(ml.ml_times(ml.sqrt(t), dv), denom)
@@ -628,7 +628,7 @@ def besselTaylor(t: Any = _UNSET, z: Any = _UNSET, a: Any = _UNSET) -> Any:
     nu = _out_0
     JK = _out_1
     Bjk = ml.besselj(ml.ml_add(a, nu), JK, 0)
-    nck = ml.abs(pascal(ml.floor(ml.ml_mtimes(1.25, kmax)), 1))
+    nck = ml.abs(ml.pascal(ml.floor(ml.ml_mtimes(1.25, kmax)), 1))
     nck = ml.ml_set(nck, ml.ml_empty(), 1, ml.ML_COLON)
     AA = ml.ml_horzcat(ml.ml_get(Bjk, ml.ML_COLON, ml.ml_add(kmax, 1)), ml.zeros(npts, kmax))
     fact = 1
@@ -711,7 +711,7 @@ def asy2_firstterms(alph: Any = _UNSET, bet: Any = _UNSET, theta: Any = _UNSET, 
         B1 = ml.ml_set(B1, ml.ml_sub(ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_mrdivide(A, 720), ml.ml_mrdivide(ml.ml_mpower(A, 2), 576)), ml.ml_mrdivide(ml.ml_mtimes(A, B), 96)), ml.ml_mrdivide(ml.ml_mpower(B, 2), 64)), ml.ml_mrdivide(B, 48)), ml.ml_mtimes(alph, ml.ml_add(ml.ml_add(ml.ml_mrdivide(ml.ml_mpower(A, 2), 576), ml.ml_mrdivide(ml.ml_mpower(B, 2), 64)), ml.ml_mrdivide(ml.ml_mtimes(A, B), 96)))), ml.ml_mtimes(ml.ml_mpower(alph, 2), ml.ml_add(ml.ml_mrdivide(A, 720), ml.ml_mrdivide(B, 48)))), 1)
         K = ml.ml_mtimes(C, ml.ml_times(f, tB1))
         A2 = ml.ml_sub(ml.ml_sub(ml.ml_mtimes(0.5, ml.ml_mtimes(D, tB1)), ml.ml_mtimes(ml.ml_add(0.5, alph), B1)), ml.ml_mtimes(0.5, K))
-        A2 = ml.ml_sub(A2, A2(1))
+        A2 = ml.ml_sub(A2, ml.ml_get(A2, 1))
         A2p = ml.ml_mtimes(D, A2)
         A2p = ml.ml_sub(A2p, ml.ml_get(A2p, 1))
         A2p_t = ml.ml_rdivide(A2p, t)
@@ -724,7 +724,7 @@ def asy2_firstterms(alph: Any = _UNSET, bet: Any = _UNSET, theta: Any = _UNSET, 
         B2 = ml.ml_set(B2, ml.ml_mrdivide(ml.sum(ml.ml_times(w, ml.ml_get(B2, ml.ml_colon(2, ml.ml_end(B2, 0, 1))))), ml.sum(w)), 1)
         K = ml.ml_mtimes(C, ml.ml_times(f, tB2))
         A3 = ml.ml_sub(ml.ml_sub(ml.ml_mtimes(0.5, ml.ml_mtimes(D, tB2)), ml.ml_mtimes(ml.ml_add(0.5, alph), B2)), ml.ml_mtimes(0.5, K))
-        A3 = ml.ml_sub(A3, A3(1))
+        A3 = ml.ml_sub(A3, ml.ml_get(A3, 1))
         Ak = A3
         tB1 = (lambda t=t, tB1=tB1, v=v: (lambda theta: bary(theta, tB1, t, v)))()
         A2 = (lambda A2=A2, t=t, v=v: (lambda theta: bary(theta, A2, t, v)))()

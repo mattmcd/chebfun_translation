@@ -18,7 +18,7 @@ def dispData(f: Any = _UNSET) -> Any:
         numFuns = ml.numel(ml.ml_getfield(f, 'funs'))
         exps = ml.zeros(numFuns, 2)
         for j in ml.ml_iter(ml.ml_colon(1, numFuns)):
-            infoJ = ml.ml_dispatch('dispData', ml.ml_cell_get(f.funs, j))
+            infoJ = ml.ml_dispatch('dispData', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), j))
             if ml.ml_bool(ml.ml_not(ml.isempty(infoJ))):
                 numInfo = ml.numel(infoJ)
                 for k in ml.ml_iter(ml.ml_colon(1, numInfo)):

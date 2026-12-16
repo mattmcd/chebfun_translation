@@ -11,5 +11,5 @@ _PERSIST: dict[str, Any] = {}
 
 def secd(F: Any = _UNSET, *_varargin: Any) -> Any:
     varargin = [list(_varargin)] if _varargin else []
-    F = ml.compose(F, secd, *(varargin[0] if varargin else ()))
+    F = ml.compose(F, ml.secd, *(varargin[0] if varargin else ()))
     return F

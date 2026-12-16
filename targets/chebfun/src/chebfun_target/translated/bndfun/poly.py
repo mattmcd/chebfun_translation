@@ -18,8 +18,8 @@ def poly(f: Any = _UNSET) -> Any:
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.size, onefunPoly)
     m = _out_0
     n = _out_1
-    a = ml.ml_get(f.domain, 1)
-    b = ml.ml_get(f.domain, 2)
+    a = ml.ml_get(ml.ml_getfield(f, 'domain', False), 1)
+    b = ml.ml_get(ml.ml_getfield(f, 'domain', False), 2)
     if ml.ml_bool((ml.ml_bool(ml.ml_ne(a, ml.ml_neg(1))) or ml.ml_bool(ml.ml_ne(b, 1)))):
         alpha = ml.ml_mrdivide(2, ml.ml_sub(b, a))
         beta = ml.ml_mrdivide(ml.ml_neg(ml.ml_add(b, a)), ml.ml_sub(b, a))

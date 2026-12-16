@@ -72,7 +72,7 @@ def odesol(sol: Any = _UNSET, dom: Any = _UNSET, opt: Any = _UNSET) -> Any:
         s = ml.warning('query', 'CHEBFUN:CHEBFUN:constructor:notResolved')
         ml.warning('off', 'CHEBFUN:CHEBFUN:constructor:notResolved')
         y = chebfun(devalFun, dom, 'novectorcheck', p)
-        if ml.ml_bool(ml.ml_not(ml.ml_getfield(ml.ml_getfield(ml.ml_cell_get(y.funs, 1), 'onefun'), 'ishappy'))):
+        if ml.ml_bool(ml.ml_not(ml.ml_getfield(ml.ml_getfield(ml.ml_cell_get(ml.ml_getfield(y, 'funs', False), 1), 'onefun'), 'ishappy'))):
             y = chebfun(devalFun, dom, 'novectorcheck', p, 'splitting', 'on')
             happyCheck = (lambda fun: ml.ml_getfield(ml.ml_getfield(fun, 'onefun'), 'ishappy'))
             if ml.ml_bool(ml.ml_not(ml.all(ml.cellfun(happyCheck, ml.ml_getfield(y, 'funs'))))):

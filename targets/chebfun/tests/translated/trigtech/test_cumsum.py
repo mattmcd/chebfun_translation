@@ -25,7 +25,7 @@ def test_cumsum(pref: Any = _UNSET) -> Any:
     f = testclass.make((lambda a=a, k=k: (lambda x: ml.ml_times(ml.sin(ml.ml_mtimes(ml.ml_mtimes(k, ml.pi), ml.ml_sub(x, a))), ml.cos(ml.ml_mtimes(ml.ml_mtimes(ml.ml_add(k, 1), ml.pi), ml.ml_sub(x, a))))))(), ml.ml_empty(), pref)
     F = ml.cumsum(f)
     F_ex = (lambda a=a, k=k: (lambda x: ml.ml_mrdivide(ml.ml_sub(ml.ml_mtimes(ml.ml_add(ml.ml_mtimes(2, k), 1), ml.cos(ml.ml_mtimes(ml.pi, ml.ml_sub(x, a)))), ml.cos(ml.ml_mtimes(ml.ml_mtimes(ml.ml_add(ml.ml_mtimes(2, k), 1), ml.pi), ml.ml_sub(x, a)))), ml.ml_mtimes(2, ml.ml_add(ml.pi, ml.ml_mtimes(ml.ml_mtimes(2, k), ml.pi))))))()
-    err = ml.ml_sub(ml.feval(F, x), F_ex(x))
+    err = ml.ml_sub(ml.feval(F, x), ml.ml_get(F_ex, x))
     tol = ml.ml_mtimes(ml.ml_mtimes(10, ml.ml_dispatch('vscale', F)), ml.eps)
     pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.ml_lt(ml.std(err), tol)) and ml.ml_bool(ml.ml_lt(ml.abs(ml.feval(F, ml.ml_neg(1))), tol))), 1)
     k = 200
@@ -33,7 +33,7 @@ def test_cumsum(pref: Any = _UNSET) -> Any:
     f = testclass.make((lambda a=a, k=k: (lambda x: ml.ml_times(ml.sin(ml.ml_mtimes(ml.ml_mtimes(k, ml.pi), ml.ml_sub(x, a))), ml.cos(ml.ml_mtimes(ml.ml_mtimes(ml.ml_add(k, 1), ml.pi), ml.ml_sub(x, a))))))(), ml.ml_empty(), pref)
     F = ml.cumsum(f)
     F_ex = (lambda a=a, k=k: (lambda x: ml.ml_mrdivide(ml.ml_sub(ml.ml_mtimes(ml.ml_add(ml.ml_mtimes(2, k), 1), ml.cos(ml.ml_mtimes(ml.pi, ml.ml_sub(x, a)))), ml.cos(ml.ml_mtimes(ml.ml_mtimes(ml.ml_add(ml.ml_mtimes(2, k), 1), ml.pi), ml.ml_sub(x, a)))), ml.ml_mtimes(2, ml.ml_add(ml.pi, ml.ml_mtimes(ml.ml_mtimes(2, k), ml.pi))))))()
-    err = ml.ml_sub(ml.feval(F, x), F_ex(x))
+    err = ml.ml_sub(ml.feval(F, x), ml.ml_get(F_ex, x))
     tol = ml.ml_mtimes(ml.ml_mtimes(100, ml.ml_dispatch('vscale', F)), ml.eps)
     pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.ml_lt(ml.std(err), tol)) and ml.ml_bool(ml.ml_lt(ml.abs(ml.feval(F, ml.ml_neg(1))), tol))), 2)
     k1 = 5
@@ -43,7 +43,7 @@ def test_cumsum(pref: Any = _UNSET) -> Any:
     f = testclass.make((lambda a1=a1, a2=a2, k1=k1, k2=k2: (lambda x: ml.ml_add(ml.ml_times(ml.sin(ml.ml_mtimes(ml.ml_mtimes(k1, ml.pi), ml.ml_sub(x, a1))), ml.cos(ml.ml_mtimes(ml.ml_mtimes(ml.ml_add(k1, 1), ml.pi), ml.ml_sub(x, a1)))), ml.ml_times(ml.ml_mtimes(1j, ml.sin(ml.ml_mtimes(ml.ml_mtimes(k2, ml.pi), ml.ml_sub(x, a2)))), ml.cos(ml.ml_mtimes(ml.ml_mtimes(ml.ml_add(k2, 1), ml.pi), ml.ml_sub(x, a2)))))))(), ml.ml_empty(), pref)
     F = ml.cumsum(f)
     F_ex = (lambda a1=a1, a2=a2, k1=k1, k2=k2: (lambda x: ml.ml_add(ml.ml_mrdivide(ml.ml_sub(ml.ml_mtimes(ml.ml_add(ml.ml_mtimes(2, k1), 1), ml.cos(ml.ml_mtimes(ml.pi, ml.ml_sub(x, a1)))), ml.cos(ml.ml_mtimes(ml.ml_mtimes(ml.ml_add(ml.ml_mtimes(2, k1), 1), ml.pi), ml.ml_sub(x, a1)))), ml.ml_mtimes(2, ml.ml_add(ml.pi, ml.ml_mtimes(ml.ml_mtimes(2, k1), ml.pi)))), ml.ml_mrdivide(ml.ml_mtimes(1j, ml.ml_sub(ml.ml_mtimes(ml.ml_add(ml.ml_mtimes(2, k2), 1), ml.cos(ml.ml_mtimes(ml.pi, ml.ml_sub(x, a2)))), ml.cos(ml.ml_mtimes(ml.ml_mtimes(ml.ml_add(ml.ml_mtimes(2, k2), 1), ml.pi), ml.ml_sub(x, a2))))), ml.ml_mtimes(2, ml.ml_add(ml.pi, ml.ml_mtimes(ml.ml_mtimes(2, k2), ml.pi)))))))()
-    err = ml.ml_sub(ml.feval(F, x), F_ex(x))
+    err = ml.ml_sub(ml.feval(F, x), ml.ml_get(F_ex, x))
     tol = ml.ml_mtimes(ml.ml_mtimes(100, ml.ml_dispatch('vscale', F)), ml.eps)
     pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.ml_lt(ml.std(err), tol)) and ml.ml_bool(ml.ml_lt(ml.abs(ml.feval(F, ml.ml_neg(1))), tol))), 3)
     f = testclass.make((lambda x: ml.sin(ml.ml_mtimes(ml.ml_mtimes(4, ml.pi), ml.cos(ml.ml_mtimes(ml.pi, x))))), ml.ml_empty(), pref)

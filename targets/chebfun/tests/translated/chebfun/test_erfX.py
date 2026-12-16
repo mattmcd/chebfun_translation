@@ -18,7 +18,7 @@ def test_erfX(pref: Any = _UNSET) -> Any:
     pass_ = ml.ml_empty()
     if ml.ml_bool(ml.ml_eq(_nargin, 0)):
         pref = chebfunpref()
-    F = ml.ml_cell((ml.erf, ml.erfinv, ml.erfc, (lambda *_a: ml.ml_dispatch('erfcx', *_a)), (lambda x: ml.erfcinv(ml.ml_add(x, 1)))))
+    F = ml.ml_cell((ml.erf, ml.erfinv, ml.erfc, ml.erfcx, (lambda x: ml.erfcinv(ml.ml_add(x, 1)))))
     pass_ = ml.ml_false(5, 2)
     for k in ml.ml_iter(ml.ml_colon(1, ml.numel(F))):
         f = chebfun(ml.sin, pref)

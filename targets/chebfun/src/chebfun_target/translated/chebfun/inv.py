@@ -27,7 +27,7 @@ def inv(f: Any = _UNSET, *_varargin: Any) -> Any:
     else:
         fp = ml.ml_empty()
     gEnds = ml.ml_transpose(ml.minandmax(f))
-    fBreaks = ml.ml_get(f.domain, ml.ml_colon(2, ml.ml_sub(ml.ml_end(f.domain, 0, 1), 1)))
+    fBreaks = ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_colon(2, ml.ml_sub(ml.ml_end(ml.ml_getfield(f, 'domain', False), 0, 1), 1)))
     gBreaksL = ml.feval(f, fBreaks, 'left')
     gBreaksR = ml.feval(f, fBreaks, 'right')
     gBreaks = chebfun.tolUnion(gBreaksL, gBreaksR)
@@ -162,7 +162,7 @@ def fInverseNewton(f: Any = _UNSET, fp: Any = _UNSET, x: Any = _UNSET, tol: Any 
     if ml.ml_bool(ml.isempty(fp)):
         fp = ml.diff(f)
     if ml.ml_bool(ml.ml_ge(ml.length(x), ml.length(f))):
-        t = ml.ml_get(f.domain, 1)
+        t = ml.ml_get(ml.ml_getfield(f, 'domain', False), 1)
         for j in ml.ml_iter(ml.ml_colon(1, ml.length(x))):
             ft = ml.ml_sub(ml.feval(f, t), ml.ml_get(x, j))
             counter = 0
@@ -180,8 +180,8 @@ def fInverseNewton(f: Any = _UNSET, fp: Any = _UNSET, x: Any = _UNSET, tol: Any 
 
 def fInverseBisection(f: Any = _UNSET, x: Any = _UNSET) -> Any:
     y = ml.ml_empty()
-    a = ml.ml_get(f.domain, 1)
-    b = ml.ml_get(f.domain, ml.ml_end(f.domain, 0, 1))
+    a = ml.ml_get(ml.ml_getfield(f, 'domain', False), 1)
+    b = ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_end(ml.ml_getfield(f, 'domain', False), 0, 1))
     c = ml.ml_mrdivide(ml.ml_add(a, b), 2)
     sgn = ml.sign(ml.diff(ml.feval(f, ml.ml_horzcat(a, b))))
     while ml.ml_bool(ml.ml_ge(ml.norm(ml.ml_sub(b, a), ml.inf), ml.eps)):
@@ -198,8 +198,8 @@ def fInverseBisection(f: Any = _UNSET, x: Any = _UNSET) -> Any:
 def fInverseRegulaFalsi(f: Any = _UNSET, x: Any = _UNSET) -> Any:
     y = ml.ml_empty()
     step = ml.ml_empty()
-    a = ml.ml_get(f.domain, 1)
-    b = ml.ml_get(f.domain, ml.ml_end(f.domain, 0, 1))
+    a = ml.ml_get(ml.ml_getfield(f, 'domain', False), 1)
+    b = ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_end(ml.ml_getfield(f, 'domain', False), 0, 1))
     fa = ml.ml_sub(ml.feval(f, a), x)
     fb = ml.ml_sub(ml.feval(f, b), x)
     c = ml.ml_sub(b, ml.ml_rdivide(ml.ml_times(fb, ml.ml_sub(b, a)), ml.ml_sub(fb, fa)))
@@ -226,8 +226,8 @@ def fInverseIllinois(f: Any = _UNSET, x: Any = _UNSET) -> Any:
     fb = ml.ml_empty()
     side = ml.ml_empty()
     step = ml.ml_empty()
-    a = ml.ml_get(f.domain, 1)
-    b = ml.ml_get(f.domain, ml.ml_end(f.domain, 0, 1))
+    a = ml.ml_get(ml.ml_getfield(f, 'domain', False), 1)
+    b = ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_end(ml.ml_getfield(f, 'domain', False), 0, 1))
     fa = ml.ml_sub(ml.feval(f, a), x)
     fb = ml.ml_sub(ml.feval(f, b), x)
     c = ml.ml_sub(b, ml.ml_rdivide(ml.ml_times(fb, ml.ml_sub(b, a)), ml.ml_sub(fb, fa)))
@@ -260,8 +260,8 @@ def fInverseBrent(f: Any = _UNSET, x: Any = _UNSET) -> Any:
     fa = ml.ml_empty()
     fb = ml.ml_empty()
     s = ml.ml_empty()
-    a = ml.ml_get(f.domain, 1)
-    b = ml.ml_get(f.domain, ml.ml_end(f.domain, 0, 1))
+    a = ml.ml_get(ml.ml_getfield(f, 'domain', False), 1)
+    b = ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_end(ml.ml_getfield(f, 'domain', False), 0, 1))
     fa = ml.ml_sub(ml.feval(f, a), x)
     fb = ml.ml_sub(ml.feval(f, b), x)
     fs = ml.inf

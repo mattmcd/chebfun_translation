@@ -34,7 +34,7 @@ def prz(zj: Any = _UNSET, fj: Any = _UNSET, wj: Any = _UNSET) -> Any:
         pol = ml.ml_get(pol, ml.ml_not(ml.isinf(pol)))
         N = (lambda fj=fj, wj=wj, zj=zj: (lambda t: ml.ml_mtimes(ml.ml_rdivide(1, ml.bsxfun(ml.ml_sub, t, ml.ml_transpose(zj))), ml.ml_times(fj, wj))))()
         Ddiff = (lambda wj=wj, zj=zj: (lambda t: ml.ml_mtimes(ml.ml_neg(ml.ml_power(ml.ml_rdivide(1, ml.bsxfun(ml.ml_sub, t, ml.ml_transpose(zj))), 2)), wj)))()
-        res = ml.ml_rdivide(N(pol), Ddiff(pol))
+        res = ml.ml_rdivide(ml.ml_get(N, pol), ml.ml_get(Ddiff, pol))
         E = ml.ml_vertcat(ml.ml_horzcat(0, ml.ml_transpose(ml.ml_times(wj, fj))), ml.ml_horzcat(ml.ones(m, 1), ml.diag(zj)))
         zer = ml.eig(E, B)
         zer = ml.ml_get(zer, ml.ml_not(ml.isinf(zer)))

@@ -52,11 +52,11 @@ def test_logical(pref: Any = _UNSET) -> Any:
     domCheck = ml.ml_horzcat(ml.ml_neg(1e6), ml.ml_mtimes(3, ml.pi))
     x = ml.ml_add(ml.ml_mtimes(ml.diff(domCheck), ml.rand(100, 1)), ml.ml_get(domCheck, 1))
     op = (lambda x: ml.ml_add(5, ml.exp(ml.ml_power(x, 3))))
-    opExact = (lambda op=op: (lambda x: ml.logical(op(x))))()
+    opExact = (lambda op=op: (lambda x: ml.logical(ml.ml_get(op, x))))()
     f = chebfun(ml.ml_cell((op, 0)), dom)
     g = ml.logical(f)
     gVals = ml.feval(g, x)
-    gExact = opExact(x)
+    gExact = ml.ml_get(opExact, x)
     err = ml.ml_sub(gVals, gExact)
     pass_ = ml.ml_set(pass_, ml.ml_not(ml.any(err)), 9)
     return pass_

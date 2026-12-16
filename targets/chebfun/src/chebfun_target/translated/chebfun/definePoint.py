@@ -32,7 +32,7 @@ def columnDefinePoint(f: Any = _UNSET, s: Any = _UNSET, v: Any = _UNSET) -> Any:
         ml.error('CHEBFUN:CHEBFUN:definePoint:columnDefinePoint:conversion', 'Cannot assign empty values to points.')
     elif ml.ml_bool(ml.ml_not(ml.isa(v, 'numeric'))):
         ml.error('CHEBFUN:CHEBFUN:definePoint:columnDefinePoint:conversion', ml.ml_horzcat('Conversion to numeric from ', ml.class_(v), ' is not possible.'))
-    elif ml.ml_bool((ml.ml_bool(ml.ml_lt(ml.min(s), ml.ml_get(f.domain, 1))) or ml.ml_bool(ml.ml_gt(ml.max(s), ml.ml_get(f.domain, ml.ml_end(f.domain, 0, 1)))))):
+    elif ml.ml_bool((ml.ml_bool(ml.ml_lt(ml.min(s), ml.ml_get(ml.ml_getfield(f, 'domain', False), 1))) or ml.ml_bool(ml.ml_gt(ml.max(s), ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_end(ml.ml_getfield(f, 'domain', False), 0, 1)))))):
         ml.error('CHEBFUN:CHEBFUN:definePoint:columnDefinePoint:outbounds', 'Cannot introduce points outside the domain.')
     if ml.ml_bool(ml.ml_not(ml.ml_getfield(f, 'isTransposed'))):
         dim = 2
@@ -47,7 +47,7 @@ def columnDefinePoint(f: Any = _UNSET, s: Any = _UNSET, v: Any = _UNSET) -> Any:
         v = ml.ml_get(v, ml.ML_COLON)
     elif ml.ml_bool((ml.ml_bool(ml.ml_ne(ml.numel(s), ml.size(v, 1))) or ml.ml_bool(ml.ml_ne(numCols, ml.size(v, 2))))):
         ml.error('CHEBFUN:CHEBFUN:definePoint:columnDefinePoint:dimensions', 'Subscripted assignment dimension mismatch.')
-    sNew = ml.ml_ctranspose(ml.ml_vertcat(ml.ml_get(f.domain, 1), ml.ml_get(s, ml.ML_COLON), ml.ml_get(f.domain, ml.ml_end(f.domain, 0, 1))))
+    sNew = ml.ml_ctranspose(ml.ml_vertcat(ml.ml_get(ml.ml_getfield(f, 'domain', False), 1), ml.ml_get(s, ml.ML_COLON), ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_end(ml.ml_getfield(f, 'domain', False), 0, 1))))
     sNew = ml.unique(sNew)
     f = ml.ml_dispatch('restrict', f, sNew)
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.ismember, s, ml.ml_getfield(f, 'domain'))

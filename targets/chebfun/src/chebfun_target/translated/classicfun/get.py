@@ -27,7 +27,7 @@ def get(f: Any = _UNSET, prop: Any = _UNSET) -> Any:
         out = ml.ml_empty()
     elif ml.ml_switch_match(_switch_val, 'points'):
         out = ml.get(ml.ml_getfield(f, 'onefun'), prop)
-        out = ml.ml_get(ml.ml_getfield(f, 'mapping').For, out)
+        out = ml.ml_get(ml.ml_getfield(ml.ml_getfield(f, 'mapping'), 'For', False), out)
     else:
         out = ml.get(ml.ml_getfield(f, 'onefun'), prop)
     return out

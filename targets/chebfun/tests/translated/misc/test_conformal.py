@@ -43,12 +43,12 @@ def test_conformal(pref: Any = _UNSET) -> Any:
     pass_ = ml.ml_set(pass_, ml.ml_lt(err, 1e-4), 2)
     ff = (lambda z: ml.ml_mrdivide(ml.atanh(ml.ml_mtimes(2, z)), 1.2))
     ffinv = (lambda w: ml.ml_mrdivide(ml.tanh(ml.ml_mtimes(1.2, w)), 2))
-    C = ffinv(circle)
+    C = ml.ml_get(ffinv, circle)
     _out_0, _out_1 = ml.ml_call_nargout(2, conformal, C)
     f = _out_0
     finv = _out_1
     z = ml.ml_neg(.1j)
-    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.abs(ml.ml_sub(ml.ml_get(f, z), ff(z))), 1e-4), 3)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.abs(ml.ml_sub(ml.ml_get(f, z), ml.ml_get(ff, z))), 1e-4), 3)
     w = 0.2
-    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.abs(ml.ml_sub(ml.ml_get(finv, w), ffinv(w))), 1e-4), 4)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.abs(ml.ml_sub(ml.ml_get(finv, w), ml.ml_get(ffinv, w))), 1e-4), 4)
     return pass_

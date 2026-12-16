@@ -23,7 +23,7 @@ def le(f: Any = _UNSET, g: Any = _UNSET) -> Any:
     vals = ml.get(h, 'rval-local')
     for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(h, 'funs')))):
         if ml.ml_bool(ml.ml_eq(ml.ml_get(vals, k), 0.5)):
-            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(h, 'funs'), ml.ml_add(1, ml.ml_mtimes(0, ml.ml_cell_get(h.funs, k))), k)
+            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(h, 'funs'), ml.ml_add(1, ml.ml_mtimes(0, ml.ml_cell_get(ml.ml_getfield(h, 'funs', False), k))), k)
             h = ml.ml_setfield(h, 'funs', _nested_tmp)
     _nested_tmp = ml.ml_set(ml.ml_getfield(h, 'pointValues'), 1, ml.ml_eq(ml.ml_getfield(h, 'pointValues'), 0.5))
     h = ml.ml_setfield(h, 'pointValues', _nested_tmp)

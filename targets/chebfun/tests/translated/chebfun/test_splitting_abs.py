@@ -50,7 +50,7 @@ def test_splitting_abs(pref: Any = _UNSET) -> Any:
     f = chebfun(op, dom, 'splitting', 'on')
     g = ml.abs(f)
     gVals = ml.feval(g, x)
-    gExact = opAbs(x)
+    gExact = ml.ml_get(opAbs, x)
     err = ml.ml_sub(gVals, gExact)
     pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(err, ml.inf), ml.ml_mtimes(ml.ml_mtimes(1e6, ml.eps), ml.ml_dispatch('vscale', g))), ml.ml_add(j, 2), ml.ML_COLON)
     try:

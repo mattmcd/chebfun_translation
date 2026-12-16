@@ -96,12 +96,12 @@ def conv(f: Any = _UNSET, g: Any = _UNSET) -> Any:
             data = ml.ml_setfield(data, 'domain', ml.ml_horzcat(dk_left, dk_mid))
             h_left = bndfun(ml.ml_cell((ml.ml_empty(), hLegL)), data)
         else:
-            z = map(ml.ml_get(x, ind), dk_left, dk_mid)
+            z = ml.ml_get(map, ml.ml_get(x, ind), dk_left, dk_mid)
             tmp = clenshawLegendre(z, hLegL)
             y = ml.ml_set(y, ml.ml_add(ml.ml_get(y, ind), tmp), ind)
         if ml.ml_bool(ml.ml_lt(k, numPatches)):
             ind = ml.ml_and(ml.ml_le(dk_mid, x), ml.ml_lt(x, dk_right))
-            z = map(ml.ml_get(x, ind), dk_mid, dk_right)
+            z = ml.ml_get(map, ml.ml_get(x, ind), dk_mid, dk_right)
             tmp = clenshawLegendre(z, hLegR)
             y = ml.ml_set(y, ml.ml_add(ml.ml_get(y, ind), tmp), ind)
     if ml.ml_bool(ml.ml_lt(ml.abs(ml.ml_sub(ml.ml_sub(b, a), ml.ml_sub(d, c))), ml.ml_mtimes(10, ml.ml_eps(ml.norm(ml.ml_horzcat(a, b, c, d), ml.inf))))):
@@ -122,14 +122,14 @@ def conv(f: Any = _UNSET, g: Any = _UNSET) -> Any:
         h_right = bndfun(ml.ml_cell((ml.ml_empty(), hLegR)), data)
         remainderWidth = ml.ml_sub(ml.ml_add(d, a), finishLocation)
         domfk = ml.ml_add(b, ml.ml_horzcat(ml.ml_neg(remainderWidth), 0))
-        domfk = ml.ml_set(domfk, ml.max(ml.ml_get(domfk, 1), ml.ml_get(f.domain, 1)), 1)
-        domfk = ml.ml_set(domfk, ml.min(ml.ml_get(domfk, ml.ml_end(domfk, 0, 1)), ml.ml_get(f.domain, ml.ml_end(f.domain, 0, 1))), ml.ml_end(domfk, 0, 1))
+        domfk = ml.ml_set(domfk, ml.max(ml.ml_get(domfk, 1), ml.ml_get(ml.ml_getfield(f, 'domain', False), 1)), 1)
+        domfk = ml.ml_set(domfk, ml.min(ml.ml_get(domfk, ml.ml_end(domfk, 0, 1)), ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_end(ml.ml_getfield(f, 'domain', False), 0, 1))), ml.ml_end(domfk, 0, 1))
         domgk = ml.ml_sub(ml.ml_horzcat(finishLocation, ml.ml_add(d, a)), b)
-        domgk = ml.ml_set(domgk, ml.max(ml.ml_get(domgk, 1), ml.ml_get(g.domain, 1)), 1)
-        domgk = ml.ml_set(domgk, ml.min(ml.ml_get(domgk, ml.ml_end(domgk, 0, 1)), ml.ml_get(g.domain, ml.ml_end(g.domain, 0, 1))), ml.ml_end(domgk, 0, 1))
+        domgk = ml.ml_set(domgk, ml.max(ml.ml_get(domgk, 1), ml.ml_get(ml.ml_getfield(g, 'domain', False), 1)), 1)
+        domgk = ml.ml_set(domgk, ml.min(ml.ml_get(domgk, ml.ml_end(domgk, 0, 1)), ml.ml_get(ml.ml_getfield(g, 'domain', False), ml.ml_end(ml.ml_getfield(g, 'domain', False), 0, 1))), ml.ml_end(domgk, 0, 1))
         if ml.ml_bool(ml.ml_gt(ml.max(ml.diff(domfk), ml.diff(domgk)), ml.eps)):
             ind = ml.ml_le(finishLocation, x)
-            z = map(ml.ml_get(x, ind), ml.ml_add(ml.ml_sub(d, b), ml.ml_mtimes(2, a)), ml.ml_add(d, a))
+            z = ml.ml_get(map, ml.ml_get(x, ind), ml.ml_add(ml.ml_sub(d, b), ml.ml_mtimes(2, a)), ml.ml_add(d, a))
             tmp = clenshawLegendre(z, hLegL)
             y = ml.ml_set(y, tmp, ind)
             fk = ml.ml_dispatch('restrict', f, domfk)
@@ -140,7 +140,7 @@ def conv(f: Any = _UNSET, g: Any = _UNSET) -> Any:
             gk_leg = cheb2leg(ml.get(gk, 'coeffs'))
             _out_0, _out_1 = ml.ml_call_nargout(2, easyConv, fk_leg, gk_leg)
             hLegR = _out_1
-            z = map(ml.ml_get(x, ind), finishLocation, ml.ml_add(d, a))
+            z = ml.ml_get(map, ml.ml_get(x, ind), finishLocation, ml.ml_add(d, a))
             tmp = clenshawLegendre(z, hLegR)
             y = ml.ml_set(y, ml.ml_add(ml.ml_get(y, ind), ml.ml_mrdivide(ml.ml_mtimes(tmp, remainderWidth), ml.ml_sub(b, a))), ind)
         y = chebtech1.vals2coeffs(y)
@@ -157,15 +157,15 @@ def fixMaps(h: Any = _UNSET) -> Any:
     if h is not _UNSET:
         h = ml.ml_copy(h)
     for n in ml.ml_iter(ml.ml_colon(2, ml.numel(h), 1)):
-        end_left = ml.ml_get(ml.ml_cell_get(h, ml.ml_sub(n, 1)).domain, ml.ml_end(ml.ml_cell_get(h, ml.ml_sub(n, 1)).domain, 0, 1))
-        end_right = ml.ml_get(ml.ml_cell_get(h, n).domain, 1)
+        end_left = ml.ml_get(ml.ml_getfield(ml.ml_cell_get(h, ml.ml_sub(n, 1)), 'domain', False), ml.ml_end(ml.ml_getfield(ml.ml_cell_get(h, ml.ml_sub(n, 1)), 'domain', False), 0, 1))
+        end_right = ml.ml_get(ml.ml_getfield(ml.ml_cell_get(h, n), 'domain', False), 1)
         if ml.ml_bool(ml.ml_ne(end_left, end_right)):
             hs_left = ml.norm(ml.ml_getfield(ml.ml_cell_get(h, ml.ml_sub(n, 1)), 'domain'), ml.Inf)
             hs_right = ml.norm(ml.ml_getfield(ml.ml_cell_get(h, n), 'domain'), ml.Inf)
             if ml.ml_bool(ml.ml_lt(ml.abs(ml.ml_sub(end_left, end_right)), ml.ml_mtimes(ml.ml_mtimes(2, ml.eps), ml.max(hs_left, hs_right)))):
                 new_end = ml.ml_mrdivide(ml.ml_add(end_left, end_right), 2)
-                h = ml.ml_cell_set(h, ml.ml_dispatch('changeMap', ml.ml_cell_get(h, ml.ml_sub(n, 1)), ml.ml_horzcat(ml.ml_get(ml.ml_cell_get(h, ml.ml_sub(n, 1)).domain, 1), new_end)), ml.ml_sub(n, 1))
-                h = ml.ml_cell_set(h, ml.ml_dispatch('changeMap', ml.ml_cell_get(h, n), ml.ml_horzcat(new_end, ml.ml_get(ml.ml_cell_get(h, n).domain, ml.ml_end(ml.ml_cell_get(h, n).domain, 0, 1)))), n)
+                h = ml.ml_cell_set(h, ml.ml_dispatch('changeMap', ml.ml_cell_get(h, ml.ml_sub(n, 1)), ml.ml_horzcat(ml.ml_get(ml.ml_getfield(ml.ml_cell_get(h, ml.ml_sub(n, 1)), 'domain', False), 1), new_end)), ml.ml_sub(n, 1))
+                h = ml.ml_cell_set(h, ml.ml_dispatch('changeMap', ml.ml_cell_get(h, n), ml.ml_horzcat(new_end, ml.ml_get(ml.ml_getfield(ml.ml_cell_get(h, n), 'domain', False), ml.ml_end(ml.ml_getfield(ml.ml_cell_get(h, n), 'domain', False), 0, 1)))), n)
             else:
                 ml.error('CHEBFUN:BNDFUN:conv:nonConsecutive', 'Pieces do not belong to consecutive subintervals.')
     return h

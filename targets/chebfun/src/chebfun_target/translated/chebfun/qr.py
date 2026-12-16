@@ -40,7 +40,7 @@ def qr(A: Any = _UNSET, econ: Any = _UNSET) -> Any:
         A = _out_0
         isArrayValued = _out_1
         if ml.ml_bool((ml.ml_bool(isArrayValued) and ml.ml_bool(ml.ml_eq(ml.numel(ml.ml_getfield(A, 'funs')), 1)))):
-            _out_0, _out_1 = ml.ml_call_nargout(2, ml.qr, ml.ml_cell_get(A.funs, 1))
+            _out_0, _out_1 = ml.ml_call_nargout(2, ml.qr, ml.ml_cell_get(ml.ml_getfield(A, 'funs', False), 1))
             Q = _out_0
             R = _out_1
             Q = chebfun(ml.ml_cell((Q,)))
@@ -49,7 +49,7 @@ def qr(A: Any = _UNSET, econ: Any = _UNSET) -> Any:
             Q = ml.cell(numFuns, 1)
             Rhat = Q
             for k in ml.ml_iter(ml.ml_colon(1, numFuns)):
-                _out_0, _out_1 = ml.ml_call_nargout(2, ml.qr, ml.ml_cell_get(A.funs, k))
+                _out_0, _out_1 = ml.ml_call_nargout(2, ml.qr, ml.ml_cell_get(ml.ml_getfield(A, 'funs', False), k))
                 Q = ml.ml_cell_set(Q, _out_0, k)
                 Rhat = ml.ml_cell_set(Rhat, _out_1, k)
             _out_0, _out_1 = ml.ml_call_nargout(2, ml.qr, ml.cell2mat(Rhat))

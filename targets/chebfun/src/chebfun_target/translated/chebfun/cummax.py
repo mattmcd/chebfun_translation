@@ -35,16 +35,16 @@ def cummax(f: Any = _UNSET) -> Any:
             xCum = ml.ml_horzcat(xCum, ml.ml_get(x, i))
     x = xCum
     fx = fxCum
-    if ml.ml_bool(ml.ml_gt(ml.ml_get(x, 1), ml.ml_get(f.domain, 1))):
-        fi = ml.ml_dispatch('simplify', ml.ml_dispatch('restrict', f, ml.ml_horzcat(ml.ml_get(f.domain, 1), ml.ml_get(x, 1))))
+    if ml.ml_bool(ml.ml_gt(ml.ml_get(x, 1), ml.ml_get(ml.ml_getfield(f, 'domain', False), 1))):
+        fi = ml.ml_dispatch('simplify', ml.ml_dispatch('restrict', f, ml.ml_horzcat(ml.ml_get(ml.ml_getfield(f, 'domain', False), 1), ml.ml_get(x, 1))))
         funs = ml.ml_getfield(fi, 'funs')
     else:
         funs = ml.ml_cell()
     for i in ml.ml_iter(ml.ml_colon(1, ml.ml_sub(ml.length(x), 1))):
         fi = ml.max(ml.ml_dispatch('simplify', ml.ml_dispatch('restrict', f, ml.ml_horzcat(ml.ml_get(x, i), ml.ml_get(x, ml.ml_add(i, 1))))), ml.ml_get(fx, i))
         funs = ml.ml_horzcat(funs, ml.ml_getfield(fi, 'funs'))
-    if ml.ml_bool(ml.ml_lt(ml.ml_get(x, ml.ml_end(x, 0, 1)), ml.ml_get(f.domain, ml.ml_end(f.domain, 0, 1)))):
-        fi = chebfun(ml.ml_get(fx, ml.ml_end(fx, 0, 1)), ml.ml_horzcat(ml.ml_get(x, ml.ml_end(x, 0, 1)), ml.ml_get(f.domain, ml.ml_end(f.domain, 0, 1))))
+    if ml.ml_bool(ml.ml_lt(ml.ml_get(x, ml.ml_end(x, 0, 1)), ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_end(ml.ml_getfield(f, 'domain', False), 0, 1)))):
+        fi = chebfun(ml.ml_get(fx, ml.ml_end(fx, 0, 1)), ml.ml_horzcat(ml.ml_get(x, ml.ml_end(x, 0, 1)), ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_end(ml.ml_getfield(f, 'domain', False), 0, 1))))
         funs = ml.ml_horzcat(funs, ml.ml_getfield(fi, 'funs'))
     g = chebfun(funs)
     if ml.ml_bool(rowChebfun):

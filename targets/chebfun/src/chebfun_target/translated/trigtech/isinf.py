@@ -11,5 +11,5 @@ _PERSIST: dict[str, Any] = {}
 
 def isinf(f: Any = _UNSET) -> Any:
     out = ml.ml_empty()
-    out = ml.any(ml.isinf(ml.ml_get(f.values, ml.ML_COLON)))
+    out = ml.any(ml.isinf(ml.ml_get(ml.ml_getfield(f, 'values', False), ml.ML_COLON)))
     return out

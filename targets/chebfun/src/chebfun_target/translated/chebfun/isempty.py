@@ -11,7 +11,7 @@ _PERSIST: dict[str, Any] = {}
 
 def isempty(f: Any = _UNSET) -> Any:
     out = ml.ml_empty()
-    if ml.ml_bool((ml.ml_bool(ml.ml_gt(ml.numel(f), 1)) or ml.ml_bool((ml.ml_bool(ml.ml_gt(ml.numel(ml.ml_getfield(f, 'funs')), 0)) and ml.ml_bool(ml.ml_not(ml.isempty(ml.ml_cell_get(f.funs, 1)))))))):
+    if ml.ml_bool((ml.ml_bool(ml.ml_gt(ml.numel(f), 1)) or ml.ml_bool((ml.ml_bool(ml.ml_gt(ml.numel(ml.ml_getfield(f, 'funs')), 0)) and ml.ml_bool(ml.ml_not(ml.isempty(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), 1)))))))):
         out = ml.false
     else:
         out = ml.true

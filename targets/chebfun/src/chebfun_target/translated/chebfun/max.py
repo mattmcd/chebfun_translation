@@ -24,7 +24,7 @@ def max(f: Any = _UNSET, flag: Any = _UNSET, dim: Any = _UNSET) -> Any:
                 ml.error('CHEBFUN:CHEBFUN:max:badDim', 'DIM input to CHEBFUN MAX must be 1 or 2.')
             if ml.ml_bool(ml.ml_ne(dim, ml.ml_add(1, ml.ml_getfield(ml.ml_get(f, 1), 'isTransposed')))):
                 f = ml.ml_dispatch('cheb2cell', f)
-                y = ml.ml_neg(ml.realmax())
+                y = ml.ml_neg(ml.realmax)
                 for k in ml.ml_iter(ml.ml_colon(1, ml.numel(f))):
                     y = maxOfTwoChebfuns(y, ml.ml_cell_get(f, k))
                 y = ml.ml_dispatch('merge', y)
@@ -67,7 +67,7 @@ def localMax(f: Any = _UNSET) -> Any:
         _out_0, _out_1 = ml.ml_call_nargout(2, ml.minandmax, f, 'local')
         y = _out_0
         x = _out_1
-        ends = ml.ml_transpose(ml.ml_get(ml.ml_get(f, 1).domain, ml.ml_horzcat(1, ml.ml_end(ml.ml_get(f, 1).domain, 0, 1))))
+        ends = ml.ml_transpose(ml.ml_get(ml.ml_getfield(ml.ml_get(f, 1), 'domain', False), ml.ml_horzcat(1, ml.ml_end(ml.ml_getfield(ml.ml_get(f, 1), 'domain', False), 0, 1))))
         f = ml.mat2cell(f)
         for k in ml.ml_iter(ml.ml_colon(1, ml.numel(f))):
             dfk = ml.diff(ml.ml_cell_get(f, k))

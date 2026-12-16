@@ -19,5 +19,5 @@ def end(f: Any = _UNSET, k: Any = _UNSET, n: Any = _UNSET) -> Any:
         else:
             e = ml.ml_dispatch('numColumns', f)
     else:
-        e = ml.ml_get(ml.ml_get(f, 1).domain, ml.ml_end(ml.ml_get(f, 1).domain, 0, 1))
+        e = ml.ml_get(ml.ml_getfield(ml.ml_get(f, 1), 'domain', False), ml.ml_end(ml.ml_getfield(ml.ml_get(f, 1), 'domain', False), 0, 1))
     return e

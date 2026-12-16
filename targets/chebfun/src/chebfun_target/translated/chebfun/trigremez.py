@@ -45,7 +45,7 @@ def trigremez(f: Any = _UNSET, *_varargin: Any) -> Any:
         delta = normf
         deltamin = ml.inf
         diffx = 1
-        dom = ml.ml_get(f.domain, ml.ml_horzcat(1, ml.ml_end(f.domain, 0, 1)))
+        dom = ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_horzcat(1, ml.ml_end(ml.ml_getfield(f, 'domain', False), 0, 1)))
         a = ml.ml_get(dom, 1)
         b = ml.ml_get(dom, ml.ml_end(dom, 0, 1))
         f = ml.ml_dispatch('newDomain', f, ml.ml_horzcat(ml.ml_neg(ml.pi), ml.pi))
@@ -104,7 +104,7 @@ def trigremez(f: Any = _UNSET, *_varargin: Any) -> Any:
         err = errmin
         delta = deltamin
         forwardMap = (lambda a=a, b=b: (lambda y: ml.ml_add(ml.ml_mrdivide(ml.ml_mtimes(b, ml.ml_add(y, ml.pi)), ml.ml_mtimes(2, ml.pi)), ml.ml_mrdivide(ml.ml_mtimes(a, ml.ml_sub(ml.pi, y)), ml.ml_mtimes(2, ml.pi)))))()
-        xk = forwardMap(xkmin)
+        xk = ml.ml_get(forwardMap, xkmin)
         if ml.ml_bool(ml.ml_gt(ml.ml_mrdivide(delta, normf), ml.ml_getfield(opts, 'tol'))):
             ml.warning('CHEBFUN:CHEBFUN:trigremez:convergence', ml.ml_horzcat('Remez algorithm did not converge after ', ml.num2str(iter), ' iterations to the tolerance ', ml.num2str(ml.ml_getfield(opts, 'tol')), '.'))
         status = ml.ml_setfield(status, 'delta', ml.ml_mrdivide(delta, normf))
@@ -241,14 +241,14 @@ def exchange(xk: Any = _UNSET, h: Any = _UNSET, method: Any = _UNSET, f: Any = _
         e_num = ml.diff(ml.ml_sub(f, g))
         err_handle = (lambda f=f, g=g: (lambda x: ml.ml_sub(ml.feval(f, x), ml.feval(g, x))))()
         rts = ml.roots(e_num, 'nobreaks')
-        rr = ml.ml_vertcat(ml.ml_get(f.domain, 1), rts)
+        rr = ml.ml_vertcat(ml.ml_get(ml.ml_getfield(f, 'domain', False), 1), rts)
         if ml.ml_bool(ml.ml_eq(method, 1)):
             _out_0, _out_1 = ml.ml_call_nargout(2, ml.max, ml.abs(ml.feval(err_handle, rr)))
             ignored = _out_0
             pos = _out_1
             pos = ml.ml_get(pos, 1)
         else:
-            pos = ml.find(ml.ml_ge(ml.abs(err_handle(rr)), ml.abs(h)))
+            pos = ml.find(ml.ml_ge(ml.abs(ml.ml_get(err_handle, rr)), ml.abs(h)))
         _out_0, _out_1 = ml.ml_call_nargout(2, ml.sort, ml.ml_vertcat(ml.ml_get(rr, pos), xk))
         r = _out_0
         m = _out_1
@@ -284,11 +284,11 @@ def doPlotIter(xo: Any = _UNSET, xk: Any = _UNSET, err_handle: Any = _UNSET, dom
     xxk = ml.linspace(ml.ml_get(dom, 1), ml.ml_get(dom, ml.ml_end(dom, 0, 1)), 5000)
     dxxk = ml.linspace(ml.ml_neg(ml.pi), ml.pi, 5000)
     forwardMap = (lambda dom=dom: (lambda y: ml.ml_add(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_get(dom, ml.ml_end(dom, 0, 1)), ml.ml_add(y, ml.pi)), ml.ml_mtimes(2, ml.pi)), ml.ml_mrdivide(ml.ml_mtimes(ml.ml_get(dom, 1), ml.ml_sub(ml.pi, y)), ml.ml_mtimes(2, ml.pi)))))()
-    xo = forwardMap(xo)
+    xo = ml.ml_get(forwardMap, xo)
     ml.plot(xo, ml.ml_mtimes(0, xo), 'or', 'MarkerSize', 12)
     holdState = ishold
     # command: hold on
-    xk = forwardMap(xk)
+    xk = ml.ml_get(forwardMap, xk)
     ml.plot(xk, ml.ml_mtimes(0, xk), '*k', 'MarkerSize', 12)
     ml.plot(xxk, ml.ml_get(err_handle, dxxk))
     if ml.ml_bool(ml.ml_not(holdState)):

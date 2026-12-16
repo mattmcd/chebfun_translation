@@ -17,7 +17,7 @@ def test_smoothie(pref: Any = _UNSET) -> Any:
     pass_ = ml.ml_empty()
     if ml.ml_bool(ml.ml_eq(_nargin, 0)):
         pref = chebfunpref()
-    f = smoothie
+    f = smoothie()
     s = ml.std(f)
     pass_ = ml.ml_set(pass_, ml.ml_and(ml.ml_gt(s, 0.2), ml.ml_lt(s, 5)), 1)
     f = smoothie('trig')

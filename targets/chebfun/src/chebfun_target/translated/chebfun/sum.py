@@ -55,7 +55,7 @@ def sumColumns(f: Any = _UNSET) -> Any:
         f = ml.ml_copy(f)
     if ml.ml_bool(ml.ml_eq(ml.numel(f), 1)):
         for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(f, 'funs')))):
-            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.sum(ml.ml_cell_get(f.funs, k), 2), k)
+            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.sum(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), 2), k)
             f = ml.ml_setfield(f, 'funs', _nested_tmp)
         f = ml.ml_setfield(f, 'pointValues', ml.sum(ml.ml_getfield(f, 'pointValues'), 2))
     else:
@@ -69,15 +69,15 @@ def sumFullDom(f: Any = _UNSET) -> Any:
     out = ml.ml_empty()
     out = 0
     for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(f, 'funs')))):
-        out = ml.ml_add(out, ml.sum(ml.ml_cell_get(f.funs, k)))
+        out = ml.ml_add(out, ml.sum(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k)))
     if ml.ml_bool(ml.isnan(out)):
         out = ml.nan
     return out
 
 def sumSubDom(f: Any = _UNSET, a: Any = _UNSET, b: Any = _UNSET) -> Any:
     out = ml.ml_empty()
-    d1 = ml.ml_get(f.domain, 1)
-    d2 = ml.ml_get(f.domain, ml.ml_end(f.domain, 0, 1))
+    d1 = ml.ml_get(ml.ml_getfield(f, 'domain', False), 1)
+    d2 = ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_end(ml.ml_getfield(f, 'domain', False), 0, 1))
     if ml.ml_bool((ml.ml_bool(ml.ml_not(ml.isreal(a))) or ml.ml_bool(ml.ml_not(ml.isreal(b))))):
         ml.error('CHEBFUN:CHEBFUN:sum:sumSubDom:complex', 'Chebfun/sum does not support complex limits of integration.')
     if ml.ml_bool((ml.ml_bool(ml.isnumeric(a)) and ml.ml_bool(ml.isnumeric(b)))):

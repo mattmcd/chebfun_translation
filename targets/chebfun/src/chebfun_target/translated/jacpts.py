@@ -154,7 +154,7 @@ def ratioOfGammaFunctions(m: Any = _UNSET, delta: Any = _UNSET) -> Any:
     p2 = ml.ml_mtimes(ml.ml_mtimes(ml.exp(s), ml.sqrt(ml.ml_add(1, ml.ml_mrdivide(delta, ml.ml_sub(m, 1))))), ml.ml_mpower(ml.ml_sub(m, 1), delta))
     g = ml.ml_horzcat(1, ml.ml_mrdivide(1, 12), ml.ml_mrdivide(1, 288), ml.ml_mrdivide(ml.ml_neg(139), 51840), ml.ml_mrdivide(ml.ml_neg(571), 2488320), ml.ml_mrdivide(163879, 209018880), ml.ml_mrdivide(5246819, 75246796800), ml.ml_mrdivide(ml.ml_neg(534703531), 902961561600), ml.ml_mrdivide(ml.ml_neg(4483131259), 86684309913600), ml.ml_mrdivide(432261921612371, 514904800886784000))
     f = (lambda g=g: (lambda z: ml.sum(ml.ml_times(g, ml.ml_horzcat(1, ml.cumprod(ml.ml_rdivide(ml.ones(1, 9), z)))))))()
-    cte = ml.ml_mtimes(p2, ml.ml_mrdivide(f(ml.ml_sub(ml.ml_add(m, delta), 1)), f(ml.ml_sub(m, 1))))
+    cte = ml.ml_mtimes(p2, ml.ml_mrdivide(ml.ml_get(f, ml.ml_sub(ml.ml_add(m, delta), 1)), ml.ml_get(f, ml.ml_sub(m, 1))))
     return cte
 
 def gw(n: Any = _UNSET, a: Any = _UNSET, b: Any = _UNSET) -> Any:
@@ -456,7 +456,7 @@ def feval_asy1(n: Any = _UNSET, a: Any = _UNSET, b: Any = _UNSET, t: Any = _UNSE
         p2 = ml.ml_mrdivide(ml.ml_mtimes(ml.ml_mtimes(ml.exp(s), ml.sqrt(ml.ml_mtimes(2, ml.pi))), ml.sqrt(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_add(n, a), ml.ml_add(n, b)), ml.ml_add(ml.ml_add(ml.ml_mtimes(2, n), a), b)))), ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_mtimes(2, n), a), b), 1))
         g = ml.ml_horzcat(1, ml.ml_mrdivide(1, 12), ml.ml_mrdivide(1, 288), ml.ml_mrdivide(ml.ml_neg(139), 51840), ml.ml_mrdivide(ml.ml_neg(571), 2488320), ml.ml_mrdivide(163879, 209018880), ml.ml_mrdivide(5246819, 75246796800), ml.ml_mrdivide(ml.ml_neg(534703531), 902961561600), ml.ml_mrdivide(ml.ml_neg(4483131259), 86684309913600), ml.ml_mrdivide(432261921612371, 514904800886784000))
         f = (lambda g=g: (lambda z: ml.sum(ml.ml_times(g, ml.ml_horzcat(1, ml.cumprod(ml.ml_rdivide(ml.ones(1, 9), z)))))))()
-        C = ml.ml_mrdivide(ml.ml_mtimes(ml.ml_mtimes(p2, ml.ml_mrdivide(ml.ml_mtimes(f(ml.ml_add(n, a)), f(ml.ml_add(n, b))), f(ml.ml_add(ml.ml_add(ml.ml_mtimes(2, n), a), b)))), 2), ml.pi)
+        C = ml.ml_mrdivide(ml.ml_mtimes(ml.ml_mtimes(p2, ml.ml_mrdivide(ml.ml_mtimes(ml.ml_get(f, ml.ml_add(n, a)), ml.ml_get(f, ml.ml_add(n, b))), ml.ml_get(f, ml.ml_add(ml.ml_add(ml.ml_mtimes(2, n), a), b)))), 2), ml.pi)
         C2 = ml.ml_rdivide(ml.ml_times(ml.ml_mtimes(C, ml.ml_add(ml.ml_add(a, b), ml.ml_mtimes(2, n))), ml.ml_add(ml.ml_add(ml.ml_add(a, b), 1), ml.ml_mtimes(2, n))), ml.ml_times(ml.ml_mtimes(4, ml.ml_add(a, n)), ml.ml_add(b, n)))
         vals = ml.ml_mtimes(C, S)
         S2 = ml.ml_mtimes(C2, S2)
@@ -510,7 +510,7 @@ def asy2(n: Any = _UNSET, a: Any = _UNSET, b: Any = _UNSET, npts: Any = _UNSET) 
                 p2 = ml.ml_mtimes(ml.ml_mtimes(ml.exp(s), ml.sqrt(ml.ml_mrdivide(ml.ml_add(n, a), n))), ml.ml_mpower(ml.ml_mrdivide(n, rho), a))
                 g = ml.ml_horzcat(1, ml.ml_mrdivide(1, 12), ml.ml_mrdivide(1, 288), ml.ml_mrdivide(ml.ml_neg(139), 51840), ml.ml_mrdivide(ml.ml_neg(571), 2488320), ml.ml_mrdivide(163879, 209018880), ml.ml_mrdivide(5246819, 75246796800), ml.ml_mrdivide(ml.ml_neg(534703531), 902961561600), ml.ml_mrdivide(ml.ml_neg(4483131259), 86684309913600), ml.ml_mrdivide(432261921612371, 514904800886784000))
                 f = (lambda g=g: (lambda z: ml.sum(ml.ml_times(g, ml.ml_horzcat(1, ml.cumprod(ml.ml_rdivide(ml.ones(1, 9), z)))))))()
-                C = ml.ml_mrdivide(ml.ml_mtimes(p2, ml.ml_mrdivide(f(ml.ml_add(n, a)), f(n))), ml.sqrt(2))
+                C = ml.ml_mrdivide(ml.ml_mtimes(p2, ml.ml_mrdivide(ml.ml_get(f, ml.ml_add(n, a)), ml.ml_get(f, n))), ml.sqrt(2))
                 valstmp = ml.ml_mtimes(C, vals)
                 denom = ml.ml_times(ml.ml_power(ml.sin(ml.ml_mrdivide(t, 2)), ml.ml_add(a, 0.5)), ml.ml_power(ml.cos(ml.ml_mrdivide(t, 2)), ml.ml_add(b, 0.5)))
                 vals = ml.ml_rdivide(ml.ml_times(ml.sqrt(t), valstmp), denom)
@@ -569,7 +569,7 @@ def besselTaylor(t: Any = _UNSET, z: Any = _UNSET, a: Any = _UNSET) -> Any:
     nu = _out_0
     JK = _out_1
     Bjk = ml.besselj(ml.ml_add(a, nu), JK, 0)
-    nck = ml.abs(pascal(ml.floor(ml.ml_mtimes(1.25, kmax)), 1))
+    nck = ml.abs(ml.pascal(ml.floor(ml.ml_mtimes(1.25, kmax)), 1))
     nck = ml.ml_set(nck, ml.ml_empty(), 1, ml.ML_COLON)
     AA = ml.ml_horzcat(ml.ml_get(Bjk, ml.ML_COLON, ml.ml_add(kmax, 1)), ml.zeros(npts, kmax))
     fact = 1
@@ -651,7 +651,7 @@ def asy2_higherterms(alph: Any = _UNSET, bet: Any = _UNSET, theta: Any = _UNSET,
         B1 = ml.ml_set(B1, ml.ml_sub(ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_mrdivide(A, 720), ml.ml_mrdivide(ml.ml_mpower(A, 2), 576)), ml.ml_mrdivide(ml.ml_mtimes(A, B), 96)), ml.ml_mrdivide(ml.ml_mpower(B, 2), 64)), ml.ml_mrdivide(B, 48)), ml.ml_mtimes(alph, ml.ml_add(ml.ml_add(ml.ml_mrdivide(ml.ml_mpower(A, 2), 576), ml.ml_mrdivide(ml.ml_mpower(B, 2), 64)), ml.ml_mrdivide(ml.ml_mtimes(A, B), 96)))), ml.ml_mtimes(ml.ml_mpower(alph, 2), ml.ml_add(ml.ml_mrdivide(A, 720), ml.ml_mrdivide(B, 48)))), 1)
         K = ml.ml_mtimes(C, ml.ml_times(f, tB1))
         A2 = ml.ml_sub(ml.ml_sub(ml.ml_mtimes(0.5, ml.ml_mtimes(D, tB1)), ml.ml_mtimes(ml.ml_add(0.5, alph), B1)), ml.ml_mtimes(0.5, K))
-        A2 = ml.ml_sub(A2, A2(1))
+        A2 = ml.ml_sub(A2, ml.ml_get(A2, 1))
         if ml.ml_bool(ml.ml_lt(_nargout, 3)):
             tB1 = (lambda t=t, tB1=tB1, v=v: (lambda theta: bary(theta, tB1, t, v)))()
             A2 = (lambda A2=A2, t=t, v=v: (lambda theta: bary(theta, A2, t, v)))()
@@ -668,7 +668,7 @@ def asy2_higherterms(alph: Any = _UNSET, bet: Any = _UNSET, theta: Any = _UNSET,
         B2 = ml.ml_set(B2, ml.ml_mrdivide(ml.sum(ml.ml_times(w, ml.ml_get(B2, ml.ml_colon(2, ml.ml_end(B2, 0, 1))))), ml.sum(w)), 1)
         K = ml.ml_mtimes(C, ml.ml_times(f, tB2))
         A3 = ml.ml_sub(ml.ml_sub(ml.ml_mtimes(0.5, ml.ml_mtimes(D, tB2)), ml.ml_mtimes(ml.ml_add(0.5, alph), B2)), ml.ml_mtimes(0.5, K))
-        A3 = ml.ml_sub(A3, A3(1))
+        A3 = ml.ml_sub(A3, ml.ml_get(A3, 1))
         tB1 = (lambda t=t, tB1=tB1, v=v: (lambda theta: bary(theta, tB1, t, v)))()
         A2 = (lambda A2=A2, t=t, v=v: (lambda theta: bary(theta, A2, t, v)))()
         tB2 = (lambda t=t, tB2=tB2, v=v: (lambda theta: bary(theta, tB2, t, v)))()

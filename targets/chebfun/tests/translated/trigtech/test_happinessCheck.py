@@ -23,7 +23,7 @@ def test_happinessCheck(pref: Any = _UNSET) -> Any:
     x = testclass.trigpts(33)
     omega = 8
     f = (lambda omega=omega: (lambda x: ml.sin(ml.ml_mtimes(ml.ml_mtimes(omega, ml.pi), x))))()
-    g = testclass.make(f(x))
+    g = testclass.make(ml.ml_get(f, x))
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.ml_dispatch, 'happinessCheck', g, f, ml.ml_empty(), ml.ml_empty(), pref)
     ishappy = _out_0
     tail = _out_1
@@ -31,7 +31,7 @@ def test_happinessCheck(pref: Any = _UNSET) -> Any:
     pass_ = ml.ml_set(pass_, ishappy, 2)
     omega = 7
     f = (lambda omega=omega: (lambda x: ml.ml_horzcat(ml.sin(ml.ml_mtimes(ml.pi, x)), ml.cos(ml.ml_mtimes(ml.ml_mtimes(ml.floor(ml.ml_mrdivide(omega, 2)), ml.pi), x)), ml.ml_add(ml.sin(ml.ml_mtimes(ml.ml_mtimes(omega, ml.pi), x)), ml.cos(ml.ml_mtimes(ml.ml_mtimes(omega, ml.pi), x))))))()
-    g = testclass.make(f(x))
+    g = testclass.make(ml.ml_get(f, x))
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.ml_dispatch, 'happinessCheck', g, f, ml.ml_empty(), ml.ml_empty(), pref)
     ishappy = _out_0
     tail = _out_1
@@ -42,13 +42,13 @@ def test_happinessCheck(pref: Any = _UNSET) -> Any:
     x = testclass.trigpts(ml.ml_add(k, 1))
     f = (lambda k=k, m=m: (lambda x: ml.sin(ml.ml_mtimes(ml.ml_mtimes(ml.ml_add(ml.ml_add(k, m), 1), ml.pi), x))))()
     pref = ml.ml_setfield(pref, 'sampleTest', 0)
-    g = testclass.make(f(x))
+    g = testclass.make(ml.ml_get(f, x))
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.ml_dispatch, 'happinessCheck', g, f, ml.ml_empty(), ml.ml_empty(), pref)
     ishappy = _out_0
     tail = _out_1
     pass_ = ml.ml_set(pass_, (ml.ml_bool(ishappy) and ml.ml_bool(ml.ml_eq(tail, ml.ml_add(ml.ml_mtimes(2, m), 1)))), 5)
     pref = ml.ml_setfield(pref, 'sampleTest', 1)
-    g = testclass.make(f(x))
+    g = testclass.make(ml.ml_get(f, x))
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.ml_dispatch, 'happinessCheck', g, f, ml.ml_empty(), ml.ml_empty(), pref)
     ishappy = _out_0
     tail = _out_1

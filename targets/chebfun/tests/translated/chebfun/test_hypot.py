@@ -33,6 +33,6 @@ def test_hypot(pref: Any = _UNSET) -> Any:
     base_op = (lambda x: ml.ml_add(ml.ml_mtimes(ml.ml_times(ml.ml_times(ml.sign(ml.ml_sub(x, 0.1)), ml.abs(ml.ml_add(x, 0.2))), ml.sin(ml.ml_mtimes(3, x))), ml.ml_mrdivide(ml.pi, 16)), ml.ml_mrdivide(ml.pi, 8)))
     f = chebfun(base_op, ml.ml_horzcat(ml.ml_neg(1), ml.ml_neg(0.2), 0.1, 1), pref)
     g = ml.hypot(f, f)
-    g_op = (lambda base_op=base_op: (lambda x: ml.hypot(base_op(x), base_op(x))))()
-    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.feval(g, xx), g_op(xx)), ml.inf), ml.ml_mtimes(ml.ml_mtimes(1e2, ml.ml_dispatch('vscale', g)), ml.eps)), 2)
+    g_op = (lambda base_op=base_op: (lambda x: ml.hypot(ml.ml_get(base_op, x), ml.ml_get(base_op, x))))()
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.feval(g, xx), ml.ml_get(g_op, xx)), ml.inf), ml.ml_mtimes(ml.ml_mtimes(1e2, ml.ml_dispatch('vscale', g)), ml.eps)), 2)
     return pass_

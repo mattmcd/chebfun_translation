@@ -42,10 +42,10 @@ def rdivide(f: Any = _UNSET, g: Any = _UNSET, pref: Any = _UNSET) -> Any:
                 ml.error('CHEBFUN:CHEBFUN:rdivide:quasi', 'Chebfun quasimatrix dimensions must agree.')
             return h
         if ml.ml_bool((ml.ml_bool(ml.ml_eq(ml.numel(f), 1)) and ml.ml_bool(ml.ml_eq(ml.numel(g), 1)))):
-            if ml.ml_bool((ml.ml_bool(ml.ml_not(ml.ml_dispatch('isPeriodicTech', ml.ml_cell_get(f.funs, 1)))) and ml.ml_bool(ml.ml_dispatch('isPeriodicTech', ml.ml_cell_get(g.funs, 1))))):
-                g = chebfun(g, ml.ml_getfield(g, 'domain'), 'tech', ml.get(ml.ml_cell_get(f.funs, 1), 'tech'))
-            elif ml.ml_bool((ml.ml_bool(ml.ml_dispatch('isPeriodicTech', ml.ml_cell_get(f.funs, 1))) and ml.ml_bool(ml.ml_not(ml.ml_dispatch('isPeriodicTech', ml.ml_cell_get(g.funs, 1)))))):
-                f = chebfun(f, ml.ml_getfield(f, 'domain'), 'tech', ml.get(ml.ml_cell_get(g.funs, 1), 'tech'))
+            if ml.ml_bool((ml.ml_bool(ml.ml_not(ml.ml_dispatch('isPeriodicTech', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), 1)))) and ml.ml_bool(ml.ml_dispatch('isPeriodicTech', ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), 1))))):
+                g = chebfun(g, ml.ml_getfield(g, 'domain'), 'tech', ml.get(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), 1), 'tech'))
+            elif ml.ml_bool((ml.ml_bool(ml.ml_dispatch('isPeriodicTech', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), 1))) and ml.ml_bool(ml.ml_not(ml.ml_dispatch('isPeriodicTech', ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), 1)))))):
+                f = chebfun(f, ml.ml_getfield(f, 'domain'), 'tech', ml.get(ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), 1), 'tech'))
             h = columnRdivide(f, g, pref)
         else:
             f = ml.mat2cell(f)
@@ -108,7 +108,7 @@ def columnRdivide(f: Any = _UNSET, g: Any = _UNSET, pref: Any = _UNSET) -> Any:
         h = ml.ml_times(f, ml.ml_rdivide(1, g))
         return h
     for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(g, 'funs')))):
-        if ml.ml_bool(ml.ml_dispatch('iszero', ml.ml_cell_get(g.funs, k))):
+        if ml.ml_bool(ml.ml_dispatch('iszero', ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), k))):
             ml.error('CHEBFUN:CHEBFUN:rdivide:columnRdivide:divisionByZeroChebfun', 'Division by CHEBFUN with identically zero FUN.')
     g = ml.ml_dispatch('addBreaksAtRoots', g, pref)
     if ml.ml_bool(ml.isa(f, 'chebfun')):
@@ -121,13 +121,13 @@ def columnRdivide(f: Any = _UNSET, g: Any = _UNSET, pref: Any = _UNSET) -> Any:
         g = _out_1
         h = g
         for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(g, 'funs')))):
-            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(h, 'funs'), ml.ml_rdivide(ml.ml_cell_get(f.funs, k), ml.ml_cell_get(g.funs, k)), k)
+            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(h, 'funs'), ml.ml_rdivide(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), k)), k)
             h = ml.ml_setfield(h, 'funs', _nested_tmp)
         h = ml.ml_setfield(h, 'pointValues', ml.ml_rdivide(ml.ml_getfield(f, 'pointValues'), ml.ml_getfield(g, 'pointValues')))
         hpv = ml.ml_getfield(h, 'pointValues')
         fpv = ml.ml_getfield(f, 'pointValues')
         gpv = ml.ml_getfield(g, 'pointValues')
-        idx = ml.ml_or(ml.ml_and(ml.isnan(hpv), ml.ml_not(ml.ml_or(ml.isnan(fpv), ml.isnan(gpv)))), ml.ml_and(ml.isinf(hpv), ml.ml_lt(ml.abs(fpv), ml.ml_mtimes(ml.ml_mtimes(100, chebfuneps), ml.ml_dispatch('vscale', f)))))
+        idx = ml.ml_or(ml.ml_and(ml.isnan(hpv), ml.ml_not(ml.ml_or(ml.isnan(fpv), ml.isnan(gpv)))), ml.ml_and(ml.isinf(hpv), ml.ml_lt(ml.abs(fpv), ml.ml_mtimes(ml.ml_mtimes(100, chebfuneps()), ml.ml_dispatch('vscale', f)))))
         if ml.ml_bool(ml.any(idx)):
             pvavg = ml.ml_mrdivide(ml.ml_add(ml.feval(h, ml.ml_getfield(h, 'domain'), 'left'), ml.feval(h, ml.ml_getfield(h, 'domain'), 'right')), 2)
             _nested_tmp = ml.ml_set(ml.ml_getfield(h, 'pointValues'), ml.ml_get(pvavg, idx), idx)
@@ -135,7 +135,7 @@ def columnRdivide(f: Any = _UNSET, g: Any = _UNSET, pref: Any = _UNSET) -> Any:
     else:
         h = g
         for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(g, 'funs')))):
-            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(h, 'funs'), ml.ml_rdivide(f, ml.ml_cell_get(g.funs, k)), k)
+            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(h, 'funs'), ml.ml_rdivide(f, ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), k)), k)
             h = ml.ml_setfield(h, 'funs', _nested_tmp)
         h = ml.ml_setfield(h, 'pointValues', ml.ml_rdivide(f, ml.ml_getfield(g, 'pointValues')))
     return h

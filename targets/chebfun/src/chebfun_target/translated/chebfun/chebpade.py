@@ -84,7 +84,7 @@ def chebpadeClenshawLord(F: Any = _UNSET, m: Any = _UNSET, n: Any = _UNSET, M: A
         qk = ml.ml_empty()
         l = ml.max(m, n)
         if ml.ml_bool(ml.ml_ge(M, 0)):
-            F = chebfun((lambda F=F: (lambda x: ml.feval(F, x)))(), ml.ml_get(F.domain, ml.ml_horzcat(1, ml.ml_end(F.domain, 0, 1))), ml.ml_add(M, 1))
+            F = chebfun((lambda F=F: (lambda x: ml.feval(F, x)))(), ml.ml_get(ml.ml_getfield(F, 'domain', False), ml.ml_horzcat(1, ml.ml_end(ml.ml_getfield(F, 'domain', False), 0, 1))), ml.ml_add(M, 1))
         elif ml.ml_bool(ml.ml_gt(ml.numel(ml.ml_getfield(F, 'funs')), 1)):
             ml.error('CHEBFUN:CHEBFUN:chebpade:chebpadeClenshawLord:multipleFuns', ml.ml_horzcat('For a function with multiple funs, the number of coefficients ', 'to be considered should be specified.'))
         c = ml.chebcoeffs(F, ml.length(F))
@@ -115,8 +115,8 @@ def chebpadeClenshawLord(F: Any = _UNSET, m: Any = _UNSET, n: Any = _UNSET, M: A
         pk = ml.ml_mrdivide(pk, ml.ml_get(qk, 1))
         qk = ml.ml_mrdivide(ml.ml_mtimes(2, qk), ml.ml_get(qk, 1))
         qk = ml.ml_set(qk, 1, 1)
-        p = chebfun(pk, ml.ml_get(F.domain, ml.ml_horzcat(1, ml.ml_end(F.domain, 0, 1))), 'coeffs')
-        q = chebfun(qk, ml.ml_get(F.domain, ml.ml_horzcat(1, ml.ml_end(F.domain, 0, 1))), 'coeffs')
+        p = chebfun(pk, ml.ml_get(ml.ml_getfield(F, 'domain', False), ml.ml_horzcat(1, ml.ml_end(ml.ml_getfield(F, 'domain', False), 0, 1))), 'coeffs')
+        q = chebfun(qk, ml.ml_get(ml.ml_getfield(F, 'domain', False), ml.ml_horzcat(1, ml.ml_end(ml.ml_getfield(F, 'domain', False), 0, 1))), 'coeffs')
         r_handle = (lambda p=p, q=q: (lambda x: ml.ml_rdivide(ml.feval(p, x), ml.feval(q, x))))()
         return ml.ml_return_n(_nargout, p, q, r_handle)
 
@@ -166,7 +166,7 @@ def chebpadeMaehly(F: Any = _UNSET, m: Any = _UNSET, n: Any = _UNSET) -> Any:
             pk = ml.ml_mtimes(ml.ml_get(qk, 1), ml.ml_get(a, ml.ml_colon(1, ml.ml_add(m, 1))))
         else:
             pk = ml.ml_add(ml.ml_mtimes(ml.ml_mtimes(0.5, B), ml.ml_get(qk, ml.ml_colon(2, ml.ml_add(n, 1)))), ml.ml_mtimes(ml.ml_get(qk, 1), ml.ml_get(a, ml.ml_colon(1, ml.ml_add(m, 1)))))
-        p = chebfun(pk, ml.ml_get(F.domain, ml.ml_horzcat(1, ml.ml_end(F.domain, 0, 1))), 'coeffs')
-        q = chebfun(qk, ml.ml_get(F.domain, ml.ml_horzcat(1, ml.ml_end(F.domain, 0, 1))), 'coeffs')
+        p = chebfun(pk, ml.ml_get(ml.ml_getfield(F, 'domain', False), ml.ml_horzcat(1, ml.ml_end(ml.ml_getfield(F, 'domain', False), 0, 1))), 'coeffs')
+        q = chebfun(qk, ml.ml_get(ml.ml_getfield(F, 'domain', False), ml.ml_horzcat(1, ml.ml_end(ml.ml_getfield(F, 'domain', False), 0, 1))), 'coeffs')
         r_handle = (lambda p=p, q=q: (lambda x: ml.ml_rdivide(ml.feval(p, x), ml.feval(q, x))))()
         return ml.ml_return_n(_nargout, p, q, r_handle)

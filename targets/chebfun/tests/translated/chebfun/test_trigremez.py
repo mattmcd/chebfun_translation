@@ -45,7 +45,7 @@ def test_trigremez(pref: Any = _UNSET) -> Any:
     b = 5
     s = ml.ml_add(a, ml.ml_mtimes(0.7, ml.ml_sub(b, a)))
     fh = (lambda a=a, b=b, s=s: (lambda x: ml.ml_add(ml.ml_times(ml.ml_rdivide(ml.ml_sub(s, x), ml.ml_sub(s, a)), ml.ml_lt(x, s)), ml.ml_times(ml.ml_rdivide(ml.ml_sub(x, s), ml.ml_sub(b, s)), ml.ml_ge(x, s)))))()
-    f = chebfun((lambda fh=fh: (lambda x: fh(x)))(), ml.ml_horzcat(a, b), 'splitting', 'on')
+    f = chebfun((lambda fh=fh: (lambda x: ml.ml_get(fh, x)))(), ml.ml_horzcat(a, b), 'splitting', 'on')
     n = 2
     _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.ml_dispatch, 'trigremez', f, n)
     p = _out_0

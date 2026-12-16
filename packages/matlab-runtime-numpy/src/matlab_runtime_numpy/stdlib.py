@@ -33,6 +33,7 @@ from matlab_runtime_numpy.context import (
     ml_object_class,
     ml_return,
     nargout,
+    nargout_context,
 )
 
 # =========================================================================
@@ -42,6 +43,18 @@ from matlab_runtime_numpy.context import (
 realmax: float = float(np.finfo(np.float64).max)
 realmin: float = float(np.finfo(np.float64).tiny)
 flintmax: float = float(2**53)
+
+
+def ml_realmax(*_args: Any) -> NDArray[np.float64]:
+    return ml_array(realmax)
+
+
+def ml_realmin(*_args: Any) -> NDArray[np.float64]:
+    return ml_array(realmin)
+
+
+def ml_flintmax(*_args: Any) -> NDArray[np.float64]:
+    return ml_array(flintmax)
 
 
 def _shape_from_args(args: tuple[Any, ...]) -> tuple[int, ...]:
@@ -206,6 +219,8 @@ def isfield(s: Any, field_name: Any) -> NDArray[np.bool_]:
 
 
 def fieldnames(s: Any) -> list[list[str]]:
+    if isinstance(s, np.ndarray) and s.dtype == object and s.size > 0:
+        s = s.flat[0]
     if isinstance(s, MatlabStruct):
         return [[k] for k in s.keys()]
     if isinstance(s, MatlabObject):
@@ -239,11 +254,23 @@ def rmfield(s: Any, field_name: Any) -> MatlabStruct:
 
 
 def isscalar(x: Any) -> NDArray[np.bool_]:
+    cls = ml_object_class(x)
+    if cls is not None:
+        if hasattr(cls, "isscalar"):
+            return np.array([[bool(ml_scalar(cls.isscalar(x)))]], dtype=np.bool_)
+        if hasattr(cls, "size"):
+            with nargout_context(1):
+                sz = ml_array(cls.size(x)).ravel()
+            return np.array([[sz.size >= 2 and bool(np.all(sz == 1))]], dtype=np.bool_)
+        return np.array(
+            [[isinstance(x, MatlabObject) or (isinstance(x, np.ndarray) and x.size == 1)]],
+            dtype=np.bool_,
+        )
     if isinstance(x, (int, float, complex, bool, np.number, np.bool_)):
         return np.array([[True]], dtype=np.bool_)
     if isinstance(x, np.ndarray):
         return np.array([[x.size == 1]], dtype=np.bool_)
-    return np.array([[isinstance(x, (MatlabObject, MatlabStruct))]], dtype=np.bool_)
+    return np.array([[isinstance(x, MatlabStruct)]], dtype=np.bool_)
 
 
 def isvector(x: Any) -> NDArray[np.bool_]:
@@ -621,8 +648,14 @@ def asinh(x: Any, *extra: Any) -> Any:
     return _elem_unary(x, "asinh", np.arcsinh, *extra)
 
 
+def _arccosh_complex(a: NDArray[Any]) -> NDArray[Any]:
+    if not np.iscomplexobj(a) and bool(np.any(a < 1)):
+        return np.asarray(np.arccosh(a.astype(np.complex128)))
+    return np.asarray(np.arccosh(a))
+
+
 def acosh(x: Any, *extra: Any) -> Any:
-    return _elem_unary(x, "acosh", np.arccosh, *extra)
+    return _elem_unary(x, "acosh", _arccosh_complex, *extra)
 
 
 def atanh(x: Any, *extra: Any) -> Any:
@@ -654,15 +687,79 @@ def coth(x: Any, *extra: Any) -> Any:
 
 
 def sind(x: Any, *extra: Any) -> Any:
-    return _elem_unary(x, "sind", lambda a: np.sin(np.deg2rad(a)), *extra)
+    return _elem_unary(x, "sind", lambda a: np.sin((math.pi / 180.0) * a), *extra)
 
 
 def cosd(x: Any, *extra: Any) -> Any:
-    return _elem_unary(x, "cosd", lambda a: np.cos(np.deg2rad(a)), *extra)
+    return _elem_unary(x, "cosd", lambda a: np.cos((math.pi / 180.0) * a), *extra)
 
 
 def tand(x: Any, *extra: Any) -> Any:
-    return _elem_unary(x, "tand", lambda a: np.tan(np.deg2rad(a)), *extra)
+    return _elem_unary(x, "tand", lambda a: np.tan((math.pi / 180.0) * a), *extra)
+
+
+def secd(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "secd", lambda a: 1.0 / np.cos((math.pi / 180.0) * a), *extra)
+
+
+def cscd(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "cscd", lambda a: 1.0 / np.sin((math.pi / 180.0) * a), *extra)
+
+
+def cotd(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "cotd", lambda a: 1.0 / np.tan((math.pi / 180.0) * a), *extra)
+
+
+def asec(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "asec", lambda a: np.lib.scimath.arccos(1.0 / a), *extra)
+
+
+def acsc(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "acsc", lambda a: np.lib.scimath.arcsin(1.0 / a), *extra)
+
+
+def acot(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "acot", lambda a: np.arctan(1.0 / a), *extra)
+
+
+def asech(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "asech", lambda a: _arccosh_complex(1.0 / a), *extra)
+
+
+def acsch(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "acsch", lambda a: np.arcsinh(1.0 / a), *extra)
+
+
+def acoth(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "acoth", lambda a: np.lib.scimath.arctanh(1.0 / a), *extra)
+
+
+def asind(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "asind", lambda a: (180.0 / math.pi) * np.lib.scimath.arcsin(a), *extra)
+
+
+def acosd(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "acosd", lambda a: (180.0 / math.pi) * np.lib.scimath.arccos(a), *extra)
+
+
+def atand(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "atand", lambda a: (180.0 / math.pi) * np.arctan(a), *extra)
+
+
+def asecd(x: Any, *extra: Any) -> Any:
+    return _elem_unary(
+        x, "asecd", lambda a: (180.0 / math.pi) * np.lib.scimath.arccos(1.0 / a), *extra
+    )
+
+
+def acscd(x: Any, *extra: Any) -> Any:
+    return _elem_unary(
+        x, "acscd", lambda a: (180.0 / math.pi) * np.lib.scimath.arcsin(1.0 / a), *extra
+    )
+
+
+def acotd(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "acotd", lambda a: (180.0 / math.pi) * np.arctan(1.0 / a), *extra)
 
 
 def angle(x: Any, *extra: Any) -> Any:
@@ -795,28 +892,32 @@ def factorial(n: Any) -> NDArray[np.float64]:
     return np.asarray(sp_special.factorial(ml_array(n), exact=False), dtype=np.float64)
 
 
-def gamma(x: Any) -> Any:
-    return _elem_unary(x, "gamma", sp_special.gamma)
+def gamma(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "gamma", sp_special.gamma, *extra)
 
 
-def gammaln(x: Any) -> Any:
-    return _elem_unary(x, "gammaln", sp_special.gammaln)
+def gammaln(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "gammaln", sp_special.gammaln, *extra)
 
 
-def erf(x: Any) -> Any:
-    return _elem_unary(x, "erf", sp_special.erf)
+def erf(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "erf", sp_special.erf, *extra)
 
 
-def erfc(x: Any) -> Any:
-    return _elem_unary(x, "erfc", sp_special.erfc)
+def erfc(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "erfc", sp_special.erfc, *extra)
 
 
-def erfinv(x: Any) -> Any:
-    return _elem_unary(x, "erfinv", sp_special.erfinv)
+def erfcx(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "erfcx", sp_special.erfcx, *extra)
 
 
-def erfcinv(x: Any) -> Any:
-    return _elem_unary(x, "erfcinv", sp_special.erfcinv)
+def erfinv(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "erfinv", sp_special.erfinv, *extra)
+
+
+def erfcinv(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "erfcinv", sp_special.erfcinv, *extra)
 
 
 def beta(a: Any, b: Any) -> NDArray[Any]:
@@ -1152,7 +1253,11 @@ def blkdiag(*mats: Any) -> Any:
     return np.asarray(sp_linalg.block_diag(*arrs))
 
 
-def diag(v: Any, k: Any = 0) -> NDArray[Any]:
+def diag(v: Any, *args: Any) -> Any:
+    ok, res = _obj_dispatch("diag", (v, *args))
+    if ok:
+        return res
+    k = args[0] if args else 0
     kk = ml_int(k)
     a = ml_array(v)
     if a.shape[0] == 1 or a.shape[1] == 1:
@@ -1191,6 +1296,27 @@ def hankel(c: Any, r: Any = None) -> NDArray[Any]:
     return np.asarray(sp_linalg.hankel(cc, rr))
 
 
+def pascal(n: Any, k: Any = 0) -> NDArray[np.float64]:
+    """MATLAB ``pascal(n, k)`` Pascal matrix (k=0 sym, k=1 signed lower, k=2 cube root)."""
+    nn = ml_int(n)
+    kk = ml_int(k)
+    if nn <= 0:
+        return np.empty((0, 0), dtype=np.float64)
+    if kk == 0:
+        return np.asarray(sp_linalg.pascal(nn, kind="symmetric", exact=False), dtype=np.float64)
+    low = np.asarray(sp_linalg.pascal(nn, kind="lower", exact=False), dtype=np.float64)
+    signs = np.where((np.arange(nn) % 2) == 0, 1.0, -1.0)
+    p1 = low * signs[np.newaxis, :]
+    if kk == 1:
+        return p1
+    if kk == 2:
+        p2 = np.rot90(p1, 3)
+        if nn % 2 == 0:
+            p2 = -p2
+        return p2.copy()
+    return p1
+
+
 def circshift(a: Any, k: Any, dim: Any = None) -> Any:
     ok, res = _obj_dispatch("circshift", (a, k) if dim is None else (a, k, dim))
     if ok:
@@ -1209,7 +1335,10 @@ def circshift(a: Any, k: Any, dim: Any = None) -> Any:
     return out
 
 
-def permute(a: Any, order: Any) -> NDArray[Any]:
+def permute(a: Any, order: Any) -> Any:
+    ok, res = _obj_dispatch("permute", (a, order))
+    if ok:
+        return res
     arr = ml_array(a)
     axes = [ml_int(o) - 1 for o in ml_array(order).ravel(order="F")]
     while arr.ndim < len(axes):
@@ -1217,7 +1346,7 @@ def permute(a: Any, order: Any) -> NDArray[Any]:
     return np.transpose(arr, axes=axes)
 
 
-def ipermute(a: Any, order: Any) -> NDArray[Any]:
+def ipermute(a: Any, order: Any) -> Any:
     axes = [ml_int(o) - 1 for o in ml_array(order).ravel(order="F")]
     inv_axes = [0] * len(axes)
     for i, ax in enumerate(axes):
@@ -1256,7 +1385,11 @@ def shiftdim(a: Any, n: Any = None) -> Any:
     return ml_return(ml_array(out), ml_array(float(leading)))
 
 
-def cumprod(x: Any, dim: Any = None) -> NDArray[Any]:
+def cumprod(x: Any, *args: Any) -> Any:
+    ok, res = _obj_dispatch("cumprod", (x, *args))
+    if ok:
+        return res
+    dim = args[0] if args else None
     a = ml_array(x)
     axis = ml_int(dim) - 1 if dim is not None else (0 if a.shape[0] > 1 else 1)
     return np.asarray(np.cumprod(a, axis=axis))
@@ -1300,8 +1433,11 @@ def vecnorm(x: Any, p: Any = 2, dim: Any = None) -> NDArray[np.float64]:
     return np.asarray(np.linalg.norm(a, ord=ord_val, axis=axis, keepdims=True), dtype=np.float64)
 
 
-def xor(a: Any, b: Any) -> NDArray[np.bool_]:
+def xor(a: Any, b: Any) -> Any:
     """MATLAB elementwise logical exclusive-OR ``xor(A, B)``."""
+    ok, res = _obj_dispatch("xor", (a, b))
+    if ok:
+        return res
     return np.asarray(np.logical_xor(ml_array(a) != 0, ml_array(b) != 0), dtype=np.bool_)
 
 
@@ -1342,6 +1478,32 @@ def str2num(s: Any) -> Any:
                 pass
         out = ml_empty()
         return ml_return(out, np.array([[False]], dtype=np.bool_)) if nargout() > 1 else out
+
+
+def strfind(text: Any, pattern: Any) -> Any:
+    """MATLAB ``strfind(s, pat)`` returning 1-based start indices (or cell array for cell input)."""
+    pat = str(pattern)
+
+    def _find_one(s_val: Any) -> NDArray[np.float64]:
+        s = str(s_val)
+        if not pat:
+            return np.empty((1, 0), dtype=np.float64)
+        hits: list[float] = []
+        start = 0
+        while True:
+            pos = s.find(pat, start)
+            if pos == -1:
+                break
+            hits.append(float(pos + 1))
+            start = pos + 1
+        if not hits:
+            return np.empty((1, 0), dtype=np.float64)
+        return np.array([hits], dtype=np.float64)
+
+    if isinstance(text, list):
+        rows = text if (text and isinstance(text[0], list)) else [text]
+        return [[_find_one(el) for el in row] for row in rows]
+    return _find_one(text)
 
 
 def vectorize(expr: Any) -> Any:
@@ -1555,16 +1717,96 @@ def deconv(u: Any, v: Any) -> Any:
     return ml_return(q.reshape((1, q.size)), r.reshape((1, r.size)))
 
 
-def polyval(p: Any, x: Any) -> NDArray[Any]:
+def polyval(p: Any, x: Any, *extra: Any) -> Any:
+    ok, res = _obj_dispatch("polyval", (p, x, *extra))
+    if ok:
+        return res
     pp = ml_array(p).ravel(order="F")
     xx = ml_array(x)
     return np.asarray(np.polyval(pp, xx))
 
 
-def polyfit(x: Any, y: Any, n: Any) -> NDArray[Any]:
+def polyfit(*args: Any) -> Any:
+    ok, res = _obj_dispatch("polyfit", args)
+    if ok:
+        return res
+    x, y, n = args[0], args[1], args[2]
     xx = ml_array(x).ravel(order="F")
     yy = ml_array(y).ravel(order="F")
     return np.polyfit(xx, yy, ml_int(n)).reshape((1, -1))
+
+
+def polyder(p: Any, *args: Any) -> Any:
+    """MATLAB ``polyder(p)`` / ``polyder(a, b)`` / ``[q, d] = polyder(b, a)``."""
+    ok, res = _obj_dispatch("polyder", (p, *args))
+    if ok:
+        return res
+    pp = ml_array(p).ravel(order="F")
+    if not args:
+        d = np.polyder(pp)
+        return d.reshape((1, d.size)) if d.size > 0 else np.array([[0.0]], dtype=pp.dtype)
+    bb = ml_array(args[0]).ravel(order="F")
+    if nargout() >= 2:
+        num: NDArray[Any] = np.polysub(
+            np.polymul(np.polyder(pp), bb), np.polymul(pp, np.polyder(bb))
+        )
+        den: NDArray[Any] = np.polymul(bb, bb)
+        return ml_return(num.reshape((1, num.size)), den.reshape((1, den.size)))
+    prod_d = np.polyder(np.polymul(pp, bb))
+    return prod_d.reshape((1, prod_d.size))
+
+
+def polyint(p: Any, k: Any = 0.0) -> Any:
+    """MATLAB ``polyint(p, k)`` polynomial integration."""
+    ok, res = _obj_dispatch("polyint", (p, k))
+    if ok:
+        return res
+    pp = ml_array(p).ravel(order="F")
+    out = np.polyint(pp, k=ml_scalar(k))
+    return out.reshape((1, out.size))
+
+
+def reallog(x: Any, *extra: Any) -> Any:
+    """MATLAB ``reallog(x)`` natural logarithm for nonnegative real arrays."""
+    ok, res = _obj_dispatch("reallog", (x, *extra))
+    if ok:
+        return res
+    a = ml_array(x)
+    if np.iscomplexobj(a) or bool(np.any(a < 0)):
+        msg = "Reallog produced complex result."
+        raise MatlabError(msg, identifier="MATLAB:reallog:complexResult")
+    with np.errstate(divide="ignore"):
+        return np.asarray(np.log(a))
+
+
+def realsqrt(x: Any, *extra: Any) -> Any:
+    """MATLAB ``realsqrt(x)`` square root for nonnegative real arrays."""
+    ok, res = _obj_dispatch("realsqrt", (x, *extra))
+    if ok:
+        return res
+    a = ml_array(x)
+    if np.iscomplexobj(a) or bool(np.any(a < 0)):
+        msg = "Realsqrt produced complex result."
+        raise MatlabError(msg, identifier="MATLAB:realsqrt:complexResult")
+    return np.asarray(np.sqrt(a))
+
+
+def realpow(x: Any, y: Any, *extra: Any) -> Any:
+    """MATLAB ``realpow(x, y)`` elementwise power returning real output or erroring."""
+    ok, res = _obj_dispatch("realpow", (x, y, *extra))
+    if ok:
+        return res
+    a = ml_array(x)
+    b = ml_array(y)
+    with np.errstate(invalid="ignore"):
+        res_arr = np.power(a, b)
+    if np.iscomplexobj(res_arr) or (
+        np.issubdtype(res_arr.dtype, np.floating)
+        and bool(np.any(np.isnan(res_arr) & ~np.isnan(a) & ~np.isnan(b)))
+    ):
+        msg = "Realpow produced complex result."
+        raise MatlabError(msg, identifier="MATLAB:realpow:complexResult")
+    return np.asarray(res_arr)
 
 
 def mat2cell(x: Any, *dims: Any) -> Any:
@@ -1592,27 +1834,42 @@ def mat2cell(x: Any, *dims: Any) -> Any:
 
 
 def cell2mat(c: Any) -> Any:
-    if isinstance(c, MatlabObject) and hasattr(c, "cell2mat"):
-        return c.cell2mat()
+    cls = ml_object_class(c)
+    if cls is not None and hasattr(cls, "cell2mat"):
+        return cls.cell2mat(c)
     if isinstance(c, list):
         flat_objs = [
             v
             for row in (c if c and isinstance(c[0], list) else [c])
             for v in row
-            if isinstance(v, MatlabObject)
+            if ml_object_class(v) is not None
         ]
-        if flat_objs and hasattr(type(flat_objs[0]), "cell2mat"):
-            owner_cls: Any = type(flat_objs[0])
-            return owner_cls.cell2mat(c)
+        if flat_objs:
+            owner_cls = ml_object_class(flat_objs[0])
+            if owner_cls is not None and hasattr(owner_cls, "cell2mat"):
+                return owner_cls.cell2mat(c)
         if not c:
             return ml_empty()
         rows_2d = c if isinstance(c[0], list) else [c]
-        row_blocks = [np.concatenate([ml_array(el) for el in row], axis=1) for row in rows_2d]
+        row_blocks = []
+        for row in rows_2d:
+            elems = [ml_array(el) for el in row]
+            max_nd = _py_builtins.max(e.ndim for e in elems)
+            if max_nd > 2:
+                elems = [e.reshape(e.shape + (1,) * (max_nd - e.ndim)) for e in elems]
+            row_blocks.append(np.concatenate(elems, axis=1))
+        max_nd_r = _py_builtins.max(b.ndim for b in row_blocks)
+        if max_nd_r > 2:
+            row_blocks = [b.reshape(b.shape + (1,) * (max_nd_r - b.ndim)) for b in row_blocks]
         return np.concatenate(row_blocks, axis=0)
     return ml_array(c)
 
 
-def num2cell(x: Any, dim: Any = None) -> list[list[Any]]:
+def num2cell(x: Any, *args: Any) -> Any:
+    ok, res = _obj_dispatch("num2cell", (x, *args))
+    if ok:
+        return res
+    dim = args[0] if args else None
     a = ml_array(x)
     if dim is None:
         return [[ml_array(a[r, c]) for c in range(a.shape[1])] for r in range(a.shape[0])]
@@ -1796,8 +2053,11 @@ def cond(a: Any, p: Any = 2) -> NDArray[np.float64]:
     ok, res = _obj_dispatch("cond", (a,))
     if ok:
         return ml_array(res)
+    aa = full(a)
+    if aa.size == 0:
+        return ml_array(0.0)
     p_val: Any = "fro" if isinstance(p, str) and p.lower() == "fro" else ml_scalar(p)
-    return ml_array(float(np.linalg.cond(full(a), p=p_val)))
+    return ml_array(float(np.linalg.cond(aa, p=p_val)))
 
 
 def rcond(a: Any) -> NDArray[np.float64]:
@@ -1815,19 +2075,31 @@ def pinv(a: Any, tol: Any = None) -> Any:
     return ml_array(np.linalg.pinv(aa))
 
 
-def null(a: Any, tol: Any = None) -> NDArray[Any]:
+def null(a: Any, *args: Any) -> Any:
+    ok, res = _obj_dispatch("null", (a, *args))
+    if ok:
+        return res
+    tol = args[0] if args else None
     aa = full(a)
     kw = {"rcond": float(ml_scalar(tol))} if tol is not None else {}
     return ml_array(sp_linalg.null_space(aa, **kw))
 
 
-def orth(a: Any, tol: Any = None) -> NDArray[Any]:
+def orth(a: Any, *args: Any) -> Any:
+    ok, res = _obj_dispatch("orth", (a, *args))
+    if ok:
+        return res
+    tol = args[0] if args else None
     aa = full(a)
     kw = {"rcond": float(ml_scalar(tol))} if tol is not None else {}
     return ml_array(sp_linalg.orth(aa, **kw))
 
 
-def rank(a: Any, tol: Any = None) -> NDArray[np.float64]:
+def rank(a: Any, *args: Any) -> Any:
+    ok, res = _obj_dispatch("rank", (a, *args))
+    if ok:
+        return res
+    tol = args[0] if args else None
     aa = full(a)
     r = np.linalg.matrix_rank(aa, tol=float(ml_scalar(tol)) if tol is not None else None)
     return ml_array(float(r))
@@ -1841,7 +2113,10 @@ def trace(a: Any) -> NDArray[Any]:
     return ml_array(np.trace(full(a)))
 
 
-def inv(a: Any) -> NDArray[Any]:
+def inv(a: Any, *args: Any) -> Any:
+    ok, res = _obj_dispatch("inv", (a, *args))
+    if ok:
+        return res
     return ml_array(sp_linalg.inv(full(a)))
 
 

@@ -13,7 +13,7 @@ def ishappy(f: Any = _UNSET) -> Any:
     out = ml.ml_empty()
     for j in ml.ml_iter(ml.ml_colon(1, ml.numel(f))):
         for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(ml.ml_get(f, j), 'funs')))):
-            out = ml.all(ml.get(ml.ml_cell_get(ml.ml_get(f, j).funs, k), 'ishappy'))
+            out = ml.all(ml.get(ml.ml_cell_get(ml.ml_getfield(ml.ml_get(f, j), 'funs', False), k), 'ishappy'))
             if ml.ml_bool(ml.ml_not(out)):
                 return out
     return out

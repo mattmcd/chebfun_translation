@@ -34,7 +34,7 @@ def test_extractColumns(pref: Any = _UNSET) -> Any:
     f = chebfun(op, dom)
     g = ml.ml_dispatch('extractColumns', f, ml.ml_horzcat(2, 3, 3, 1))
     gVals = ml.feval(g, x)
-    gExact = opg(x)
+    gExact = ml.ml_get(opg, x)
     err = ml.ml_sub(gVals, gExact)
     pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(err, ml.inf), ml.ml_mtimes(ml.ml_mtimes(1e2, ml.eps), ml.ml_dispatch('vscale', f))), 4)
     return pass_

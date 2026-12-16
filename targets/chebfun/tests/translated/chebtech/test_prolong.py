@@ -24,11 +24,11 @@ def test_prolong(pref: Any = _UNSET) -> Any:
         else:
             testclass = chebtech2()
         F = ml.sin
-        f = testclass.make((lambda F=F: (lambda x: F(x)))(), ml.ml_empty(), pref)
+        f = testclass.make((lambda F=F: (lambda x: ml.ml_get(F, x)))(), ml.ml_empty(), pref)
         g = ml.ml_dispatch('prolong', f, 1)
         pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.ml_eq(ml.size(g, 1), 1)) and ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_getfield(g, 'coeffs'), ml.inf), ml.ml_mtimes(10, ml.eps)))), n, 1)
         F = ml.sin
-        f = testclass.make((lambda F=F: (lambda x: ml.ml_horzcat(F(x), ml.ml_neg(F(x)))))(), ml.ml_empty(), pref)
+        f = testclass.make((lambda F=F: (lambda x: ml.ml_horzcat(ml.ml_get(F, x), ml.ml_neg(ml.ml_get(F, x)))))(), ml.ml_empty(), pref)
         g = ml.ml_dispatch('prolong', f, 1)
         pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.ml_eq(ml.size(g, 1), 1)) and ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_getfield(g, 'coeffs'), ml.inf), ml.ml_mtimes(10, ml.eps)))), n, 2)
         g = ml.ml_dispatch('prolong', f, ml.length(f))
@@ -39,14 +39,14 @@ def test_prolong(pref: Any = _UNSET) -> Any:
         g = ml.ml_dispatch('prolong', f, k)
         x = testclass.chebpts(k)
         values = g.coeffs2vals(ml.ml_getfield(g, 'coeffs'))
-        pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(values, ml.ml_horzcat(F(x), ml.ml_neg(F(x)))), ml.inf), ml.ml_mtimes(10, ml.max(ml.ml_mtimes(ml.ml_dispatch('vscale', g), ml.eps)))), n, 4)
+        pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(values, ml.ml_horzcat(ml.ml_get(F, x), ml.ml_neg(ml.ml_get(F, x)))), ml.inf), ml.ml_mtimes(10, ml.max(ml.ml_mtimes(ml.ml_dispatch('vscale', g), ml.eps)))), n, 4)
         k = 100
         g = ml.ml_dispatch('prolong', f, k)
         x = testclass.chebpts(k)
         values = g.coeffs2vals(ml.ml_getfield(g, 'coeffs'))
-        pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(values, ml.ml_horzcat(F(x), ml.ml_neg(F(x)))), ml.inf), ml.ml_mtimes(10, ml.max(ml.ml_mtimes(ml.ml_dispatch('vscale', g), ml.eps)))), n, 5)
+        pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(values, ml.ml_horzcat(ml.ml_get(F, x), ml.ml_neg(ml.ml_get(F, x)))), ml.inf), ml.ml_mtimes(10, ml.max(ml.ml_mtimes(ml.ml_dispatch('vscale', g), ml.eps)))), n, 5)
         F = (lambda x: ml.sin(ml.ml_mtimes(1000, x)))
-        f = testclass.make((lambda F=F: (lambda x: ml.ml_horzcat(F(x), ml.ml_neg(F(x)))))(), ml.ml_empty(), pref)
+        f = testclass.make((lambda F=F: (lambda x: ml.ml_horzcat(ml.ml_get(F, x), ml.ml_neg(ml.ml_get(F, x)))))(), ml.ml_empty(), pref)
         g = ml.ml_dispatch('prolong', f, 1)
         pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.ml_eq(ml.size(g, 1), 1)) and ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_getfield(g, 'coeffs'), ml.inf), ml.ml_mtimes(1e2, ml.eps)))), n, 6)
         v = ml.ml_horzcat(1, 2, 3)

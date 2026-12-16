@@ -18,8 +18,9 @@ class chebtech2(chebtech):
         super()._init_default_props(obj)
 
     def __new__(cls, *args: Any, **kwargs: Any) -> Any:
-        if args and isinstance(args[0], ml.MatlabObject) and not isinstance(args[0], cls) and hasattr(type(args[0]), 'chebtech2'):
-            return getattr(type(args[0]), 'chebtech2')(*args)
+        _arg0_cls = ml.ml_object_class(args[0]) if args else None
+        if _arg0_cls is not None and not issubclass(_arg0_cls, cls) and hasattr(_arg0_cls, 'chebtech2'):
+            return getattr(_arg0_cls, 'chebtech2')(*args)
         obj = object.__new__(cls)
         cls._init_default_props(obj)
         return cls._matlab_ctor(obj, *args, **kwargs)
@@ -50,12 +51,12 @@ class chebtech2(chebtech):
                 obj = ml.ml_dispatch('constructorTurbo', obj, op, pref)
             return obj
         if ml.ml_bool(ml.ml_getfield(pref, 'extrapolate')):
-            if ml.ml_bool(ml.any(ml.any(ml.isnan(ml.ml_get(obj.coeffs, ml.ml_colon(2, ml.ml_sub(ml.ml_end(obj.coeffs, 0, 2), 1)), ml.ML_COLON))))):
+            if ml.ml_bool(ml.any(ml.any(ml.isnan(ml.ml_get(ml.ml_getfield(obj, 'coeffs', False), ml.ml_colon(2, ml.ml_sub(ml.ml_end(ml.ml_getfield(obj, 'coeffs', False), 0, 2), 1)), ml.ML_COLON))))):
                 ml.error('CHEBFUN:CHEBTECH2:chebtech2:nanEval', 'Function returned NaN when evaluated.')
             valuesTemp = ml.ml_dispatch('extrapolate', obj, values)
             valuesTemp = ml.ml_set(valuesTemp, ml.ml_get(valuesTemp, ml.ml_horzcat(1, ml.ml_end(valuesTemp, 0, 2)), ml.ML_COLON), ml.ml_horzcat(1, ml.ml_end(valuesTemp, 0, 2)), ml.ML_COLON)
             obj = ml.ml_setfield(obj, 'coeffs', obj.vals2coeffs(valuesTemp))
-        elif ml.ml_bool(ml.any(ml.isnan(ml.ml_get(obj.coeffs, ml.ML_COLON)))):
+        elif ml.ml_bool(ml.any(ml.isnan(ml.ml_get(ml.ml_getfield(obj, 'coeffs', False), ml.ML_COLON)))):
             ml.error('CHEBFUN:CHEBTECH2:chebtech2:nanEval2', 'Function returned NaN when evaluated.')
         return obj
 

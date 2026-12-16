@@ -16,5 +16,5 @@ def sample(f: Any = _UNSET, *_varargin: Any) -> Any:
         varargout = ml.ml_cell()
         varargout = ml.ml_cell_set(varargout, ml.ml_dispatch('sample', ml.ml_getfield(f, 'onefun'), *(varargin[0] if varargin else ())), ml.ml_colon(1, _nargout))
         if ml.ml_bool(ml.ml_gt(_nargout, 1)):
-            varargout = ml.ml_cell_set(varargout, ml.ml_get(ml.ml_getfield(f, 'mapping').For, ml.ml_cell_get(varargout, 2)), 2)
+            varargout = ml.ml_cell_set(varargout, ml.ml_get(ml.ml_getfield(ml.ml_getfield(f, 'mapping'), 'For', False), ml.ml_cell_get(varargout, 2)), 2)
         return ml.ml_unpack_varargout(varargout, _nargout)

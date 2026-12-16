@@ -22,6 +22,6 @@ def prolong(f: Any = _UNSET, nOut: Any = _UNSET) -> Any:
         return f
     if ml.ml_bool(ml.ml_lt(nDiff, 0)):
         m = ml.max(nOut, 0)
-        f = ml.ml_setfield(f, 'coeffs', ml.ml_get(f.coeffs, ml.ml_colon(1, m), ml.ML_COLON))
+        f = ml.ml_setfield(f, 'coeffs', ml.ml_get(ml.ml_getfield(f, 'coeffs', False), ml.ml_colon(1, m), ml.ML_COLON))
         return f
     return f

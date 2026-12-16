@@ -86,7 +86,7 @@ def conv(f: Any = _UNSET, g: Any = _UNSET, *_varargin: Any) -> Any:
         h = chebfun(0, ml.ml_horzcat(ml.ml_add(a, c), ml.ml_add(b, d)))
         for j in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(f, 'funs')))):
             for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(g, 'funs')))):
-                hjk = ml.conv(ml.ml_cell_get(f.funs, j), ml.ml_cell_get(g.funs, k))
+                hjk = ml.conv(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), j), ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), k))
                 h = myplus(h, chebfun(hjk))
         dom = domain(h)
         intDom = ml.ml_get(dom, ml.ml_colon(2, ml.ml_sub(ml.ml_end(dom, 0, 1), 1)))
@@ -149,10 +149,10 @@ def oldConv(f: Any = _UNSET, g: Any = _UNSET) -> Any:
 
 def convIntegral(x: Any = _UNSET, f: Any = _UNSET, g: Any = _UNSET) -> Any:
     out = ml.ml_empty()
-    a = ml.ml_get(f.domain, 1)
-    b = ml.ml_get(f.domain, ml.ml_end(f.domain, 0, 1))
-    c = ml.ml_get(g.domain, 1)
-    d = ml.ml_get(g.domain, ml.ml_end(g.domain, 0, 1))
+    a = ml.ml_get(ml.ml_getfield(f, 'domain', False), 1)
+    b = ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_end(ml.ml_getfield(f, 'domain', False), 0, 1))
+    c = ml.ml_get(ml.ml_getfield(g, 'domain', False), 1)
+    d = ml.ml_get(ml.ml_getfield(g, 'domain', False), ml.ml_end(ml.ml_getfield(g, 'domain', False), 0, 1))
     out = ml.ml_mtimes(0, x)
     for k in ml.ml_iter(ml.ml_colon(1, ml.length(x))):
         A = ml.max(a, ml.ml_sub(ml.ml_get(x, k), d))

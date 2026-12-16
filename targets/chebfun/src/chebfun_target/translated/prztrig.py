@@ -99,7 +99,7 @@ def prztrig(zj: Any = _UNSET, fj: Any = _UNSET, wj: Any = _UNSET, form: Any = _U
                 N = (lambda fj=fj, wj=wj, zj=zj: (lambda t: ml.ml_mtimes(ml.csc(ml.ml_mrdivide(ml.bsxfun(ml.ml_sub, t, ml.ml_transpose(zj)), 2)), ml.ml_times(fj, wj))))()
                 D = (lambda wj=wj, zj=zj: (lambda t: ml.ml_mtimes(ml.csc(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_mrdivide(ml.pi, P), ml.bsxfun(ml.ml_sub, t, ml.ml_transpose(zj))), 2)), wj)))()
                 Ddiff = (lambda wj=wj, zj=zj: (lambda t: ml.ml_mtimes(ml.ml_times(ml.ml_mtimes(ml.ml_mrdivide(ml.ml_neg(1), 2), ml.csc(ml.ml_mrdivide(ml.bsxfun(ml.ml_sub, t, ml.ml_transpose(zj)), 2))), ml.cot(ml.ml_mrdivide(ml.bsxfun(ml.ml_sub, t, ml.ml_transpose(zj)), 2))), wj)))()
-            res = ml.ml_rdivide(N(pol), Ddiff(pol))
+            res = ml.ml_rdivide(ml.ml_get(N, pol), ml.ml_get(Ddiff, pol))
         else:
             res = ml.ml_empty()
         return ml.ml_return_n(_nargout, pol, res, zer)

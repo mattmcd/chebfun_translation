@@ -29,8 +29,8 @@ def test_bary(pref: Any = _UNSET) -> Any:
         x = testclass.chebpts(k)
         f = (lambda x: ml.sin(x))
         y = ml.ml_transpose(ml.linspace(ml.ml_neg(1), 1, m))
-        fx = f(x)
-        fy = f(y)
+        fx = ml.ml_get(f, x)
+        fy = ml.ml_get(f, y)
         pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(testclass.bary(y, fx), fy)), tol), n, 1)
         pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(testclass.bary(y, ml.ml_horzcat(fx, fx)), ml.ml_horzcat(fy, fy))), tol), n, 2)
     return pass_

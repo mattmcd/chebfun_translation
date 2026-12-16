@@ -21,7 +21,7 @@ def trigpade(f: Any = _UNSET, m: Any = _UNSET, n: Any = _UNSET, *_varargin: Any)
             return ml.ml_unpack_varargout(varargout, _nargout)
         if ml.ml_bool(ml.ml_not(ml.ml_dispatch('isPeriodicTech', f))):
             ml.error('CHEBFUN:CHEBFUN:trigpade:trig', 'Input chebfun F must have a periodic representation')
-        dom = ml.ml_get(f.domain, ml.ml_horzcat(1, ml.ml_end(f.domain, 0, 1)))
+        dom = ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_horzcat(1, ml.ml_end(ml.ml_getfield(f, 'domain', False), 0, 1)))
         coeffs = ml.ml_dispatch('trigcoeffs', f)
         N = ml.ml_mrdivide(ml.ml_sub(ml.length(coeffs), 1), 2)
         if ml.ml_bool(ml.ml_ne(N, ml.round(N))):

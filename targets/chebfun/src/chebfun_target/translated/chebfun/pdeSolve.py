@@ -171,7 +171,7 @@ def pdeSolve(pdeFun: Any = _UNSET, tIn: Any = _UNSET, u0: Any = _UNSET, bc: Any 
                 nonlocal q
                 F = ml.ml_empty()
                 U = ml.reshape(U, n, SYSSIZE)
-                myU = mydouble(U, DOMAIN)
+                myU = ml.ml_get(mydouble, U, DOMAIN)
                 F = ml.double(ml.ml_get(pdeFun, t, x, myU))
                 F = ml.ml_get(F, ml.ML_COLON)
                 if ml.ml_bool(ISPERIODIC):
@@ -202,7 +202,7 @@ def pdeSolve(pdeFun: Any = _UNSET, tIn: Any = _UNSET, u0: Any = _UNSET, bc: Any 
                 F = ml.ml_set(F, ml.ml_sub(ml.ml_get(F, indx), BCVALOFFSET), indx)
                 return F
 
-            x = points(currentLength, DOMAIN)
+            x = ml.ml_get(points, currentLength, DOMAIN)
             U0 = ml.feval(uCurrent, x)
             if ml.ml_bool(ISPERIODIC):
                 n = currentLength
@@ -235,7 +235,7 @@ def pdeSolve(pdeFun: Any = _UNSET, tIn: Any = _UNSET, u0: Any = _UNSET, bc: Any 
                 if ml.ml_bool(adjustBCs):
                     BCVALOFFSET = ml.ml_sub(ml.ml_get(F, BCrows), q)
             try:
-                _out_0, _out_1 = ml.ml_call_nargout(2, ODESOLVER, odeFun, tSpan, U0, opt)
+                _out_0, _out_1 = ml.ml_call_nargout(2, ml.ml_get, ODESOLVER, odeFun, tSpan, U0, opt)
             except Exception as _raw_exc:
                 ME = ml.ml_wrap_exception(_raw_exc)
                 if ml.ml_bool(ml.strcmp(ml.ml_getfield(ME, 'identifier'), 'MATLAB:odearguments:SizeIC')):
@@ -319,8 +319,8 @@ def pdeSolve(pdeFun: Any = _UNSET, tIn: Any = _UNSET, u0: Any = _UNSET, bc: Any 
                 clearButton = ml.ml_getfield(ml.ml_getfield(opt, 'handles'), 'button_clear')
                 panelSol = ml.ml_getfield(ml.ml_getfield(opt, 'handles'), 'panel_figSol')
             varNames = ml.ml_getfield(ml.ml_getfield(opt, 'handles'), 'varnames')
-            xLabel = ml.ml_cell_get(ml.ml_getfield(opt, 'handles').indVarName, 1)
-            tlabel = ml.ml_cell_get(ml.ml_getfield(opt, 'handles').indVarName, 2)
+            xLabel = ml.ml_cell_get(ml.ml_getfield(ml.ml_getfield(opt, 'handles'), 'indVarName', False), 1)
+            tlabel = ml.ml_cell_get(ml.ml_getfield(ml.ml_getfield(opt, 'handles'), 'indVarName', False), 2)
             fontsize = ml.ml_getfield(ml.ml_getfield(opt, 'handles'), 'fontsizePanels')
             ml.set(axesSol, 'fontsize', fontsize)
         else:
@@ -382,10 +382,10 @@ def pdeSolve(pdeFun: Any = _UNSET, tIn: Any = _UNSET, u0: Any = _UNSET, bc: Any 
             uTmp = chebdouble(ml.ones(1, SYSSIZE), DOMAIN)
             if ml.ml_bool(ml.isempty(ml.ml_getfield(bc, 'left'))):
                 bc = ml.ml_setfield(bc, 'left', ml.struct('op', ml.ml_empty()))
-            elif ml.ml_bool((ml.ml_bool(ml.ischar(ml.ml_getfield(bc, 'left'))) or ml.ml_bool((ml.ml_bool(ml.iscell(ml.ml_getfield(bc, 'left'))) and ml.ml_bool(ml.ischar(ml.ml_cell_get(bc.left, 1))))))):
+            elif ml.ml_bool((ml.ml_bool(ml.ischar(ml.ml_getfield(bc, 'left'))) or ml.ml_bool((ml.ml_bool(ml.iscell(ml.ml_getfield(bc, 'left'))) and ml.ml_bool(ml.ischar(ml.ml_cell_get(ml.ml_getfield(bc, 'left', False), 1))))))):
                 if ml.ml_bool(ml.iscell(ml.ml_getfield(bc, 'left'))):
-                    v = ml.ml_cell_get(bc.left, 2)
-                    bc = ml.ml_setfield(bc, 'left', ml.ml_cell_get(bc.left, 1))
+                    v = ml.ml_cell_get(ml.ml_getfield(bc, 'left', False), 2)
+                    bc = ml.ml_setfield(bc, 'left', ml.ml_cell_get(ml.ml_getfield(bc, 'left', False), 1))
                 else:
                     v = 0
                 if ml.ml_bool(ml.ml_not(ml.isnumeric(v))):
@@ -402,7 +402,7 @@ def pdeSolve(pdeFun: Any = _UNSET, tIn: Any = _UNSET, u0: Any = _UNSET, bc: Any 
                 _nested_tmp = ml.ml_setfield(ml.ml_getfield_or_empty(bc, 'left'), 'op', ml.cell(SYSSIZE, 1))
                 bc = ml.ml_setfield(bc, 'left', _nested_tmp)
                 for k in ml.ml_iter(ml.ml_colon(1, SYSSIZE)):
-                    _nested_tmp = ml.ml_cell_set(ml.ml_getfield(ml.ml_getfield(bc, 'left'), 'op'), (lambda A=A, SYSSIZE=SYSSIZE, k=k: (lambda n: ml.ml_horzcat(ml.zeros(1, ml.ml_mtimes(ml.ml_sub(k, 1), n)), A(n), ml.zeros(1, ml.ml_mtimes(ml.ml_sub(SYSSIZE, k), n)))))(), k)
+                    _nested_tmp = ml.ml_cell_set(ml.ml_getfield(ml.ml_getfield(bc, 'left'), 'op'), (lambda A=A, SYSSIZE=SYSSIZE, k=k: (lambda n: ml.ml_horzcat(ml.zeros(1, ml.ml_mtimes(ml.ml_sub(k, 1), n)), ml.ml_get(A, n), ml.zeros(1, ml.ml_mtimes(ml.ml_sub(SYSSIZE, k), n)))))(), k)
                     _nested_tmp = ml.ml_setfield(ml.ml_getfield_or_empty(bc, 'left'), 'op', _nested_tmp)
                     bc = ml.ml_setfield(bc, 'left', _nested_tmp)
             elif ml.ml_bool((ml.ml_bool(ml.ml_eq(ml.numel(ml.ml_getfield(bc, 'left')), 1)) and ml.ml_bool(ml.isa(ml.ml_getfield(bc, 'left'), 'function_handle')))):
@@ -417,10 +417,10 @@ def pdeSolve(pdeFun: Any = _UNSET, tIn: Any = _UNSET, u0: Any = _UNSET, bc: Any 
                 bc = ml.ml_setfield(bc, 'middle', ml.ml_empty())
             if ml.ml_bool(ml.isempty(ml.ml_getfield(bc, 'right'))):
                 bc = ml.ml_setfield(bc, 'right', ml.struct('op', ml.ml_empty()))
-            elif ml.ml_bool((ml.ml_bool(ml.ischar(ml.ml_getfield(bc, 'right'))) or ml.ml_bool((ml.ml_bool(ml.iscell(ml.ml_getfield(bc, 'right'))) and ml.ml_bool(ml.ischar(ml.ml_cell_get(bc.right, 1))))))):
+            elif ml.ml_bool((ml.ml_bool(ml.ischar(ml.ml_getfield(bc, 'right'))) or ml.ml_bool((ml.ml_bool(ml.iscell(ml.ml_getfield(bc, 'right'))) and ml.ml_bool(ml.ischar(ml.ml_cell_get(ml.ml_getfield(bc, 'right', False), 1))))))):
                 if ml.ml_bool(ml.iscell(ml.ml_getfield(bc, 'right'))):
-                    v = ml.ml_cell_get(bc.right, 2)
-                    bc = ml.ml_setfield(bc, 'right', ml.ml_cell_get(bc.right, 1))
+                    v = ml.ml_cell_get(ml.ml_getfield(bc, 'right', False), 2)
+                    bc = ml.ml_setfield(bc, 'right', ml.ml_cell_get(ml.ml_getfield(bc, 'right', False), 1))
                 else:
                     v = 0
                 if ml.ml_bool(ml.ml_not(ml.isnumeric(v))):
@@ -437,7 +437,7 @@ def pdeSolve(pdeFun: Any = _UNSET, tIn: Any = _UNSET, u0: Any = _UNSET, bc: Any 
                 _nested_tmp = ml.ml_setfield(ml.ml_getfield_or_empty(bc, 'right'), 'op', ml.cell(SYSSIZE, 1))
                 bc = ml.ml_setfield(bc, 'right', _nested_tmp)
                 for k in ml.ml_iter(ml.ml_colon(1, SYSSIZE)):
-                    _nested_tmp = ml.ml_cell_set(ml.ml_getfield(ml.ml_getfield(bc, 'right'), 'op'), (lambda A=A, SYSSIZE=SYSSIZE, k=k: (lambda n: ml.ml_horzcat(ml.zeros(1, ml.ml_mtimes(ml.ml_sub(k, 1), n)), A(n), ml.zeros(1, ml.ml_mtimes(ml.ml_sub(SYSSIZE, k), n)))))(), k)
+                    _nested_tmp = ml.ml_cell_set(ml.ml_getfield(ml.ml_getfield(bc, 'right'), 'op'), (lambda A=A, SYSSIZE=SYSSIZE, k=k: (lambda n: ml.ml_horzcat(ml.zeros(1, ml.ml_mtimes(ml.ml_sub(k, 1), n)), ml.ml_get(A, n), ml.zeros(1, ml.ml_mtimes(ml.ml_sub(SYSSIZE, k), n)))))(), k)
                     _nested_tmp = ml.ml_setfield(ml.ml_getfield_or_empty(bc, 'right'), 'op', _nested_tmp)
                     bc = ml.ml_setfield(bc, 'right', _nested_tmp)
             elif ml.ml_bool((ml.ml_bool(ml.ml_eq(ml.numel(ml.ml_getfield(bc, 'right')), 1)) and ml.ml_bool(ml.isa(ml.ml_getfield(bc, 'right'), 'function_handle')))):
@@ -486,7 +486,7 @@ def pdeSolve(pdeFun: Any = _UNSET, tIn: Any = _UNSET, u0: Any = _UNSET, bc: Any 
             u0 = ml.ml_dispatch('simplify', u0)
         else:
             for k in ml.ml_iter(ml.ml_colon(1, ml.numel(u0))):
-                _nested_tmp = ml.ml_setfield(ml.ml_cell_get(ml.ml_get(u0, k).funs, 1), 'onefun', ml.ml_dispatch('prolong', ml.ml_getfield(ml.ml_cell_get(ml.ml_get(u0, k).funs, 1), 'onefun'), optN))
+                _nested_tmp = ml.ml_setfield(ml.ml_cell_get(ml.ml_getfield(ml.ml_get(u0, k), 'funs', False), 1), 'onefun', ml.ml_dispatch('prolong', ml.ml_getfield(ml.ml_cell_get(ml.ml_getfield(ml.ml_get(u0, k), 'funs', False), 1), 'onefun'), optN))
                 _nested_tmp = ml.ml_cell_set(ml.ml_getfield(ml.ml_get(u0, k), 'funs'), _nested_tmp, 1)
                 _nested_tmp = ml.ml_setfield(ml.ml_get(u0, k), 'funs', _nested_tmp)
                 u0 = ml.ml_set(u0, _nested_tmp, k)

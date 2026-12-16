@@ -58,12 +58,12 @@ def cumsumContinuousDim(f: Any = _UNSET, m: Any = _UNSET) -> Any:
     if ml.ml_bool(fIsEven):
         c = ml.ml_get(c, ml.ml_colon(1, ml.ml_sub(ml.ml_end(c, 0, 2), 1)), ml.ML_COLON)
     f = ml.ml_setfield(f, 'values', f.coeffs2vals(c))
-    _nested_tmp = ml.ml_set(ml.ml_getfield(f, 'values'), ml.real(ml.ml_get(f.values, ml.ML_COLON, ml.ml_getfield(f, 'isReal'))), ml.ML_COLON, ml.ml_getfield(f, 'isReal'))
+    _nested_tmp = ml.ml_set(ml.ml_getfield(f, 'values'), ml.real(ml.ml_get(ml.ml_getfield(f, 'values', False), ml.ML_COLON, ml.ml_getfield(f, 'isReal'))), ml.ML_COLON, ml.ml_getfield(f, 'isReal'))
     f = ml.ml_setfield(f, 'values', _nested_tmp)
     f = ml.ml_setfield(f, 'coeffs', c)
     f = ml.ml_dispatch('simplify', f)
     lval = ml.get(f, 'lval')
-    _nested_tmp = ml.ml_set(ml.ml_getfield(f, 'coeffs'), ml.ml_sub(ml.ml_get(f.coeffs, 1, ml.ML_COLON), lval), 1, ml.ML_COLON)
+    _nested_tmp = ml.ml_set(ml.ml_getfield(f, 'coeffs'), ml.ml_sub(ml.ml_get(ml.ml_getfield(f, 'coeffs', False), 1, ml.ML_COLON), lval), 1, ml.ML_COLON)
     f = ml.ml_setfield(f, 'coeffs', _nested_tmp)
     f = ml.ml_setfield(f, 'values', ml.bsxfun(ml.ml_sub, ml.ml_getfield(f, 'values'), lval))
     return f

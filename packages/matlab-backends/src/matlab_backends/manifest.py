@@ -107,6 +107,7 @@ def run_manifest(
     class_names = frozenset(manifest.classes) | frozenset(
         m_name for m_name, _, _ in manifest.external_symbols
     )
+    external_func_names = frozenset(Path(fn_rel).stem for fn_rel in manifest.root_functions)
     class_method_names = table._all_class_methods
 
     out_root = manifest.output_src_root
@@ -132,6 +133,7 @@ def run_manifest(
             base_class_imports=base_imports,
             class_names=class_names,
             class_method_names=class_method_names,
+            external_func_names=external_func_names,
         )
         files_written += len(written)
         if verbose:
@@ -153,6 +155,7 @@ def run_manifest(
             extra_imports=extra_imps,
             class_names=class_names,
             class_method_names=class_method_names,
+            external_func_names=external_func_names,
         ).emit(mod)
         dst_path = out_root / f"{_safe_ident(src_path.stem)}.py"
         dst_path.write_text(code, encoding="utf-8")
@@ -202,6 +205,7 @@ def run_manifest(
             extra_imports=extra_imps,
             class_names=class_names,
             class_method_names=class_method_names,
+            external_func_names=external_func_names,
         ).emit(mod)
                 dst_path = dst_suite_dir / f"{_safe_ident(m_file.stem)}.py"
                 dst_path.write_text(code, encoding="utf-8")
@@ -222,6 +226,7 @@ def run_manifest(
             extra_imports=extra_imps,
             class_names=class_names,
             class_method_names=class_method_names,
+            external_func_names=external_func_names,
         ).emit(mod)
                 (manifest.output_tests_root / f"{compat_name}.py").write_text(
                     code, encoding="utf-8"

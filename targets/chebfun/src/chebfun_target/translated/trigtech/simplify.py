@@ -23,7 +23,7 @@ def simplify(f: Any = _UNSET, tol: Any = _UNSET) -> Any:
     nold = ml.length(f)
     N = ml.max(17, ml.round(ml.ml_add(ml.ml_mtimes(nold, 1.25), 5)))
     f = ml.ml_dispatch('prolong', f, N)
-    coeffs = ml.abs(ml.ml_get(f.coeffs, ml.ml_colon(ml.ml_end(f.coeffs, 0, 2), 1, ml.ml_neg(1)), ml.ML_COLON))
+    coeffs = ml.abs(ml.ml_get(ml.ml_getfield(f, 'coeffs', False), ml.ml_colon(ml.ml_end(ml.ml_getfield(f, 'coeffs', False), 0, 2), 1, ml.ml_neg(1)), ml.ML_COLON))
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.size, coeffs)
     n = _out_0
     m = _out_1

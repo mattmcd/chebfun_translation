@@ -29,7 +29,7 @@ def measure(f: Any = _UNSET, a: Any = _UNSET, b: Any = _UNSET) -> Any:
     if ml.ml_bool((ml.ml_bool((ml.ml_bool(ml.ml_gt(a, b)) or ml.ml_bool(ml.ml_eq(a, ml.inf)))) or ml.ml_bool(ml.ml_eq(b, ml.ml_neg(ml.inf))))):
         ml.error('CHEBFUN:CHEBFUN:measure:badInterval', 'a should not be greater than b.')
     if ml.ml_bool((ml.ml_bool(ml.ml_eq(a, ml.ml_neg(ml.inf))) and ml.ml_bool(ml.ml_eq(b, ml.inf)))):
-        measure = ml.ml_sub(ml.ml_get(f.ends, ml.ml_end(f.ends, 0, 1)), ml.ml_get(f.ends, 1))
+        measure = ml.ml_sub(ml.ml_get(ml.ml_getfield(f, 'ends', False), ml.ml_end(ml.ml_getfield(f, 'ends', False), 0, 1)), ml.ml_get(ml.ml_getfield(f, 'ends', False), 1))
         return measure
     if ml.ml_bool((ml.ml_bool(ml.ml_eq(a, ml.ml_neg(ml.inf))) or ml.ml_bool(ml.ml_lt(a, ml.min(f))))):
         ra = ml.ml_empty()
@@ -57,7 +57,7 @@ def measure(f: Any = _UNSET, a: Any = _UNSET, b: Any = _UNSET) -> Any:
             else:
                 if ml.ml_bool((ml.ml_bool(ml.ml_le(ml.feval(fp, ml.ml_get(r, i)), 0)) and ml.ml_bool(ml.ml_ge(ml.feval(fp, ml.ml_get(r, ml.ml_add(i, 1))), 0)))):
                     measure = ml.ml_sub(ml.ml_add(measure, ml.ml_get(r, ml.ml_add(i, 1))), ml.ml_get(r, i))
-    ends = ml.ml_horzcat(ml.ml_get(f.domain, 1), ml.ml_get(f.domain, ml.ml_end(f.domain, 0, 1)))
+    ends = ml.ml_horzcat(ml.ml_get(ml.ml_getfield(f, 'domain', False), 1), ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_end(ml.ml_getfield(f, 'domain', False), 0, 1)))
     fLeft = ml.feval(f, ml.ml_get(ends, 1))
     fRight = ml.feval(f, ml.ml_get(ends, ml.ml_end(ends, 0, 1)))
     if ml.ml_bool(ml.ml_not(ml.isempty(r))):
@@ -154,7 +154,7 @@ def contCheck(f: Any = _UNSET) -> Any:
     for i in ml.ml_iter(ml.ml_colon(2, ml.ml_sub(ml.length(dom), 1))):
         fLeft = ml.feval(f, ml.ml_get(dom, i), 'left')
         fRight = ml.feval(f, ml.ml_get(dom, i), 'right')
-        fMiddle = ml.ml_get(f.pointValues, i, 1)
+        fMiddle = ml.ml_get(ml.ml_getfield(f, 'pointValues', False), i, 1)
         if ml.ml_bool(ml.any(ml.ml_gt(ml.abs(ml.ml_horzcat(ml.ml_sub(fLeft, fRight), ml.ml_sub(fLeft, fMiddle), ml.ml_sub(fRight, fMiddle))), valTol))):
             isc = ml.false
             return isc

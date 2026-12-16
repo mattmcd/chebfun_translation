@@ -75,7 +75,7 @@ def minandmax(f: Any = _UNSET, flag: Any = _UNSET, dim: Any = _UNSET) -> Any:
         yy = ml.zeros(nfuns, 2)
         xx = ml.zeros(nfuns, 2)
         for k in ml.ml_iter(ml.ml_colon(1, nfuns)):
-            _out_0, _out_1 = ml.ml_call_nargout(2, ml.minandmax, ml.ml_cell_get(f.funs, k))
+            _out_0, _out_1 = ml.ml_call_nargout(2, ml.minandmax, ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k))
             yy = ml.ml_set(yy, _out_0, k, ml.ML_COLON)
             xx = ml.ml_set(xx, _out_1, k, ml.ML_COLON)
         _out_0, _out_1 = ml.ml_call_nargout(2, ml.min, ml.ml_get(yy, ml.ML_COLON, 1))
@@ -86,15 +86,15 @@ def minandmax(f: Any = _UNSET, flag: Any = _UNSET, dim: Any = _UNSET) -> Any:
         I2 = _out_1
         x = ml.ml_set(x, ml.ml_get(xx, I1, 1), 1)
         x = ml.ml_set(x, ml.ml_get(xx, I2, 2), 2)
-        ind = ml.find(ml.ml_lt(ml.ml_get(f.pointValues, ml.ML_COLON, 1), ml.ml_get(y, 1)))
+        ind = ml.find(ml.ml_lt(ml.ml_get(ml.ml_getfield(f, 'pointValues', False), ml.ML_COLON, 1), ml.ml_get(y, 1)))
         if ml.ml_bool(ml.ml_not(ml.isempty(ind))):
-            _out_0, _out_1 = ml.ml_call_nargout(2, ml.min, ml.ml_get(f.pointValues, ind, 1))
+            _out_0, _out_1 = ml.ml_call_nargout(2, ml.min, ml.ml_get(ml.ml_getfield(f, 'pointValues', False), ind, 1))
             y = ml.ml_set(y, _out_0, 1)
             k = _out_1
             x = ml.ml_set(x, ml.ml_get(dom, ml.ml_get(ind, k)), 1)
-        ind = ml.find(ml.ml_gt(ml.ml_get(f.pointValues, ml.ML_COLON, 1), ml.ml_get(y, 2)))
+        ind = ml.find(ml.ml_gt(ml.ml_get(ml.ml_getfield(f, 'pointValues', False), ml.ML_COLON, 1), ml.ml_get(y, 2)))
         if ml.ml_bool(ml.ml_not(ml.isempty(ind))):
-            _out_0, _out_1 = ml.ml_call_nargout(2, ml.max, ml.ml_get(f.pointValues, ind, 1))
+            _out_0, _out_1 = ml.ml_call_nargout(2, ml.max, ml.ml_get(ml.ml_getfield(f, 'pointValues', False), ind, 1))
             y = ml.ml_set(y, _out_0, 2)
             k = _out_1
             x = ml.ml_set(x, ml.ml_get(dom, ml.ml_get(ind, k)), 2)

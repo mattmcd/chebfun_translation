@@ -27,7 +27,7 @@ def signColumn(f: Any = _UNSET, pref: Any = _UNSET) -> Any:
     g = ml.ml_empty()
     g = ml.ml_dispatch('addBreaksAtRoots', f, pref)
     for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(g, 'funs')))):
-        _nested_tmp = ml.ml_cell_set(ml.ml_getfield(g, 'funs'), ml.sign(ml.ml_cell_get(g.funs, k), pref), k)
+        _nested_tmp = ml.ml_cell_set(ml.ml_getfield(g, 'funs'), ml.sign(ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), k), pref), k)
         g = ml.ml_setfield(g, 'funs', _nested_tmp)
     g = ml.ml_setfield(g, 'pointValues', ml.sign(ml.ml_getfield(g, 'pointValues')))
     g = ml.ml_dispatch('merge', g, pref)

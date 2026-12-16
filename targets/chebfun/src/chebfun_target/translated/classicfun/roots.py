@@ -16,5 +16,5 @@ def roots(f: Any = _UNSET, *_varargin: Any) -> Any:
         r = ml.ml_empty()
         return r
     onefunRoots = ml.roots(ml.ml_getfield(f, 'onefun'), *(varargin[0] if varargin else ()))
-    r = ml.ml_get(ml.ml_getfield(f, 'mapping').For, onefunRoots)
+    r = ml.ml_get(ml.ml_getfield(ml.ml_getfield(f, 'mapping'), 'For', False), onefunRoots)
     return r

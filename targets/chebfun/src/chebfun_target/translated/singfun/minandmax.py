@@ -26,7 +26,7 @@ def minandmax(f: Any = _UNSET) -> Any:
             maxF = ml.ml_empty()
             minLoc = ml.ml_empty()
             maxLoc = ml.ml_empty()
-            if ml.ml_bool(ml.ml_lt(ml.ml_get(f.exponents, 1), ml.ml_neg(tol))):
+            if ml.ml_bool(ml.ml_lt(ml.ml_get(ml.ml_getfield(f, 'exponents', False), 1), ml.ml_neg(tol))):
                 fVal = ml.feval(f, ml.ml_neg(1))
                 if ml.ml_bool(ml.ml_eq(fVal, ml.inf)):
                     maxF = ml.inf
@@ -36,7 +36,7 @@ def minandmax(f: Any = _UNSET) -> Any:
                     minLoc = ml.ml_neg(1)
                 else:
                     ml.error('CHEBFUN:SINGFUN:minandmax:boundedness', ml.ml_horzcat("Function has a singularity but isn't infinite at the left ", 'endpoint'))
-            if ml.ml_bool(ml.ml_lt(ml.ml_get(f.exponents, 2), ml.ml_neg(tol))):
+            if ml.ml_bool(ml.ml_lt(ml.ml_get(ml.ml_getfield(f, 'exponents', False), 2), ml.ml_neg(tol))):
                 fVal = ml.feval(f, 1)
                 if ml.ml_bool(ml.ml_eq(fVal, ml.inf)):
                     maxF = ml.inf

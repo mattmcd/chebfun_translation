@@ -19,7 +19,7 @@ def inufft(f: Any = _UNSET, x: Any = _UNSET, type: Any = _UNSET, tol: Any = _UNS
         p = ml.ml_empty()
         if ml.ml_bool(ml.ml_eq(_nargin, 1)):
             p = (lambda fvals: ml.ifft(fvals))
-            c = p(f)
+            c = ml.ml_get(p, f)
         elif ml.ml_bool(ml.ml_eq(_nargin, 2)):
             _out_0, _out_1 = ml.ml_call_nargout(2, inufft2, f, x, ml.eps)
             c = _out_0
@@ -74,7 +74,7 @@ def inufft1(f: Any = _UNSET, omega: Any = _UNSET, tol: Any = _UNSET) -> Any:
             c = _out_0
             flag = _out_1
             relres = _out_2
-            c = pt(c)
+            c = ml.ml_get(pt, c)
             if ml.ml_bool(ml.ml_ne(flag, 0)):
                 ml.warning('CHEBFUN:CHEBFUN:inufft1:tolerance', ml.ml_horzcat('Conjugate gradient method failed to converge to a ', 'tolerance of %1.2e in %d iterations.  ', 'Tolerance reached was %1.2e.'), ml.ml_mtimes(100, tol), 50, relres)
             return c
@@ -85,7 +85,7 @@ def inufft1(f: Any = _UNSET, omega: Any = _UNSET, tol: Any = _UNSET) -> Any:
         row = ml.ml_set(row, ml.ml_get(col, 1), 1)
         _out_0, _out_1 = ml.ml_call_nargout(2, chebfun.nufft, f, ml.ml_mrdivide(omega, N), 2)
         pt = _out_1
-        pt = (lambda pt=pt: (lambda f: ml.conj(pt(ml.conj(f)))))()
+        pt = (lambda pt=pt: (lambda f: ml.conj(ml.ml_get(pt, ml.conj(f)))))()
         Afun = (lambda col=col, row=row: (lambda f: fastToeplitz(col, row, f)))()
         c = plan1(f)
         p = plan1
@@ -99,7 +99,7 @@ def inufft2(f: Any = _UNSET, x: Any = _UNSET, tol: Any = _UNSET) -> Any:
         row = ml.ml_empty()
         def plan2(f: Any = _UNSET) -> Any:
             c = ml.ml_empty()
-            _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.pcg, AFun, pct(f), ml.ml_mtimes(100, tol), 50)
+            _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.pcg, AFun, ml.ml_get(pct, f), ml.ml_mtimes(100, tol), 50)
             c = _out_0
             flag = _out_1
             relres = _out_2
@@ -113,7 +113,7 @@ def inufft2(f: Any = _UNSET, x: Any = _UNSET, tol: Any = _UNSET) -> Any:
         pct = _out_1
         col = ml.conj(row)
         row = ml.ml_set(row, ml.ml_get(col, 1), 1)
-        pct = (lambda pct=pct: (lambda f: ml.conj(pct(ml.conj(f)))))()
+        pct = (lambda pct=pct: (lambda f: ml.conj(ml.ml_get(pct, ml.conj(f)))))()
         AFun = (lambda col=col, row=row: (lambda c: fastToeplitz(col, row, c)))()
         c = plan2(f)
         p = plan2

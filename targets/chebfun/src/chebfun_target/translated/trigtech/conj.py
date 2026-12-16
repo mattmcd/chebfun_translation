@@ -15,8 +15,8 @@ def conj(f: Any = _UNSET) -> Any:
     id = ml.ml_not(ml.ml_getfield(f, 'isReal'))
     if ml.ml_bool(ml.all(ml.ml_not(id))):
         return f
-    _nested_tmp = ml.ml_set(ml.ml_getfield(f, 'values'), ml.conj(ml.ml_get(f.values, ml.ML_COLON, id)), ml.ML_COLON, id)
+    _nested_tmp = ml.ml_set(ml.ml_getfield(f, 'values'), ml.conj(ml.ml_get(ml.ml_getfield(f, 'values', False), ml.ML_COLON, id)), ml.ML_COLON, id)
     f = ml.ml_setfield(f, 'values', _nested_tmp)
-    _nested_tmp = ml.ml_set(ml.ml_getfield(f, 'coeffs'), ml.flipud(ml.conj(ml.ml_get(f.coeffs, ml.ML_COLON, id))), ml.ML_COLON, id)
+    _nested_tmp = ml.ml_set(ml.ml_getfield(f, 'coeffs'), ml.flipud(ml.conj(ml.ml_get(ml.ml_getfield(f, 'coeffs', False), ml.ML_COLON, id))), ml.ML_COLON, id)
     f = ml.ml_setfield(f, 'coeffs', _nested_tmp)
     return f

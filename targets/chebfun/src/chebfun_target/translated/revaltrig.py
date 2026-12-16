@@ -17,7 +17,7 @@ def revaltrig(zz: Any = _UNSET, zj: Any = _UNSET, fj: Any = _UNSET, wj: Any = _U
         cst = (lambda x: ml.cot(x))
     elif ml.ml_bool(ml.strcmp(form, 'odd')):
         cst = (lambda x: ml.csc(x))
-    CC = cst(ml.ml_mrdivide(ml.bsxfun(ml.ml_sub, zv, ml.ml_transpose(zj)), 2))
+    CC = ml.ml_get(cst, ml.ml_mrdivide(ml.bsxfun(ml.ml_sub, zv, ml.ml_transpose(zj)), 2))
     r = ml.ml_rdivide(ml.ml_mtimes(CC, ml.ml_times(wj, fj)), ml.ml_mtimes(CC, wj))
     if ml.ml_bool(ml.strcmp(form, 'odd')):
         r = ml.ml_set(r, ml.ml_rdivide(ml.sum(ml.ml_times(ml.ml_times(wj, fj), ml.exp(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_neg(1j), zj), 2)))), ml.sum(ml.ml_times(wj, ml.exp(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_neg(1j), zj), 2))))), ml.ml_and(ml.isinf(ml.real(ml.ml_mrdivide(zv, 1j))), ml.ml_gt(ml.real(ml.ml_mrdivide(zv, 1j)), 0)))

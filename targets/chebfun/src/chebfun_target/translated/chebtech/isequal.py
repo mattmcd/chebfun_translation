@@ -11,5 +11,5 @@ _PERSIST: dict[str, Any] = {}
 
 def isequal(f: Any = _UNSET, g: Any = _UNSET) -> Any:
     out = ml.ml_empty()
-    out = (ml.ml_bool(ml.all(ml.ml_eq(ml.size(ml.ml_getfield(f, 'coeffs')), ml.size(ml.ml_getfield(g, 'coeffs'))))) and ml.ml_bool(ml.all(ml.ml_eq(ml.ml_get(f.coeffs, ml.ML_COLON), ml.ml_get(g.coeffs, ml.ML_COLON)))))
+    out = (ml.ml_bool(ml.all(ml.ml_eq(ml.size(ml.ml_getfield(f, 'coeffs')), ml.size(ml.ml_getfield(g, 'coeffs'))))) and ml.ml_bool(ml.all(ml.ml_eq(ml.ml_get(ml.ml_getfield(f, 'coeffs', False), ml.ML_COLON), ml.ml_get(ml.ml_getfield(g, 'coeffs', False), ml.ML_COLON)))))
     return out

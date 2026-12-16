@@ -28,16 +28,16 @@ def diff(f: Any = _UNSET, k: Any = _UNSET, dim: Any = _UNSET) -> Any:
         k = ml.ml_sub(k, 1)
         s = f
         s = ml.ml_setfield(s, 'smoothPart', ml.diff(ml.ml_getfield(s, 'smoothPart')))
-        if ml.ml_bool(ml.ml_get(f.exponents, 1)):
+        if ml.ml_bool(ml.ml_get(ml.ml_getfield(f, 'exponents', False), 1)):
             t = f
-            t = ml.ml_setfield(t, 'smoothPart', ml.ml_mtimes(ml.ml_getfield(t, 'smoothPart'), ml.ml_get(t.exponents, 1)))
-            _nested_tmp = ml.ml_set(ml.ml_getfield(t, 'exponents'), ml.ml_sub(ml.ml_get(t.exponents, 1), 1), 1)
+            t = ml.ml_setfield(t, 'smoothPart', ml.ml_mtimes(ml.ml_getfield(t, 'smoothPart'), ml.ml_get(ml.ml_getfield(t, 'exponents', False), 1)))
+            _nested_tmp = ml.ml_set(ml.ml_getfield(t, 'exponents'), ml.ml_sub(ml.ml_get(ml.ml_getfield(t, 'exponents', False), 1), 1), 1)
             t = ml.ml_setfield(t, 'exponents', _nested_tmp)
             s = ml.ml_add(s, t)
-        if ml.ml_bool(ml.ml_get(f.exponents, 2)):
+        if ml.ml_bool(ml.ml_get(ml.ml_getfield(f, 'exponents', False), 2)):
             u = f
-            u = ml.ml_setfield(u, 'smoothPart', ml.ml_mtimes(ml.ml_getfield(u, 'smoothPart'), ml.ml_neg(ml.ml_get(u.exponents, 2))))
-            _nested_tmp = ml.ml_set(ml.ml_getfield(u, 'exponents'), ml.ml_sub(ml.ml_get(u.exponents, 2), 1), 2)
+            u = ml.ml_setfield(u, 'smoothPart', ml.ml_mtimes(ml.ml_getfield(u, 'smoothPart'), ml.ml_neg(ml.ml_get(ml.ml_getfield(u, 'exponents', False), 2))))
+            _nested_tmp = ml.ml_set(ml.ml_getfield(u, 'exponents'), ml.ml_sub(ml.ml_get(ml.ml_getfield(u, 'exponents', False), 2), 1), 2)
             u = ml.ml_setfield(u, 'exponents', _nested_tmp)
             s = ml.ml_add(s, u)
         f = s

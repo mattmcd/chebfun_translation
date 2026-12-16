@@ -17,7 +17,7 @@ def standardCheck(f: Any = _UNSET, values: Any = _UNSET, data: Any = _UNSET, pre
         _nargin = len([_a for _a in (f, values, data, pref) if _a is not _UNSET])
         ishappy = ml.ml_empty()
         cutoff = ml.ml_empty()
-        coeffs = ml.abs(ml.ml_get(f.coeffs, ml.ml_colon(ml.ml_end(f.coeffs, 0, 2), 1, ml.ml_neg(1)), ml.ML_COLON))
+        coeffs = ml.abs(ml.ml_get(ml.ml_getfield(f, 'coeffs', False), ml.ml_colon(ml.ml_end(ml.ml_getfield(f, 'coeffs', False), 0, 2), 1, ml.ml_neg(1)), ml.ML_COLON))
         _out_0, _out_1 = ml.ml_call_nargout(2, ml.size, coeffs)
         n = _out_0
         m = _out_1

@@ -17,7 +17,7 @@ def nufft(c: Any = _UNSET, x: Any = _UNSET, omega: Any = _UNSET, type: Any = _UN
         p = ml.ml_empty()
         if ml.ml_bool(ml.ml_eq(_nargin, 1)):
             p = (lambda coeffs: ml.fft(coeffs))
-            f = p(c)
+            f = ml.ml_get(p, c)
         elif ml.ml_bool(ml.ml_eq(_nargin, 2)):
             _out_0, _out_1 = ml.ml_call_nargout(2, nufft2, c, x, ml.eps)
             f = _out_0

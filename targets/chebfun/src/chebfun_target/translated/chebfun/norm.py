@@ -26,7 +26,7 @@ def norm(f: Any = _UNSET, n: Any = _UNSET) -> Any:
         if ml.ml_bool(ml.ml_gt(ml.numel(f), 1)):
             numCols = ml.numel(f)
         else:
-            numCols = ml.size(ml.ml_cell_get(f.funs, 1), 2)
+            numCols = ml.size(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), 1), 2)
         if ml.ml_bool(ml.ml_eq(numCols, 1)):
             _switch_val = n
             if ml.ml_switch_match(_switch_val, 1):

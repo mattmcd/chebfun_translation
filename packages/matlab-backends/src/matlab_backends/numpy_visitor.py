@@ -59,6 +59,9 @@ _BUILTIN_CONSTANTS: frozenset[str] = frozenset(
         "NaN",
         "true",
         "false",
+        "realmax",
+        "realmin",
+        "flintmax",
     }
 )
 
@@ -66,9 +69,6 @@ _ZERO_ARG_CALLABLE_BUILTINS: frozenset[str] = frozenset(
     {
         "rand",
         "randn",
-        "realmax",
-        "realmin",
-        "flintmax",
     }
 )
 
@@ -80,17 +80,22 @@ _CALLABLE_CONSTANTS: dict[str, str] = {
     "true": "ml.ml_true",
     "false": "ml.ml_false",
     "eps": "ml.ml_eps",
+    "realmax": "ml.ml_realmax",
+    "realmin": "ml.ml_realmin",
+    "flintmax": "ml.ml_flintmax",
 }
 
 _RUNTIME_BUILTINS: frozenset[str] = frozenset(
     {
-        "abs", "accumarray", "acos", "acosh", "airy", "all", "angle", "any", "arrayfun", "asin",
-        "asinh", "assert", "atan", "atan2", "atanh", "balance", "besselh", "besseli", "besselj",
-        "besselk", "bessely", "beta", "betaln", "blkdiag", "bsxfun", "cat", "ceil", "cell",
-        "cell2mat", "cellfun", "char", "chebcoeffs", "chol", "circshift", "complex", "compose",
-        "cond", "conj", "conv", "cos", "cosd", "cosh", "cot", "coth", "cross", "csc", "csch",
-        "cumprod", "cumsum", "dct", "deal", "deconv", "det", "diag", "diff", "disp", "dot",
-        "double", "eig", "eigs", "eps", "erf", "erfc", "erfcinv", "erfinv", "error", "eval",
+        "abs", "accumarray", "acos", "acosd", "acosh", "acot", "acotd", "acoth", "acsc", "acscd",
+        "acsch", "airy", "all", "angle", "any", "arrayfun", "asec", "asecd", "asech", "asin",
+        "asind", "asinh", "assert", "atan", "atan2", "atand", "atanh", "balance", "besselh",
+        "besseli", "besselj", "besselk", "bessely", "beta", "betaln", "blkdiag", "bsxfun", "cat",
+        "ceil", "cell", "cell2mat", "cellfun", "char", "chebcoeffs", "chol", "circshift",
+        "complex", "compose", "cond", "conj", "conv", "cos", "cosd", "cosh", "cot", "cotd",
+        "coth", "cross", "csc", "cscd", "csch", "cumprod", "cumsum", "dct", "deal", "deconv",
+        "det", "diag", "diff", "disp", "dot", "double", "eig", "eigs", "eps", "erf", "erfc",
+        "erfcinv", "erfcx", "erfinv", "error", "eval",
         "exist", "exp", "expm", "expm1", "eye", "factorial", "feval", "fft", "fftshift",
         "fieldnames", "filter", "find", "fix", "flip", "fliplr", "flipud", "floor", "fprintf",
         "full", "func2str", "gamma", "gammaln", "get", "getfield", "hankel", "hess", "hypot",
@@ -104,13 +109,16 @@ _RUNTIME_BUILTINS: frozenset[str] = frozenset(
         "mat2cell", "max", "mean", "median", "meshgrid", "mfilename", "min", "minandmax", "mod",
         "narginchk", "nargoutchk", "ndgrid", "ndims", "nextpow2", "nnz", "nonzeros", "norm",
         "nthroot", "null", "num2cell", "num2str", "numel", "ode113", "ode15s", "ode23", "ode45",
-        "odeset", "onCleanup", "ones", "orth", "permute", "pinv", "polyfit", "polyval", "pow2",
-        "prod", "psi", "qr", "rand", "randi", "randn", "randperm", "rank", "rcond", "real", "rem",
+        "odeset", "onCleanup", "ones", "orth", "pascal", "permute", "pinv", "polyder", "polyfit",
+        "polyint", "polyval", "pow2", "prod", "psi", "qr", "rand", "randi", "randn", "randperm",
+        "rank", "rcond", "real", "reallog", "realpow", "realsqrt", "rem",
         "repmat", "reshape", "rethrow", "rmfield", "rng", "roots", "rot90", "round", "schur",
-        "sec", "sech", "setdiff", "setfield", "shiftdim", "sign", "sin", "sind", "single", "sinh",
+        "sec", "secd", "sech", "setdiff", "setfield", "shiftdim", "sign", "sin", "sind", "single",
+        "sinh",
         "size", "sort", "sortrows", "sparse", "spdiags", "speye", "spones", "sprintf", "sqrt",
-        "squeeze", "std", "str2func", "str2num", "strcat", "strcmp", "strcmpi", "string",
-        "strjoin", "strncmp", "strncmpi", "strrep", "strsplit", "strtrim", "struct", "sub2ind",
+        "squeeze", "std", "str2func", "str2num", "strcat", "strcmp", "strcmpi", "strfind",
+        "string", "strjoin", "strncmp", "strncmpi", "strrep", "strsplit", "strtrim", "struct",
+        "sub2ind",
         "sum", "svd", "sylvester", "symvar", "tan", "tand", "tanh", "toeplitz", "trace", "tril",
         "triu", "uint16", "uint32", "uint64", "uint8", "union", "unique", "unwrap", "upper",
         "var", "vecnorm", "vectorize", "verLessThan", "warning", "xor", "zeros",
@@ -253,6 +261,8 @@ class NumpyBackendVisitor:
         private_aliases: Mapping[str, str] | None = None,
         class_names: frozenset[str] = frozenset(),
         class_method_names: frozenset[str] = frozenset(),
+        external_func_names: frozenset[str] = frozenset(),
+        class_aliases: Mapping[str, str] | None = None,
     ) -> None:
         self._extra_imports = tuple(extra_imports)
         self._symbol_aliases: dict[str, str] = dict(symbol_aliases or {})
@@ -260,6 +270,8 @@ class NumpyBackendVisitor:
         self._private_aliases: dict[str, str] = dict(private_aliases or {})
         self._class_names: frozenset[str] = class_names
         self._class_method_names: frozenset[str] = class_method_names
+        self._external_func_names: frozenset[str] = external_func_names
+        self._class_aliases: dict[str, str] = dict(class_aliases or {})
         self._lines: list[str] = []
         self._indent: int = 0
         self._local_vars_stack: list[set[str]] = [set()]
@@ -387,12 +399,13 @@ class NumpyBackendVisitor:
             self._emit("def __new__(cls, *args: Any, **kwargs: Any) -> Any:")
             self._indent += 1
             safe_cls = _safe_ident(cls.name)
+            self._emit("_arg0_cls = ml.ml_object_class(args[0]) if args else None")
             self._emit(
-                f"if args and isinstance(args[0], ml.MatlabObject) "
-                f"and not isinstance(args[0], cls) and hasattr(type(args[0]), {safe_cls!r}):"
+                f"if _arg0_cls is not None and not issubclass(_arg0_cls, cls) "
+                f"and hasattr(_arg0_cls, {safe_cls!r}):"
             )
             self._indent += 1
-            self._emit(f"return getattr(type(args[0]), {_safe_ident(cls.name)!r})(*args)")
+            self._emit(f"return getattr(_arg0_cls, {_safe_ident(cls.name)!r})(*args)")
             self._indent -= 1
             self._emit("obj = object.__new__(cls)")
             self._emit("cls._init_default_props(obj)")
@@ -913,6 +926,29 @@ class NumpyBackendVisitor:
 
     def _emit_call_expr(self, call: Call, *, n_out: int | None = None) -> str:
         target = call.target
+
+        # Local variable call `v(args...)`: in MATLAB a local variable may hold a
+        # function handle, a MatlabObject, or a numeric array (even reassigned from
+        # one to the other within the same function). Routing through `ml.ml_get`
+        # handles all three and preserves `end` target tracking.
+        if (
+            isinstance(target, Identifier)
+            and target.name in self._local_vars
+            and target.name not in self._local_funcs
+            and target.name not in self._nested_funcs
+            and call.args
+        ):
+            target_code = _safe_ident(target.name)
+            self._end_target_stack.append(target_code)
+            try:
+                lv_args = self._format_call_args(call.args)
+            finally:
+                self._end_target_stack.pop()
+            joined_lv = ", ".join([target_code, *lv_args])
+            if n_out is not None:
+                return f"ml.ml_call_nargout({n_out}, ml.ml_get, {joined_lv})"
+            return f"ml.ml_get({joined_lv})"
+
         args_parts = self._format_call_args(call.args)
 
         # Superclass method or constructor call: `method@Super(obj, ...)` or `obj@Super(...)`
@@ -990,6 +1026,12 @@ class NumpyBackendVisitor:
         return f"{callee}({joined})"
 
     def _emit_index_target(self, target: Expr) -> str:
+        if isinstance(target, Identifier):
+            if (
+                target.name in (self._class_names | self._external_func_names)
+                and target.name not in self._local_vars
+            ):
+                return _safe_ident(target.name)
         if isinstance(target, FieldAccess):
             dotted = self._dotted_name(target)
             if dotted and dotted in self._symbol_aliases:
@@ -999,8 +1041,14 @@ class NumpyBackendVisitor:
                 and target.target.name in self._class_names
                 and target.target.name not in self._local_vars
             ):
-                return f"{_safe_ident(target.target.name)}.{_safe_ident(target.field)}"
-            return f"{self._expr(target.target)}.{_safe_ident(target.field)}"
+                cls_ref = self._class_aliases.get(
+                    target.target.name, _safe_ident(target.target.name)
+                )
+                return f"{cls_ref}.{_safe_ident(target.field)}"
+            return (
+                f"ml.ml_getfield({self._expr(target.target)}, "
+                f"{_safe_ident(target.field)!r}, False)"
+            )
         return self._expr(target)
 
     def _expr_with_nargout(self, expr: Expr, n_out: int) -> str:
@@ -1051,7 +1099,10 @@ class NumpyBackendVisitor:
             if dotted and dotted in self._symbol_aliases:
                 return self._symbol_aliases[dotted]
             if isinstance(target.target, Identifier) and target.target.name in self._class_names:
-                return f"{_safe_ident(target.target.name)}.{_safe_ident(target.field)}"
+                cls_ref = self._class_aliases.get(
+                    target.target.name, _safe_ident(target.target.name)
+                )
+                return f"{cls_ref}.{_safe_ident(target.field)}"
             return f"{self._expr(target.target)}.{_safe_ident(target.field)}"
         return self._expr(target)
 
@@ -1296,6 +1347,8 @@ class NumpyBackendVisitor:
                 return f"ml.{name}()"
             if name in self._class_names and name not in self._local_vars:
                 return f"{_safe_ident(name)}()"
+            if name in self._external_func_names and name not in self._local_vars:
+                return f"{_safe_ident(name)}()"
             return _safe_ident(name)
 
         if isinstance(expr, NumberLiteral):
@@ -1413,7 +1466,10 @@ class NumpyBackendVisitor:
                 and expr.target.name in self._class_names
                 and expr.target.name not in self._local_vars
             ):
-                return f"ml.ml_getfield({_safe_ident(expr.target.name)}, {safe_field!r})"
+                cls_ref = self._class_aliases.get(
+                    expr.target.name, _safe_ident(expr.target.name)
+                )
+                return f"ml.ml_getfield({cls_ref}, {safe_field!r})"
             return f"ml.ml_getfield({self._expr(expr.target)}, {safe_field!r})"
 
         if isinstance(expr, DynamicFieldAccess):

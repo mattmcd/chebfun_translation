@@ -28,12 +28,12 @@ def mean(f: Any = _UNSET, g: Any = _UNSET) -> Any:
             if ml.ml_bool(ml.ml_not(ml.any(infEnds))):
                 h = ml.ml_mrdivide(ml.sum(f), ml.diff(ml.ml_get(dom, ml.ml_horzcat(1, ml.ml_end(dom, 0, 1)))))
             elif ml.ml_bool(ml.all(ml.ml_eq(infEnds, ml.ml_horzcat(1, 0)))):
-                h = ml.ml_get(f.pointValues, 1)
+                h = ml.ml_get(ml.ml_getfield(f, 'pointValues', False), 1)
             elif ml.ml_bool(ml.all(ml.ml_eq(infEnds, ml.ml_horzcat(0, 1)))):
-                h = ml.ml_get(f.pointValues, ml.ml_end(f.pointValues, 0, 1))
+                h = ml.ml_get(ml.ml_getfield(f, 'pointValues', False), ml.ml_end(ml.ml_getfield(f, 'pointValues', False), 0, 1))
             elif ml.ml_bool(ml.all(ml.ml_eq(infEnds, ml.ml_horzcat(1, 1)))):
-                if ml.ml_bool(ml.ml_lt(ml.abs(ml.ml_sub(ml.ml_get(f.pointValues, 1), ml.ml_get(f.pointValues, ml.ml_end(f.pointValues, 0, 1)))), ml.max(ml.ml_mtimes(ml.ml_dispatch('vscale', f), ml.eps)))):
-                    h = ml.ml_get(f.pointValues, 1)
+                if ml.ml_bool(ml.ml_lt(ml.abs(ml.ml_sub(ml.ml_get(ml.ml_getfield(f, 'pointValues', False), 1), ml.ml_get(ml.ml_getfield(f, 'pointValues', False), ml.ml_end(ml.ml_getfield(f, 'pointValues', False), 0, 1)))), ml.max(ml.ml_mtimes(ml.ml_dispatch('vscale', f), ml.eps)))):
+                    h = ml.ml_get(ml.ml_getfield(f, 'pointValues', False), 1)
                 else:
                     h = ml.NaN
         else:

@@ -15,7 +15,7 @@ def isFactored(disc: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_not(ml.isempty(ml.ml_getfield(disc, 'mldivideData')))):
         isFun = ml.ml_dispatch('isFunVariable', ml.ml_getfield(disc, 'source'))
         len_ = ml.ml_add(ml.ml_mtimes(ml.sum(isFun), ml.sum(ml.ml_getfield(disc, 'dimension'))), ml.sum(ml.ml_not(isFun)))
-        L = ml.ml_cell_get(disc.mldivideData, 1)
+        L = ml.ml_cell_get(ml.ml_getfield(disc, 'mldivideData', False), 1)
         if ml.ml_bool(ml.ml_eq(len_, ml.size(L, 1))):
             t = ml.true
     return t

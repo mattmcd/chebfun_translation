@@ -29,7 +29,7 @@ def columnUnwrap(p: Any = _UNSET, jumpTol: Any = _UNSET) -> Any:
 
     if ml.ml_bool((ml.ml_bool(ml.isempty(p)) or ml.ml_bool(ml.ml_eq(ml.numel(ml.ml_getfield(p, 'funs')), 1)))):
         return p
-    if ml.ml_bool(ml.ml_gt(ml.size(ml.ml_cell_get(p.funs, 1), 2), 1)):
+    if ml.ml_bool(ml.ml_gt(ml.size(ml.ml_cell_get(ml.ml_getfield(p, 'funs', False), 1), 2), 1)):
         ml.error('CHEBFUN:CHEBFUN:unwrap:array', 'UNWRAP() does not support array-valued CHEBFUN objects.')
     vs = ml.ml_dispatch('vscale', p)
     tol = ml.ml_mtimes(ml.ml_mtimes(100, ml.eps), vs)
@@ -43,11 +43,11 @@ def columnUnwrap(p: Any = _UNSET, jumpTol: Any = _UNSET) -> Any:
     scale = ml.round(ml.ml_mrdivide(ml.ml_sub(lvals, rvals), ml.ml_mtimes(2, jumpTol)))
     shift = ml.cumsum(ml.ml_mtimes(ml.ml_mtimes(ml.ml_times(idx, scale), 2), jumpTol))
     for j in ml.ml_iter(ml.ml_colon(2, ml.numel(ml.ml_getfield(p, 'funs')))):
-        _nested_tmp = ml.ml_cell_set(ml.ml_getfield(p, 'funs'), ml.ml_add(ml.ml_cell_get(p.funs, j), ml.ml_get(shift, j)), j)
+        _nested_tmp = ml.ml_cell_set(ml.ml_getfield(p, 'funs'), ml.ml_add(ml.ml_cell_get(ml.ml_getfield(p, 'funs', False), j), ml.ml_get(shift, j)), j)
         p = ml.ml_setfield(p, 'funs', _nested_tmp)
-    _nested_tmp = ml.ml_set(ml.ml_getfield(p, 'pointValues'), ml.feval(p, ml.ml_get(p.domain, idxl), 'left'), idxl, ml.ML_COLON)
+    _nested_tmp = ml.ml_set(ml.ml_getfield(p, 'pointValues'), ml.feval(p, ml.ml_get(ml.ml_getfield(p, 'domain', False), idxl), 'left'), idxl, ml.ML_COLON)
     p = ml.ml_setfield(p, 'pointValues', _nested_tmp)
-    _nested_tmp = ml.ml_set(ml.ml_getfield(p, 'pointValues'), ml.feval(p, ml.ml_get(p.domain, idxr), 'right'), idxr, ml.ML_COLON)
+    _nested_tmp = ml.ml_set(ml.ml_getfield(p, 'pointValues'), ml.feval(p, ml.ml_get(ml.ml_getfield(p, 'domain', False), idxr), 'right'), idxr, ml.ML_COLON)
     p = ml.ml_setfield(p, 'pointValues', _nested_tmp)
     p = ml.ml_dispatch('merge', p, ml.ml_transpose(ml.find(idx)))
     return p

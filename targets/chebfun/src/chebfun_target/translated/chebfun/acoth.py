@@ -11,5 +11,5 @@ _PERSIST: dict[str, Any] = {}
 
 def acoth(F: Any = _UNSET, *_varargin: Any) -> Any:
     varargin = [list(_varargin)] if _varargin else []
-    F = ml.compose(F, acoth, *(varargin[0] if varargin else ()))
+    F = ml.compose(F, ml.acoth, *(varargin[0] if varargin else ()))
     return F

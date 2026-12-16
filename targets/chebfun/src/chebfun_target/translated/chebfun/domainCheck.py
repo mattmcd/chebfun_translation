@@ -21,10 +21,10 @@ def domainCheck(f: Any = _UNSET, g: Any = _UNSET) -> Any:
         pass_ = ml.false
     elif ml.ml_bool(ml.ml_not(ml.isa(g, 'chebfun'))):
         hs = ml.ml_dispatch('hscale', f)
-        pass_ = ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(ml.ml_get(f, 1).domain, ml.ml_horzcat(1, ml.ml_end(ml.ml_get(f, 1).domain, 0, 1))), ml.ml_get(g, ml.ml_horzcat(1, ml.ml_end(g, 0, 1)))), ml.inf), ml.ml_mtimes(1e-15, hs))
+        pass_ = ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(ml.ml_getfield(ml.ml_get(f, 1), 'domain', False), ml.ml_horzcat(1, ml.ml_end(ml.ml_getfield(ml.ml_get(f, 1), 'domain', False), 0, 1))), ml.ml_get(g, ml.ml_horzcat(1, ml.ml_end(g, 0, 1)))), ml.inf), ml.ml_mtimes(1e-15, hs))
     elif ml.ml_bool(ml.ml_not(ml.isa(f, 'chebfun'))):
         hs = ml.ml_dispatch('hscale', g)
-        pass_ = ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(f, ml.ml_horzcat(1, ml.ml_end(f, 0, 1))), ml.ml_get(ml.ml_get(g, 1).domain, ml.ml_horzcat(1, ml.ml_end(ml.ml_get(g, 1).domain, 0, 1)))), ml.inf), ml.ml_mtimes(1e-15, hs))
+        pass_ = ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(f, ml.ml_horzcat(1, ml.ml_end(f, 0, 1))), ml.ml_get(ml.ml_getfield(ml.ml_get(g, 1), 'domain', False), ml.ml_horzcat(1, ml.ml_end(ml.ml_getfield(ml.ml_get(g, 1), 'domain', False), 0, 1)))), ml.inf), ml.ml_mtimes(1e-15, hs))
     else:
         hs = ml.max(ml.ml_dispatch('hscale', f), ml.ml_dispatch('hscale', g))
         err = ml.ml_sub(domain(f, 'ends'), domain(g, 'ends'))

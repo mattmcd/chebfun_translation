@@ -57,7 +57,7 @@ def test_cumsummat(pref: Any = _UNSET) -> Any:
         pass_ = ml.ml_set(pass_, ml.ml_lt(err, tol), 6)
     except Exception as _raw_exc:
         ME = ml.ml_wrap_exception(_raw_exc)
-        ml.ml_get(chebopref.setDefaults, p)
+        ml.ml_get(ml.ml_getfield(chebopref, 'setDefaults', False), p)
         ml.rethrow(ME)
     cheboppref.setDefaults(p)
     return pass_

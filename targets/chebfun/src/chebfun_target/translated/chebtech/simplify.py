@@ -38,5 +38,5 @@ def simplify(f: Any = _UNSET, tol: Any = _UNSET) -> Any:
     for k in ml.ml_iter(ml.ml_colon(1, m)):
         cutoff = ml.max(cutoff, standardChop(ml.ml_get(coeffs, ml.ML_COLON, k), ml.ml_get(tol, k)))
     cutoff = ml.min(cutoff, nold)
-    f = ml.ml_setfield(f, 'coeffs', ml.ml_get(f.coeffs, ml.ml_colon(1, cutoff), ml.ML_COLON))
+    f = ml.ml_setfield(f, 'coeffs', ml.ml_get(ml.ml_getfield(f, 'coeffs', False), ml.ml_colon(1, cutoff), ml.ML_COLON))
     return f

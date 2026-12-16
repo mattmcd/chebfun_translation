@@ -74,7 +74,7 @@ def cfOneColumn(f: Any = _UNSET, m: Any = _UNSET, n: Any = _UNSET, M: Any = _UNS
         if ml.ml_bool((ml.ml_bool(ml.ml_gt(ml.numel(ml.ml_getfield(f, 'funs')), 1)) and ml.ml_bool(ml.ml_lt(_nargin, 4)))):
             ml.error('CHEBFUN:CHEBFUN:cf:multipleFuns', 'For CHEBFUNs with multiple FUNs, CF must be called with 4 arguments.')
         if ml.ml_bool(ml.ml_gt(ml.numel(ml.ml_getfield(f, 'funs')), 1)):
-            f = chebfun((lambda f=f: (lambda x: ml.feval(f, x)))(), ml.ml_get(f.domain, ml.ml_horzcat(1, ml.ml_end(f.domain, 0, 1))), ml.ml_add(M, 1))
+            f = chebfun((lambda f=f: (lambda x: ml.feval(f, x)))(), ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_horzcat(1, ml.ml_end(ml.ml_getfield(f, 'domain', False), 0, 1))), ml.ml_add(M, 1))
         if ml.ml_bool(ml.ml_ge(m, M)):
             p = f
             q = chebfun(1, domain(f))
@@ -215,7 +215,7 @@ def rationalCF(f: Any = _UNSET, a: Any = _UNSET, m: Any = _UNSET, n: Any = _UNSE
             else:
                 n = nnew
         N = ml.max(ml.ml_mpower(2, ml.nextpow2(ml.length(u))), 256)
-        ud = polyder(ml.ml_get(u, ml.ml_colon(ml.ml_end(u, 0, 1), 1, ml.ml_neg(1))))
+        ud = ml.polyder(ml.ml_get(u, ml.ml_colon(ml.ml_end(u, 0, 1), 1, ml.ml_neg(1))))
         ud = ml.ml_transpose(ml.ml_get(ud, ml.ml_colon(ml.ml_end(ud, 0, 1), 1, ml.ml_neg(1))))
         ac = ml.ml_mrdivide(ml.fft(ml.conj(ml.ml_rdivide(ml.fft(ud, N), ml.fft(u, N)))), N)
         act = ml.zeros(N, 1)
