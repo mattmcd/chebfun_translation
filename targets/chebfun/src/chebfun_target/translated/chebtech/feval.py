@@ -6,7 +6,7 @@ from typing import Any
 
 import matlab_runtime_numpy as ml
 from chebfun_target.translated._lazy import LazySymbol
-chebfun = LazySymbol('chebfun_target.chebfun', 'Chebfun')
+chebfun = LazySymbol('chebfun_target.translated.chebfun._class', 'chebfun')
 
 _UNSET: Any = object()
 _PERSIST: dict[str, Any] = {}
@@ -25,9 +25,9 @@ def feval(f: Any = _UNSET, x: Any = _UNSET) -> Any:
     if ml.ml_bool((ml.ml_bool(ml.ml_gt(m, 1)) and ml.ml_bool(ml.ml_gt(ndimsx, 2)))):
         ml.error('CHEBFUN:CHEBTECH:feval:evalArrayAtNDArray', ml.ml_horzcat('Evaluation of a CHEBTECH with more than one column at inputs ', 'with more than two dimensions is not supported.'))
     if ml.ml_bool((ml.ml_bool(ml.ml_le(n, 4000)) or ml.ml_bool(ml.ml_le(ml.numel(x), 4000)))):
-        y = f.clenshaw(x, f.coeffs)
+        y = f.clenshaw(x, ml.ml_getfield(f, 'coeffs'))
     else:
-        y = chebfun.ndct(x, f.coeffs)
+        y = chebfun.ndct(x, ml.ml_getfield(f, 'coeffs'))
     if ml.ml_bool((ml.ml_bool(ml.ml_eq(m, 1)) and ml.ml_bool((ml.ml_bool(ml.ml_gt(ndimsx, 2)) or ml.ml_bool(ml.ml_gt(ml.ml_get(sizex, 2), 1)))))):
         y = ml.reshape(y, sizex)
     elif ml.ml_bool((ml.ml_bool(ml.ml_gt(m, 1)) and ml.ml_bool((ml.ml_bool(ml.ml_eq(ndimsx, 2)) or ml.ml_bool(ml.ml_gt(ml.ml_get(sizex, 2), 1)))))):

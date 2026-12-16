@@ -18,6 +18,7 @@ def test_size(pref: Any = _UNSET) -> Any:
     if pref is not _UNSET:
         pref = ml.ml_copy(pref)
     pass_ = ml.ml_empty()
+    p = ml.ml_empty()
     if ml.ml_bool(ml.ml_lt(_nargin, 1)):
         pref = chebtech.techPref()
     for n in ml.ml_iter(ml.ml_colon(1, 2)):
@@ -26,9 +27,9 @@ def test_size(pref: Any = _UNSET) -> Any:
         else:
             testclass = chebtech2()
         f = testclass.make((lambda x: ml.sin(x)), ml.ml_empty(), pref)
-        pass_ = ml.ml_set(pass_, ml.all(ml.ml_eq(ml.size(f), ml.size(f.coeffs))), n, 1)
+        pass_ = ml.ml_set(pass_, ml.all(ml.ml_eq(ml.size(f), ml.size(ml.ml_getfield(f, 'coeffs')))), n, 1)
         f = testclass.make((lambda x: ml.ml_horzcat(ml.sin(x), ml.cos(x), ml.ml_mtimes(1j, ml.exp(x)))), ml.ml_empty(), pref)
-        pass_ = ml.ml_set(pass_, ml.all(ml.ml_eq(ml.size(f), ml.size(f.coeffs))), n, 2)
+        pass_ = ml.ml_set(pass_, ml.all(ml.ml_eq(ml.size(f), ml.size(ml.ml_getfield(f, 'coeffs')))), n, 2)
         p = pref
         p = ml.ml_setfield(p, 'fixedLength', 101)
         f = testclass.make((lambda x: ml.ml_horzcat(ml.sin(x), ml.cos(x), ml.ml_mtimes(1j, ml.exp(x)))), ml.ml_empty(), p)

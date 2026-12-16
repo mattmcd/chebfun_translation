@@ -28,7 +28,9 @@ from matlab_runtime_numpy.context import (
     MatlabError,
     MatlabObject,
     MatlabStruct,
+    ml_dispatch,
     ml_find_method_owner,
+    ml_object_class,
     ml_return,
     nargout,
 )
@@ -49,10 +51,10 @@ def _shape_from_args(args: tuple[Any, ...]) -> tuple[int, ...]:
     if len(filtered) == 1:
         a = ml_array(filtered[0])
         if a.size == 1:
-            n = ml_int(a)
+            n = _py_builtins.max(0, ml_int(a))
             return (n, n)
-        return tuple(ml_int(v) for v in a.ravel(order="F"))
-    return tuple(ml_int(a) for a in filtered)
+        return tuple(_py_builtins.max(0, ml_int(v)) for v in a.ravel(order="F"))
+    return tuple(_py_builtins.max(0, ml_int(a)) for a in filtered)
 
 
 def ml_nan(*args: Any) -> NDArray[np.float64]:
@@ -206,6 +208,10 @@ def isfield(s: Any, field_name: Any) -> NDArray[np.bool_]:
 def fieldnames(s: Any) -> list[list[str]]:
     if isinstance(s, MatlabStruct):
         return [[k] for k in s.keys()]
+    if isinstance(s, MatlabObject):
+        if hasattr(s, "to_dict") and callable(s.to_dict):
+            return [[str(k)] for k in s.to_dict().keys()]
+        return [[k] for k in s.__dict__.keys() if not k.startswith("_")]
     if isinstance(s, dict):
         return [[str(k)] for k in s.keys()]
     return []
@@ -277,7 +283,7 @@ def isinteger(x: Any) -> NDArray[np.bool_]:
 
 
 def isobject(x: Any) -> NDArray[np.bool_]:
-    return np.array([[isinstance(x, MatlabObject)]], dtype=np.bool_)
+    return np.array([[ml_object_class(x) is not None]], dtype=np.bool_)
 
 
 def isstring(x: Any) -> NDArray[np.bool_]:
@@ -339,8 +345,9 @@ def isequaln(*args: Any) -> NDArray[np.bool_]:
 
 
 def class_(x: Any) -> str:
-    if isinstance(x, MatlabObject):
-        return type(x).__name__
+    cls = ml_object_class(x)
+    if cls is not None:
+        return cls.__name__
     if isinstance(x, MatlabStruct):
         return "struct"
     if isinstance(x, str):
@@ -361,10 +368,39 @@ def func2str(fn: Any) -> str:
 
 
 def str2func(name: str) -> Any:
+    import importlib
+
     import matlab_runtime_numpy as ml
 
-    if hasattr(ml, name):
-        return getattr(ml, name)
+    sname = str(name).strip()
+    if sname.startswith("@"):
+        return eval_(sname)
+    if hasattr(ml, sname):
+        return getattr(ml, sname)
+    # Resolve translated Chebfun classes/functions if chebfun_target is installed
+    for mod_path in (
+        f"chebfun_target.translated.{sname}._class",
+        f"chebfun_target.translated.{sname}",
+        "chebfun_target.prefs",
+    ):
+        try:
+            mod = importlib.import_module(mod_path)
+            if hasattr(mod, sname):
+                return getattr(mod, sname)
+        except Exception:
+            pass
+    # Fallback: check if it is a known method on chebfun (e.g. trigcoeffs/chebcoeffs)
+    try:
+        cb_mod = importlib.import_module("chebfun_target.translated.chebfun._class")
+        cb_cls = getattr(cb_mod, "chebfun", None)
+        if cb_cls is not None and hasattr(cb_cls, sname):
+            def _bound_dispatch(*args: Any, _name: str = sname) -> Any:
+                return ml_dispatch(_name, *args)
+
+            _bound_dispatch.__name__ = sname
+            return _bound_dispatch
+    except Exception:
+        pass
     msg = f"str2func: unknown function {name!r}"
     raise MatlabError(msg, identifier="MATLAB:str2func:unknownFunction")
 
@@ -483,8 +519,37 @@ def deal(*args: Any) -> Any:
     return ml_return(*args)
 
 
-def exist(_name: Any, _kind: Any = None) -> NDArray[np.float64]:
-    return ml_array(0.0)
+def exist(name: Any, kind: Any = None) -> NDArray[np.float64]:
+    import inspect
+    import keyword
+
+    import matlab_runtime_numpy as ml
+
+    sname = str(name)
+    skind = str(kind).lower() if kind is not None else ""
+    frame = inspect.currentframe()
+    caller = frame.f_back if frame is not None else None
+    try:
+        if not skind or skind == "var":
+            if caller is not None:
+                cand = f"{sname}_" if keyword.iskeyword(sname) or sname == "ml" else sname
+                for key in (sname, cand):
+                    if key in caller.f_locals:
+                        val = caller.f_locals[key]
+                        # _UNSET sentinel is a bare object() instance
+                        if type(val) is not object:
+                            return ml_array(1.0)
+            if skind == "var":
+                return ml_array(0.0)
+        if not skind or skind in ("builtin", "file"):
+            if hasattr(ml, sname):
+                return ml_array(5.0)
+            if caller is not None and sname in caller.f_globals:
+                return ml_array(2.0)
+        return ml_array(0.0)
+    finally:
+        del frame
+        del caller
 
 
 def mfilename(*_args: Any) -> str:
@@ -511,108 +576,118 @@ def onCleanup(fn: Callable[[], Any]) -> _CleanupGuard:
 # =========================================================================
 
 
-def _elem_unary(x: Any, name: str, fn: Callable[[Any], Any]) -> Any:
-    ok, res = _obj_dispatch(name, (x,))
+def _elem_unary(x: Any, name: str, fn: Callable[[Any], Any], *extra: Any) -> Any:
+    ok, res = _obj_dispatch(name, (x, *extra))
     if ok:
         return res
-    if isinstance(x, MatlabObject) and hasattr(x, "compose"):
-        return x.compose(fn)
+    cls = ml_object_class(x)
+    if cls is not None and hasattr(cls, "compose"):
+        return cls.compose(x, fn)
     return fn(ml_array(x))
 
 
-def acos(x: Any) -> Any:
-    return _elem_unary(x, "acos", np.lib.scimath.arccos)
+def acos(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "acos", np.lib.scimath.arccos, *extra)
 
 
-def asin(x: Any) -> Any:
-    return _elem_unary(x, "asin", np.lib.scimath.arcsin)
+def asin(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "asin", np.lib.scimath.arcsin, *extra)
 
 
-def atan(x: Any) -> Any:
-    return _elem_unary(x, "atan", np.arctan)
+def atan(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "atan", np.arctan, *extra)
 
 
-def atan2(y: Any, x: Any) -> NDArray[np.float64]:
+def atan2(y: Any, x: Any, *extra: Any) -> Any:
+    ok, res = _obj_dispatch("atan2", (y, x, *extra))
+    if ok:
+        return res
     return np.asarray(np.arctan2(ml_array(y), ml_array(x)))
 
 
-def sinh(x: Any) -> Any:
-    return _elem_unary(x, "sinh", np.sinh)
+def sinh(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "sinh", np.sinh, *extra)
 
 
-def cosh(x: Any) -> Any:
-    return _elem_unary(x, "cosh", np.cosh)
+def cosh(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "cosh", np.cosh, *extra)
 
 
-def tanh(x: Any) -> Any:
-    return _elem_unary(x, "tanh", np.tanh)
+def tanh(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "tanh", np.tanh, *extra)
 
 
-def asinh(x: Any) -> Any:
-    return _elem_unary(x, "asinh", np.arcsinh)
+def asinh(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "asinh", np.arcsinh, *extra)
 
 
-def acosh(x: Any) -> Any:
-    return _elem_unary(x, "acosh", np.arccosh)
+def acosh(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "acosh", np.arccosh, *extra)
 
 
-def atanh(x: Any) -> Any:
-    return _elem_unary(x, "atanh", np.lib.scimath.arctanh)
+def atanh(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "atanh", np.lib.scimath.arctanh, *extra)
 
 
-def sec(x: Any) -> Any:
-    return _elem_unary(x, "sec", lambda a: 1.0 / np.cos(a))
+def sec(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "sec", lambda a: 1.0 / np.cos(a), *extra)
 
 
-def csc(x: Any) -> Any:
-    return _elem_unary(x, "csc", lambda a: 1.0 / np.sin(a))
+def csc(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "csc", lambda a: 1.0 / np.sin(a), *extra)
 
 
-def cot(x: Any) -> Any:
-    return _elem_unary(x, "cot", lambda a: 1.0 / np.tan(a))
+def cot(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "cot", lambda a: 1.0 / np.tan(a), *extra)
 
 
-def sech(x: Any) -> Any:
-    return _elem_unary(x, "sech", lambda a: 1.0 / np.cosh(a))
+def sech(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "sech", lambda a: 1.0 / np.cosh(a), *extra)
 
 
-def csch(x: Any) -> Any:
-    return _elem_unary(x, "csch", lambda a: 1.0 / np.sinh(a))
+def csch(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "csch", lambda a: 1.0 / np.sinh(a), *extra)
 
 
-def coth(x: Any) -> Any:
-    return _elem_unary(x, "coth", lambda a: 1.0 / np.tanh(a))
+def coth(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "coth", lambda a: 1.0 / np.tanh(a), *extra)
 
 
-def sind(x: Any) -> Any:
-    return _elem_unary(x, "sind", lambda a: np.sin(np.deg2rad(a)))
+def sind(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "sind", lambda a: np.sin(np.deg2rad(a)), *extra)
 
 
-def cosd(x: Any) -> Any:
-    return _elem_unary(x, "cosd", lambda a: np.cos(np.deg2rad(a)))
+def cosd(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "cosd", lambda a: np.cos(np.deg2rad(a)), *extra)
 
 
-def tand(x: Any) -> Any:
-    return _elem_unary(x, "tand", lambda a: np.tan(np.deg2rad(a)))
+def tand(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "tand", lambda a: np.tan(np.deg2rad(a)), *extra)
 
 
-def angle(x: Any) -> Any:
-    return _elem_unary(x, "angle", np.angle)
+def angle(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "angle", np.angle, *extra)
 
 
-def hypot(a: Any, b: Any) -> NDArray[np.float64]:
+def hypot(a: Any, b: Any, *extra: Any) -> Any:
+    ok, res = _obj_dispatch("hypot", (a, b, *extra))
+    if ok:
+        return res
     return np.asarray(np.hypot(ml_array(a), ml_array(b)))
 
 
-def expm1(x: Any) -> Any:
-    return _elem_unary(x, "expm1", np.expm1)
+def expm1(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "expm1", np.expm1, *extra)
 
 
-def log1p(x: Any) -> Any:
-    return _elem_unary(x, "log1p", np.log1p)
+def log1p(x: Any, *extra: Any) -> Any:
+    return _elem_unary(x, "log1p", np.log1p, *extra)
 
 
-def nextpow2(x: Any) -> NDArray[np.float64]:
+def nextpow2(x: Any, *extra: Any) -> Any:
+    ok, res = _obj_dispatch("nextpow2", (x, *extra))
+    if ok:
+        return res
     a = np.abs(ml_array(x))
     out = np.zeros_like(a, dtype=np.float64)
     mask = a > 0
@@ -621,26 +696,39 @@ def nextpow2(x: Any) -> NDArray[np.float64]:
     return out
 
 
-def pow2(*args: Any) -> NDArray[Any]:
+def pow2(*args: Any) -> Any:
+    ok, res = _obj_dispatch("pow2", args)
+    if ok:
+        return res
     if len(args) == 1:
         return np.asarray(np.power(2.0, ml_array(args[0])))
     return np.asarray(ml_array(args[0]) * np.power(2.0, ml_array(args[1])))
 
 
-def nthroot(x: Any, n: Any) -> NDArray[np.float64]:
+def nthroot(x: Any, n: Any, *extra: Any) -> Any:
+    ok, res = _obj_dispatch("nthroot", (x, n, *extra))
+    if ok:
+        return res
     a = ml_array(x)
     nn = ml_array(n)
     return np.asarray(np.sign(a) * np.power(np.abs(a), 1.0 / nn))
 
 
-def unwrap(p: Any, cutoff: Any = None, dim: Any = None) -> NDArray[np.float64]:
+def unwrap(p: Any, cutoff: Any = None, dim: Any = None) -> Any:
+    args = tuple(a for a in (p, cutoff, dim) if a is not None)
+    ok, res = _obj_dispatch("unwrap", args)
+    if ok:
+        return res
     a = ml_array(p)
     discont = float(ml_scalar(cutoff)) if cutoff is not None else math.pi
     axis = ml_int(dim) - 1 if dim is not None else (0 if a.shape[0] > 1 else 1)
     return np.asarray(np.unwrap(a, discont=discont, axis=axis))
 
 
-def complex_(a: Any, b: Any = None) -> NDArray[np.complex128]:
+def complex_(a: Any, b: Any = None) -> Any:
+    ok, res = _obj_dispatch("complex", (a,) if b is None else (a, b))
+    if ok:
+        return res
     aa = ml_array(a)
     if b is None:
         return aa.astype(np.complex128)
@@ -648,23 +736,39 @@ def complex_(a: Any, b: Any = None) -> NDArray[np.complex128]:
     return (aa + 1j * bb).astype(np.complex128)
 
 
-def besselj(nu: Any, z: Any) -> NDArray[Any]:
+def besselj(nu: Any, z: Any, *extra: Any) -> Any:
+    ok, res = _obj_dispatch("besselj", (nu, z, *extra))
+    if ok:
+        return res
     return np.asarray(sp_special.jv(ml_array(nu), ml_array(z)))
 
 
-def bessely(nu: Any, z: Any) -> NDArray[Any]:
+def bessely(nu: Any, z: Any, *extra: Any) -> Any:
+    ok, res = _obj_dispatch("bessely", (nu, z, *extra))
+    if ok:
+        return res
     return np.asarray(sp_special.yv(ml_array(nu), ml_array(z)))
 
 
-def besseli(nu: Any, z: Any) -> NDArray[Any]:
+def besseli(nu: Any, z: Any, *extra: Any) -> Any:
+    ok, res = _obj_dispatch("besseli", (nu, z, *extra))
+    if ok:
+        return res
     return np.asarray(sp_special.iv(ml_array(nu), ml_array(z)))
 
 
-def besselk(nu: Any, z: Any) -> NDArray[Any]:
+def besselk(nu: Any, z: Any, *extra: Any) -> Any:
+    ok, res = _obj_dispatch("besselk", (nu, z, *extra))
+    if ok:
+        return res
     return np.asarray(sp_special.kv(ml_array(nu), ml_array(z)))
 
 
-def besselh(nu: Any, k: Any, z: Any = None) -> NDArray[Any]:
+def besselh(nu: Any, k: Any, z: Any = None, *extra: Any) -> Any:
+    args = (nu, k) if z is None else (nu, k, z, *extra)
+    ok, res = _obj_dispatch("besselh", args)
+    if ok:
+        return res
     if z is None:
         return np.asarray(sp_special.hankel1(ml_array(nu), ml_array(k)))
     kind = ml_int(k)
@@ -672,8 +776,11 @@ def besselh(nu: Any, k: Any, z: Any = None) -> NDArray[Any]:
     return np.asarray(fn(ml_array(nu), ml_array(z)))
 
 
-def airy(*args: Any) -> NDArray[Any]:
+def airy(*args: Any) -> Any:
     """MATLAB ``airy(z)`` or ``airy(k, z)`` (k=0 Ai, 1 Ai', 2 Bi, 3 Bi')."""
+    ok, res = _obj_dispatch("airy", args)
+    if ok:
+        return res
     if len(args) == 1:
         k, z = 0, ml_array(args[0])
     else:
@@ -681,6 +788,11 @@ def airy(*args: Any) -> NDArray[Any]:
     ai, aip, bi, bip = sp_special.airy(z)
     table = (ai, aip, bi, bip)
     return np.asarray(table[k])
+
+
+def factorial(n: Any) -> NDArray[np.float64]:
+    """MATLAB ``factorial(N)``."""
+    return np.asarray(sp_special.factorial(ml_array(n), exact=False), dtype=np.float64)
 
 
 def gamma(x: Any) -> Any:
@@ -744,6 +856,23 @@ def cellfun(fn: Any, *args: Any) -> Any:
     if isinstance(fn, str):
         import matlab_runtime_numpy as ml
 
+        low_fn = fn.lower()
+        if low_fn == "isclass" and len(cell_args) >= 2:
+            target_cls = str(cell_args[1])
+            c0 = cell_args[0]
+            rows_2d = c0 if (c0 and isinstance(c0[0], list)) else [c0]
+            res_rows = [[bool(ml.isa(el, target_cls)[0, 0]) for el in row] for row in rows_2d]
+            if not uniform:
+                return [[np.array([[v]], dtype=np.bool_) for v in row] for row in res_rows]
+            return np.array(res_rows, dtype=np.bool_)
+        if low_fn == "size" and len(cell_args) >= 2:
+            dim_arg = cell_args[1]
+            c0 = cell_args[0]
+            rows_2d = c0 if (c0 and isinstance(c0[0], list)) else [c0]
+            res_rows_f = [[float(ml_scalar(ml.size(el, dim_arg))) for el in row] for row in rows_2d]
+            if not uniform:
+                return [[ml_array(v) for v in row] for row in res_rows_f]
+            return np.array(res_rows_f, dtype=np.float64)
         fn_map: dict[str, Callable[..., Any]] = {
             "isempty": ml.isempty,
             "islogical": ml.islogical,
@@ -753,7 +882,7 @@ def cellfun(fn: Any, *args: Any) -> Any:
             "prodofsize": ml.numel,
             "size": ml.size,
         }
-        fn_callable = fn_map.get(fn.lower(), getattr(ml, fn))
+        fn_callable = fn_map.get(low_fn, getattr(ml, fn))
     else:
         fn_callable = fn
 
@@ -900,15 +1029,48 @@ def ismember(a: Any, b: Any, *_opts: Any) -> Any:
 
 
 def setdiff(a: Any, b: Any, *_opts: Any) -> Any:
-    fa, fb = ml_array(a).ravel(order="F"), ml_array(b).ravel(order="F")
+    aa = ml_array(a)
+    fa, fb = aa.ravel(order="F"), ml_array(b).ravel(order="F")
     c = np.setdiff1d(fa, fb)
-    return ml_return(c.reshape((-1, 1)))
+    if nargout() <= 1:
+        if aa.shape[0] == 1 and aa.shape[1] != 1:
+            return c.reshape((1, c.size))
+        return c.reshape((c.size, 1))
+    val_to_first: dict[Any, int] = {}
+    for idx_i, val in enumerate(fa):
+        val_to_first.setdefault(val.item() if isinstance(val, np.generic) else val, idx_i + 1)
+    ia = np.array(
+        [val_to_first[v.item() if isinstance(v, np.generic) else v] for v in c],
+        dtype=np.float64,
+    ).reshape((c.size, 1))
+    out_c = (
+        c.reshape((1, c.size))
+        if (aa.shape[0] == 1 and aa.shape[1] != 1)
+        else c.reshape((c.size, 1))
+    )
+    return ml_return(out_c, ia)
 
 
 def union(a: Any, b: Any, *_opts: Any) -> Any:
-    fa, fb = ml_array(a).ravel(order="F"), ml_array(b).ravel(order="F")
+    aa, bb = ml_array(a), ml_array(b)
+    fa, fb = aa.ravel(order="F"), bb.ravel(order="F")
     c = np.union1d(fa, fb)
-    return ml_return(c.reshape((-1, 1)))
+    out_c = (
+        c.reshape((1, c.size))
+        if (aa.shape[0] == 1 and bb.shape[0] == 1)
+        else c.reshape((c.size, 1))
+    )
+    if nargout() <= 1:
+        return out_c
+    c_set = set(c.tolist())
+    fa_set = set(fa.tolist())
+    ia = np.array([i + 1 for i, v in enumerate(fa) if v in c_set], dtype=np.float64).reshape(
+        (-1, 1)
+    )
+    ib = np.array(
+        [i + 1 for i, v in enumerate(fb) if v in c_set and v not in fa_set], dtype=np.float64
+    ).reshape((-1, 1))
+    return ml_return(out_c, ia, ib)
 
 
 def accumarray(
@@ -1029,7 +1191,10 @@ def hankel(c: Any, r: Any = None) -> NDArray[Any]:
     return np.asarray(sp_linalg.hankel(cc, rr))
 
 
-def circshift(a: Any, k: Any, dim: Any = None) -> NDArray[Any]:
+def circshift(a: Any, k: Any, dim: Any = None) -> Any:
+    ok, res = _obj_dispatch("circshift", (a, k) if dim is None else (a, k, dim))
+    if ok:
+        return res
     arr = ml_array(a)
     if dim is not None:
         return np.roll(arr, ml_int(k), axis=ml_int(dim) - 1)
@@ -1103,18 +1268,248 @@ def median(x: Any, dim: Any = None) -> NDArray[Any]:
     return ml_array(np.median(a, axis=axis, keepdims=True))
 
 
-def std(x: Any, w: Any = 0, dim: Any = None) -> NDArray[Any]:
+def std(x: Any, *args: Any) -> Any:
+    ok, res = _obj_dispatch("std", (x, *args))
+    if ok:
+        return res
+    w = args[0] if len(args) >= 1 else 0
+    dim = args[1] if len(args) >= 2 else None
     a = ml_array(x)
     ddof = 0 if ml_int(w) == 1 else 1
     axis = ml_int(dim) - 1 if dim is not None else (0 if a.shape[0] > 1 else 1)
     return ml_array(np.std(a, axis=axis, ddof=ddof, keepdims=True))
 
 
-def var(x: Any, w: Any = 0, dim: Any = None) -> NDArray[Any]:
+def var(x: Any, *args: Any) -> Any:
+    ok, res = _obj_dispatch("var", (x, *args))
+    if ok:
+        return res
+    w = args[0] if len(args) >= 1 else 0
+    dim = args[1] if len(args) >= 2 else None
     a = ml_array(x)
     ddof = 0 if ml_int(w) == 1 else 1
     axis = ml_int(dim) - 1 if dim is not None else (0 if a.shape[0] > 1 else 1)
     return ml_array(np.var(a, axis=axis, ddof=ddof, keepdims=True))
+
+
+def vecnorm(x: Any, p: Any = 2, dim: Any = None) -> NDArray[np.float64]:
+    """MATLAB ``vecnorm(A, p, dim)``."""
+    a = ml_array(x)
+    axis = ml_int(dim) - 1 if dim is not None else (0 if a.shape[0] > 1 else 1)
+    ord_val = float(ml_scalar(p)) if p is not None and ml_array(p).size > 0 else 2.0
+    return np.asarray(np.linalg.norm(a, ord=ord_val, axis=axis, keepdims=True), dtype=np.float64)
+
+
+def xor(a: Any, b: Any) -> NDArray[np.bool_]:
+    """MATLAB elementwise logical exclusive-OR ``xor(A, B)``."""
+    return np.asarray(np.logical_xor(ml_array(a) != 0, ml_array(b) != 0), dtype=np.bool_)
+
+
+def str2num(s: Any) -> Any:
+    """MATLAB ``[X, status] = str2num(S)`` numeric parser."""
+    text = str(s).strip()
+    if not text:
+        out = ml_empty()
+        return ml_return(out, np.array([[False]], dtype=np.bool_)) if nargout() > 1 else out
+    if text.startswith("[") and text.endswith("]"):
+        text = text[1:-1].strip()
+    try:
+        rows: list[list[float | complex]] = []
+        for row_str in text.split(";"):
+            row_str = row_str.strip()
+            if not row_str:
+                continue
+            tokens = row_str.replace(",", " ").split()
+            vals: list[float | complex] = []
+            for tok in tokens:
+                t_norm = tok.replace("i", "j") if tok.endswith("i") else tok
+                try:
+                    vals.append(float(t_norm))
+                except ValueError:
+                    vals.append(complex(t_norm))
+            rows.append(vals)
+        arr = np.array(rows)
+        return ml_return(arr, np.array([[True]], dtype=np.bool_)) if nargout() > 1 else arr
+    except Exception:
+        # Handle constant expressions like 'pi', '2*pi', 'eps' (when no free variables exist)
+        if not symvar(text):
+            try:
+                val = ml_array(inline(text)())
+                if val.size > 0:
+                    ok_flag = np.array([[True]], dtype=np.bool_)
+                    return ml_return(val, ok_flag) if nargout() > 1 else val
+            except Exception:
+                pass
+        out = ml_empty()
+        return ml_return(out, np.array([[False]], dtype=np.bool_)) if nargout() > 1 else out
+
+
+def vectorize(expr: Any) -> Any:
+    """MATLAB ``vectorize(expr)`` converts ``*``, ``/``, ``^`` to elementwise ops."""
+    if not isinstance(expr, str):
+        return expr
+    import re
+
+    s = re.sub(r"(?<!\.)\*", ".*", expr)
+    s = re.sub(r"(?<!\.)/", "./", s)
+    s = re.sub(r"(?<!\.)\^", ".^", s)
+    return s
+
+
+def inline(expr: Any, *arg_names: Any) -> Callable[..., Any]:
+    """MATLAB ``inline(expr[, arg1, ...])`` safe mathematical expression compiler."""
+    import ast
+    import re
+
+    src = str(expr).strip()
+    # Replace MATLAB operators with Python operators
+    py_src = (
+        src.replace(".^", "**")
+        .replace("^", "**")
+        .replace(".*", "*")
+        .replace("./", "/")
+    )
+    py_src = re.sub(r"\b(\d+(?:\.\d*)?)i\b", r"\1j", py_src)
+    tree = ast.parse(py_src, mode="eval")
+    import matlab_runtime_numpy as ml
+
+    if arg_names:
+        params = [str(a) for a in arg_names]
+    else:
+        # Infer free variables (MATLAB alphabetical order, x first if present)
+        used: set[str] = set()
+        for node in ast.walk(tree):
+            if (
+                isinstance(node, ast.Name)
+                and not hasattr(ml, node.id)
+                and node.id not in ("i", "j", "pi")
+            ):
+                used.add(node.id)
+        params = sorted(used) if used else ["x"]
+
+    def _eval_ast(node: ast.AST, env: dict[str, Any]) -> Any:
+        if isinstance(node, ast.Expression):
+            return _eval_ast(node.body, env)
+        if isinstance(node, ast.Constant):
+            return node.value
+        if isinstance(node, ast.Name):
+            if node.id in env:
+                return env[node.id]
+            if node.id in ("i", "j"):
+                return 1j
+            if hasattr(ml, node.id):
+                return getattr(ml, node.id)
+            msg = f"inline: unknown symbol {node.id!r}"
+            raise NameError(msg)
+        if isinstance(node, ast.UnaryOp):
+            v = _eval_ast(node.operand, env)
+            if isinstance(node.op, ast.UAdd):
+                return ml.ml_pos(v)
+            if isinstance(node.op, ast.USub):
+                return ml.ml_neg(v)
+        if isinstance(node, ast.BinOp):
+            lhs = _eval_ast(node.left, env)
+            rhs = _eval_ast(node.right, env)
+            if isinstance(node.op, ast.Add):
+                return ml.ml_add(lhs, rhs)
+            if isinstance(node.op, ast.Sub):
+                return ml.ml_sub(lhs, rhs)
+            if isinstance(node.op, ast.Mult):
+                return ml.ml_times(lhs, rhs)
+            if isinstance(node.op, ast.Div):
+                return ml.ml_rdivide(lhs, rhs)
+            if isinstance(node.op, ast.Pow):
+                return ml.ml_power(lhs, rhs)
+        if isinstance(node, ast.Call):
+            fn = _eval_ast(node.func, env)
+            cargs = [_eval_ast(a, env) for a in node.args]
+            return fn(*cargs)
+        msg = f"Unsupported expression in inline: {src!r}"
+        raise ValueError(msg)
+
+    def _compiled(*call_args: Any) -> Any:
+        env = dict(zip(params, call_args, strict=False))
+        return _eval_ast(tree, env)
+
+    _compiled.__name__ = src
+    return _compiled
+
+
+def eval_(expr: Any) -> Any:
+    """Safe MATLAB ``eval`` for anonymous functions, ``@func`` handles, and math expressions."""
+    import re
+
+    s = str(expr).strip().rstrip(";")
+    if not s:
+        return None
+    m_fh = re.match(r"^@\s*([A-Za-z_]\w*)$", s)
+    if m_fh:
+        return str2func(m_fh.group(1))
+    m = re.match(r"^@\s*\(([^)]*)\)\s*(.+)$", s, flags=re.DOTALL)
+    if m:
+        params = [p.strip() for p in m.group(1).split(",") if p.strip()]
+        body = m.group(2).strip()
+        return inline(body, *params)
+    fn = inline(s)
+    return fn()
+
+
+def rethrow(me: Any) -> None:
+    """MATLAB ``rethrow(ME)``."""
+    if isinstance(me, BaseException):
+        raise me
+    msg = getattr(me, "message", str(me))
+    err_id = getattr(me, "identifier", "MATLAB:error")
+    raise MatlabError(str(msg), identifier=str(err_id))
+
+
+def isclass(x: Any) -> NDArray[np.bool_]:
+    return np.array([[isinstance(x, type) and issubclass(x, MatlabObject)]], dtype=np.bool_)
+
+
+def ismethod(obj: Any, name: Any) -> NDArray[np.bool_]:
+    cls = obj if isinstance(obj, type) else type(obj)
+    has = hasattr(cls, str(name)) and callable(getattr(cls, str(name)))
+    return np.array([[has]], dtype=np.bool_)
+
+
+def isprop(obj: Any, name: Any) -> NDArray[np.bool_]:
+    sname = str(name)
+    if isinstance(obj, MatlabObject):
+        return np.array([[sname in obj.__dict__]], dtype=np.bool_)
+    if isinstance(obj, MatlabStruct):
+        return np.array([[sname in obj]], dtype=np.bool_)
+    return np.array([[False]], dtype=np.bool_)
+
+
+def symvar(expr: Any) -> list[list[str]]:
+    """MATLAB ``symvar(S)`` returns a sorted cell column of variable identifiers in *expr*."""
+    import re
+
+    import matlab_runtime_numpy as ml
+
+    text = str(expr)
+    # Remove quoted strings
+    text = re.sub(r"'[^']*'", " ", text)
+    # Strip scientific notation exponents like 1e-5 / 2.3E+4
+    text = re.sub(r"\b\d+(?:\.\d*)?[eEdD][+-]?\d+\b", " ", text)
+    # Find identifiers not immediately followed by '(' (which are function calls)
+    tokens = re.findall(r"\b([A-Za-z][A-Za-z0-9_]*)\b(?!\s*\()", text)
+    exclude = {"i", "j", "pi", "inf", "Inf", "nan", "NaN", "eps", "true", "false", "end"}
+    found = sorted({t for t in tokens if t not in exclude and not hasattr(ml, t)})
+    return [[v] for v in found]
+
+
+def assert_(cond: Any, *args: Any) -> None:
+    """MATLAB ``assert(cond[, msgID, msg, ...])``."""
+    from matlab_runtime_numpy.array import ml_bool
+    from matlab_runtime_numpy.builtins import error
+
+    if not ml_bool(cond):
+        if args:
+            error(*args)
+        else:
+            raise MatlabError("Assertion failed.", identifier="MATLAB:assertion:failed")
 
 
 def dot(a: Any, b: Any, dim: Any = None) -> NDArray[Any]:
@@ -1197,6 +1592,8 @@ def mat2cell(x: Any, *dims: Any) -> Any:
 
 
 def cell2mat(c: Any) -> Any:
+    if isinstance(c, MatlabObject) and hasattr(c, "cell2mat"):
+        return c.cell2mat()
     if isinstance(c, list):
         flat_objs = [
             v
@@ -1369,7 +1766,10 @@ def eigs(a: Any, *args: Any) -> Any:
     return ml_return(ml_array(vecs), np.diag(vals))
 
 
-def lu(a: Any) -> Any:
+def lu(a: Any, *args: Any) -> Any:
+    ok, res = _obj_dispatch("lu", (a, *args))
+    if ok:
+        return res
     aa = full(a)
     p, l_mat, u_mat = sp_linalg.lu(aa)
     if nargout() <= 1:

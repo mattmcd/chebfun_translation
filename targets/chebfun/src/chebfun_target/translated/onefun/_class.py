@@ -7,6 +7,7 @@ from typing import Any
 import matlab_runtime_numpy as ml
 from chebfun_target.translated._lazy import LazySymbol
 chebfunpref = LazySymbol('chebfun_target.prefs', 'chebfunpref')
+singfun = LazySymbol('chebfun_target.translated.singfun._class', 'singfun')
 smoothfun = LazySymbol('chebfun_target.translated.smoothfun._class', 'smoothfun')
 
 _UNSET: Any = object()
@@ -36,10 +37,10 @@ class onefun(ml.MatlabObject):
             pref = chebfunpref(pref)
         if ml.ml_bool(ml.isa(op, 'onefun')):
             obj = op
-        elif ml.ml_bool((ml.ml_bool(pref.blowup) or ml.ml_bool((ml.ml_bool(ml.isfield(data, 'exponents')) and ml.ml_bool(ml.any(data.exponents)))))):
+        elif ml.ml_bool((ml.ml_bool(ml.ml_getfield(pref, 'blowup')) or ml.ml_bool((ml.ml_bool(ml.isfield(data, 'exponents')) and ml.ml_bool(ml.any(ml.ml_getfield(data, 'exponents'))))))):
             obj = singfun(op, data, pref)
             if ml.ml_bool(ml.ml_dispatch('issmooth', obj)):
-                obj = obj.smoothPart
+                obj = ml.ml_getfield(obj, 'smoothPart')
         else:
             obj = smoothfun.constructor(op, data, pref)
         return obj

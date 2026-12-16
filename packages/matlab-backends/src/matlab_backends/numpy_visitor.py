@@ -59,6 +59,13 @@ _BUILTIN_CONSTANTS: frozenset[str] = frozenset(
         "NaN",
         "true",
         "false",
+    }
+)
+
+_ZERO_ARG_CALLABLE_BUILTINS: frozenset[str] = frozenset(
+    {
+        "rand",
+        "randn",
         "realmax",
         "realmin",
         "flintmax",
@@ -78,34 +85,35 @@ _CALLABLE_CONSTANTS: dict[str, str] = {
 _RUNTIME_BUILTINS: frozenset[str] = frozenset(
     {
         "abs", "accumarray", "acos", "acosh", "airy", "all", "angle", "any", "arrayfun", "asin",
-        "asinh", "atan", "atan2", "atanh", "balance", "besselh", "besseli", "besselj", "besselk",
-        "bessely", "beta", "betaln", "blkdiag", "bsxfun", "cat", "ceil", "cell", "cell2mat",
-        "cellfun", "char", "chebcoeffs", "chol", "circshift", "complex", "compose", "cond", "conj",
-        "conv", "cos", "cosd", "cosh", "cot", "coth", "cross", "csc", "csch", "cumprod", "cumsum",
-        "dct", "deal", "deconv", "det", "diag", "diff", "disp", "dot", "double", "eig", "eigs",
-        "eps", "erf", "erfc", "erfcinv", "erfinv", "error", "exist", "exp", "expm", "expm1", "eye",
-        "feval", "fft", "fftshift", "fieldnames", "filter", "find", "fix", "flip", "fliplr",
-        "flipud",
-        "floor", "fprintf", "full", "func2str", "gamma", "gammaln", "get", "getfield", "hankel",
-        "hess", "hypot", "idct", "ifft", "ifftshift", "imag", "ind2sub", "int16", "int2str",
-        "int32", "int64", "int8", "intersect", "intmax", "intmin", "inv", "ipermute", "isa",
-        "iscell", "iscellstr", "ischar", "iscolumn", "isempty", "isequal", "isequaln", "isfield",
-        "isfinite", "isfloat", "isinf", "isinteger", "islogical", "ismatrix", "ismember", "isnan",
-        "isnumeric", "isobject", "isreal", "isrow", "isscalar", "issparse", "isstring", "isstruct",
-        "isvector", "kron", "length", "linsolve", "linspace", "log", "log10", "log1p", "log2",
-        "logical", "logspace", "lower", "lu", "mat2cell", "max", "mean", "median", "meshgrid",
-        "mfilename", "min", "minandmax", "mod", "narginchk", "nargoutchk", "ndgrid", "ndims",
-        "nextpow2", "nnz", "nonzeros", "norm", "nthroot", "null", "num2cell", "num2str", "numel",
-        "ode113", "ode15s", "ode23", "ode45", "odeset", "onCleanup", "ones", "orth", "permute",
-        "pinv", "polyfit", "polyval", "pow2", "prod", "psi", "qr", "rand", "randi", "randn",
-        "randperm", "rank", "rcond", "real", "rem", "repmat", "reshape", "rmfield", "rng",
-        "roots", "rot90", "round", "schur", "sec", "sech", "setdiff", "setfield", "shiftdim",
-        "sign", "sin", "sind", "single", "sinh", "size", "sort", "sortrows", "sparse", "spdiags",
-        "speye", "spones", "sprintf", "sqrt", "squeeze", "std", "str2func", "strcat", "strcmp",
-        "strcmpi", "string", "strjoin", "strncmp", "strncmpi", "strrep", "strsplit", "strtrim",
-        "struct", "sub2ind", "sum", "svd", "sylvester", "tan", "tand", "tanh", "toeplitz",
-        "trace", "tril", "triu", "uint16", "uint32", "uint64", "uint8", "union", "unique",
-        "unwrap", "upper", "var", "verLessThan", "warning", "zeros",
+        "asinh", "assert", "atan", "atan2", "atanh", "balance", "besselh", "besseli", "besselj",
+        "besselk", "bessely", "beta", "betaln", "blkdiag", "bsxfun", "cat", "ceil", "cell",
+        "cell2mat", "cellfun", "char", "chebcoeffs", "chol", "circshift", "complex", "compose",
+        "cond", "conj", "conv", "cos", "cosd", "cosh", "cot", "coth", "cross", "csc", "csch",
+        "cumprod", "cumsum", "dct", "deal", "deconv", "det", "diag", "diff", "disp", "dot",
+        "double", "eig", "eigs", "eps", "erf", "erfc", "erfcinv", "erfinv", "error", "eval",
+        "exist", "exp", "expm", "expm1", "eye", "factorial", "feval", "fft", "fftshift",
+        "fieldnames", "filter", "find", "fix", "flip", "fliplr", "flipud", "floor", "fprintf",
+        "full", "func2str", "gamma", "gammaln", "get", "getfield", "hankel", "hess", "hypot",
+        "idct", "ifft", "ifftshift", "imag", "ind2sub", "inline", "int16", "int2str", "int32",
+        "int64", "int8", "intersect", "intmax", "intmin", "inv", "ipermute", "isa", "iscell",
+        "iscellstr", "ischar", "isclass", "iscolumn", "isempty", "isequal", "isequaln", "isfield",
+        "isfinite", "isfloat", "isinf", "isinteger", "islogical", "ismatrix", "ismember",
+        "ismethod", "isnan", "isnumeric", "isobject", "isprop", "isreal", "isrow", "isscalar",
+        "issparse", "isstring", "isstruct", "isvector", "kron", "lastwarn", "length", "linsolve",
+        "linspace", "log", "log10", "log1p", "log2", "logical", "logspace", "lower", "lu",
+        "mat2cell", "max", "mean", "median", "meshgrid", "mfilename", "min", "minandmax", "mod",
+        "narginchk", "nargoutchk", "ndgrid", "ndims", "nextpow2", "nnz", "nonzeros", "norm",
+        "nthroot", "null", "num2cell", "num2str", "numel", "ode113", "ode15s", "ode23", "ode45",
+        "odeset", "onCleanup", "ones", "orth", "permute", "pinv", "polyfit", "polyval", "pow2",
+        "prod", "psi", "qr", "rand", "randi", "randn", "randperm", "rank", "rcond", "real", "rem",
+        "repmat", "reshape", "rethrow", "rmfield", "rng", "roots", "rot90", "round", "schur",
+        "sec", "sech", "setdiff", "setfield", "shiftdim", "sign", "sin", "sind", "single", "sinh",
+        "size", "sort", "sortrows", "sparse", "spdiags", "speye", "spones", "sprintf", "sqrt",
+        "squeeze", "std", "str2func", "str2num", "strcat", "strcmp", "strcmpi", "string",
+        "strjoin", "strncmp", "strncmpi", "strrep", "strsplit", "strtrim", "struct", "sub2ind",
+        "sum", "svd", "sylvester", "symvar", "tan", "tand", "tanh", "toeplitz", "trace", "tril",
+        "triu", "uint16", "uint32", "uint64", "uint8", "union", "unique", "unwrap", "upper",
+        "var", "vecnorm", "vectorize", "verLessThan", "warning", "xor", "zeros",
     }
 )
 
@@ -195,8 +203,21 @@ _UNARY_OP_MAP: dict[str, str] = {
 
 
 def _safe_ident(name: str) -> str:
-    """Escape Python keywords and reserved runtime aliases (e.g. ``pass``, ``ml``)."""
-    if keyword.iskeyword(name) or name in ("ml", "_UNSET", "_PERSIST"):
+    """Escape Python keywords and reserved runtime/builtin aliases."""
+    if keyword.iskeyword(name) or name in (
+        "ml",
+        "_UNSET",
+        "_PERSIST",
+        "str",
+        "len",
+        "getattr",
+        "setattr",
+        "super",
+        "object",
+        "isinstance",
+        "list",
+        "tuple",
+    ):
         return f"{name}_"
     return name
 
@@ -248,14 +269,18 @@ class NumpyBackendVisitor:
         self._persist_vars_stack: list[dict[str, str]] = [{}]
         self._func_name_stack: list[str] = []
         self._local_funcs: set[str] = set()
+        self._nested_funcs: set[str] = set()
         self._primary_func_name: str | None = None
+        self._current_method_name: str | None = None
 
     def emit(self, module: Module) -> str:
         """Lower *module* to a complete Python source module string."""
         self._lines = []
         self._indent = 0
         self._local_funcs = {fn.name for fn in module.functions}
-        self._primary_func_name = module.functions[0].name if module.functions else None
+        self._primary_func_name = (
+            module.functions[0].name if (module.functions and not module.classes) else None
+        )
 
         header_comment = (
             f'"""Auto-translated from {module.source_path} via matlab-backends (NumPy)."""'
@@ -312,10 +337,28 @@ class NumpyBackendVisitor:
     # ------------------------------------------------------------------
 
     def _emit_class(self, cls: ClassDef) -> None:
-        raw_bases = [
-            "ml.MatlabHandleObject" if b == "handle" else _safe_ident(b)
-            for b in cls.superclasses
-        ]
+        _builtin_bases = {
+            "double",
+            "single",
+            "logical",
+            "char",
+            "int8",
+            "int16",
+            "int32",
+            "int64",
+            "uint8",
+            "uint16",
+            "uint32",
+            "uint64",
+        }
+        raw_bases: list[str] = []
+        for b in cls.superclasses:
+            if b == "handle":
+                raw_bases.append("ml.MatlabHandleObject")
+            elif b in _builtin_bases:
+                raw_bases.append("ml.MatlabObject")
+            else:
+                raw_bases.append(_safe_ident(b))
         bases = ", ".join(raw_bases) or "ml.MatlabObject"
         self._emit(f"class {_safe_ident(cls.name)}({bases}):")
         self._indent += 1
@@ -343,6 +386,14 @@ class NumpyBackendVisitor:
         if ctor_fn is not None:
             self._emit("def __new__(cls, *args: Any, **kwargs: Any) -> Any:")
             self._indent += 1
+            safe_cls = _safe_ident(cls.name)
+            self._emit(
+                f"if args and isinstance(args[0], ml.MatlabObject) "
+                f"and not isinstance(args[0], cls) and hasattr(type(args[0]), {safe_cls!r}):"
+            )
+            self._indent += 1
+            self._emit(f"return getattr(type(args[0]), {_safe_ident(cls.name)!r})(*args)")
+            self._indent -= 1
             self._emit("obj = object.__new__(cls)")
             self._emit("cls._init_default_props(obj)")
             self._emit("return cls._matlab_ctor(obj, *args, **kwargs)")
@@ -435,9 +486,15 @@ class NumpyBackendVisitor:
         if has_varargin:
             self._emit("varargin = [list(_varargin)] if _varargin else []")
 
-        for nf in fn.nested_functions:
-            self._emit_function(nf)
-            self._emit("")
+        if fn.nested_functions:
+            outer_assigned = frozenset(
+                self._collect_assigned_vars(fn.body)
+                | {p for p in fn.in_args if p != "~"}
+                | {o for o in fn.out_args if o != "~"}
+            )
+            for nf in fn.nested_functions:
+                self._emit_function(nf, enclosing_vars=outer_assigned)
+                self._emit("")
 
         for stmt in fn.body:
             self._emit_stmt(stmt)
@@ -450,7 +507,13 @@ class NumpyBackendVisitor:
         self._local_vars_stack.pop()
         self._indent -= 1
 
-    def _emit_function(self, fn: FunctionDef, *, is_method: bool = False) -> None:
+    def _emit_function(
+        self,
+        fn: FunctionDef,
+        *,
+        is_method: bool = False,
+        enclosing_vars: frozenset[str] = frozenset(),
+    ) -> None:
         fn_name = _safe_ident(fn.name.replace(".", "_"))
         params_code: list[str] = []
         positional_names: list[str] = []
@@ -477,9 +540,14 @@ class NumpyBackendVisitor:
         self._emit(f"def {fn_name}({', '.join(params_code)}) -> Any:")
         self._indent += 1
 
-        scope_vars = {p for p in fn.in_args if p != "~"} | {
-            o for o in fn.out_args if o != "~"
-        }
+        own_params = {p for p in fn.in_args if p != "~"} | {o for o in fn.out_args if o != "~"}
+        if enclosing_vars:
+            nested_written = self._collect_assigned_vars(fn.body)
+            nonlocals = sorted((nested_written & enclosing_vars) - own_params)
+            if nonlocals:
+                nl_names = ", ".join(_safe_ident(v) for v in nonlocals)
+                self._emit(f"nonlocal {nl_names}")
+        scope_vars = set(own_params) | set(enclosing_vars)
         needs_nargout_iso = fn.uses_nargout or len(fn.out_args) > 1 or fn.uses_varargout
         self._local_vars_stack.append(scope_vars)
         self._out_args_stack.append(fn.out_args)
@@ -519,24 +587,54 @@ class NumpyBackendVisitor:
             self._emit(f"{smp} = ml.ml_copy({smp})")
             self._indent -= 1
 
-        # Pre-initialize outputs not already in input parameters
+        # Pre-initialize outputs not already in input parameters.
+        # If the function checks `exist('out', 'var')`, initialize to `_UNSET` instead of `[]`.
+        exist_var_names = self._collect_exist_var_names(fn.body)
         in_set = set(fn.in_args)
+        initialized_vars: set[str] = set(in_set) | set(enclosing_vars)
         for out_name in fn.out_args:
             if out_name == "varargout":
                 self._emit("varargout = ml.ml_cell()")
+                initialized_vars.add("varargout")
             elif out_name != "~" and out_name not in in_set:
-                self._emit(f"{_safe_ident(out_name)} = ml.ml_empty()")
+                if out_name in exist_var_names:
+                    self._emit(f"{_safe_ident(out_name)} = _UNSET")
+                else:
+                    self._emit(f"{_safe_ident(out_name)} = ml.ml_empty()")
+                initialized_vars.add(out_name)
 
-        # Nested functions
-        for nf in fn.nested_functions:
-            self._emit_function(nf)
-            self._emit("")
+        # Pre-initialize local variables mutated via field/index access (e.g. `data.domain = ...`)
+        # so conditional branches can never trigger Python UnboundLocalError.
+        mutated_containers = self._collect_mutated_container_vars(fn.body)
+        for cname in sorted(mutated_containers - initialized_vars - exist_var_names):
+            self._emit(f"{_safe_ident(cname)} = ml.ml_empty()")
+            self._local_vars.add(cname)
 
-        for stmt in fn.body:
-            self._emit_stmt(stmt)
+        # Nested functions (share enclosing function workspace)
+        prev_nested = set(self._nested_funcs)
+        if fn.nested_functions:
+            self._nested_funcs |= {nf.name for nf in fn.nested_functions}
+            outer_assigned = frozenset(
+                self._collect_assigned_vars(fn.body) | own_params | enclosing_vars
+            )
+            for nf in fn.nested_functions:
+                self._emit_function(nf, enclosing_vars=outer_assigned)
+                self._emit("")
 
-        # Implicit return at end of function
-        self._emit_return_line()
+        prev_method = self._current_method_name
+        if is_method:
+            self._current_method_name = fn.name
+        elif self._enclosing_class and fn.name == self._primary_func_name and not enclosing_vars:
+            self._current_method_name = fn.name
+        try:
+            for stmt in fn.body:
+                self._emit_stmt(stmt)
+
+            # Implicit return at end of function
+            self._emit_return_line()
+        finally:
+            self._current_method_name = prev_method
+            self._nested_funcs = prev_nested
 
         if needs_nargout_iso:
             self._indent -= 1
@@ -584,17 +682,28 @@ class NumpyBackendVisitor:
         elif isinstance(stmt, ExprStmt):
             self._emit(self._expr(stmt.expr))
         elif isinstance(stmt, IfStmt):
+            pre_vars = set(self._local_vars)
+            union_vars = set(pre_vars)
             self._emit(f"if ml.ml_bool({self._expr(stmt.condition)}):")
             self._emit_block(stmt.then_body)
+            union_vars |= self._local_vars
             for br in stmt.elseif_branches:
+                self._local_vars_stack[-1] = set(pre_vars)
                 self._emit(f"elif ml.ml_bool({self._expr(br.condition)}):")
                 self._emit_block(br.body)
+                union_vars |= self._local_vars
             if stmt.else_body:
+                self._local_vars_stack[-1] = set(pre_vars)
                 self._emit("else:")
                 self._emit_block(stmt.else_body)
+                union_vars |= self._local_vars
+            self._local_vars_stack[-1] = union_vars
         elif isinstance(stmt, SwitchStmt):
+            pre_vars = set(self._local_vars)
+            union_vars = set(pre_vars)
             self._emit(f"_switch_val = {self._expr(stmt.expr)}")
             for i, case in enumerate(stmt.cases):
+                self._local_vars_stack[-1] = set(pre_vars)
                 kw = "if" if i == 0 else "elif"
                 if isinstance(case.expr, CellLiteral):
                     checks = " or ".join(
@@ -605,12 +714,16 @@ class NumpyBackendVisitor:
                     self._emit(f"{kw} {checks or 'False'}:")
                 else:
                     self._emit(
-                        f"{kw} ml.ml_bool(ml.ml_eq(_switch_val, {self._expr(case.expr)})):"
+                        f"{kw} ml.ml_switch_match(_switch_val, {self._expr(case.expr)}):"
                     )
                 self._emit_block(case.body)
+                union_vars |= self._local_vars
             if stmt.otherwise_body:
+                self._local_vars_stack[-1] = set(pre_vars)
                 self._emit("else:")
                 self._emit_block(stmt.otherwise_body)
+                union_vars |= self._local_vars
+            self._local_vars_stack[-1] = union_vars
         elif isinstance(stmt, ForLoop):
             var = _safe_ident(stmt.var)
             self._local_vars.add(stmt.var)
@@ -667,11 +780,14 @@ class NumpyBackendVisitor:
 
     def _emit_block(self, stmts: tuple[Stmt, ...]) -> None:
         self._indent += 1
-        if not stmts:
+        before = len(self._lines)
+        for stmt in stmts:
+            self._emit_stmt(stmt)
+        has_code = any(
+            line.strip() and not line.lstrip().startswith("#") for line in self._lines[before:]
+        )
+        if not has_code:
             self._emit("pass")
-        else:
-            for stmt in stmts:
-                self._emit_stmt(stmt)
         self._indent -= 1
 
     def _emit_assign(self, stmt: Assign) -> None:
@@ -704,17 +820,28 @@ class NumpyBackendVisitor:
             return
 
         if isinstance(target, FieldAccess):
-            base = self._expr(target.target)
-            # Auto-initialize or promote empty [] to MATLAB struct on field assignment
+            field_lit = repr(_safe_ident(target.field))
             if isinstance(target.target, Identifier):
+                base = self._expr(target.target)
                 if target.target.name not in self._local_vars:
                     self._local_vars.add(target.target.name)
                     self._emit(f"{base} = ml.MatlabStruct()")
                     self._emit(f"{base}.{_safe_ident(target.field)} = {rhs_code}")
                 else:
-                    field_lit = repr(_safe_ident(target.field))
                     self._emit(f"{base} = ml.ml_setfield({base}, {field_lit}, {rhs_code})")
+            elif isinstance(target.target, FieldAccess):
+                inner_val = (
+                    f"ml.ml_getfield_or_empty({self._expr(target.target.target)}, "
+                    f"{_safe_ident(target.target.field)!r})"
+                )
+                self._emit(f"_nested_tmp = ml.ml_setfield({inner_val}, {field_lit}, {rhs_code})")
+                self._emit_single_assign(target.target, "_nested_tmp")
+            elif isinstance(target.target, IndexAccess):
+                inner_val = self._expr(target.target)
+                self._emit(f"_nested_tmp = ml.ml_setfield({inner_val}, {field_lit}, {rhs_code})")
+                self._emit_single_assign(target.target, "_nested_tmp")
             else:
+                base = self._expr(target.target)
                 self._emit(f"{base}.{_safe_ident(target.field)} = {rhs_code}")
             return
 
@@ -725,23 +852,39 @@ class NumpyBackendVisitor:
             return
 
         if isinstance(target, IndexAccess):
-            base = self._expr(target.target)
-            if isinstance(target.target, Identifier) and target.target.name not in self._local_vars:
-                self._local_vars.add(target.target.name)
-                self._emit(f"{base} = ml.ml_empty()")
-            self._end_target_stack.append(base)
-            try:
-                idx_code = ", ".join(self._expr(i) for i in target.indices)
-            finally:
-                self._end_target_stack.pop()
             setter = "ml.ml_cell_set" if target.is_cell else "ml.ml_set"
-            self._emit(f"{base} = {setter}({base}, {rhs_code}, {idx_code})")
-            if (
-                isinstance(target.target, Identifier)
-                and target.target.name in self._persist_vars_stack[-1]
-            ):
-                pkey = self._persist_vars_stack[-1][target.target.name]
-                self._emit(f"_PERSIST[{pkey!r}] = {base}")
+            if isinstance(target.target, Identifier):
+                base = self._expr(target.target)
+                if target.target.name not in self._local_vars:
+                    self._local_vars.add(target.target.name)
+                    init_rhs = "ml.ml_cell()" if target.is_cell else "ml.ml_empty()"
+                    self._emit(f"{base} = {init_rhs}")
+                self._end_target_stack.append(base)
+                try:
+                    idx_code = ", ".join(self._expr(i) for i in target.indices)
+                finally:
+                    self._end_target_stack.pop()
+                self._emit(f"{base} = {setter}({base}, {rhs_code}, {idx_code})")
+                if target.target.name in self._persist_vars_stack[-1]:
+                    pkey = self._persist_vars_stack[-1][target.target.name]
+                    self._emit(f"_PERSIST[{pkey!r}] = {base}")
+            elif isinstance(target.target, (IndexAccess, FieldAccess)):
+                inner_val = self._expr(target.target)
+                self._end_target_stack.append(inner_val)
+                try:
+                    idx_code = ", ".join(self._expr(i) for i in target.indices)
+                finally:
+                    self._end_target_stack.pop()
+                self._emit(f"_nested_tmp = {setter}({inner_val}, {rhs_code}, {idx_code})")
+                self._emit_single_assign(target.target, "_nested_tmp")
+            else:
+                base = self._emit_index_target(target.target)
+                self._end_target_stack.append(base)
+                try:
+                    idx_code = ", ".join(self._expr(i) for i in target.indices)
+                finally:
+                    self._end_target_stack.pop()
+                self._emit(f"{base} = {setter}({base}, {rhs_code}, {idx_code})")
             return
 
         self._emit(f"{self._expr(target)} = {rhs_code}")
@@ -756,13 +899,14 @@ class NumpyBackendVisitor:
             if (
                 isinstance(a, IndexAccess)
                 and a.is_cell
-                and isinstance(a.target, Identifier)
-                and a.target.name == "varargin"
                 and len(a.indices) == 1
                 and isinstance(a.indices[0], ColonExpr)
                 and a.indices[0].start is None
             ):
-                args_parts.append("*(varargin[0] if varargin else ())")
+                if isinstance(a.target, Identifier) and a.target.name == "varargin":
+                    args_parts.append("*(varargin[0] if varargin else ())")
+                else:
+                    args_parts.append(f"*ml.ml_cell_expand({self._expr(a.target)})")
             else:
                 args_parts.append(self._expr(a))
         return args_parts
@@ -773,10 +917,21 @@ class NumpyBackendVisitor:
 
         # Superclass method or constructor call: `method@Super(obj, ...)` or `obj@Super(...)`
         if isinstance(target, SuperclassAccess):
+            _builtin_bases = {
+                "double", "single", "logical", "char",
+                "int8", "int16", "int32", "int64", "uint8", "uint16", "uint32", "uint64",
+            }
             super_cls = _safe_ident(target.superclass)
             if isinstance(target.target, Identifier):
                 tname = target.target.name
-                if tname in self._local_vars:
+                if target.superclass in _builtin_bases:
+                    if tname in self._local_vars:
+                        callee = f"ml.{target.superclass}"
+                        call_args = args_parts
+                    else:
+                        callee = f"ml.{_safe_ident(tname)}"
+                        call_args = args_parts
+                elif tname in self._local_vars:
                     callee = f"{super_cls}._matlab_ctor"
                     call_args = [self._expr(target.target), *args_parts]
                 else:
@@ -790,6 +945,23 @@ class NumpyBackendVisitor:
                         else f"ml.ml_call_nargout({n_out}, {callee})"
                     )
                 return f"{callee}({joined})"
+
+        # Inside `@ClassName/method.m` (or its local helpers) or inline classdef method,
+        # calling `method(child)` dispatches dynamically to the runtime type of `child`.
+        if (
+            self._enclosing_class
+            and isinstance(target, Identifier)
+            and target.name in {self._current_method_name, self._primary_func_name}
+            and target.name not in self._symbol_aliases
+            and target.name not in self._local_vars
+            and target.name not in _BUILTIN_CALL_OVERRIDES
+            and target.name not in _RUNTIME_BUILTINS
+        ):
+            m_lit = repr(target.name)
+            joined_args = ", ".join([m_lit, *args_parts])
+            if n_out is not None:
+                return f"ml.ml_call_nargout({n_out}, ml.ml_dispatch, {joined_args})"
+            return f"ml.ml_dispatch({joined_args})"
 
         # Bare class_method call inside `@ClassName` or test scripts: dynamic dispatch
         if (
@@ -817,11 +989,25 @@ class NumpyBackendVisitor:
             )
         return f"{callee}({joined})"
 
+    def _emit_index_target(self, target: Expr) -> str:
+        if isinstance(target, FieldAccess):
+            dotted = self._dotted_name(target)
+            if dotted and dotted in self._symbol_aliases:
+                return self._symbol_aliases[dotted]
+            if (
+                isinstance(target.target, Identifier)
+                and target.target.name in self._class_names
+                and target.target.name not in self._local_vars
+            ):
+                return f"{_safe_ident(target.target.name)}.{_safe_ident(target.field)}"
+            return f"{self._expr(target.target)}.{_safe_ident(target.field)}"
+        return self._expr(target)
+
     def _expr_with_nargout(self, expr: Expr, n_out: int) -> str:
         if isinstance(expr, Call):
             return self._emit_call_expr(expr, n_out=n_out)
         if isinstance(expr, IndexAccess):
-            target_code = self._expr(expr.target)
+            target_code = self._emit_index_target(expr.target)
             self._end_target_stack.append(target_code)
             try:
                 indices_code = ", ".join(self._expr(i) for i in expr.indices)
@@ -869,6 +1055,171 @@ class NumpyBackendVisitor:
             return f"{self._expr(target.target)}.{_safe_ident(target.field)}"
         return self._expr(target)
 
+    @classmethod
+    def _collect_mutated_container_vars(cls, stmts: Sequence[Stmt]) -> set[str]:
+        """Find variables mutated via ``v.field = ...`` or ``v(i) = ...`` in *stmts*."""
+        out: set[str] = set()
+
+        def _root_name(expr: Expr) -> str | None:
+            cur: Expr = expr
+            while isinstance(cur, (FieldAccess, IndexAccess, DynamicFieldAccess)):
+                cur = cur.target
+            return cur.name if isinstance(cur, Identifier) else None
+
+        def _walk(body: Sequence[Stmt]) -> None:
+            for s in body:
+                if isinstance(s, Assign):
+                    for t in s.targets:
+                        if isinstance(t, (FieldAccess, IndexAccess, DynamicFieldAccess)):
+                            rn = _root_name(t)
+                            if rn is not None:
+                                out.add(rn)
+                elif isinstance(s, IfStmt):
+                    _walk(s.then_body)
+                    for br in s.elseif_branches:
+                        _walk(br.body)
+                    _walk(s.else_body)
+                elif isinstance(s, SwitchStmt):
+                    for c in s.cases:
+                        _walk(c.body)
+                    _walk(s.otherwise_body)
+                elif isinstance(s, ForLoop):
+                    _walk(s.body)
+                elif isinstance(s, WhileLoop):
+                    _walk(s.body)
+                elif isinstance(s, TryStmt):
+                    _walk(s.try_body)
+                    _walk(s.catch_body)
+                elif isinstance(s, SpmdStmt):
+                    _walk(s.body)
+
+        _walk(stmts)
+        return out
+
+    @classmethod
+    def _collect_assigned_vars(cls, stmts: Sequence[Stmt]) -> set[str]:
+        out: set[str] = set()
+
+        def _root_name(expr: Expr) -> str | None:
+            cur: Expr = expr
+            while isinstance(cur, (FieldAccess, IndexAccess, DynamicFieldAccess)):
+                cur = cur.target
+            return cur.name if isinstance(cur, Identifier) else None
+
+        def _walk(body: Sequence[Stmt]) -> None:
+            for s in body:
+                if isinstance(s, Assign):
+                    for t in s.targets:
+                        rn = _root_name(t)
+                        if rn is not None:
+                            out.add(rn)
+                elif isinstance(s, IfStmt):
+                    _walk(s.then_body)
+                    for br in s.elseif_branches:
+                        _walk(br.body)
+                    _walk(s.else_body)
+                elif isinstance(s, SwitchStmt):
+                    for c in s.cases:
+                        _walk(c.body)
+                    _walk(s.otherwise_body)
+                elif isinstance(s, ForLoop):
+                    out.add(s.var)
+                    _walk(s.body)
+                elif isinstance(s, WhileLoop):
+                    _walk(s.body)
+                elif isinstance(s, TryStmt):
+                    _walk(s.try_body)
+                    if s.catch_var:
+                        out.add(s.catch_var)
+                    _walk(s.catch_body)
+                elif isinstance(s, SpmdStmt):
+                    _walk(s.body)
+                elif isinstance(s, (GlobalStmt, PersistentStmt)):
+                    out.update(s.names)
+
+        _walk(stmts)
+        return out
+
+    @classmethod
+    def _collect_exist_var_names(cls, stmts: Sequence[Stmt]) -> set[str]:
+        found: set[str] = set()
+
+        def _walk_expr(e: Expr | None) -> None:
+            if e is None:
+                return
+            if isinstance(e, Call):
+                if (
+                    isinstance(e.target, Identifier)
+                    and e.target.name == "exist"
+                    and len(e.args) >= 1
+                    and isinstance(e.args[0], (CharLiteral, StringLiteral))
+                ):
+                    if len(e.args) == 1 or (
+                        isinstance(e.args[1], (CharLiteral, StringLiteral))
+                        and e.args[1].value.lower() == "var"
+                    ):
+                        found.add(e.args[0].value)
+                _walk_expr(e.target)
+                for a in e.args:
+                    _walk_expr(a)
+            elif isinstance(e, UnaryOp):
+                _walk_expr(e.operand)
+            elif isinstance(e, BinaryOp):
+                _walk_expr(e.left)
+                _walk_expr(e.right)
+            elif isinstance(e, ColonExpr):
+                _walk_expr(e.start)
+                _walk_expr(e.step)
+                _walk_expr(e.stop)
+            elif isinstance(e, (MatrixLiteral, CellLiteral)):
+                for row in e.rows:
+                    for item in row:
+                        _walk_expr(item)
+            elif isinstance(e, FieldAccess):
+                _walk_expr(e.target)
+            elif isinstance(e, DynamicFieldAccess):
+                _walk_expr(e.target)
+                _walk_expr(e.field_expr)
+            elif isinstance(e, IndexAccess):
+                _walk_expr(e.target)
+                for i in e.indices:
+                    _walk_expr(i)
+            elif isinstance(e, AnonymousFunc):
+                _walk_expr(e.body)
+
+        def _walk_stmts(body: Sequence[Stmt]) -> None:
+            for s in body:
+                if isinstance(s, Assign):
+                    _walk_expr(s.value)
+                elif isinstance(s, ExprStmt):
+                    _walk_expr(s.expr)
+                elif isinstance(s, IfStmt):
+                    _walk_expr(s.condition)
+                    _walk_stmts(s.then_body)
+                    for br in s.elseif_branches:
+                        _walk_expr(br.condition)
+                        _walk_stmts(br.body)
+                    _walk_stmts(s.else_body)
+                elif isinstance(s, SwitchStmt):
+                    _walk_expr(s.expr)
+                    for c in s.cases:
+                        _walk_stmts(c.body)
+                    _walk_stmts(s.otherwise_body)
+                elif isinstance(s, ForLoop):
+                    _walk_expr(s.iterable)
+                    _walk_stmts(s.body)
+                elif isinstance(s, WhileLoop):
+                    _walk_expr(s.condition)
+                    _walk_stmts(s.body)
+                elif isinstance(s, TryStmt):
+                    _walk_stmts(s.try_body)
+                    _walk_stmts(s.catch_body)
+                elif isinstance(s, SpmdStmt):
+                    _walk_stmts(s.body)
+
+        _walk_stmts(stmts)
+        return found
+
     @staticmethod
     def _dotted_name(expr: Expr) -> str | None:
         parts: list[str] = []
@@ -881,6 +1232,52 @@ class NumpyBackendVisitor:
             parts.reverse()
             return ".".join(parts)
         return None
+
+    @classmethod
+    def _collect_free_vars(cls, expr: Expr) -> set[str]:
+        if isinstance(expr, Identifier):
+            return {expr.name}
+        if isinstance(expr, UnaryOp):
+            return cls._collect_free_vars(expr.operand)
+        if isinstance(expr, BinaryOp):
+            return cls._collect_free_vars(expr.left) | cls._collect_free_vars(expr.right)
+        if isinstance(expr, ColonExpr):
+            out: set[str] = set()
+            for p in (expr.start, expr.step, expr.stop):
+                if p is not None:
+                    out |= cls._collect_free_vars(p)
+            return out
+        if isinstance(expr, (MatrixLiteral, CellLiteral)):
+            out = set()
+            for row in expr.rows:
+                for item in row:
+                    out |= cls._collect_free_vars(item)
+            return out
+        if isinstance(expr, FieldAccess):
+            return cls._collect_free_vars(expr.target)
+        if isinstance(expr, DynamicFieldAccess):
+            return cls._collect_free_vars(expr.target) | cls._collect_free_vars(expr.field_expr)
+        if isinstance(expr, SuperclassAccess):
+            return cls._collect_free_vars(expr.target)
+        if isinstance(expr, Call):
+            out = cls._collect_free_vars(expr.target)
+            for a in expr.args:
+                out |= cls._collect_free_vars(a)
+            return out
+        if isinstance(expr, IndexAccess):
+            out = cls._collect_free_vars(expr.target)
+            for idx in expr.indices:
+                out |= cls._collect_free_vars(idx)
+            return out
+        if isinstance(expr, AmbiguousAccess):
+            out = cls._collect_free_vars(expr.target)
+            for a in expr.args:
+                out |= cls._collect_free_vars(a)
+            return out
+        if isinstance(expr, AnonymousFunc):
+            inner_params = {p for p in expr.params if p != "~"}
+            return cls._collect_free_vars(expr.body) - inner_params
+        return set()
 
     def _expr(self, expr: Expr) -> str:
         if isinstance(expr, Identifier):
@@ -895,6 +1292,8 @@ class NumpyBackendVisitor:
                 return self._symbol_aliases[name]
             if name in _BUILTIN_CONSTANTS and name not in self._local_vars:
                 return f"ml.{name}"
+            if name in _ZERO_ARG_CALLABLE_BUILTINS and name not in self._local_vars:
+                return f"ml.{name}()"
             if name in self._class_names and name not in self._local_vars:
                 return f"{_safe_ident(name)}()"
             return _safe_ident(name)
@@ -966,11 +1365,24 @@ class NumpyBackendVisitor:
             return f"ml.ml_cell({rows_s})"
 
         if isinstance(expr, AnonymousFunc):
+            params_set = {p for p in expr.params if p != "~"}
             params = ", ".join(
                 f"_u{i}" if p == "~" else _safe_ident(p)
                 for i, p in enumerate(expr.params)
             )
-            return f"(lambda {params}: {self._expr(expr.body)})"
+            free_locals = sorted(
+                (self._collect_free_vars(expr.body) - params_set) & self._local_vars
+            )
+            self._local_vars_stack.append(self._local_vars | params_set)
+            try:
+                body_code = self._expr(expr.body)
+            finally:
+                self._local_vars_stack.pop()
+            inner = f"(lambda {params}: {body_code})"
+            if free_locals:
+                binds = ", ".join(f"{_safe_ident(v)}={_safe_ident(v)}" for v in free_locals)
+                return f"(lambda {binds}: {inner})()"
+            return inner
 
         if isinstance(expr, FuncHandle):
             if expr.target in _OP_FUNC_HANDLES:
@@ -983,6 +1395,7 @@ class NumpyBackendVisitor:
                 expr.target in self._class_method_names
                 and expr.target not in self._class_names
                 and expr.target not in self._local_funcs
+                and expr.target not in self._nested_funcs
             ):
                 return f"(lambda *_a: ml.ml_dispatch({expr.target!r}, *_a))"
             return _safe_ident(expr.target)
@@ -994,13 +1407,14 @@ class NumpyBackendVisitor:
             dotted = self._dotted_name(expr)
             if dotted and dotted in self._symbol_aliases:
                 return self._symbol_aliases[dotted]
+            safe_field = _safe_ident(expr.field)
             if (
                 isinstance(expr.target, Identifier)
                 and expr.target.name in self._class_names
                 and expr.target.name not in self._local_vars
             ):
-                return f"{_safe_ident(expr.target.name)}.{_safe_ident(expr.field)}"
-            return f"{self._expr(expr.target)}.{_safe_ident(expr.field)}"
+                return f"ml.ml_getfield({_safe_ident(expr.target.name)}, {safe_field!r})"
+            return f"ml.ml_getfield({self._expr(expr.target)}, {safe_field!r})"
 
         if isinstance(expr, DynamicFieldAccess):
             return f"getattr({self._expr(expr.target)}, str({self._expr(expr.field_expr)}))"
@@ -1012,7 +1426,9 @@ class NumpyBackendVisitor:
             return self._emit_call_expr(expr)
 
         if isinstance(expr, IndexAccess):
-            target_code = self._expr(expr.target)
+            target_code = self._emit_index_target(expr.target)
+            if not expr.indices and not expr.is_cell:
+                return f"{target_code}()"
             self._end_target_stack.append(target_code)
             try:
                 indices_code = ", ".join(self._expr(i) for i in expr.indices)

@@ -20,7 +20,7 @@ def mrdivide(A: Any = _UNSET, B: Any = _UNSET) -> Any:
             X = A.make(ml.ml_nan(1, ml.size(A, 2)))
         elif ml.ml_bool(ml.isscalar(B)):
             X = A
-            X = ml.ml_setfield(X, 'coeffs', ml.ml_mrdivide(A.coeffs, B))
+            X = ml.ml_setfield(X, 'coeffs', ml.ml_mrdivide(ml.ml_getfield(A, 'coeffs'), B))
         else:
             _out_0, _out_1 = ml.ml_call_nargout(2, ml.qr, A, 0)
             Q = _out_0

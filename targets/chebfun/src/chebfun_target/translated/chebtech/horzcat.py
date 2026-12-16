@@ -23,7 +23,7 @@ def horzcat(*_varargin: Any) -> Any:
     if ml.ml_bool(ml.ml_not(ml.all(ml.cellfun((lambda f: ml.isa(f, 'chebtech')), varargin)))):
         ml.error('CHEBFUN:CHEBTECH:horzcat:typeMismatch', 'Incompatible concatenation. Ensure discretizations are of the same type.')
     n = ml.max(ml.cellfun(ml.length, varargin))
-    F = ml.cellfun((lambda f: ml.ml_dispatch('prolong', f, n)), varargin, 'UniformOutput', ml.false)
+    F = ml.cellfun((lambda n=n: (lambda f: ml.ml_dispatch('prolong', f, n)))(), varargin, 'UniformOutput', ml.false)
     out = ml.ml_cell_get(varargin, 1)
-    out = ml.ml_setfield(out, 'coeffs', ml.cell2mat(ml.cellfun((lambda f: f.coeffs), F, 'UniformOutput', ml.false)))
+    out = ml.ml_setfield(out, 'coeffs', ml.cell2mat(ml.cellfun((lambda f: ml.ml_getfield(f, 'coeffs')), F, 'UniformOutput', ml.false)))
     return out

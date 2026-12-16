@@ -12,5 +12,5 @@ _PERSIST: dict[str, Any] = {}
 def fliplr(f: Any = _UNSET) -> Any:
     if f is not _UNSET:
         f = ml.ml_copy(f)
-    f = ml.ml_setfield(f, 'coeffs', ml.fliplr(f.coeffs))
+    f = ml.ml_setfield(f, 'coeffs', ml.fliplr(ml.ml_getfield(f, 'coeffs')))
     return f

@@ -28,6 +28,7 @@ def jac2cheb(c_jac: Any = _UNSET, alpha: Any = _UNSET, beta: Any = _UNSET) -> An
 
 def jac2cheb_direct(c_jac: Any = _UNSET, a: Any = _UNSET, b: Any = _UNSET) -> Any:
     c_cheb = ml.ml_empty()
+    P = ml.ml_empty()
     N = ml.ml_sub(ml.size(c_jac, 1), 1)
     if ml.ml_bool(ml.ml_le(N, 0)):
         c_cheb = c_jac

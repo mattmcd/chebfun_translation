@@ -100,6 +100,7 @@ class ParseTreeToIR(MatlabParserVisitor):
         super().__init__()
         self._module_name = module_name
         self._source_path = source_path
+        self._in_assign_lhs = False
 
     def lower(self, tree: Any) -> Module:
         """Lower a ``sourceFile`` parse tree into a ``Module`` IR node."""
@@ -588,7 +589,12 @@ class ParseTreeToIR(MatlabParserVisitor):
 
         exprs = ctx.expr()
         if ctx.ASSIGN() is not None:
-            lhs = cast(Expr, self.visit(exprs[0]))
+            prev_lhs = self._in_assign_lhs
+            self._in_assign_lhs = True
+            try:
+                lhs = cast(Expr, self.visit(exprs[0]))
+            finally:
+                self._in_assign_lhs = prev_lhs
             rhs = cast(Expr, self.visit(exprs[1]))
             if isinstance(lhs, MatrixLiteral):
                 flat_targets = tuple(elem for row in lhs.rows for elem in row)
@@ -755,7 +761,12 @@ class ParseTreeToIR(MatlabParserVisitor):
             return ColonExpr(span=span)
         if ctx.TILDE() is not None:
             return IgnoredOutput(span=span)
-        return cast(Expr, self.visit(ctx.expr()))
+        prev_lhs = self._in_assign_lhs
+        self._in_assign_lhs = False
+        try:
+            return cast(Expr, self.visit(ctx.expr()))
+        finally:
+            self._in_assign_lhs = prev_lhs
 
     def visitMatrixLiteral(self, ctx: MatlabParser.MatrixLiteralContext) -> MatrixLiteral:
         rows = self._visit_array_body(ctx.arrayBody())
@@ -770,10 +781,33 @@ class ParseTreeToIR(MatlabParserVisitor):
     ) -> tuple[tuple[Expr, ...], ...]:
         if ctx is None:
             return ()
-        return tuple(
-            tuple(cast(Expr, self.visit(elem)) for elem in row.arrayElement())
-            for row in ctx.arrayRow()
-        )
+        is_top_lhs = self._in_assign_lhs
+        # Only the immediate top-level `[~, x] = ...` keeps bare `~` as IgnoredOutput;
+        # any nested `[...]` (e.g. `a([false, ~b]) = []`) is an ordinary value expression.
+        self._in_assign_lhs = False
+        try:
+            out_rows: list[tuple[Expr, ...]] = []
+            for row in ctx.arrayRow():
+                raw_elems = [cast(Expr, self.visit(elem)) for elem in row.arrayElement()]
+                if not is_top_lhs:
+                    collapsed: list[Expr] = []
+                    i = 0
+                    n = len(raw_elems)
+                    while i < n:
+                        if isinstance(raw_elems[i], IgnoredOutput) and i + 1 < n:
+                            collapsed.append(
+                                UnaryOp(op="~", operand=raw_elems[i + 1], span=raw_elems[i].span)
+                            )
+                            i += 2
+                        else:
+                            collapsed.append(raw_elems[i])
+                            i += 1
+                    out_rows.append(tuple(collapsed))
+                else:
+                    out_rows.append(tuple(raw_elems))
+            return tuple(out_rows)
+        finally:
+            self._in_assign_lhs = is_top_lhs
 
     def visitArrayElement(self, ctx: MatlabParser.ArrayElementContext) -> Expr:
         if ctx.TILDE() is not None:

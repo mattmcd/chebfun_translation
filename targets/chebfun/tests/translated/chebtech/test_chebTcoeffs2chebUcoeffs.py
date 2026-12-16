@@ -13,6 +13,7 @@ _PERSIST: dict[str, Any] = {}
 
 def test_chebTcoeffs2chebUcoeffs(pref: Any = _UNSET) -> Any:
     pass_ = ml.ml_empty()
+    cU_exact = ml.ml_empty()
     pass_ = ml.ml_set(pass_, ml.isempty(chebtech.chebTcoeffs2chebUcoeffs(ml.ml_empty())), 1)
     cT = ml.ml_vertcat(1.875, 1.75, 1.0, 0.25, 0.125)
     cU = chebtech.chebTcoeffs2chebUcoeffs(cT)

@@ -21,27 +21,27 @@ def times(f: Any = _UNSET, g: Any = _UNSET, *_varargin: Any) -> Any:
         return f
     elif ml.ml_bool(ml.isa(g, 'double')):
         if ml.ml_bool(ml.ml_gt(ml.size(g, 2), 1)):
-            f = ml.ml_setfield(f, 'coeffs', ml.bsxfun(ml.ml_times, f.coeffs, g))
+            f = ml.ml_setfield(f, 'coeffs', ml.bsxfun(ml.ml_times, ml.ml_getfield(f, 'coeffs'), g))
         else:
-            f = ml.ml_setfield(f, 'coeffs', ml.ml_mtimes(f.coeffs, g))
-        if ml.ml_bool(ml.ml_not(ml.any(f.coeffs))):
+            f = ml.ml_setfield(f, 'coeffs', ml.ml_mtimes(ml.ml_getfield(f, 'coeffs'), g))
+        if ml.ml_bool(ml.ml_not(ml.any(ml.ml_getfield(f, 'coeffs')))):
             f = ml.ml_setfield(f, 'coeffs', ml.ml_mtimes(0, ml.ml_get(f.coeffs, 1, ml.ML_COLON)))
         return f
     elif ml.ml_bool((ml.ml_bool(ml.ml_not(ml.isa(f, 'chebtech'))) or ml.ml_bool(ml.ml_not(ml.isa(g, 'chebtech'))))):
         ml.error('CHEBFUN:CHEBTECH:times:typeMismatch', ml.ml_horzcat('Incompatible operation between objects.\\n', 'Make sure functions are of the same type.'))
-    elif ml.ml_bool(ml.ml_eq(ml.size(f.coeffs, 1), 1)):
-        f = ml.ml_times(g, f.coeffs)
+    elif ml.ml_bool(ml.ml_eq(ml.size(ml.ml_getfield(f, 'coeffs'), 1), 1)):
+        f = ml.ml_times(g, ml.ml_getfield(f, 'coeffs'))
         return f
-    elif ml.ml_bool(ml.ml_eq(ml.size(g.coeffs, 1), 1)):
-        f = ml.ml_times(f, g.coeffs)
+    elif ml.ml_bool(ml.ml_eq(ml.size(ml.ml_getfield(g, 'coeffs'), 1), 1)):
+        f = ml.ml_times(f, ml.ml_getfield(g, 'coeffs'))
         return f
-    _out_0, _out_1 = ml.ml_call_nargout(2, coeff_times_main, f.coeffs, g.coeffs)
+    _out_0, _out_1 = ml.ml_call_nargout(2, coeff_times_main, ml.ml_getfield(f, 'coeffs'), ml.ml_getfield(g, 'coeffs'))
     f = ml.ml_setfield(f, 'coeffs', _out_0)
     pos = _out_1
-    f = ml.ml_setfield(f, 'ishappy', (ml.ml_bool(f.ishappy) and ml.ml_bool(g.ishappy)))
+    f = ml.ml_setfield(f, 'ishappy', (ml.ml_bool(ml.ml_getfield(f, 'ishappy')) and ml.ml_bool(ml.ml_getfield(g, 'ishappy'))))
     f = ml.ml_dispatch('simplify', f)
     if ml.ml_bool(pos):
-        values = f.coeffs2vals(f.coeffs)
+        values = f.coeffs2vals(ml.ml_getfield(f, 'coeffs'))
         values = ml.abs(values)
         f = ml.ml_setfield(f, 'coeffs', f.vals2coeffs(values))
     return f

@@ -20,8 +20,8 @@ def innerProduct(f: Any = _UNSET, g: Any = _UNSET) -> Any:
     f = ml.ml_dispatch('prolong', f, n)
     g = ml.ml_dispatch('prolong', g, n)
     w = f.quadwts(n)
-    fvalues = f.coeffs2vals(f.coeffs)
-    gvalues = g.coeffs2vals(g.coeffs)
+    fvalues = f.coeffs2vals(ml.ml_getfield(f, 'coeffs'))
+    gvalues = g.coeffs2vals(ml.ml_getfield(g, 'coeffs'))
     out = ml.ml_mtimes(ml.ml_ctranspose(ml.bsxfun(ml.ml_times, ml.ml_transpose(w), fvalues)), gvalues)
     if ml.ml_bool(ml.isequal(f, g)):
         dout = ml.diag(ml.diag(out))

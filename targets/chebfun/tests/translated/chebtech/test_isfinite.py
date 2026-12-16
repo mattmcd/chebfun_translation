@@ -16,6 +16,7 @@ _PERSIST: dict[str, Any] = {}
 def test_isfinite(pref: Any = _UNSET) -> Any:
     _nargin = len([_a for _a in (pref,) if _a is not _UNSET])
     pass_ = ml.ml_empty()
+    y = ml.ml_empty()
     if ml.ml_bool(ml.ml_lt(_nargin, 1)):
         pref = chebtech.techPref()
     p = pref

@@ -31,10 +31,10 @@ def test_assignColumns(pref: Any = _UNSET) -> Any:
         h = ml.ml_dispatch('assignColumns', f, ml.ml_horzcat(1, 3), g)
         h_exact = (lambda x: ml.ml_horzcat(x, ml.cos(x), ml.ml_power(x, 2)))
         err = ml.ml_sub(ml.feval(h, x), h_exact(x))
-        pass_ = ml.ml_set(pass_, (ml.ml_bool(h.ishappy) and ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_get(err, ml.ML_COLON), ml.inf), ml.ml_mtimes(10, ml.max(ml.ml_mtimes(ml.ml_dispatch('vscale', h), ml.eps)))))), 1)
+        pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.ml_getfield(h, 'ishappy')) and ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_get(err, ml.ML_COLON), ml.inf), ml.ml_mtimes(10, ml.max(ml.ml_mtimes(ml.ml_dispatch('vscale', h), ml.eps)))))), 1)
         g = testclass.make((lambda x: ml.sqrt(x)), ml.ml_empty(), pref)
         h = ml.ml_dispatch('assignColumns', f, 1, g)
-        pass_ = ml.ml_set(pass_, ml.ml_not(h.ishappy), 2)
+        pass_ = ml.ml_set(pass_, ml.ml_not(ml.ml_getfield(h, 'ishappy')), 2)
         h = ml.ml_dispatch('assignColumns', f, 1, ml.ml_empty())
         pass_ = ml.ml_set(pass_, ml.all(ml.ml_eq(ml.size(ml.ml_dispatch('vscale', h)), ml.ml_horzcat(1, 2))), 3)
     return pass_

@@ -35,7 +35,7 @@ def test_minandmax(pref: Any = _UNSET) -> Any:
         x = _out_1
         y_exact = ml.ml_vertcat(ml.ml_horzcat(ml.ml_neg(1), ml.airy(1), ml.ml_mtimes(ml.ml_mpower(ml.ml_neg(1.25), 3), ml.cosh(ml.ml_neg(1)))), ml.ml_horzcat(1, ml.airy(ml.ml_neg(1)), ml.ml_mtimes(ml.ml_mpower(0.75, 3), ml.cosh(1))))
         pass_ = ml.ml_set(pass_, ml.all(ml.ml_lt(ml.abs(ml.ml_sub(ml.ml_get(y, ml.ML_COLON), ml.ml_get(y_exact, ml.ML_COLON))), ml.ml_mtimes(10, ml.max(ml.ml_mtimes(ml.ml_dispatch('vscale', f), ml.eps))))), n, 6)
-        for k in ml.ml_iter(ml.ml_colon(1, ml.size(f.coeffs, 2), 1)):
+        for k in ml.ml_iter(ml.ml_colon(1, ml.size(ml.ml_getfield(f, 'coeffs'), 2), 1)):
             fx = fun_op(ml.ml_get(x, ml.ML_COLON, k))
             if ml.ml_bool(ml.ml_gt(ml.max(ml.abs(ml.ml_sub(ml.ml_get(fx, ml.ML_COLON, k), ml.ml_get(y_exact, ml.ML_COLON, k)))), ml.ml_mtimes(1e1, ml.max(ml.ml_mtimes(ml.ml_dispatch('vscale', f), ml.eps))))):
                 pass_ = ml.ml_set(pass_, 0, n, 6)

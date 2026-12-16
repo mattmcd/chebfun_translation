@@ -364,13 +364,13 @@ class Chebfun(ml.MatlabObject):
 
     @staticmethod
     def dct(u: Any, kind: Any = 2) -> Any:
-        from chebfun_target.translated.dct import dct as _dct
+        from chebfun_target.translated.chebfun.dct import dct as _dct
 
         return _dct(u, kind)
 
     @staticmethod
     def idct(u: Any, kind: Any = 2) -> Any:
-        from chebfun_target.translated.idct import idct as _idct
+        from chebfun_target.translated.chebfun.idct import idct as _idct
 
         return _idct(u, kind)
 

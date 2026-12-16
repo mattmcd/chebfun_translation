@@ -17,35 +17,38 @@ def classicCheck(f: Any = _UNSET, values: Any = _UNSET, data: Any = _UNSET, pref
             data = ml.ml_copy(data)
         ishappy = ml.ml_empty()
         cutoff = ml.ml_empty()
+        ac = ml.ml_empty()
+        t = ml.ml_empty()
         n = ml.length(f)
         ishappy = ml.false
         if ml.ml_bool(ml.ml_eq(_nargin, 1)):
             pref = f.techPref()
-            epslevel = pref.chebfuneps
+            epslevel = ml.ml_getfield(pref, 'chebfuneps')
         elif ml.ml_bool(ml.isnumeric(pref)):
             epslevel = pref
         else:
-            epslevel = pref.chebfuneps
+            epslevel = ml.ml_getfield(pref, 'chebfuneps')
         if ml.ml_bool(ml.isscalar(epslevel)):
-            epslevel = ml.repmat(epslevel, 1, ml.size(f.coeffs, 2))
+            epslevel = ml.repmat(epslevel, 1, ml.size(ml.ml_getfield(f, 'coeffs'), 2))
         if ml.ml_bool(ml.ml_lt(n, 2)):
             cutoff = n
             return ml.ml_return_n(_nargout, ishappy, cutoff)
         if ml.ml_bool(ml.any(ml.isnan(ml.ml_get(f.coeffs, ml.ML_COLON)))):
             ml.error('CHEBFUN:CHEBTECH:classicCheck:nanEval', 'Function returned NaN when evaluated.')
         if ml.ml_bool((ml.ml_bool(ml.ml_lt(_nargin, 2)) or ml.ml_bool(ml.isempty(values)))):
-            values = f.coeffs2vals(f.coeffs)
-        if ml.ml_bool(ml.ml_eq(ml.max(data.vscale), 0)):
+            values = f.coeffs2vals(ml.ml_getfield(f, 'coeffs'))
+        if ml.ml_bool(ml.ml_eq(ml.max(ml.ml_getfield(data, 'vscale')), 0)):
             ishappy = ml.true
             cutoff = 1
             return ml.ml_return_n(_nargout, ishappy, cutoff)
-        elif ml.ml_bool(ml.any(ml.isinf(data.vscale))):
+        elif ml.ml_bool(ml.any(ml.isinf(ml.ml_getfield(data, 'vscale')))):
             cutoff = n
             return ml.ml_return_n(_nargout, ishappy, cutoff)
         else:
-            data.vscale = ml.ml_set(data.vscale, 1, ml.ml_not(data.vscale))
-        ac = ml.bsxfun(ml.ml_rdivide, ml.abs(f.coeffs), data.vscale)
-        _out_0, _out_1 = ml.ml_call_nargout(2, happinessRequirements, values, f.coeffs, f.points(), data, epslevel)
+            _nested_tmp = ml.ml_set(ml.ml_getfield(data, 'vscale'), 1, ml.ml_not(ml.ml_getfield(data, 'vscale')))
+            data = ml.ml_setfield(data, 'vscale', _nested_tmp)
+        ac = ml.bsxfun(ml.ml_rdivide, ml.abs(ml.ml_getfield(f, 'coeffs')), ml.ml_getfield(data, 'vscale'))
+        _out_0, _out_1 = ml.ml_call_nargout(2, happinessRequirements, values, ml.ml_getfield(f, 'coeffs'), f.points(), data, epslevel)
         testLength = _out_0
         epslevel = _out_1
         if ml.ml_bool(ml.all(ml.ml_lt(ml.max(ml.ml_get(ac, ml.ml_colon(ml.ml_add(ml.ml_sub(ml.ml_end(ac, 0, 2), testLength), 1), ml.ml_end(ac, 0, 2)), ml.ML_COLON)), epslevel))):
@@ -87,7 +90,7 @@ def happinessRequirements(values: Any = _UNSET, coeffs: Any = _UNSET, x: Any = _
         dy = ml.diff(values)
         dx = ml.ml_mtimes(ml.diff(x), ml.ones(1, ml.size(values, 2)))
         gradEst = ml.max(ml.abs(ml.ml_rdivide(dy, dx)))
-        condEst = ml.ml_times(ml.ml_rdivide(ml.ml_eps(data.hscale), data.vscale), gradEst)
+        condEst = ml.ml_times(ml.ml_rdivide(ml.ml_eps(ml.ml_getfield(data, 'hscale')), ml.ml_getfield(data, 'vscale')), gradEst)
         condEst = ml.min(condEst, minPrec)
         epslevel = ml.max(ml.max(epslevel, condEst), tailErr)
         return ml.ml_return_n(_nargout, testLength, epslevel)

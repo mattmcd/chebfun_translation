@@ -14,9 +14,11 @@ _PERSIST: dict[str, Any] = {}
 def standardChop(coeffs: Any = _UNSET, tol: Any = _UNSET) -> Any:
     _nargin = len([_a for _a in (coeffs, tol) if _a is not _UNSET])
     cutoff = ml.ml_empty()
+    envelope = ml.ml_empty()
+    m = ml.ml_empty()
     if ml.ml_bool(ml.ml_lt(_nargin, 2)):
         p = chebfunpref()
-        tol = p.chebfuneps
+        tol = ml.ml_getfield(p, 'chebfuneps')
     if ml.ml_bool(ml.ml_ge(tol, 1)):
         cutoff = 1
         return cutoff

@@ -15,7 +15,7 @@ def size(f: Any = _UNSET, *_varargin: Any) -> Any:
         varargin = [list(_varargin)] if _varargin else []
         size1 = ml.ml_empty()
         size2 = ml.ml_empty()
-        size1 = ml.size(f.coeffs, *(varargin[0] if varargin else ()))
+        size1 = ml.size(ml.ml_getfield(f, 'coeffs'), *(varargin[0] if varargin else ()))
         if ml.ml_bool(ml.ml_eq(_nargout, 2)):
             size2 = ml.ml_get(size1, 2)
             size1 = ml.ml_get(size1, 1)

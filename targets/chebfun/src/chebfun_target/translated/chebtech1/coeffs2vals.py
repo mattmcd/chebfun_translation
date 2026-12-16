@@ -11,6 +11,7 @@ _PERSIST: dict[str, Any] = {}
 
 def coeffs2vals(coeffs: Any = _UNSET) -> Any:
     values = ml.ml_empty()
+    w = ml.ml_empty()
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.size, coeffs)
     n = _out_0
     m = _out_1

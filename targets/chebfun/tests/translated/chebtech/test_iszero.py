@@ -16,6 +16,7 @@ _PERSIST: dict[str, Any] = {}
 def test_iszero(pref: Any = _UNSET) -> Any:
     _nargin = len([_a for _a in (pref,) if _a is not _UNSET])
     pass_ = ml.ml_empty()
+    f = ml.ml_empty()
     if ml.ml_bool(ml.ml_eq(_nargin, 0)):
         pref = chebtech.techPref()
     for n in ml.ml_iter(ml.ml_colon(1, 2)):

@@ -12,6 +12,7 @@ _PERSIST: dict[str, Any] = {}
 def alias(coeffs: Any = _UNSET, m: Any = _UNSET) -> Any:
     if coeffs is not _UNSET:
         coeffs = ml.ml_copy(coeffs)
+    e = ml.ml_empty()
     n = ml.size(coeffs, 1)
     if ml.ml_bool(ml.ml_gt(m, n)):
         coeffs = ml.ml_vertcat(coeffs, ml.zeros(ml.ml_sub(m, n), ml.size(coeffs, 2)))

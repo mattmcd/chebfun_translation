@@ -15,6 +15,7 @@ _PERSIST: dict[str, Any] = {}
 def test_coeffs2vals(*_varargin: Any) -> Any:
     varargin = [list(_varargin)] if _varargin else []
     pass_ = ml.ml_empty()
+    tmp = ml.ml_empty()
     tol = ml.ml_mtimes(100, ml.eps)
     c = ml.sqrt(2)
     v = chebtech2.coeffs2vals(c)

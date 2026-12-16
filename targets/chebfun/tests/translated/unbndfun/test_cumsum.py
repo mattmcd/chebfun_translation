@@ -1,0 +1,87 @@
+"""Auto-translated from /Users/mattmcd/Work/Projects/chebfun-translation/vendor/chebfun/tests/unbndfun/test_cumsum.m via matlab-backends (NumPy)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import matlab_runtime_numpy as ml
+from chebfun_target.translated._lazy import LazySymbol
+chebfunpref = LazySymbol('chebfun_target.prefs', 'chebfunpref')
+seedRNG = LazySymbol('chebfun_target.translated.seedRNG', 'seedRNG')
+unbndfun = LazySymbol('chebfun_target.translated.unbndfun._class', 'unbndfun')
+
+_UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
+
+def test_cumsum(pref: Any = _UNSET) -> Any:
+    _nargin = len([_a for _a in (pref,) if _a is not _UNSET])
+    if pref is not _UNSET:
+        pref = ml.ml_copy(pref)
+    pass_ = ml.ml_empty()
+    singPref = ml.ml_empty()
+    if ml.ml_bool(ml.ml_lt(_nargin, 1)):
+        pref = chebfunpref()
+    singPref = pref
+    singPref = ml.ml_setfield(singPref, 'blowup', ml.true)
+    seedRNG(6178)
+    dom = ml.ml_horzcat(ml.ml_neg(ml.Inf), ml.Inf)
+    domCheck = ml.ml_horzcat(ml.ml_neg(1e2), 1e2)
+    x = ml.ml_add(ml.ml_mtimes(ml.diff(domCheck), ml.rand(100, 1)), ml.ml_get(domCheck, 1))
+    op = (lambda x: ml.exp(ml.ml_neg(ml.ml_power(x, 2))))
+    f = unbndfun(op, ml.struct('domain', dom))
+    g = ml.cumsum(f)
+    gVals = ml.feval(g, x)
+    opg = (lambda x: ml.ml_add(ml.ml_mrdivide(ml.ml_mtimes(ml.sqrt(ml.pi), ml.erf(x)), 2), ml.ml_mrdivide(ml.sqrt(ml.pi), 2)))
+    gExact = opg(x)
+    errg = ml.norm(ml.ml_sub(gVals, gExact), ml.inf)
+    tol = ml.ml_mtimes(ml.ml_mtimes(5e4, ml.eps), ml.get(g, 'vscale'))
+    pass_ = ml.ml_set(pass_, ml.ml_lt(errg, tol), 1)
+    pass_ = ml.ml_set(pass_, 1, 2)
+    dom = ml.ml_horzcat(1, ml.Inf)
+    domCheck = ml.ml_horzcat(1, 1e2)
+    x = ml.ml_add(ml.ml_mtimes(ml.diff(domCheck), ml.rand(100, 1)), ml.ml_get(domCheck, 1))
+    op = (lambda x: ml.ml_times(x, ml.exp(ml.ml_neg(x))))
+    f = unbndfun(op, ml.struct('domain', dom))
+    g = ml.cumsum(f)
+    gVals = ml.feval(g, x)
+    opg = (lambda x: ml.ml_add(ml.ml_times(ml.ml_neg(ml.exp(ml.ml_neg(x))), ml.ml_add(x, 1)), ml.ml_mtimes(2, ml.exp(ml.ml_neg(1)))))
+    gExact = opg(x)
+    err = ml.ml_sub(gVals, gExact)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(err, ml.inf), ml.ml_mtimes(ml.ml_mtimes(1e6, ml.eps), ml.get(g, 'vscale'))), 3)
+    op = (lambda x: ml.ml_mtimes(5, x))
+    f = unbndfun(op, ml.struct('domain', dom, 'exponents', ml.ml_horzcat(0, 1)), singPref)
+    g = ml.cumsum(f)
+    gVals = ml.feval(g, x)
+    opg = (lambda g=g: (lambda x: ml.ml_add(ml.ml_sub(ml.ml_mrdivide(ml.ml_mtimes(5, ml.ml_power(x, 2)), 2), ml.ml_mrdivide(5, 2)), ml.get(g, 'lval'))))()
+    gExact = opg(x)
+    err = ml.norm(ml.ml_sub(gVals, gExact), ml.inf)
+    tol = ml.ml_mtimes(ml.ml_mtimes(200, ml.eps), ml.get(g, 'vscale'))
+    pass_ = ml.ml_set(pass_, ml.ml_lt(err, tol), 4)
+    dom = ml.ml_horzcat(ml.ml_neg(ml.Inf), ml.ml_mtimes(ml.ml_neg(3), ml.pi))
+    domCheck = ml.ml_horzcat(ml.ml_neg(1e6), ml.ml_mtimes(ml.ml_neg(3), ml.pi))
+    x = ml.ml_add(ml.ml_mtimes(ml.diff(domCheck), ml.rand(100, 1)), ml.ml_get(domCheck, 1))
+    op = (lambda x: ml.exp(x))
+    f = unbndfun(op, ml.struct('domain', dom))
+    g = ml.cumsum(f)
+    gVals = ml.feval(g, x)
+    opg = (lambda x: ml.exp(x))
+    gExact = opg(x)
+    err = ml.norm(ml.ml_sub(gVals, gExact), ml.inf)
+    tol = ml.ml_mtimes(ml.ml_mtimes(1e5, ml.eps), ml.get(g, 'vscale'))
+    pass_ = ml.ml_set(pass_, ml.ml_lt(err, tol), 5)
+    op = (lambda x: ml.ml_horzcat(ml.exp(x), ml.ml_times(x, ml.exp(x))))
+    f = unbndfun(op, ml.struct('domain', dom))
+    g = ml.cumsum(f)
+    gVals = ml.feval(g, x)
+    opg = (lambda x: ml.ml_horzcat(ml.exp(x), ml.ml_times(ml.exp(x), ml.ml_sub(x, 1))))
+    gExact = opg(x)
+    err = ml.norm(ml.ml_sub(gVals, gExact), ml.inf)
+    tol = ml.ml_mtimes(5e5, ml.max(ml.ml_mtimes(ml.eps, ml.get(g, 'vscale'))))
+    pass_ = ml.ml_set(pass_, ml.ml_lt(err, tol), 6)
+    h = ml.cumsum(f, 2)
+    hVals = ml.feval(h, x)
+    oph = (lambda x: ml.ml_horzcat(ml.exp(x), ml.ml_times(ml.exp(x), ml.ml_add(x, 1))))
+    hExact = oph(x)
+    err = ml.ml_sub(hVals, hExact)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(err, ml.inf), ml.ml_mtimes(1e1, ml.max(ml.ml_mtimes(ml.eps, ml.get(h, 'vscale'))))), 7)
+    return pass_

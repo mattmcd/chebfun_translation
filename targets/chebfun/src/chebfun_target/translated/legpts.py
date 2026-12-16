@@ -184,6 +184,7 @@ def asy(n: Any = _UNSET, nout: Any = _UNSET) -> Any:
         v = ml.ml_empty()
         t = ml.ml_empty()
         def legpts_nodes() -> Any:
+            nonlocal a3, a5, u4
             _nargout = ml.nargout()
             with ml.nargout_context(1):
                 x = ml.ml_empty()
@@ -211,6 +212,7 @@ def asy(n: Any = _UNSET, nout: Any = _UNSET) -> Any:
                 return ml.ml_return_n(_nargout, x, t)
 
         def legpts_weights() -> Any:
+            nonlocal Jk2, a3, a4, a5, a6, u3, u4, u5, u6
             w = ml.ml_empty()
             W0 = 1
             W1 = ml.ml_rdivide(ml.ml_mtimes(ml.ml_mrdivide(1, 8), ml.ml_sub(ml.ml_add(ua, a2), 1)), ml.ml_power(a, 2))

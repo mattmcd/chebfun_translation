@@ -24,11 +24,11 @@ def chebpts(n: Any = _UNSET, dom: Any = _UNSET, type: Any = _UNSET) -> Any:
         if ml.ml_bool(ml.ml_eq(_nargin, 2)):
             if ml.ml_bool(ml.ml_eq(ml.length(dom), 1)):
                 type = dom
-                dom = chebfunpref().domain
+                dom = ml.ml_getfield(chebfunpref(), 'domain')
             else:
                 type = 2
         if ml.ml_bool(ml.ml_eq(_nargin, 1)):
-            dom = chebfunpref().domain
+            dom = ml.ml_getfield(chebfunpref(), 'domain')
             type = 2
         if ml.ml_bool((ml.ml_bool(ml.ml_eq(ml.length(n), 1)) and ml.ml_bool(ml.ml_gt(ml.length(dom), 1)))):
             dom = ml.ml_get(dom, ml.ml_horzcat(1, ml.ml_end(dom, 0, 1)))

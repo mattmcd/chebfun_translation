@@ -32,7 +32,7 @@ def test_sum(pref: Any = _UNSET) -> Any:
         exact = ml.ml_neg(6.112287777765043e-05)
         pass_ = ml.ml_set(pass_, ml.ml_lt(ml.ml_mrdivide(ml.abs(ml.ml_sub(ml.sum(f), exact)), ml.abs(exact)), ml.ml_mtimes(ml.ml_mtimes(1e6, ml.ml_dispatch('vscale', f)), ml.eps)), n, 3)
         z = ml.exp(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_mtimes(2, ml.pi), 1j), 6))
-        f = testclass.make((lambda t: ml.sinh(ml.ml_mtimes(t, z))), ml.ml_empty(), pref)
+        f = testclass.make((lambda z=z: (lambda t: ml.sinh(ml.ml_mtimes(t, z))))(), ml.ml_empty(), pref)
         pass_ = ml.ml_set(pass_, ml.ml_lt(ml.abs(ml.sum(f)), ml.ml_mtimes(ml.ml_mtimes(10, ml.ml_dispatch('vscale', f)), ml.eps)), n, 4)
         a = 2
         b = ml.ml_neg(1j)
@@ -65,5 +65,5 @@ def test_sum(pref: Any = _UNSET) -> Any:
         pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.feval(g, x), h(x)), ml.inf), ml.ml_mtimes(10, ml.max(ml.ml_mtimes(ml.ml_dispatch('vscale', g), ml.eps)))), n, 10)
         h = testclass.make((lambda x: ml.cos(x)))
         sumh2 = ml.sum(h, 2)
-        pass_ = ml.ml_set(pass_, ml.all(ml.ml_eq(h.coeffs, sumh2.coeffs)), n, 11)
+        pass_ = ml.ml_set(pass_, ml.all(ml.ml_eq(ml.ml_getfield(h, 'coeffs'), ml.ml_getfield(sumh2, 'coeffs'))), n, 11)
     return pass_

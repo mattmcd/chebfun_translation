@@ -26,13 +26,13 @@ def compose(f: Any = _UNSET, op: Any = _UNSET, g: Any = _UNSET, data: Any = _UNS
         g = ml.ml_empty()
     else:
         nfuns = 2
-    if ml.ml_bool(ml.ml_not(ml.ischar(pref.refinementFunction))):
-        refFunc = pref.refinementFunction
+    if ml.ml_bool(ml.ml_not(ml.ischar(ml.ml_getfield(pref, 'refinementFunction')))):
+        refFunc = ml.ml_getfield(pref, 'refinementFunction')
     else:
         if ml.ml_bool(ml.ml_eq(nfuns, 1)):
-            refFunc = (lambda op, values, pref: composeResample1(op, values, pref, f))
+            refFunc = (lambda f=f: (lambda op, values, pref: composeResample1(op, values, pref, f)))()
         else:
-            refFunc = (lambda op, values, pref: composeResample2(op, values, pref, f, g))
+            refFunc = (lambda f=f, g=g: (lambda op, values, pref: composeResample2(op, values, pref, f, g)))()
     pref = ml.ml_setfield(pref, 'refinementFunction', refFunc)
     f = chebtech.compose(f, op, g, data, pref)
     return f
@@ -42,7 +42,7 @@ def composeResample1(op: Any = _UNSET, values: Any = _UNSET, pref: Any = _UNSET,
     with ml.nargout_context(1):
         giveUp = ml.ml_empty()
         if ml.ml_bool(ml.isempty(values)):
-            n = ml.ml_add(ml.ml_mpower(2, ml.ceil(ml.log2(ml.ml_sub(pref.minSamples, 1)))), 1)
+            n = ml.ml_add(ml.ml_mpower(2, ml.ceil(ml.log2(ml.ml_sub(ml.ml_getfield(pref, 'minSamples'), 1)))), 1)
         else:
             pow = ml.log2(ml.ml_sub(ml.size(values, 1), 1))
             if ml.ml_bool((ml.ml_bool(ml.ml_eq(pow, ml.floor(pow))) and ml.ml_bool(ml.ml_gt(pow, 5)))):
@@ -50,9 +50,9 @@ def composeResample1(op: Any = _UNSET, values: Any = _UNSET, pref: Any = _UNSET,
                 n = ml.ml_add(ml.ml_sub(n, ml.mod(n, 2)), 1)
             else:
                 n = ml.ml_add(ml.ml_mpower(2, ml.ml_add(ml.floor(pow), 1)), 1)
-        if ml.ml_bool(ml.ml_gt(n, pref.maxLength)):
+        if ml.ml_bool(ml.ml_gt(n, ml.ml_getfield(pref, 'maxLength'))):
             if ml.ml_bool(ml.isempty(values)):
-                n = pref.maxLength
+                n = ml.ml_getfield(pref, 'maxLength')
                 giveUp = ml.false
             else:
                 giveUp = ml.true
@@ -60,7 +60,7 @@ def composeResample1(op: Any = _UNSET, values: Any = _UNSET, pref: Any = _UNSET,
         else:
             giveUp = ml.false
         f = ml.ml_dispatch('prolong', f, n)
-        v1 = f.coeffs2vals(f.coeffs)
+        v1 = f.coeffs2vals(ml.ml_getfield(f, 'coeffs'))
         values = ml.feval(op, v1)
         return ml.ml_return_n(_nargout, values, giveUp)
 
@@ -69,7 +69,7 @@ def composeResample2(op: Any = _UNSET, values: Any = _UNSET, pref: Any = _UNSET,
     with ml.nargout_context(1):
         giveUp = ml.ml_empty()
         if ml.ml_bool(ml.isempty(values)):
-            n = ml.ml_add(ml.ml_mpower(2, ml.ceil(ml.log2(ml.ml_sub(pref.minSamples, 1)))), 1)
+            n = ml.ml_add(ml.ml_mpower(2, ml.ceil(ml.log2(ml.ml_sub(ml.ml_getfield(pref, 'minSamples'), 1)))), 1)
         else:
             pow = ml.log2(ml.ml_sub(ml.size(values, 1), 1))
             if ml.ml_bool((ml.ml_bool(ml.ml_eq(pow, ml.floor(pow))) and ml.ml_bool(ml.ml_gt(pow, 5)))):
@@ -77,9 +77,9 @@ def composeResample2(op: Any = _UNSET, values: Any = _UNSET, pref: Any = _UNSET,
                 n = ml.ml_add(ml.ml_sub(n, ml.mod(n, 2)), 1)
             else:
                 n = ml.ml_add(ml.ml_mpower(2, ml.ml_add(ml.floor(pow), 1)), 1)
-        if ml.ml_bool(ml.ml_gt(n, pref.maxLength)):
+        if ml.ml_bool(ml.ml_gt(n, ml.ml_getfield(pref, 'maxLength'))):
             if ml.ml_bool(ml.isempty(values)):
-                n = pref.maxLength
+                n = ml.ml_getfield(pref, 'maxLength')
                 giveUp = ml.false
             else:
                 giveUp = ml.true
@@ -87,8 +87,8 @@ def composeResample2(op: Any = _UNSET, values: Any = _UNSET, pref: Any = _UNSET,
         else:
             giveUp = ml.false
         f = ml.ml_dispatch('prolong', f, n)
-        v1 = f.coeffs2vals(f.coeffs)
+        v1 = f.coeffs2vals(ml.ml_getfield(f, 'coeffs'))
         g = ml.ml_dispatch('prolong', g, n)
-        v2 = g.coeffs2vals(g.coeffs)
+        v2 = g.coeffs2vals(ml.ml_getfield(g, 'coeffs'))
         values = ml.feval(op, v1, v2)
         return ml.ml_return_n(_nargout, values, giveUp)

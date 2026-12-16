@@ -17,7 +17,7 @@ def any(f: Any = _UNSET, dim: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_lt(_nargin, 2)):
         dim = 1
     if ml.ml_bool(ml.ml_eq(dim, 1)):
-        a = ml.any(f.coeffs)
+        a = ml.any(ml.ml_getfield(f, 'coeffs'))
     elif ml.ml_bool(ml.ml_eq(dim, 2)):
         a = f
         arbitraryPoint = 0.1273881594

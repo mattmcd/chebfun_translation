@@ -1,0 +1,83 @@
+"""Auto-translated from /Users/mattmcd/Work/Projects/chebfun-translation/vendor/chebfun/@trigtech/refine.m via matlab-backends (NumPy)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import matlab_runtime_numpy as ml
+from chebfun_target.translated._lazy import LazySymbol
+trigpts = LazySymbol('chebfun_target.translated.trigpts', 'trigpts')
+trigtech = LazySymbol('chebfun_target.translated.trigtech._class', 'trigtech')
+
+_UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
+
+def refine(op: Any = _UNSET, values: Any = _UNSET, pref: Any = _UNSET) -> Any:
+    _nargout = ml.nargout()
+    with ml.nargout_context(1):
+        _nargin = len([_a for _a in (op, values, pref) if _a is not _UNSET])
+        giveUp = ml.ml_empty()
+        if ml.ml_bool(ml.ml_lt(_nargin, 3)):
+            pref = trigtech.techPref()
+        if ml.ml_bool(ml.ml_lt(_nargin, 2)):
+            values = ml.ml_empty()
+        refFunc = ml.ml_getfield(pref, 'refinementFunction')
+        if ml.ml_bool(ml.strcmpi(refFunc, 'nested')):
+            _out_0, _out_1 = ml.ml_call_nargout(2, refineNested, op, values, pref)
+            values = _out_0
+            giveUp = _out_1
+        elif ml.ml_bool(ml.strcmpi(refFunc, 'resampling')):
+            _out_0, _out_1 = ml.ml_call_nargout(2, refineResampling, op, values, pref)
+            values = _out_0
+            giveUp = _out_1
+        else:
+            ml.error('CHEBFUN:TRIGTECH:refine', 'No user defined refinement options allowed')
+        return ml.ml_return_n(_nargout, values, giveUp)
+
+def refineResampling(op: Any = _UNSET, values: Any = _UNSET, pref: Any = _UNSET) -> Any:
+    _nargout = ml.nargout()
+    with ml.nargout_context(1):
+        if values is not _UNSET:
+            values = ml.ml_copy(values)
+        giveUp = ml.ml_empty()
+        if ml.ml_bool(ml.isempty(values)):
+            n = ml.ml_mpower(2, ml.ceil(ml.log2(ml.ml_sub(ml.ml_getfield(pref, 'minSamples'), 1))))
+        else:
+            pow = ml.log2(ml.size(values, 1))
+            if ml.ml_bool((ml.ml_bool(ml.ml_eq(pow, ml.floor(pow))) and ml.ml_bool(ml.ml_gt(pow, 5)))):
+                n = ml.ml_mtimes(3, ml.ml_mpower(2, ml.ml_sub(pow, 1)))
+            else:
+                n = ml.ml_mpower(2, ml.ml_add(ml.floor(pow), 1))
+        if ml.ml_bool(ml.ml_gt(n, ml.ml_getfield(pref, 'maxLength'))):
+            giveUp = ml.true
+            return ml.ml_return_n(_nargout, values, giveUp)
+        else:
+            giveUp = ml.false
+        x = ml.ml_vertcat(trigtech.trigpts(n), 1)
+        values = ml.feval(op, x)
+        values = ml.ml_set(values, ml.ml_mtimes(0.5, ml.ml_add(ml.ml_get(values, 1, ml.ML_COLON), ml.ml_get(values, ml.ml_end(values, 0, 2), ml.ML_COLON))), 1, ml.ML_COLON)
+        values = ml.ml_get(values, ml.ml_colon(1, ml.ml_sub(ml.ml_end(values, 0, 2), 1)), ml.ML_COLON)
+        return ml.ml_return_n(_nargout, values, giveUp)
+
+def refineNested(op: Any = _UNSET, values: Any = _UNSET, pref: Any = _UNSET) -> Any:
+    _nargout = ml.nargout()
+    with ml.nargout_context(1):
+        if values is not _UNSET:
+            values = ml.ml_copy(values)
+        giveUp = ml.ml_empty()
+        if ml.ml_bool(ml.isempty(values)):
+            _out_0, _out_1 = ml.ml_call_nargout(2, refineResampling, op, values, pref)
+            values = _out_0
+            giveUp = _out_1
+        else:
+            n = ml.ml_mtimes(2, ml.size(values, 1))
+            if ml.ml_bool(ml.ml_gt(n, ml.ml_getfield(pref, 'maxLength'))):
+                giveUp = ml.true
+                return ml.ml_return_n(_nargout, values, giveUp)
+            else:
+                giveUp = ml.false
+            x = trigtech.trigpts(n)
+            x = ml.ml_get(x, ml.ml_colon(2, n, 2))
+            values = ml.ml_set(values, values, ml.ml_colon(1, n, 2), ml.ML_COLON)
+            values = ml.ml_set(values, ml.feval(op, x), ml.ml_colon(2, n, 2), ml.ML_COLON)
+        return ml.ml_return_n(_nargout, values, giveUp)

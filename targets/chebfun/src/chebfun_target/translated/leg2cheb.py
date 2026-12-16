@@ -6,7 +6,7 @@ from typing import Any
 
 import matlab_runtime_numpy as ml
 from chebfun_target.translated._lazy import LazySymbol
-chebfun = LazySymbol('chebfun_target.chebfun', 'Chebfun')
+chebfun = LazySymbol('chebfun_target.translated.chebfun._class', 'chebfun')
 
 _UNSET: Any = object()
 _PERSIST: dict[str, Any] = {}
@@ -39,6 +39,8 @@ def leg2cheb_fast(c_leg: Any = _UNSET, trans: Any = _UNSET) -> Any:
     if c_leg is not _UNSET:
         c_leg = ml.ml_copy(c_leg)
     c_cheb = ml.ml_empty()
+    T_row1 = ml.ml_empty()
+    vals = ml.ml_empty()
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.size, c_leg)
     N = _out_0
     n = _out_1

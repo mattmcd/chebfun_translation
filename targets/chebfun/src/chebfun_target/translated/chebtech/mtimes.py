@@ -21,11 +21,11 @@ def mtimes(f: Any = _UNSET, c: Any = _UNSET) -> Any:
         f = ml.ml_mtimes(c, f)
         return f
     elif ml.ml_bool(ml.isa(c, 'double')):
-        if ml.ml_bool((ml.ml_bool(ml.ml_ne(ml.size(f.coeffs, 2), ml.size(c, 1))) and ml.ml_bool(ml.ml_gt(ml.numel(c), 1)))):
+        if ml.ml_bool((ml.ml_bool(ml.ml_ne(ml.size(ml.ml_getfield(f, 'coeffs'), 2), ml.size(c, 1))) and ml.ml_bool(ml.ml_gt(ml.numel(c), 1)))):
             ml.error('CHEBFUN:CHEBTECH:mtimes:size2', 'Inner matrix dimensions must agree.')
-        f = ml.ml_setfield(f, 'coeffs', ml.ml_mtimes(f.coeffs, c))
+        f = ml.ml_setfield(f, 'coeffs', ml.ml_mtimes(ml.ml_getfield(f, 'coeffs'), c))
         if ml.ml_bool(ml.all(ml.ml_eq(ml.ml_dispatch('vscale', f), 0))):
-            f = ml.ml_setfield(f, 'coeffs', ml.zeros(1, ml.size(f.coeffs, 2)))
+            f = ml.ml_setfield(f, 'coeffs', ml.zeros(1, ml.size(ml.ml_getfield(f, 'coeffs'), 2)))
     elif ml.ml_bool(ml.isa(c, 'chebtech')):
         ml.error('CHEBFUN:CHEBTECH:mtimes:chebtechMtimesChebtech', 'Use .* to multiply CHEBTECH objects.')
     else:

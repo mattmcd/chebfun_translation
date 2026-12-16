@@ -15,14 +15,15 @@ def plateauCheck(f: Any = _UNSET, values: Any = _UNSET, data: Any = _UNSET, pref
         _nargin = len([_a for _a in (f, values, data, pref) if _a is not _UNSET])
         ishappy = ml.ml_empty()
         cutOff = ml.ml_empty()
+        epslevels = ml.ml_empty()
         if ml.ml_bool(ml.ml_eq(_nargin, 1)):
             pref = f.techPref()
-            epslevel = pref.chebfuneps
+            epslevel = ml.ml_getfield(pref, 'chebfuneps')
         elif ml.ml_bool(ml.isnumeric(pref)):
             epslevel = pref
         else:
-            epslevel = pref.chebfuneps
-        coeff = f.coeffs
+            epslevel = ml.ml_getfield(pref, 'chebfuneps')
+        coeff = ml.ml_getfield(f, 'coeffs')
         n = ml.length(coeff)
         if ml.ml_bool(ml.any(ml.isnan(coeff))):
             ml.error('CHEBFUN:CHEBTECH:plateauCheck:nanEval', 'Function returned NaN when evaluated.')
@@ -38,7 +39,7 @@ def plateauCheck(f: Any = _UNSET, values: Any = _UNSET, data: Any = _UNSET, pref
         n90 = ml.ceil(ml.ml_mtimes(0.90, n))
         absCoeff = ml.abs(ml.ml_get(coeff, ml.ml_colon(1, n90), ml.ML_COLON))
         vscl = ml.max(absCoeff, ml.ml_empty(), 1)
-        vscl = ml.max(ml.ml_vertcat(vscl, data.vscale))
+        vscl = ml.max(ml.ml_vertcat(vscl, ml.ml_getfield(data, 'vscale')))
         absCoeff = ml.ml_mtimes(absCoeff, ml.diag(ml.ml_rdivide(1, vscl)))
         numCol = ml.size(coeff, 2)
         ishappy = ml.ml_false(1, numCol)

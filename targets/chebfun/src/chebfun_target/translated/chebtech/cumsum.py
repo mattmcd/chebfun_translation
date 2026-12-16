@@ -20,13 +20,15 @@ def cumsum(f: Any = _UNSET, dim: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_eq(dim, 1)):
         f = cumsumContinuousDim(f)
     else:
-        f = ml.ml_setfield(f, 'coeffs', ml.cumsum(f.coeffs, 2))
+        f = ml.ml_setfield(f, 'coeffs', ml.cumsum(ml.ml_getfield(f, 'coeffs'), 2))
     return f
 
 def cumsumContinuousDim(f: Any = _UNSET) -> Any:
     if f is not _UNSET:
         f = ml.ml_copy(f)
-    c = f.coeffs
+    b = ml.ml_empty()
+    v = ml.ml_empty()
+    c = ml.ml_getfield(f, 'coeffs')
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.size, c)
     n = _out_0
     m = _out_1
@@ -40,5 +42,6 @@ def cumsumContinuousDim(f: Any = _UNSET) -> Any:
     f = ml.ml_setfield(f, 'coeffs', b)
     f = ml.ml_dispatch('simplify', f)
     lval = ml.get(f, 'lval')
-    f.coeffs = ml.ml_set(f.coeffs, ml.ml_sub(ml.ml_get(f.coeffs, 1, ml.ML_COLON), lval), 1, ml.ML_COLON)
+    _nested_tmp = ml.ml_set(ml.ml_getfield(f, 'coeffs'), ml.ml_sub(ml.ml_get(f.coeffs, 1, ml.ML_COLON), lval), 1, ml.ML_COLON)
+    f = ml.ml_setfield(f, 'coeffs', _nested_tmp)
     return f

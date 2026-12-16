@@ -18,7 +18,7 @@ def polyfit(f: Any = _UNSET, n: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_gt(ml.size(f, 2), 1)):
         ml.error('CHEBFUN:CHEBTECH:polyfit:polyfit', 'Array-valued CHEBTECH objects are not supported by POLYFIT().')
     if ml.ml_bool(ml.ml_le(n, ml.length(f))):
-        c_cheb = f.coeffs
+        c_cheb = ml.ml_getfield(f, 'coeffs')
         c_leg = cheb2leg(c_cheb)
         c_leg = ml.ml_get(c_leg, ml.ml_colon(ml.ml_add(ml.ml_sub(ml.ml_end(c_leg, 0, 1), n), 1), ml.ml_end(c_leg, 0, 1)))
         c_cheb = leg2cheb(c_leg)

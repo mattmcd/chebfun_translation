@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import signal
 import time
 import traceback
 from collections import Counter
@@ -14,7 +15,17 @@ from pathlib import Path
 from typing import Any
 
 import matlab_runtime_numpy as ml
+from chebfun_target.prefs import chebfunpref
 from matlab_backends import load_manifest, run_manifest
+
+
+class _TestTimeoutError(TimeoutError):
+    pass
+
+
+def _alarm_handler(_signum: int, _frame: Any) -> None:
+    msg = "Test exceeded per-file timeout"
+    raise _TestTimeoutError(msg)
 
 
 @dataclass(slots=True)
@@ -45,9 +56,16 @@ def _classify_exception(exc: BaseException) -> str:
     return "runtime_error"
 
 
-def _run_python_test(py_path: Path, suite: str, test_name: str) -> TestParityRecord:
+def _run_python_test(
+    py_path: Path, suite: str, test_name: str, timeout_sec: int = 30
+) -> TestParityRecord:
     test_id = f"{suite}/{test_name}"
+    chebfunpref.setDefaults("factory")
     t0 = time.perf_counter()
+    has_alarm = hasattr(signal, "SIGALRM") and timeout_sec > 0
+    if has_alarm:
+        signal.signal(signal.SIGALRM, _alarm_handler)
+        signal.alarm(timeout_sec)
     try:
         spec = importlib.util.spec_from_file_location(f"parity_{suite}_{test_name}", py_path)
         assert spec is not None and spec.loader is not None
@@ -55,6 +73,8 @@ def _run_python_test(py_path: Path, suite: str, test_name: str) -> TestParityRec
         spec.loader.exec_module(mod)
         fn = getattr(mod, test_name)
         raw_pass = fn()
+        if has_alarm:
+            signal.alarm(0)
         arr = ml.ml_array(raw_pass).ravel(order="F")
         pass_bools = [bool(v) for v in arr]
         total = len(pass_bools)
@@ -72,6 +92,8 @@ def _run_python_test(py_path: Path, suite: str, test_name: str) -> TestParityRec
             python_duration_sec=round(time.perf_counter() - t0, 4),
         )
     except Exception as exc:
+        if has_alarm:
+            signal.alarm(0)
         tb_lines = traceback.format_exception_only(type(exc), exc)
         err_summary = tb_lines[-1].strip() if tb_lines else repr(exc)
         # Include failing file/line from traceback for diagnostics
@@ -135,7 +157,7 @@ def _render_markdown(records: list[TestParityRecord], with_matlab: bool) -> str:
         + (" MATLAB R2026a Pass |" if with_matlab else "")
     )
     lines: list[str] = [
-        "# Chebfun Python-vs-MATLAB Parity Scoreboard (Milestone 6)",
+        "# Chebfun Python-vs-MATLAB Parity Scoreboard (Milestone 7)",
         "",
         overall_line,
         f"**Subtests Passing (across completed files):** **{passed_sub} / {total_sub}**",
@@ -212,12 +234,14 @@ def _render_markdown(records: list[TestParityRecord], with_matlab: bool) -> str:
 
 def main() -> None:
     repo_root = Path(__file__).resolve().parents[3]
-    default_manifest = repo_root / "packages" / "matlab-backends" / "manifests" / "chebfun_m6.yaml"
+    default_manifest = repo_root / "packages" / "matlab-backends" / "manifests" / "chebfun_m7.yaml"
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, default=default_manifest)
     parser.add_argument("--skip-translate", action="store_true")
     parser.add_argument("--with-matlab", action="store_true")
+    parser.add_argument("--timeout", type=int, default=30)
+    parser.add_argument("--suites", nargs="*", default=None)
     parser.add_argument(
         "--out-md",
         type=Path,
@@ -236,12 +260,12 @@ def main() -> None:
         run_manifest(manifest, translate_tests=True, verbose=False)
 
     assert manifest.output_tests_root is not None
-    suites = [Path(s).name for s in manifest.test_suites]
+    suites = args.suites if args.suites else [Path(s).name for s in manifest.test_suites]
     records: list[TestParityRecord] = []
     for suite in suites:
         suite_dir = manifest.output_tests_root / suite
         for py_path in sorted(suite_dir.glob("test_*.py")):
-            rec = _run_python_test(py_path, suite, py_path.stem)
+            rec = _run_python_test(py_path, suite, py_path.stem, timeout_sec=args.timeout)
             records.append(rec)
 
     if args.with_matlab:

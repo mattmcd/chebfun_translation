@@ -23,19 +23,19 @@ def compose(f: Any = _UNSET, op: Any = _UNSET, g: Any = _UNSET, data: Any = _UNS
         nfuns = 1
     else:
         nfuns = 2
-    pref = ml.ml_setfield(pref, 'minSamples', ml.max(pref.minSamples, ml.length(f)))
-    pref = ml.ml_setfield(pref, 'chebfuneps', ml.max(ml.eps, pref.chebfuneps))
+    pref = ml.ml_setfield(pref, 'minSamples', ml.max(ml.ml_getfield(pref, 'minSamples'), ml.length(f)))
+    pref = ml.ml_setfield(pref, 'chebfuneps', ml.max(ml.eps, ml.ml_getfield(pref, 'chebfuneps')))
     pref = ml.ml_setfield(pref, 'sampleTest', ml.false)
     if ml.ml_bool(ml.ml_eq(nfuns, 2)):
-        pref = ml.ml_setfield(pref, 'minSamples', ml.max(pref.minSamples, ml.length(g)))
+        pref = ml.ml_setfield(pref, 'minSamples', ml.max(ml.ml_getfield(pref, 'minSamples'), ml.length(g)))
     elif ml.ml_bool(ml.isa(op, 'chebtech')):
         if ml.ml_bool((ml.ml_bool(ml.ml_gt(ml.size(op, 2), 1)) and ml.ml_bool(ml.ml_gt(ml.size(f, 2), 1)))):
             ml.error('CHEBFUN:CHEBTECH:compose:arrval', 'Cannot compose two array-valued CHEBTECH objects.')
-        pref = ml.ml_setfield(pref, 'minSamples', ml.max(pref.minSamples, ml.length(op)))
-    if ml.ml_bool(ml.ischar(pref.refinementFunction)):
+        pref = ml.ml_setfield(pref, 'minSamples', ml.max(ml.ml_getfield(pref, 'minSamples'), ml.length(op)))
+    if ml.ml_bool(ml.ischar(ml.ml_getfield(pref, 'refinementFunction'))):
         if ml.ml_bool(ml.ml_eq(nfuns, 1)):
-            op = (lambda x: ml.feval(op, ml.feval(f, x)))
+            op = (lambda f=f, op=op: (lambda x: ml.feval(op, ml.feval(f, x))))()
         else:
-            op = (lambda x: ml.feval(op, ml.feval(f, x), ml.feval(g, x)))
+            op = (lambda f=f, g=g, op=op: (lambda x: ml.feval(op, ml.feval(f, x), ml.feval(g, x))))()
     f = f.make(op, data, pref)
     return f

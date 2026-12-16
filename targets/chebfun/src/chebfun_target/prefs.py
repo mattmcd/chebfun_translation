@@ -22,6 +22,39 @@ _TECH_PREF_FACTORY: dict[str, Any] = {
 }
 
 
+def _resolve_tech(val: Any) -> Any:
+    if isinstance(val, str):
+        low = val.lower()
+        if low == "chebtech2":
+            from chebfun_target.translated.chebtech2._class import chebtech2
+
+            return chebtech2
+        if low == "chebtech1":
+            from chebfun_target.translated.chebtech1._class import chebtech1
+
+            return chebtech1
+        if low == "trigtech":
+            from chebfun_target.translated.trigtech._class import trigtech
+
+            return trigtech
+    return val
+
+
+def _normalize_pref_value(key: str, val: Any) -> Any:
+    if key == "tech":
+        return _resolve_tech(val)
+    if key in ("splitting", "blowup", "enableDeltaFunctions", "extrapolate", "sampleTest"):
+        if isinstance(val, str):
+            low = val.lower()
+            if low == "on":
+                return True
+            if low == "off":
+                return False
+        if isinstance(val, np.ndarray) and val.size == 1:
+            return bool(val.reshape(-1)[0])
+    return val
+
+
 def _default_tech_cls() -> Any:
     from chebfun_target.translated.chebtech2._class import chebtech2
 
@@ -63,11 +96,25 @@ class chebpref(ml.MatlabObject):
                 data.update(copy.deepcopy(arg))
                 i += 1
             elif isinstance(arg, str) and i + 1 < len(args):
-                data[arg] = args[i + 1]
+                key = arg
+                val = _normalize_pref_value(key, args[i + 1])
+                if key in data or key not in _TECH_PREF_FACTORY:
+                    data[key] = val
+                elif isinstance(data.get("techPrefs"), ml.MatlabStruct):
+                    setattr(data["techPrefs"], key, val)
+                else:
+                    data[key] = val
                 i += 2
             else:
                 i += 1
-        data.update(kwargs)
+        for k, v in kwargs.items():
+            val = _normalize_pref_value(k, v)
+            if k in data or k not in _TECH_PREF_FACTORY:
+                data[k] = val
+            elif isinstance(data.get("techPrefs"), ml.MatlabStruct):
+                setattr(data["techPrefs"], k, val)
+            else:
+                data[k] = val
 
     def to_dict(self) -> dict[str, Any]:
         d: dict[str, Any] = object.__getattribute__(self, "_pref_dict")
@@ -80,19 +127,22 @@ class chebpref(ml.MatlabObject):
         tp = d.get("techPrefs")
         if isinstance(tp, ml.MatlabStruct) and name in tp:
             return getattr(tp, name)
+        if name in _TECH_PREF_FACTORY:
+            return _TECH_PREF_FACTORY[name]
         msg = f"{type(self).__name__} has no preference {name!r}"
         raise AttributeError(msg)
 
     def __setattr__(self, name: str, value: Any) -> None:
         d: dict[str, Any] = object.__getattribute__(self, "_pref_dict")
+        val = _normalize_pref_value(name, value)
         if name in d or name not in _TECH_PREF_FACTORY:
-            d[name] = value
+            d[name] = val
         else:
             tp = d.get("techPrefs")
             if isinstance(tp, ml.MatlabStruct):
-                setattr(tp, name, value)
+                setattr(tp, name, val)
             else:
-                d[name] = value
+                d[name] = val
 
     def copy(self) -> Any:
         cls = type(self)
@@ -133,7 +183,7 @@ class chebfunpref(chebpref):
                 maxPoleOrder=20,
                 defaultSingType="pole",
             ),
-            "enableDeltaFunctions": True,
+            "enableDeltaFunctions": False,
             "deltaPrefs": ml.MatlabStruct(
                 deltaTol=1e-11,
                 proximityTol=1e-11,
@@ -142,6 +192,11 @@ class chebfunpref(chebpref):
             "tech": _default_tech_cls(),
             "techPrefs": ml.MatlabStruct(**_TECH_PREF_FACTORY),
         }
+
+    @staticmethod
+    def mergePrefs(pref1: Any, pref2: Any) -> ml.MatlabStruct:
+        """Merge two preference structs (``pref2`` overrides ``pref1``)."""
+        return chebfunpref.mergeTechPrefs(pref1, pref2)
 
     @staticmethod
     def mergeTechPrefs(pref1: Any, pref2: Any) -> ml.MatlabStruct:
@@ -167,6 +222,7 @@ class cheboppref(chebpref):
     @classmethod
     def _factory_dict(cls) -> dict[str, Any]:
         return {
+            "domain": np.array([[-1.0, 1.0]], dtype=np.float64),
             "bvpTol": 1e-10,
             "ivpTol": 1e-10,
             "maxIter": 25,

@@ -31,7 +31,7 @@ def test_mrdivide(pref: Any = _UNSET) -> Any:
         f = testclass.make(f_op, ml.ml_empty(), pref)
         pass_ = ml.ml_set(pass_, ml.isnan(ml.ml_mrdivide(f, 0)), n, 1)
         g = ml.ml_mrdivide(f, alpha)
-        g_exact = (lambda x: ml.ml_rdivide(f_op(x), alpha))
+        g_exact = (lambda alpha=alpha, f_op=f_op: (lambda x: ml.ml_rdivide(f_op(x), alpha)))()
         pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.feval(g, x), g_exact(x)), ml.inf), ml.ml_mtimes(10, ml.max(ml.ml_mtimes(ml.ml_dispatch('vscale', g), ml.eps)))), n, 2)
         I = ml.eye(2)
         g = ml.ml_mrdivide(f, I)
@@ -53,7 +53,7 @@ def test_mrdivide(pref: Any = _UNSET) -> Any:
             pass_ = ml.ml_set(pass_, ml.false, n, 7)
         except Exception as _raw_exc:
             ME = ml.ml_wrap_exception(_raw_exc)
-            pass_ = ml.ml_set(pass_, ml.strcmp(ME.identifier, 'CHEBFUN:CHEBTECH:mrdivide:size'), n, 7)
+            pass_ = ml.ml_set(pass_, ml.strcmp(ml.ml_getfield(ME, 'identifier'), 'CHEBFUN:CHEBTECH:mrdivide:size'), n, 7)
         try:
             f = testclass.make((lambda x: ml.sin(x)))
             g = testclass.make((lambda x: ml.cos(x)))
@@ -61,12 +61,12 @@ def test_mrdivide(pref: Any = _UNSET) -> Any:
             pass_ = ml.ml_set(pass_, ml.false, n, 8)
         except Exception as _raw_exc:
             ME = ml.ml_wrap_exception(_raw_exc)
-            pass_ = ml.ml_set(pass_, ml.strcmp(ME.identifier, 'CHEBFUN:CHEBTECH:mrdivide:chebtechDivChebtech'), n, 8)
+            pass_ = ml.ml_set(pass_, ml.strcmp(ml.ml_getfield(ME, 'identifier'), 'CHEBFUN:CHEBTECH:mrdivide:chebtechDivChebtech'), n, 8)
         try:
             f = testclass.make((lambda x: ml.sin(x)))
             g = ml.ml_mrdivide(f, ml.true)
             pass_ = ml.ml_set(pass_, ml.false, n, 9)
         except Exception as _raw_exc:
             ME = ml.ml_wrap_exception(_raw_exc)
-            pass_ = ml.ml_set(pass_, ml.strcmp(ME.identifier, 'CHEBFUN:CHEBTECH:mrdivide:badArg'), n, 9)
+            pass_ = ml.ml_set(pass_, ml.strcmp(ml.ml_getfield(ME, 'identifier'), 'CHEBFUN:CHEBTECH:mrdivide:badArg'), n, 9)
     return pass_

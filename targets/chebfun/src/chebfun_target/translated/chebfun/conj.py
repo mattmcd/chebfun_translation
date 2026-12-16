@@ -1,0 +1,22 @@
+"""Auto-translated from /Users/mattmcd/Work/Projects/chebfun-translation/vendor/chebfun/@chebfun/conj.m via matlab-backends (NumPy)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import matlab_runtime_numpy as ml
+
+_UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
+
+def conj(F: Any = _UNSET) -> Any:
+    if F is not _UNSET:
+        F = ml.ml_copy(F)
+    for j in ml.ml_iter(ml.ml_colon(1, ml.numel(F))):
+        _nested_tmp = ml.ml_setfield(ml.ml_get(F, j), 'pointValues', ml.conj(ml.ml_getfield(ml.ml_get(F, j), 'pointValues')))
+        F = ml.ml_set(F, _nested_tmp, j)
+        for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(ml.ml_get(F, j), 'funs')))):
+            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(ml.ml_get(F, j), 'funs'), ml.conj(ml.ml_cell_get(ml.ml_get(F, j).funs, k)), k)
+            _nested_tmp = ml.ml_setfield(ml.ml_get(F, j), 'funs', _nested_tmp)
+            F = ml.ml_set(F, _nested_tmp, j)
+    return F

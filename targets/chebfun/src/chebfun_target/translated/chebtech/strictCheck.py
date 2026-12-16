@@ -21,17 +21,17 @@ def strictCheck(f: Any = _UNSET, values: Any = _UNSET, data: Any = _UNSET, pref:
         ishappy = ml.false
         if ml.ml_bool(ml.ml_eq(_nargin, 1)):
             pref = f.techPref()
-            epslevel = pref.chebfuneps
+            epslevel = ml.ml_getfield(pref, 'chebfuneps')
         elif ml.ml_bool(ml.isnumeric(pref)):
             epslevel = pref
         else:
-            epslevel = pref.chebfuneps
+            epslevel = ml.ml_getfield(pref, 'chebfuneps')
         if ml.ml_bool(ml.isscalar(epslevel)):
-            epslevel = ml.repmat(epslevel, 1, ml.size(f.coeffs, 2))
+            epslevel = ml.repmat(epslevel, 1, ml.size(ml.ml_getfield(f, 'coeffs'), 2))
         if ml.ml_bool(ml.ml_lt(n, 2)):
             cutoff = n
             return ml.ml_return_n(_nargout, ishappy, cutoff)
-        if ml.ml_bool(ml.ml_eq(ml.max(data.vscale), 0)):
+        if ml.ml_bool(ml.ml_eq(ml.max(ml.ml_getfield(data, 'vscale')), 0)):
             ishappy = ml.true
             cutoff = 1
             return ml.ml_return_n(_nargout, ishappy, cutoff)
@@ -41,11 +41,12 @@ def strictCheck(f: Any = _UNSET, values: Any = _UNSET, data: Any = _UNSET, pref:
         if ml.ml_bool(ml.any(ml.isnan(ml.ml_get(f.coeffs, ml.ML_COLON)))):
             ml.error('CHEBFUN:CHEBTECH:strictCheck:nanEval', 'Function returned NaN when evaluated.')
         testLength = ml.min(n, ml.max(5, ml.round(ml.ml_mrdivide(ml.ml_sub(n, 1), 8))))
-        ac = ml.bsxfun(ml.ml_rdivide, ml.abs(f.coeffs), data.vscale)
-        f.coeffs = ml.ml_set(f.coeffs, 0, ml.bsxfun(ml.ml_le, ac, epslevel))
+        ac = ml.bsxfun(ml.ml_rdivide, ml.abs(ml.ml_getfield(f, 'coeffs')), ml.ml_getfield(data, 'vscale'))
+        _nested_tmp = ml.ml_set(ml.ml_getfield(f, 'coeffs'), 0, ml.bsxfun(ml.ml_le, ac, epslevel))
+        f = ml.ml_setfield(f, 'coeffs', _nested_tmp)
         tail = ml.ml_get(f.coeffs, ml.ml_colon(ml.ml_add(ml.ml_sub(ml.ml_end(f.coeffs, 0, 2), testLength), 1), ml.ml_end(f.coeffs, 0, 2)), ml.ML_COLON)
         if ml.ml_bool(ml.ml_not(ml.any(ml.ml_get(tail, ml.ML_COLON)))):
-            cutoff = ml.find(ml.ml_gt(ml.max(f.coeffs, ml.ml_empty(), 2), 0), 1, 'last')
+            cutoff = ml.find(ml.ml_gt(ml.max(ml.ml_getfield(f, 'coeffs'), ml.ml_empty(), 2), 0), 1, 'last')
             ishappy = ml.true
         else:
             cutoff = n

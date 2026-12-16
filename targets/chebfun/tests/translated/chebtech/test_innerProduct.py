@@ -77,5 +77,5 @@ def test_innerProduct(pref: Any = _UNSET) -> Any:
             pass_ = ml.ml_set(pass_, ml.false, n, 11)
         except Exception as _raw_exc:
             ME = ml.ml_wrap_exception(_raw_exc)
-            pass_ = ml.ml_set(pass_, ml.strcmp(ME.identifier, 'CHEBFUN:CHEBTECH:innerProduct:input'), n, 11)
+            pass_ = ml.ml_set(pass_, ml.strcmp(ml.ml_getfield(ME, 'identifier'), 'CHEBFUN:CHEBTECH:innerProduct:input'), n, 11)
     return pass_

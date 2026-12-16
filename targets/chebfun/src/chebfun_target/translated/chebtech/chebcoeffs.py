@@ -19,7 +19,7 @@ def chebcoeffs(f: Any = _UNSET, N: Any = _UNSET, kind: Any = _UNSET) -> Any:
     if ml.ml_bool((ml.ml_bool(ml.ml_lt(_nargin, 3)) or ml.ml_bool(ml.isempty(kind)))):
         kind = 1
     if ml.ml_bool(ml.ml_eq(kind, 1)):
-        out = f.coeffs
+        out = ml.ml_getfield(f, 'coeffs')
         if ml.ml_bool(ml.ml_gt(_nargin, 1)):
             _out_0, _out_1 = ml.ml_call_nargout(2, ml.size, out)
             s1 = _out_0

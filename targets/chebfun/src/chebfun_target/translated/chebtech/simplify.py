@@ -19,19 +19,19 @@ def simplify(f: Any = _UNSET, tol: Any = _UNSET) -> Any:
         f = ml.ml_copy(f)
     if ml.ml_bool(ml.isempty(f)):
         return f
-    if ml.ml_bool(ml.ml_not(f.ishappy)):
+    if ml.ml_bool(ml.ml_not(ml.ml_getfield(f, 'ishappy'))):
         return f
     nold = ml.length(f)
     N = ml.max(17, ml.round(ml.ml_add(ml.ml_mtimes(nold, 1.25), 5)))
     f = ml.ml_dispatch('prolong', f, N)
-    coeffs = f.coeffs
+    coeffs = ml.ml_getfield(f, 'coeffs')
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.size, coeffs)
     n = _out_0
     m = _out_1
     coeffs = chebtech2.vals2coeffs(chebtech2.coeffs2vals(coeffs))
     if ml.ml_bool(ml.ml_lt(_nargin, 2)):
         p = chebtech.techPref()
-        tol = p.chebfuneps
+        tol = ml.ml_getfield(p, 'chebfuneps')
     if ml.ml_bool(ml.ml_ne(ml.size(tol, 2), m)):
         tol = ml.ml_mtimes(ml.max(tol), ml.ones(1, m))
     cutoff = 1

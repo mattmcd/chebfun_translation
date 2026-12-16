@@ -12,10 +12,11 @@ _PERSIST: dict[str, Any] = {}
 def mat2cell(f: Any = _UNSET, M: Any = _UNSET, N: Any = _UNSET) -> Any:
     _nargin = len([_a for _a in (f, M, N) if _a is not _UNSET])
     g = ml.ml_empty()
+    gk = ml.ml_empty()
     if ml.ml_bool(ml.isempty(f)):
         g = f
         return g
-    _out_0, _out_1 = ml.ml_call_nargout(2, ml.size, f.coeffs)
+    _out_0, _out_1 = ml.ml_call_nargout(2, ml.size, ml.ml_getfield(f, 'coeffs'))
     n = _out_0
     m = _out_1
     if ml.ml_bool(ml.ml_eq(_nargin, 1)):
@@ -25,12 +26,12 @@ def mat2cell(f: Any = _UNSET, M: Any = _UNSET, N: Any = _UNSET) -> Any:
         N = M
         M = 1
     if ml.ml_bool((ml.ml_bool(ml.ml_not(ml.isscalar(M))) or ml.ml_bool(ml.ml_ne(M, 1)))):
-        ml.error('CHEBFUN:CHEBTECH:mat2cell:size', ml.ml_horzcat('Input arguments M and N must sum to each dimension of the', ' input matrix size, [1,%d].'), ml.size(f.coeffs, 2))
-    coeffs = ml.mat2cell(f.coeffs, n, N)
+        ml.error('CHEBFUN:CHEBTECH:mat2cell:size', ml.ml_horzcat('Input arguments M and N must sum to each dimension of the', ' input matrix size, [1,%d].'), ml.size(ml.ml_getfield(f, 'coeffs'), 2))
+    coeffs = ml.mat2cell(ml.ml_getfield(f, 'coeffs'), n, N)
     g = ml.cell(1, ml.numel(N))
     for k in ml.ml_iter(ml.ml_colon(1, ml.numel(N))):
         gk = f.make()
-        gk = ml.ml_setfield(gk, 'ishappy', f.ishappy)
+        gk = ml.ml_setfield(gk, 'ishappy', ml.ml_getfield(f, 'ishappy'))
         gk = ml.ml_setfield(gk, 'coeffs', ml.ml_cell_get(coeffs, k))
         g = ml.ml_cell_set(g, gk, k)
     return g

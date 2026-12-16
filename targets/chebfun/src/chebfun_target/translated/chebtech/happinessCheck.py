@@ -32,24 +32,24 @@ def happinessCheck(f: Any = _UNSET, op: Any = _UNSET, values: Any = _UNSET, data
         if ml.ml_bool(ml.ml_lt(_nargin, 4)):
             data = ml.struct()
         data = chebtech.parseDataInputs(data, pref)
-        data = ml.ml_setfield(data, 'vscale', ml.max(data.vscale, ml.ml_dispatch('vscale', f)))
-        if ml.ml_bool(ml.strcmpi(pref.happinessCheck, 'standard')):
+        data = ml.ml_setfield(data, 'vscale', ml.max(ml.ml_getfield(data, 'vscale'), ml.ml_dispatch('vscale', f)))
+        if ml.ml_bool(ml.strcmpi(ml.ml_getfield(pref, 'happinessCheck'), 'standard')):
             _out_0, _out_1 = ml.ml_call_nargout(2, ml.ml_dispatch, 'standardCheck', f, values, data, pref)
             ishappy = _out_0
             cutoff = _out_1
-        elif ml.ml_bool(ml.strcmpi(pref.happinessCheck, 'classic')):
+        elif ml.ml_bool(ml.strcmpi(ml.ml_getfield(pref, 'happinessCheck'), 'classic')):
             _out_0, _out_1 = ml.ml_call_nargout(2, ml.ml_dispatch, 'classicCheck', f, values, data, pref)
             ishappy = _out_0
             cutoff = _out_1
-        elif ml.ml_bool(ml.strcmpi(pref.happinessCheck, 'strict')):
+        elif ml.ml_bool(ml.strcmpi(ml.ml_getfield(pref, 'happinessCheck'), 'strict')):
             _out_0, _out_1 = ml.ml_call_nargout(2, ml.ml_dispatch, 'strictCheck', f, values, data, pref)
             ishappy = _out_0
             cutoff = _out_1
-        elif ml.ml_bool(ml.strcmpi(pref.happinessCheck, 'loose')):
+        elif ml.ml_bool(ml.strcmpi(ml.ml_getfield(pref, 'happinessCheck'), 'loose')):
             _out_0, _out_1 = ml.ml_call_nargout(2, ml.ml_dispatch, 'looseCheck', f, values, data, pref)
             ishappy = _out_0
             cutoff = _out_1
-        elif ml.ml_bool(ml.strcmpi(pref.happinessCheck, 'plateau')):
+        elif ml.ml_bool(ml.strcmpi(ml.ml_getfield(pref, 'happinessCheck'), 'plateau')):
             _out_0, _out_1 = ml.ml_call_nargout(2, ml.ml_dispatch, 'plateauCheck', f, values, data, pref)
             ishappy = _out_0
             cutoff = _out_1
@@ -57,7 +57,7 @@ def happinessCheck(f: Any = _UNSET, op: Any = _UNSET, values: Any = _UNSET, data
             _out_0, _out_1 = ml.ml_call_nargout(2, pref.happinessCheck, f, values, data, pref)
             ishappy = _out_0
             cutoff = _out_1
-        if ml.ml_bool((ml.ml_bool((ml.ml_bool((ml.ml_bool(ishappy) and ml.ml_bool(ml.ml_not(ml.isempty(op))))) and ml.ml_bool(ml.ml_not(ml.isnumeric(op))))) and ml.ml_bool(pref.sampleTest))):
+        if ml.ml_bool((ml.ml_bool((ml.ml_bool((ml.ml_bool(ishappy) and ml.ml_bool(ml.ml_not(ml.isempty(op))))) and ml.ml_bool(ml.ml_not(ml.isnumeric(op))))) and ml.ml_bool(ml.ml_getfield(pref, 'sampleTest')))):
             ishappy = ml.ml_dispatch('sampleTest', op, values, f, data, pref)
             if ml.ml_bool(ml.ml_not(ishappy)):
                 cutoff = ml.size(values, 1)

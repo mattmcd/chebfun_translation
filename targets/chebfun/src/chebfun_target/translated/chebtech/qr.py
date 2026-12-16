@@ -8,7 +8,7 @@ import matlab_runtime_numpy as ml
 from chebfun_target.translated._lazy import LazySymbol
 abstractQR = LazySymbol('chebfun_target.translated.abstractQR', 'abstractQR')
 barymat = LazySymbol('chebfun_target.translated.barymat', 'barymat')
-chebfun = LazySymbol('chebfun_target.chebfun', 'Chebfun')
+chebfun = LazySymbol('chebfun_target.translated.chebfun._class', 'chebfun')
 leg2cheb = LazySymbol('chebfun_target.translated.leg2cheb', 'leg2cheb')
 legpts = LazySymbol('chebfun_target.translated.legpts', 'legpts')
 
@@ -62,6 +62,7 @@ def qr_builtin(f: Any = _UNSET, outputFlag: Any = _UNSET) -> Any:
             f = ml.ml_copy(f)
         R = ml.ml_empty()
         E = ml.ml_empty()
+        s = ml.ml_empty()
         WP = _PERSIST.get('qr_builtin:WP', ml.ml_empty())
         invWP = _PERSIST.get('qr_builtin:invWP', ml.ml_empty())
         type = _PERSIST.get('qr_builtin:type', ml.ml_empty())
@@ -89,7 +90,7 @@ def qr_builtin(f: Any = _UNSET, outputFlag: Any = _UNSET) -> Any:
                 _PERSIST['qr_builtin:invWP'] = invWP
                 type = ml.class_(f)
                 _PERSIST['qr_builtin:type'] = type
-            values = f.coeffs2vals(f.coeffs)
+            values = f.coeffs2vals(ml.ml_getfield(f, 'coeffs'))
             if ml.ml_bool(ml.ml_eq(_nargout, 3)):
                 _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.qr, ml.ml_mtimes(WP, values), 0)
                 Q = _out_0
@@ -118,7 +119,7 @@ def qr_builtin(f: Any = _UNSET, outputFlag: Any = _UNSET) -> Any:
             W = ml.spdiags(ml.sqrt(ml.ml_transpose(wl)), 0, n, n)
             Winv = ml.spdiags(ml.ml_rdivide(1, ml.sqrt(ml.ml_transpose(wl))), 0, n, n)
             if ml.ml_bool(ml.ml_eq(_nargout, 3)):
-                converted = ml.ml_mtimes(W, chebfun.ndct(f.coeffs))
+                converted = ml.ml_mtimes(W, chebfun.ndct(ml.ml_getfield(f, 'coeffs')))
                 _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.qr, converted, 0)
                 Q = _out_0
                 R = _out_1
@@ -127,7 +128,7 @@ def qr_builtin(f: Any = _UNSET, outputFlag: Any = _UNSET) -> Any:
                     I = ml.eye(m)
                     E = ml.ml_get(I, ml.ML_COLON, E)
             else:
-                converted = ml.ml_mtimes(W, chebfun.ndct(x, f.coeffs, th))
+                converted = ml.ml_mtimes(W, chebfun.ndct(x, ml.ml_getfield(f, 'coeffs'), th))
                 _out_0, _out_1 = ml.ml_call_nargout(2, ml.qr, converted, 0)
                 Q = _out_0
                 R = _out_1
@@ -148,6 +149,7 @@ def qr_householder(f: Any = _UNSET, flag: Any = _UNSET) -> Any:
             f = ml.ml_copy(f)
         R = ml.ml_empty()
         Eperm = ml.ml_empty()
+        E = ml.ml_empty()
         _out_0, _out_1 = ml.ml_call_nargout(2, ml.size, f)
         n = _out_0
         numCols = _out_1
@@ -156,7 +158,7 @@ def qr_householder(f: Any = _UNSET, flag: Any = _UNSET) -> Any:
         A = ml.get(ml.ml_dispatch('prolong', f, newN), 'values')
         x = f.chebpts(newN)
         w = f.quadwts(newN)
-        ip = (lambda f, g: ml.ml_mtimes(w, ml.ml_times(ml.conj(f), g)))
+        ip = (lambda w=w: (lambda f, g: ml.ml_mtimes(w, ml.ml_times(ml.conj(f), g))))()
         E = ml.ones(ml.size(A))
         E = ml.ml_set(E, x, ml.ML_COLON, 2)
         for k in ml.ml_iter(ml.ml_colon(3, numCols)):
@@ -167,7 +169,8 @@ def qr_householder(f: Any = _UNSET, flag: Any = _UNSET) -> Any:
         Q = _out_0
         R = _out_1
         f = ml.ml_setfield(f, 'coeffs', f.vals2coeffs(Q))
-        f.coeffs = ml.ml_set(f.coeffs, ml.ml_empty(), ml.ml_colon(ml.ml_add(ml.ml_mrdivide(newN, 2), 1), ml.ml_end(f.coeffs, 0, 2)), ml.ML_COLON)
+        _nested_tmp = ml.ml_set(ml.ml_getfield(f, 'coeffs'), ml.ml_empty(), ml.ml_colon(ml.ml_add(ml.ml_mrdivide(newN, 2), 1), ml.ml_end(ml.ml_getfield(f, 'coeffs'), 0, 2)), ml.ML_COLON)
+        f = ml.ml_setfield(f, 'coeffs', _nested_tmp)
         if ml.ml_bool(ml.ml_eq(_nargout, 3)):
             if ml.ml_bool((ml.ml_bool(ml.ml_eq(_nargin, 2)) and ml.ml_bool(ml.strcmp(flag, 'vector')))):
                 Eperm = ml.ml_colon(1, numCols)

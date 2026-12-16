@@ -17,7 +17,7 @@ def test_extrapolate(pref: Any = _UNSET) -> Any:
     pass_ = ml.ml_empty()
     if ml.ml_bool(ml.ml_lt(_nargin, 1)):
         pref = chebtech.techPref()
-    tol = ml.ml_mtimes(100, pref.chebfuneps)
+    tol = ml.ml_mtimes(100, ml.ml_getfield(pref, 'chebfuneps'))
     s = 0
     n = 17
     x = chebtech1.chebpts(n)

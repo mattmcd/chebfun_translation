@@ -8,6 +8,8 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from typing import Any
 
+import numpy as np
+
 _NARGOUT_VAR: ContextVar[int] = ContextVar("matlab_nargout", default=1)
 
 
@@ -150,7 +152,14 @@ class MatlabObject:
     def copy(self) -> Any:
         cloned = copy.copy(self)
         for k, v in list(cloned.__dict__.items()):
-            if hasattr(v, "copy"):
+            if isinstance(v, list):
+                cloned.__dict__[k] = [
+                    [el.copy() if hasattr(el, "copy") else el for el in row]
+                    if isinstance(row, list)
+                    else (row.copy() if hasattr(row, "copy") else row)
+                    for row in v
+                ]
+            elif hasattr(v, "copy"):
                 cloned.__dict__[k] = v.copy()
         return cloned
 
@@ -168,15 +177,53 @@ class MatlabHandleObject(MatlabObject):
         return self
 
 
+_SUPERIOR_PRECEDENCE: dict[str, int] = {
+    "chebop": 50,
+    "chebmatrix": 45,
+    "linop": 40,
+    "adchebfun": 35,
+    "chebfun": 30,
+    "bndfun": 25,
+    "unbndfun": 25,
+    "classicfun": 22,
+    "deltafun": 20,
+    "singfun": 15,
+    "chebtech2": 10,
+    "chebtech1": 10,
+    "trigtech": 10,
+    "chebtech": 8,
+    "smoothfun": 6,
+    "onefun": 4,
+    "domain": 1,
+}
+
+
+def ml_object_class(x: Any) -> type[MatlabObject] | None:
+    """Return the MATLAB object class for a ``MatlabObject`` or object array of them."""
+    if isinstance(x, MatlabObject):
+        return type(x)
+    if isinstance(x, np.ndarray) and x.dtype == object and x.size > 0:
+        first = x.flat[0]
+        if isinstance(first, MatlabObject):
+            return type(first)
+    return None
+
+
 def ml_find_method_owner(method_name: str, args: tuple[Any, ...]) -> tuple[type[Any], str] | None:
-    """Locate the first :class:`MatlabObject` in *args* defining *method_name* (or ``name_``)."""
+    """Locate the highest-precedence :class:`MatlabObject` in *args* defining *method_name*."""
     candidates = (method_name, f"{method_name}_")
+    best: tuple[int, type[Any], str] | None = None
     for arg in args:
-        if isinstance(arg, MatlabObject):
-            cls = type(arg)
+        cls = ml_object_class(arg)
+        if cls is not None:
             for cand in candidates:
                 if hasattr(cls, cand):
-                    return cls, cand
+                    rank = _SUPERIOR_PRECEDENCE.get(cls.__name__, 5)
+                    if best is None or rank > best[0]:
+                        best = (rank, cls, cand)
+                    break
+    if best is not None:
+        return best[1], best[2]
     return None
 
 
@@ -203,12 +250,13 @@ def ml_dispatch(
 
 def ml_subsref(obj: Any, *indices: Any) -> Any:
     """Invoke MATLAB ``subsref`` on *obj* for ``()`` indexing."""
-    if isinstance(obj, MatlabObject):
-        if hasattr(obj, "subsref"):
+    cls = ml_object_class(obj)
+    if cls is not None:
+        if hasattr(cls, "subsref"):
             s = MatlabStruct(type="()", subs=[list(indices)])
-            return obj.subsref(s)
-        if hasattr(obj, "feval"):
-            return obj.feval(*indices)
+            return cls.subsref(obj, s)
+        if hasattr(cls, "feval"):
+            return cls.feval(obj, *indices)
     if callable(obj):
         return obj(*indices)
     msg = f"Object of type {type(obj).__name__} does not support MATLAB () indexing"
@@ -217,18 +265,69 @@ def ml_subsref(obj: Any, *indices: Any) -> Any:
 
 def ml_subsasgn(obj: Any, value: Any, *indices: Any) -> Any:
     """Invoke MATLAB ``subsasgn`` on *obj* for ``()`` indexed assignment."""
-    if isinstance(obj, MatlabObject) and hasattr(obj, "subsasgn"):
+    cls = ml_object_class(obj)
+    if cls is not None and hasattr(cls, "subsasgn"):
         s = MatlabStruct(type="()", subs=[list(indices)])
-        return obj.subsasgn(s, value)
+        return cls.subsasgn(obj, s, value)
     msg = f"Object of type {type(obj).__name__} does not support MATLAB () indexed assignment"
     raise TypeError(msg)
 
 
 def ml_setfield(obj: Any, field: str, value: Any) -> Any:
-    """MATLAB ``obj.field = value`` promoting empty ``[]`` to ``MatlabStruct``."""
+    """MATLAB ``obj.field = value`` promoting empty ``[]`` to struct (CoW for value types)."""
+    import numpy as np
+
+    if obj is None or type(obj) is object or (isinstance(obj, np.ndarray) and obj.size == 0):
+        obj = MatlabStruct()
+    elif isinstance(obj, MatlabStruct):
+        obj = copy.copy(obj)
+    elif isinstance(obj, MatlabObject) and not isinstance(obj, MatlabHandleObject):
+        if hasattr(obj, "_pref_dict"):
+            obj = obj.copy()
+        else:
+            obj = copy.copy(obj)
+    setattr(obj, field, value)
+    return obj
+
+
+def ml_getfield(obj: Any, field: str) -> Any:
+    """MATLAB ``obj.field`` read access (invokes 0-arg methods on ``MatlabObject`` classes)."""
+    import inspect
+    import types
+
+    if isinstance(obj, MatlabObject):
+        if field in obj.__dict__:
+            return obj.__dict__[field]
+        static_attr = inspect.getattr_static(type(obj), field, None)
+        if isinstance(static_attr, property):
+            return getattr(obj, field)
+        if isinstance(static_attr, (types.FunctionType, classmethod, staticmethod)):
+            return getattr(obj, field)()
+        if hasattr(obj, field):
+            return getattr(obj, field)
+        if hasattr(obj, "subsref"):
+            return obj.subsref(MatlabStruct(type=".", subs=field))
+        return getattr(obj, field)
+
+    target = obj
+    if hasattr(obj, "_get") and callable(obj._get):
+        target = obj._get()
+    if isinstance(target, type) and issubclass(target, MatlabObject):
+        static_attr = inspect.getattr_static(target, field, None)
+        if isinstance(static_attr, (types.FunctionType, classmethod, staticmethod)):
+            return getattr(target, field)()
+        return getattr(target, field)
+    return getattr(obj, field)
+
+
+def ml_getfield_or_empty(obj: Any, field: str) -> Any:
+    """MATLAB nested LHS struct read ``s.a.b = v`` (auto-vivifies missing fields as ``[]``)."""
     import numpy as np
 
     if obj is None or (isinstance(obj, np.ndarray) and obj.size == 0):
-        obj = MatlabStruct()
-    setattr(obj, field, value)
-    return obj
+        return np.empty((0, 0), dtype=np.float64)
+    if isinstance(obj, MatlabStruct):
+        if field not in obj:
+            return np.empty((0, 0), dtype=np.float64)
+        return getattr(obj, field)
+    return ml_getfield(obj, field)

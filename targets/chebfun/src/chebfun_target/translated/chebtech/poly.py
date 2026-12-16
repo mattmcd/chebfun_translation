@@ -11,10 +11,13 @@ _PERSIST: dict[str, Any] = {}
 
 def poly(f: Any = _UNSET) -> Any:
     out = ml.ml_empty()
+    tn = ml.ml_empty()
+    tnold1 = ml.ml_empty()
+    tnold2 = ml.ml_empty()
     if ml.ml_bool(ml.isempty(f)):
         out = ml.ml_empty()
         return out
-    coeffs = ml.flipud(f.coeffs)
+    coeffs = ml.flipud(ml.ml_getfield(f, 'coeffs'))
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.size, coeffs)
     n = _out_0
     m = _out_1

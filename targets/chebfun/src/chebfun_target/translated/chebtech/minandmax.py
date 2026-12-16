@@ -60,7 +60,7 @@ def minandmaxColumn(f: Any = _UNSET, fp: Any = _UNSET, xpts: Any = _UNSET) -> An
         vals = ml.ml_set(vals, _out_0, 1)
         index = _out_1
         pos = ml.ml_set(pos, ml.ml_get(r, index), 1)
-        values = f.coeffs2vals(f.coeffs)
+        values = f.coeffs2vals(ml.ml_getfield(f, 'coeffs'))
         _out_0, _out_1 = ml.ml_call_nargout(2, ml.min, ml.ml_vertcat(ml.ml_get(vals, 1), values))
         vmin = _out_0
         vindex = _out_1
