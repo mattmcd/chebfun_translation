@@ -127,18 +127,18 @@ def columnCompose(f: Any = _UNSET, op: Any = _UNSET, g: Any = _UNSET, pref: Any 
         newPointValues = ml.ml_get(pointValues, 1, ml.ML_COLON)
     numInts = ml.ml_sub(ml.numel(ml.ml_getfield(f, 'domain')), 1)
     newFuns = ml.ml_cell()
-    newDom = ml.ml_get(f.domain, 1)
+    newDom = ml.ml_get(ml.ml_getfield(f, 'domain', False), 1)
     if ml.ml_bool(ml.ml_getfield(pref, 'splitting')):
         _nested_tmp = ml.ml_setfield(ml.ml_getfield_or_empty(pref, 'techPrefs'), 'maxLength', ml.ml_getfield(ml.ml_getfield(pref, 'splitPrefs'), 'splitLength'))
         pref = ml.ml_setfield(pref, 'techPrefs', _nested_tmp)
     if ml.ml_bool(ml.ml_gt(numInts, 1)):
         pref = ml.ml_setfield(pref, 'extrapolate', 1)
-    pref = ml.ml_setfield(pref, 'tech', ml.get(ml.ml_cell_get(f.funs, 1), 'tech'))
+    pref = ml.ml_setfield(pref, 'tech', ml.get(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), 1), 'tech'))
     for k in ml.ml_iter(ml.ml_colon(1, numInts)):
         if ml.ml_bool(ml.isempty(g)):
-            newFun = ml.compose(ml.ml_cell_get(f.funs, k), op, ml.ml_empty(), ml.ml_empty(), pref)
+            newFun = ml.compose(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), op, ml.ml_empty(), ml.ml_empty(), pref)
         else:
-            newFun = ml.compose(ml.ml_cell_get(f.funs, k), op, ml.ml_cell_get(g.funs, k), ml.ml_empty(), pref)
+            newFun = ml.compose(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), op, ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), k), ml.ml_empty(), pref)
         isHappy = ml.get(newFun, 'ishappy')
         if ml.ml_bool((ml.ml_bool(isHappy) or ml.ml_bool(ml.ml_not(ml.ml_getfield(pref, 'splitting'))))):
             if ml.ml_bool(ml.ml_not(isHappy)):
@@ -149,13 +149,13 @@ def columnCompose(f: Any = _UNSET, op: Any = _UNSET, g: Any = _UNSET, pref: Any 
                     str_ = ''
                 ml.warning('CHEBFUN:CHEBFUN:compose:resolve', ml.ml_horzcat('Composition ', str_, ' not resolved using ', ml.int2str(ml.length(newFun)), " points. Have you tried 'splitting on'?"))
             newFuns = ml.ml_horzcat(newFuns, ml.ml_cell((newFun,)))
-            newDom = ml.ml_horzcat(newDom, ml.ml_get(f.domain, ml.ml_add(k, 1)))
+            newDom = ml.ml_horzcat(newDom, ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_add(k, 1)))
             if ml.ml_bool(ml.isempty(g)):
                 newPointValues = ml.ml_vertcat(newPointValues, ml.ml_get(pointValues, ml.ml_add(k, 1), ml.ML_COLON))
             else:
                 newPointValues = ml.ml_vertcat(newPointValues, ml.ml_get(pointValues, ml.ml_add(k, 1), ml.ML_COLON))
         elif ml.ml_bool(ml.ml_getfield(pref, 'splitting')):
-            domk = ml.ml_get(f.domain, ml.ml_colon(k, ml.ml_add(k, 1)))
+            domk = ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_colon(k, ml.ml_add(k, 1)))
             if ml.ml_bool(opIsBinary):
                 newChebfun = chebfun((lambda f=f, g=g, op=op: (lambda x: ml.feval(op, ml.feval(f, x), ml.feval(g, x))))(), domk, pref)
             else:
@@ -168,8 +168,8 @@ def columnCompose(f: Any = _UNSET, op: Any = _UNSET, g: Any = _UNSET, pref: Any 
                     str_ = ''
                 ml.warning('CHEBFUN:CHEBFUN:compose:resolve', ml.ml_horzcat('Composition ', str_, ' not resolved using ', ml.int2str(ml.length(newChebfun)), ', points.'))
             newFuns = ml.ml_horzcat(newFuns, ml.ml_getfield(newChebfun, 'funs'))
-            newDom = ml.ml_horzcat(newDom, ml.ml_get(newChebfun.domain, ml.ml_colon(2, ml.ml_end(newChebfun.domain, 0, 1))))
-            newPointValues = ml.ml_vertcat(newPointValues, ml.ml_get(newChebfun.pointValues, ml.ml_colon(2, ml.ml_sub(ml.ml_end(newChebfun.pointValues, 0, 2), 1)), ml.ML_COLON), ml.ml_get(pointValues, ml.ml_add(k, 1), ml.ML_COLON))
+            newDom = ml.ml_horzcat(newDom, ml.ml_get(ml.ml_getfield(newChebfun, 'domain', False), ml.ml_colon(2, ml.ml_end(ml.ml_getfield(newChebfun, 'domain', False), 0, 1))))
+            newPointValues = ml.ml_vertcat(newPointValues, ml.ml_get(ml.ml_getfield(newChebfun, 'pointValues', False), ml.ml_colon(2, ml.ml_sub(ml.ml_end(ml.ml_getfield(newChebfun, 'pointValues', False), 0, 2), 1)), ml.ML_COLON), ml.ml_get(pointValues, ml.ml_add(k, 1), ml.ML_COLON))
     f = ml.ml_setfield(f, 'funs', newFuns)
     f = ml.ml_setfield(f, 'domain', newDom)
     f = ml.ml_setfield(f, 'pointValues', newPointValues)
@@ -195,13 +195,13 @@ def composeTwoChebfuns(f: Any = _UNSET, g: Any = _UNSET, pref: Any = _UNSET) -> 
         mmF = ml.minandmax(f)
         minF = ml.min(ml.ml_get(mmF, ml.ML_COLON))
         maxF = ml.max(ml.ml_get(mmF, ml.ML_COLON))
-        if ml.ml_bool((ml.ml_bool(ml.ml_gt(ml.ml_get(g.domain, 1), ml.ml_add(minF, ml.ml_mtimes(tol, hsf)))) or ml.ml_bool(ml.ml_lt(ml.ml_get(g.domain, ml.ml_end(g.domain, 0, 1)), ml.ml_sub(maxF, ml.ml_mtimes(tol, hsf)))))):
-            ml.error('CHEBFUN:CHEBFUN:compose:domain', 'Range of F, [%g, %g], must be in the domain of G, [%g, %g].', minF, maxF, ml.ml_get(g.domain, 1), ml.ml_get(g.domain, ml.ml_end(g.domain, 0, 1)))
+        if ml.ml_bool((ml.ml_bool(ml.ml_gt(ml.ml_get(ml.ml_getfield(g, 'domain', False), 1), ml.ml_add(minF, ml.ml_mtimes(tol, hsf)))) or ml.ml_bool(ml.ml_lt(ml.ml_get(ml.ml_getfield(g, 'domain', False), ml.ml_end(ml.ml_getfield(g, 'domain', False), 0, 1)), ml.ml_sub(maxF, ml.ml_mtimes(tol, hsf)))))):
+            ml.error('CHEBFUN:CHEBFUN:compose:domain', 'Range of F, [%g, %g], must be in the domain of G, [%g, %g].', minF, maxF, ml.ml_get(ml.ml_getfield(g, 'domain', False), 1), ml.ml_get(ml.ml_getfield(g, 'domain', False), ml.ml_end(ml.ml_getfield(g, 'domain', False), 0, 1)))
     if ml.ml_bool((ml.ml_bool(ml.ml_dispatch('isdelta', f)) or ml.ml_bool(ml.ml_dispatch('isdelta', g)))):
         ml.warning('CHEBFUN:CHEBFUN:compose:composeTwoChebfuns:deltas', 'Composition ignores delta functions. Results may not make any sense.')
     if ml.ml_bool(ml.ml_gt(ml.numel(ml.ml_getfield(g, 'domain')), 2)):
         newDom = ml.ml_getfield(f, 'domain')
-        gDom = ml.ml_get(g.domain, ml.ml_colon(2, ml.ml_sub(ml.ml_end(g.domain, 0, 1), 1)))
+        gDom = ml.ml_get(ml.ml_getfield(g, 'domain', False), ml.ml_colon(2, ml.ml_sub(ml.ml_end(ml.ml_getfield(g, 'domain', False), 0, 1), 1)))
         for k in ml.ml_iter(ml.ml_colon(1, ml.length(gDom))):
             r = ml.roots(ml.ml_sub(f, ml.ml_get(gDom, k)))
             newDom = ml.ml_horzcat(newDom, ml.ml_transpose(ml.ml_get(r, ml.ML_COLON)))

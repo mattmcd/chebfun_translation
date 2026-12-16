@@ -20,7 +20,7 @@ def addBreaks(f: Any = _UNSET, breaks: Any = _UNSET, tol: Any = _UNSET) -> Any:
         tol = 0
     breaks = ml.unique(ml.ml_get(breaks, ml.ML_COLON))
     breaks = ml.ml_set(breaks, ml.ml_empty(), ml.isinf(breaks))
-    domain = ml.ml_get(f.domain, ml.isfinite(ml.ml_getfield(f, 'domain')))
+    domain = ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.isfinite(ml.ml_getfield(f, 'domain')))
     breakTol = ml.max(ml.ml_mtimes(ml.ml_mtimes(100, ml.eps), ml.max(ml.min(ml.diff(domain)), 1)), tol)
     dist = ml.abs(ml.bsxfun(ml.ml_sub, breaks, domain))
     if ml.ml_bool((ml.ml_bool(ml.ml_not(ml.isempty(dist))) and ml.ml_bool(ml.ml_not(ml.isempty(breakTol))))):

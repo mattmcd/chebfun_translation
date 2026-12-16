@@ -12,7 +12,7 @@ _PERSIST: dict[str, Any] = {}
 def extractColumns(f: Any = _UNSET, colIdx: Any = _UNSET) -> Any:
     if f is not _UNSET:
         f = ml.ml_copy(f)
-    f = ml.ml_setfield(f, 'values', ml.ml_get(f.values, ml.ML_COLON, colIdx))
-    f = ml.ml_setfield(f, 'coeffs', ml.ml_get(f.coeffs, ml.ML_COLON, colIdx))
-    f = ml.ml_setfield(f, 'isReal', ml.ml_get(f.isReal, colIdx))
+    f = ml.ml_setfield(f, 'values', ml.ml_get(ml.ml_getfield(f, 'values', False), ml.ML_COLON, colIdx))
+    f = ml.ml_setfield(f, 'coeffs', ml.ml_get(ml.ml_getfield(f, 'coeffs', False), ml.ML_COLON, colIdx))
+    f = ml.ml_setfield(f, 'isReal', ml.ml_get(ml.ml_getfield(f, 'isReal', False), colIdx))
     return f

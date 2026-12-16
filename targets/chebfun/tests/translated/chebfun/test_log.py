@@ -23,13 +23,13 @@ def test_log(pref: Any = _UNSET) -> Any:
     pref = ml.ml_setfield(pref, 'splitting', 1)
     seedRNG(7681)
     xr = ml.ml_sub(ml.ml_mtimes(2, ml.rand(1000, 1)), 1)
-    logFunctions = ml.ml_cell((ml.log, ml.log10, ml.log1p, ml.log2, (lambda *_a: ml.ml_dispatch('reallog', *_a))))
+    logFunctions = ml.ml_cell((ml.log, ml.log10, ml.log1p, ml.log2, ml.reallog))
     base_op = (lambda x: ml.ml_add(2, ml.ml_times(ml.ml_times(ml.sign(ml.ml_sub(x, 0.1)), ml.abs(ml.ml_add(x, 0.2))), ml.sin(ml.ml_mtimes(3, x)))))
     f = chebfun(base_op, ml.ml_horzcat(ml.ml_neg(1), ml.ml_neg(0.2), 0.1, 1), pref)
     for k in ml.ml_iter(ml.ml_colon(1, ml.numel(logFunctions), 1)):
         log_op = ml.ml_cell_get(logFunctions, k)
-        g_exact = (lambda base_op=base_op, log_op=log_op: (lambda x: ml.ml_get(log_op, base_op(x))))()
+        g_exact = (lambda base_op=base_op, log_op=log_op: (lambda x: ml.ml_get(log_op, ml.ml_get(base_op, x))))()
         g = ml.ml_get(log_op, f, pref)
-        err = ml.ml_sub(ml.feval(g, xr), g_exact(xr))
+        err = ml.ml_sub(ml.feval(g, xr), ml.ml_get(g_exact, xr))
         pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(err, ml.inf), ml.ml_mtimes(ml.ml_mtimes(1e2, ml.ml_dispatch('vscale', g)), ml.eps)), k)
     return pass_

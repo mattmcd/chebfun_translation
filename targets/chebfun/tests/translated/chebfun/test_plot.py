@@ -91,7 +91,7 @@ def test_plot(pref: Any = _UNSET) -> Any:
     pass_ = ml.ml_set(pass_, doesNotCrash((lambda : ml.plot(chebfun(1j)))), 51)
     f = (lambda x: ml.exp(x))
     x = ml.linspace(ml.ml_neg(1), 1, 5)
-    fx = f(x)
+    fx = ml.ml_get(f, x)
     fc = chebfun(f)
     pass_ = ml.ml_set(pass_, doesNotCrash((lambda fc=fc, fx=fx, x=x: (lambda : ml.plot(fc, 'b', x, fx, 'or')))()), 52)
     pass_ = ml.ml_set(pass_, doesNotCrash((lambda fc=fc, fx=fx, x=x: (lambda : ml.plot(x, fx, 'or', fc)))()), 53)

@@ -32,5 +32,5 @@ def columnIszero(f: Any = _UNSET, tol: Any = _UNSET) -> Any:
     k = 0
     while ml.ml_bool((ml.ml_bool(ml.ml_lt(k, ml.numel(ml.ml_getfield(f, 'funs')))) and ml.ml_bool(ml.any(out)))):
         k = ml.ml_add(k, 1)
-        out = ml.ml_and(out, ml.ml_dispatch('iszero', ml.ml_cell_get(f.funs, k)))
+        out = ml.ml_and(out, ml.ml_dispatch('iszero', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k)))
     return out

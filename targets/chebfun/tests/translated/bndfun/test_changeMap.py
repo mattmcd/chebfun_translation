@@ -44,9 +44,9 @@ def test_changeMap(pref: Any = _UNSET) -> Any:
     g = ml.ml_dispatch('changeMap', f, dom2)
     gv = ml.feval(g, y)
     fv = ml.feval(f, x)
-    pass_ = ml.ml_set(pass_, ml.all(ml.ml_lt(ml.abs(ml.ml_sub(gv, fv)), ml.ml_mtimes(ml.ml_mtimes(ml.ml_mtimes(1e4, ml.abs(op(x))), ml.get(f, 'vscale')), ml.eps))), 3)
+    pass_ = ml.ml_set(pass_, ml.all(ml.ml_lt(ml.abs(ml.ml_sub(gv, fv)), ml.ml_mtimes(ml.ml_mtimes(ml.ml_mtimes(1e4, ml.abs(ml.ml_get(op, x))), ml.get(f, 'vscale')), ml.eps))), 3)
     f = ml.ml_dispatch('changeMap', g, dom1)
     fv = ml.feval(f, x)
     gv = ml.feval(g, y)
-    pass_ = ml.ml_set(pass_, ml.all(ml.ml_lt(ml.abs(ml.ml_sub(fv, gv)), ml.ml_mtimes(ml.ml_mtimes(ml.ml_mtimes(1e4, ml.abs(op(x))), ml.get(f, 'vscale')), ml.eps))), 4)
+    pass_ = ml.ml_set(pass_, ml.all(ml.ml_lt(ml.abs(ml.ml_sub(fv, gv)), ml.ml_mtimes(ml.ml_mtimes(ml.ml_mtimes(1e4, ml.abs(ml.ml_get(op, x))), ml.get(f, 'vscale')), ml.eps))), 4)
     return pass_

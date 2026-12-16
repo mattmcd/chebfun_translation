@@ -39,14 +39,14 @@ def trigcoeffs(f: Any = _UNSET, N: Any = _UNSET) -> Any:
         if ml.ml_bool(ml.ml_ne(numFuns, 1)):
             f = ml.ml_dispatch('merge', f)
             numFuns = ml.numel(ml.ml_getfield(f, 'funs'))
-        d = ml.ml_get(f.domain, ml.ml_horzcat(1, ml.ml_end(f.domain, 0, 1)))
+        d = ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_horzcat(1, ml.ml_end(ml.ml_getfield(f, 'domain', False), 0, 1)))
         L = ml.diff(d)
         if ml.ml_bool(ml.ml_eq(ml.mod(N, 2), 1)):
             modes = ml.ml_colon(ml.ml_mrdivide(ml.ml_neg(ml.ml_sub(N, 1)), 2), ml.ml_mrdivide(ml.ml_sub(N, 1), 2))
         else:
             modes = ml.ml_colon(ml.ml_mrdivide(ml.ml_neg(N), 2), ml.ml_sub(ml.ml_mrdivide(N, 2), 1))
         if ml.ml_bool(ml.ml_eq(numFuns, 1)):
-            C = ml.ml_dispatch('trigcoeffs', ml.ml_cell_get(f.funs, 1), N)
+            C = ml.ml_dispatch('trigcoeffs', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), 1), N)
         else:
             omega = ml.ml_mrdivide(ml.ml_mtimes(2, ml.pi), L)
             x = chebfun('x', d)

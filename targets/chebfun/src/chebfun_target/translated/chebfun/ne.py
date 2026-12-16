@@ -23,9 +23,9 @@ def ne(f: Any = _UNSET, g: Any = _UNSET) -> Any:
     vals = ml.get(h, 'rval-local')
     for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(h, 'funs')))):
         if ml.ml_bool(ml.ml_ne(ml.ml_get(vals, k), 0)):
-            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(h, 'funs'), ml.ml_add(1, ml.ml_mtimes(0, ml.ml_cell_get(h.funs, k))), k)
+            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(h, 'funs'), ml.ml_add(1, ml.ml_mtimes(0, ml.ml_cell_get(ml.ml_getfield(h, 'funs', False), k))), k)
             h = ml.ml_setfield(h, 'funs', _nested_tmp)
     ind = ml.isnan(ml.ml_getfield(h, 'pointValues'))
-    h = ml.ml_setfield(h, 'pointValues', ml.double(ml.logical(ml.ml_get(h.pointValues, ml.ml_not(ind)))))
+    h = ml.ml_setfield(h, 'pointValues', ml.double(ml.logical(ml.ml_get(ml.ml_getfield(h, 'pointValues', False), ml.ml_not(ind)))))
     h = ml.ml_dispatch('merge', h)
     return h

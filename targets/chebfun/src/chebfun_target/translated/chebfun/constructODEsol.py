@@ -55,7 +55,7 @@ def constructODEsol(solver: Any = _UNSET, odefun: Any = _UNSET, tspan: Any = _UN
                     solverStopped = ml.true
                     break
                 else:
-                    uinit = ml.ml_get(ml.ml_get(sol, k).y, ml.ML_COLON, ml.ml_end(ml.ml_get(sol, k).y, 1, 2))
+                    uinit = ml.ml_get(ml.ml_getfield(ml.ml_get(sol, k), 'y', False), ml.ML_COLON, ml.ml_end(ml.ml_getfield(ml.ml_get(sol, k), 'y', False), 1, 2))
             if ml.ml_bool(ml.ml_not(solverStopped)):
                 varargout = ml.ml_cell_set(varargout, chebfun.odesol(sol, tspan, *(varargin[0] if varargin else ())), ml.ml_colon(1, _nargout))
             else:

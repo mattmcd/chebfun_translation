@@ -30,8 +30,8 @@ def test_nextpow2(pref: Any = _UNSET) -> Any:
     pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.feval(g, x), ml.feval(g_exact, x)), ml.Inf), ml.ml_mtimes(ml.ml_dispatch('vscale', f), ml.eps)), 1)
     f = chebfun((lambda x: ml.ml_add(4, ml.ml_mtimes(3, ml.sin(x)))), ml.ml_horzcat(ml.ml_neg(1), 0, 1), pref)
     g = ml.nextpow2(f, pref)
-    g_exact = (lambda mynextpow2=mynextpow2: (lambda x: mynextpow2(ml.ml_add(4, ml.ml_mtimes(3, ml.sin(x))))))()
-    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.feval(g, x), g_exact(x)), ml.Inf), ml.ml_mtimes(ml.ml_mtimes(10, ml.ml_dispatch('vscale', f)), ml.eps)), 2)
+    g_exact = (lambda mynextpow2=mynextpow2: (lambda x: ml.ml_get(mynextpow2, ml.ml_add(4, ml.ml_mtimes(3, ml.sin(x))))))()
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.feval(g, x), ml.ml_get(g_exact, x)), ml.Inf), ml.ml_mtimes(ml.ml_mtimes(10, ml.ml_dispatch('vscale', f)), ml.eps)), 2)
     f = chebfun(ml.ml_horzcat(1, 3, 4, 7, 9), ml.ml_horzcat(ml.ml_neg(1), 1), pref)
     g = ml.nextpow2(f)
     g_exact = chebfun(ml.ml_horzcat(0, 2, 2, 3, 4), ml.ml_horzcat(ml.ml_neg(1), 1), pref)
@@ -40,8 +40,8 @@ def test_nextpow2(pref: Any = _UNSET) -> Any:
     f_op = (lambda x: ml.ml_add(4, ml.ml_mtimes(3, ml.ml_horzcat(ml.sin(x), ml.sin(x)))))
     f = chebfun((lambda x: ml.ml_add(4, ml.ml_mtimes(3, ml.ml_horzcat(ml.sin(x), ml.sin(x))))), ml.ml_horzcat(ml.ml_neg(1), 0, 1), pref)
     g = ml.nextpow2(f, pref)
-    g_exact = (lambda f_op=f_op, mynextpow2=mynextpow2: (lambda x: mynextpow2(f_op(x))))()
-    err = ml.ml_sub(ml.feval(g, x), g_exact(x))
+    g_exact = (lambda f_op=f_op, mynextpow2=mynextpow2: (lambda x: ml.ml_get(mynextpow2, ml.ml_get(f_op, x))))()
+    err = ml.ml_sub(ml.feval(g, x), ml.ml_get(g_exact, x))
     pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_get(err, ml.ML_COLON), ml.Inf), ml.ml_mtimes(ml.ml_mtimes(10, ml.ml_dispatch('vscale', f)), ml.eps)), 4)
     return pass_
 

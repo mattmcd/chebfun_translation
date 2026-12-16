@@ -3,12 +3,60 @@
 from __future__ import annotations
 
 import copy
+import inspect
+import sys
+import types
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from typing import Any
 
 import numpy as np
+
+
+class _CellList(tuple[Any, ...]):
+    """Expanded MATLAB comma-separated list produced by ``c{:}``, ``c{idx}``, or ``s.f``."""
+
+
+def _flatten_csl(items: tuple[Any, ...]) -> list[Any]:
+    out: list[Any] = []
+    for it in items:
+        if isinstance(it, _CellList):
+            out.extend(it)
+        else:
+            out.append(it)
+    return out
+
+
+def _normalize_subsref_indices(indices: tuple[Any, ...]) -> list[Any]:
+    """Flatten comma-separated lists and convert ``ML_COLON`` (``slice(None)``) to ``':'``."""
+    out: list[Any] = []
+    for idx in _flatten_csl(indices):
+        if isinstance(idx, slice) and idx == slice(None):
+            out.append(":")
+        else:
+            out.append(idx)
+    return out
+
+
+def _caller_inside_class(obj: Any, depth: int = 2) -> bool:
+    """Return True if the call site *depth* frames up belongs to ``obj``'s MATLAB class."""
+    try:
+        mod_name = str(sys._getframe(depth).f_globals.get("__name__", ""))
+    except (AttributeError, ValueError):
+        return False
+    if not mod_name:
+        return False
+    parts = set(mod_name.split("."))
+    obj_cls = ml_object_class(obj)
+    if obj_cls is None:
+        return False
+    for cls in obj_cls.__mro__:
+        if cls is MatlabObject or cls is object:
+            continue
+        if cls.__name__ in parts:
+            return True
+    return False
 
 _NARGOUT_VAR: ContextVar[int] = ContextVar("matlab_nargout", default=1)
 
@@ -177,24 +225,19 @@ class MatlabHandleObject(MatlabObject):
         return self
 
 
-_SUPERIOR_PRECEDENCE: dict[str, int] = {
-    "chebop": 50,
-    "chebmatrix": 45,
-    "linop": 40,
-    "adchebfun": 35,
-    "chebfun": 30,
-    "bndfun": 25,
-    "unbndfun": 25,
-    "classicfun": 22,
-    "deltafun": 20,
-    "singfun": 15,
-    "chebtech2": 10,
-    "chebtech1": 10,
-    "trigtech": 10,
-    "chebtech": 8,
-    "smoothfun": 6,
-    "onefun": 4,
-    "domain": 1,
+_INFERIOR_CLASSES: dict[str, frozenset[str]] = {
+    "adchebfun": frozenset({"chebfun"}),
+    "adchebfun2": frozenset({"chebfun2"}),
+    "chebdouble": frozenset({"chebfun"}),
+    "chebmatrix": frozenset({"chebfun", "operatorBlock", "functionalBlock"}),
+    "chebop": frozenset({"chebmatrix", "linop", "chebfun"}),
+    "deltafun": frozenset({"bndfun", "unbndfun"}),
+    "domain": frozenset({"chebfun"}),
+    "linBlock": frozenset({"chebfun"}),
+    "linop": frozenset({"chebfun", "operatorBlock", "functionalBlock"}),
+    "operatorBlock": frozenset({"chebfun"}),
+    "singfun": frozenset({"chebtech2", "chebtech1"}),
+    "treeVar": frozenset({"chebfun"}),
 }
 
 
@@ -209,22 +252,31 @@ def ml_object_class(x: Any) -> type[MatlabObject] | None:
     return None
 
 
+def _is_superior_to(cand: type[Any], current: type[Any]) -> bool:
+    """Return True if *cand* declares *current* (or a superclass) as an inferior class."""
+    inferior = _INFERIOR_CLASSES.get(cand.__name__, frozenset())
+    if not inferior:
+        return False
+    return any(base.__name__ in inferior for base in current.__mro__)
+
+
 def ml_find_method_owner(method_name: str, args: tuple[Any, ...]) -> tuple[type[Any], str] | None:
-    """Locate the highest-precedence :class:`MatlabObject` in *args* defining *method_name*."""
+    """Locate the highest-precedence :class:`MatlabObject` in *args* defining *method_name*.
+
+    Matches MATLAB's dispatch rule: leftmost object wins unless a later argument
+    explicitly declares the earlier class in its ``InferiorClasses`` list.
+    """
     candidates = (method_name, f"{method_name}_")
-    best: tuple[int, type[Any], str] | None = None
+    best: tuple[type[Any], str] | None = None
     for arg in args:
         cls = ml_object_class(arg)
         if cls is not None:
             for cand in candidates:
                 if hasattr(cls, cand):
-                    rank = _SUPERIOR_PRECEDENCE.get(cls.__name__, 5)
-                    if best is None or rank > best[0]:
-                        best = (rank, cls, cand)
+                    if best is None or _is_superior_to(cls, best[0]):
+                        best = (cls, cand)
                     break
-    if best is not None:
-        return best[1], best[2]
-    return None
+    return best
 
 
 def ml_dispatch(
@@ -250,33 +302,62 @@ def ml_dispatch(
 
 def ml_subsref(obj: Any, *indices: Any) -> Any:
     """Invoke MATLAB ``subsref`` on *obj* for ``()`` indexing."""
+    norm = _normalize_subsref_indices(indices)
     cls = ml_object_class(obj)
     if cls is not None:
         if hasattr(cls, "subsref"):
-            s = MatlabStruct(type="()", subs=[list(indices)])
+            s = MatlabStruct(type="()", subs=[norm])
             return cls.subsref(obj, s)
         if hasattr(cls, "feval"):
-            return cls.feval(obj, *indices)
+            return cls.feval(obj, *norm)
     if callable(obj):
-        return obj(*indices)
+        return obj(*_flatten_csl(indices))
     msg = f"Object of type {type(obj).__name__} does not support MATLAB () indexing"
     raise TypeError(msg)
 
 
 def ml_subsasgn(obj: Any, value: Any, *indices: Any) -> Any:
     """Invoke MATLAB ``subsasgn`` on *obj* for ``()`` indexed assignment."""
+    norm = _normalize_subsref_indices(indices)
     cls = ml_object_class(obj)
     if cls is not None and hasattr(cls, "subsasgn"):
-        s = MatlabStruct(type="()", subs=[list(indices)])
+        s = MatlabStruct(type="()", subs=[norm])
         return cls.subsasgn(obj, s, value)
     msg = f"Object of type {type(obj).__name__} does not support MATLAB () indexed assignment"
     raise TypeError(msg)
 
 
+def ml_subsref_cell(obj: Any, *indices: Any) -> Any:
+    """Invoke MATLAB ``subsref`` on *obj* for ``{}`` indexing (e.g. ``f{a, b}``)."""
+    norm = _normalize_subsref_indices(indices)
+    cls = ml_object_class(obj)
+    if cls is not None and hasattr(cls, "subsref"):
+        s = MatlabStruct(type="{}", subs=[norm])
+        return cls.subsref(obj, s)
+    msg = f"Object of type {type(obj).__name__} does not support MATLAB {{}} indexing"
+    raise TypeError(msg)
+
+
+def ml_subsasgn_cell(obj: Any, value: Any, *indices: Any) -> Any:
+    """Invoke MATLAB ``subsasgn`` on *obj* for ``{}`` indexed assignment."""
+    norm = _normalize_subsref_indices(indices)
+    cls = ml_object_class(obj)
+    if cls is not None and hasattr(cls, "subsasgn"):
+        s = MatlabStruct(type="{}", subs=[norm])
+        return cls.subsasgn(obj, s, value)
+    msg = f"Object of type {type(obj).__name__} does not support MATLAB {{}} indexed assignment"
+    raise TypeError(msg)
+
+
 def ml_setfield(obj: Any, field: str, value: Any) -> Any:
     """MATLAB ``obj.field = value`` promoting empty ``[]`` to struct (CoW for value types)."""
-    import numpy as np
-
+    if (
+        isinstance(obj, np.ndarray)
+        and obj.dtype == object
+        and obj.size == 1
+        and isinstance(obj.flat[0], (MatlabObject, MatlabStruct))
+    ):
+        obj = obj.flat[0]
     if obj is None or type(obj) is object or (isinstance(obj, np.ndarray) and obj.size == 0):
         obj = MatlabStruct()
     elif isinstance(obj, MatlabStruct):
@@ -290,10 +371,27 @@ def ml_setfield(obj: Any, field: str, value: Any) -> Any:
     return obj
 
 
-def ml_getfield(obj: Any, field: str) -> Any:
-    """MATLAB ``obj.field`` read access (invokes 0-arg methods on ``MatlabObject`` classes)."""
-    import inspect
-    import types
+def ml_getfield(obj: Any, field: str, invoke_methods: bool = True) -> Any:
+    """MATLAB ``obj.field`` read access (invokes 0-arg methods when *invoke_methods* is True)."""
+    if isinstance(obj, np.ndarray) and obj.dtype == object and obj.size > 0:
+        if obj.size == 1 and isinstance(obj.flat[0], (MatlabObject, MatlabStruct)):
+            return ml_getfield(obj.flat[0], field, invoke_methods)
+        cls = ml_object_class(obj)
+        if cls is not None:
+            if not _caller_inside_class(obj) and hasattr(cls, "subsref"):
+                return cls.subsref(obj, MatlabStruct(type=".", subs=field))
+            static_attr = inspect.getattr_static(cls, field, None)
+            if isinstance(static_attr, (types.FunctionType, classmethod, staticmethod)):
+                if invoke_methods:
+                    return getattr(cls, field)(obj)
+                return getattr(cls, field)
+            return _CellList(
+                ml_getfield(el, field, invoke_methods) for el in obj.ravel(order="F")
+            )
+        if isinstance(obj.flat[0], MatlabStruct):
+            return _CellList(
+                ml_getfield(el, field, invoke_methods) for el in obj.ravel(order="F")
+            )
 
     if isinstance(obj, MatlabObject):
         if field in obj.__dict__:
@@ -302,7 +400,7 @@ def ml_getfield(obj: Any, field: str) -> Any:
         if isinstance(static_attr, property):
             return getattr(obj, field)
         if isinstance(static_attr, (types.FunctionType, classmethod, staticmethod)):
-            return getattr(obj, field)()
+            return getattr(obj, field)() if invoke_methods else getattr(obj, field)
         if hasattr(obj, field):
             return getattr(obj, field)
         if hasattr(obj, "subsref"):
@@ -315,7 +413,7 @@ def ml_getfield(obj: Any, field: str) -> Any:
     if isinstance(target, type) and issubclass(target, MatlabObject):
         static_attr = inspect.getattr_static(target, field, None)
         if isinstance(static_attr, (types.FunctionType, classmethod, staticmethod)):
-            return getattr(target, field)()
+            return getattr(target, field)() if invoke_methods else getattr(target, field)
         return getattr(target, field)
     return getattr(obj, field)
 

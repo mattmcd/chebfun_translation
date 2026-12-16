@@ -19,7 +19,7 @@ def legcoeffs(f: Any = _UNSET, *_varargin: Any) -> Any:
     if ml.ml_bool(ml.ml_gt(ml.numel(f), 1)):
         ml.error('CHEBFUN:CHEBFUN:legcoeffs:quasi', 'LEGCOEFFS does not support quasimatrices.')
     if ml.ml_bool(ml.ml_eq(ml.numel(ml.ml_getfield(f, 'funs')), 1)):
-        out = ml.ml_dispatch('legcoeffs', ml.ml_cell_get(f.funs, 1), *(varargin[0] if varargin else ()))
+        out = ml.ml_dispatch('legcoeffs', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), 1), *(varargin[0] if varargin else ()))
     else:
         if ml.ml_bool(ml.ml_lt(_nargin, 2)):
             ml.error('CHEBFUN:CHEBFUN:legcoeffs:n', 'Input is piecewise, so LEGCOEFFS() expects a second input argument.')
@@ -28,14 +28,14 @@ def legcoeffs(f: Any = _UNSET, *_varargin: Any) -> Any:
 
 def legcoeffsPiecewise(f: Any = _UNSET, n: Any = _UNSET) -> Any:
     out = ml.ml_empty()
-    a = ml.ml_get(f.domain, 1)
-    b = ml.ml_get(f.domain, ml.ml_end(f.domain, 0, 1))
+    a = ml.ml_get(ml.ml_getfield(f, 'domain', False), 1)
+    b = ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_end(ml.ml_getfield(f, 'domain', False), 0, 1))
     scl = ml.ml_rdivide(2, ml.ml_add(ml.ml_mtimes(2, ml.ml_ctranspose(ml.ml_colon(0, ml.ml_sub(n, 1)))), 1))
     isSimple = ml.all(ml.cellfun((lambda f: ml.isa(ml.ml_getfield(f, 'onefun'), 'chebtech')), ml.ml_getfield(f, 'funs')))
     if ml.ml_bool(isSimple):
         out = ml.zeros(n, ml.ml_dispatch('numColumns', f))
         for j in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(f, 'funs')))):
-            yfun = ml.ml_cell_get(f.funs, j)
+            yfun = ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), j)
             xdom = ml.ml_getfield(yfun, 'domain')
             zdom = ml.ml_sub(ml.ml_mrdivide(ml.ml_mtimes(2, ml.ml_sub(xdom, a)), ml.ml_sub(b, a)), 1)
             _out_0, _out_1 = ml.ml_call_nargout(2, legpts, ml.max(ml.length(yfun), n), zdom)

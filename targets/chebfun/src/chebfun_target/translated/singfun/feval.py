@@ -12,8 +12,8 @@ _PERSIST: dict[str, Any] = {}
 def feval(f: Any = _UNSET, x: Any = _UNSET) -> Any:
     val = ml.ml_empty()
     val = ml.feval(ml.ml_getfield(f, 'smoothPart'), x)
-    if ml.ml_bool(ml.ml_get(f.exponents, 1)):
-        val = ml.ml_times(val, ml.ml_power(ml.ml_add(1, x), ml.ml_get(f.exponents, 1)))
-    if ml.ml_bool(ml.ml_get(f.exponents, 2)):
-        val = ml.ml_times(val, ml.ml_power(ml.ml_sub(1, x), ml.ml_get(f.exponents, 2)))
+    if ml.ml_bool(ml.ml_get(ml.ml_getfield(f, 'exponents', False), 1)):
+        val = ml.ml_times(val, ml.ml_power(ml.ml_add(1, x), ml.ml_get(ml.ml_getfield(f, 'exponents', False), 1)))
+    if ml.ml_bool(ml.ml_get(ml.ml_getfield(f, 'exponents', False), 2)):
+        val = ml.ml_times(val, ml.ml_power(ml.ml_sub(1, x), ml.ml_get(ml.ml_getfield(f, 'exponents', False), 2)))
     return val

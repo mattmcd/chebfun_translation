@@ -24,7 +24,7 @@ def test_ellipke(pref: Any = _UNSET) -> Any:
     f = chebfun((lambda x: ml.ml_add(0.05, ml.abs(ml.ml_mtimes(0.9, ml.ml_horzcat(ml.sin(ml.ml_mtimes(ml.pi, x)), ml.cos(ml.ml_mtimes(ml.pi, x))))))), ml.ml_colon(ml.ml_neg(1), 1, 0.5))
     K1 = ml.ml_dispatch('ellipke', f)
     F = (lambda m: ml.ml_dispatch('ellipke', ml.ml_add(0.05, ml.abs(ml.ml_mtimes(0.9, ml.ml_horzcat(ml.sin(ml.ml_mtimes(ml.pi, m)), ml.cos(ml.ml_mtimes(ml.pi, m))))))))
-    K2 = chebfun((lambda F=F: (lambda x: F(x)))(), ml.ml_colon(ml.ml_neg(1), 1, 0.5), pref)
+    K2 = chebfun((lambda F=F: (lambda x: ml.ml_get(F, x)))(), ml.ml_colon(ml.ml_neg(1), 1, 0.5), pref)
     pass_ = ml.ml_set(pass_, ml.ml_lt(ml.ml_dispatch('normest', ml.ml_sub(K1, K2)), ml.ml_mtimes(ml.ml_mtimes(1e3, ml.eps), ml.ml_dispatch('vscale', K1))), 2)
     m = chebfun('m', ml.ml_horzcat(0, 0.99), pref)
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.ml_dispatch, 'ellipke', m)
@@ -39,7 +39,7 @@ def test_ellipke(pref: Any = _UNSET) -> Any:
     K1 = _out_0
     E1 = _out_1
     F = (lambda m: myellipke(ml.ml_add(0.05, ml.abs(ml.ml_mtimes(0.9, ml.ml_horzcat(ml.sin(ml.ml_mtimes(ml.pi, m)), ml.cos(ml.ml_mtimes(ml.pi, m))))))))
-    E2 = chebfun((lambda F=F: (lambda x: F(x)))(), ml.ml_colon(ml.ml_neg(1), 1, 0.5), pref)
+    E2 = chebfun((lambda F=F: (lambda x: ml.ml_get(F, x)))(), ml.ml_colon(ml.ml_neg(1), 1, 0.5), pref)
     pass_ = ml.ml_set(pass_, ml.ml_lt(ml.ml_dispatch('normest', ml.ml_sub(E1, E2)), ml.ml_mtimes(ml.ml_mtimes(1e3, ml.eps), ml.ml_dispatch('vscale', E1))), 4)
     return pass_
 

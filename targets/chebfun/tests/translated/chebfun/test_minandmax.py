@@ -79,7 +79,7 @@ def test_minandmax(pref: Any = _UNSET) -> Any:
     fx = ml.ml_horzcat(ml.ml_get(fx, ml.ml_colon(1, 2), 1), ml.ml_get(fx, ml.ml_colon(3, 4), 2))
     pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.all(ml.ml_le(ml.abs(ml.ml_sub(ml.ml_get(y, ml.ML_COLON), ml.ml_get(y_exact, ml.ML_COLON))), ml.ml_mtimes(ml.ml_mtimes(10, ml.ml_dispatch('vscale', f)), ml.eps)))) and ml.ml_bool(ml.all(ml.ml_le(ml.abs(ml.ml_sub(ml.ml_get(fx, ml.ML_COLON), ml.ml_get(y_exact, ml.ML_COLON))), ml.ml_mtimes(ml.ml_mtimes(10, ml.ml_dispatch('vscale', f)), ml.eps))))), 9)
     op = (lambda x: ml.ml_add(ml.ml_power(ml.sin(x), 2), ml.sin(ml.ml_power(x, 2))))
-    f = chebfun((lambda op=op: (lambda x: ml.ml_horzcat(op(x), op(ml.ml_mrdivide(x, 2)))))(), ml.ml_horzcat(0, 4))
+    f = chebfun((lambda op=op: (lambda x: ml.ml_horzcat(ml.ml_get(op, x), ml.ml_get(op, ml.ml_mrdivide(x, 2)))))(), ml.ml_horzcat(0, 4))
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.minandmax, f, 'local')
     y = _out_0
     x = _out_1
@@ -97,7 +97,7 @@ def test_minandmax(pref: Any = _UNSET) -> Any:
     y = _out_0
     x = _out_1
     y_exact = ml.ml_vertcat(0, ml.Inf)
-    fx = op(x)
+    fx = ml.ml_get(op, x)
     pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.ml_lt(ml.max(ml.abs(ml.ml_sub(y, y_exact))), ml.ml_mtimes(1e4, ml.eps))) and ml.ml_bool(ml.ml_lt(ml.max(ml.abs(ml.ml_sub(fx, y_exact))), ml.ml_mtimes(1e4, ml.eps)))), 12)
     dom = ml.ml_horzcat(ml.ml_neg(ml.Inf), ml.Inf)
     op = (lambda x: ml.ml_rdivide(ml.ml_sub(1, ml.exp(ml.ml_neg(ml.ml_power(x, 2)))), x))

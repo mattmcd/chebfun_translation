@@ -18,8 +18,9 @@ class mapping(ml.MatlabObject):
         obj.Inv = ml.ml_empty()
 
     def __new__(cls, *args: Any, **kwargs: Any) -> Any:
-        if args and isinstance(args[0], ml.MatlabObject) and not isinstance(args[0], cls) and hasattr(type(args[0]), 'mapping'):
-            return getattr(type(args[0]), 'mapping')(*args)
+        _arg0_cls = ml.ml_object_class(args[0]) if args else None
+        if _arg0_cls is not None and not issubclass(_arg0_cls, cls) and hasattr(_arg0_cls, 'mapping'):
+            return getattr(_arg0_cls, 'mapping')(*args)
         obj = object.__new__(cls)
         cls._init_default_props(obj)
         return cls._matlab_ctor(obj, *args, **kwargs)
@@ -45,7 +46,7 @@ class mapping(ml.MatlabObject):
     def inv(map: Any) -> Any:
         out = ml.ml_empty()
         out = ml.ml_setfield(out, 'For', ml.ml_getfield(map, 'Inv'))
-        out = ml.ml_setfield(out, 'Der', (lambda map=map: (lambda x: ml.ml_rdivide(1, ml.ml_get(map.Der, x))))())
+        out = ml.ml_setfield(out, 'Der', (lambda map=map: (lambda x: ml.ml_rdivide(1, ml.ml_get(ml.ml_getfield(map, 'Der', False), x))))())
         out = ml.ml_setfield(out, 'Inv', ml.ml_getfield(map, 'For'))
         return out
 

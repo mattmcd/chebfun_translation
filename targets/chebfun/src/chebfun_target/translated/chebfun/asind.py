@@ -11,5 +11,5 @@ _PERSIST: dict[str, Any] = {}
 
 def asind(F: Any = _UNSET, *_varargin: Any) -> Any:
     varargin = [list(_varargin)] if _varargin else []
-    F = ml.compose(F, asind, *(varargin[0] if varargin else ()))
+    F = ml.compose(F, ml.asind, *(varargin[0] if varargin else ()))
     return F

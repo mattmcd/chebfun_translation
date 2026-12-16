@@ -22,7 +22,7 @@ def diff(f: Any = _UNSET, k: Any = _UNSET, dim: Any = _UNSET) -> Any:
         f = ml.ml_setfield(f, 'onefun', ml.diff(ml.ml_getfield(f, 'onefun'), k, 2))
     else:
         invDer = f
-        invDer = ml.ml_setfield(invDer, 'onefun', onefun.constructor((lambda f=f: (lambda x: ml.ml_rdivide(1, ml.ml_get(ml.ml_getfield(f, 'mapping').Der, x))))()))
+        invDer = ml.ml_setfield(invDer, 'onefun', onefun.constructor((lambda f=f: (lambda x: ml.ml_rdivide(1, ml.ml_get(ml.ml_getfield(ml.ml_getfield(f, 'mapping'), 'Der', False), x))))()))
         for j in ml.ml_iter(ml.ml_colon(1, k)):
             f = ml.ml_setfield(f, 'onefun', ml.diff(ml.ml_getfield(f, 'onefun')))
             f = ml.ml_times(f, invDer)

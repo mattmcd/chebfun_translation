@@ -35,10 +35,10 @@ def columnRoots(f: Any = _UNSET, rootsPref: Any = _UNSET) -> Any:
     htol = ml.ml_mtimes(ml.ml_mtimes(100, ml.eps), hs)
     vtol = ml.ml_mtimes(ml.eps, vs)
     dom = ml.ml_getfield(f, 'domain')
-    numCols = ml.size(ml.ml_cell_get(f.funs, 1), 2)
+    numCols = ml.size(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), 1), 2)
     NaNRow = ml.ml_nan(1, numCols)
     r = NaNRow
-    index = ml.ml_lt(ml.abs(ml.ml_get(f.pointValues, 1, ml.ML_COLON)), ml.ml_mtimes(vs, ml.eps))
+    index = ml.ml_lt(ml.abs(ml.ml_get(ml.ml_getfield(f, 'pointValues', False), 1, ml.ML_COLON)), ml.ml_mtimes(vs, ml.eps))
     if ml.ml_bool(ml.any(index)):
         r = ml.ml_set(r, ml.ml_get(dom, 1), index)
     funs = ml.ml_getfield(f, 'funs')
@@ -50,7 +50,7 @@ def columnRoots(f: Any = _UNSET, rootsPref: Any = _UNSET) -> Any:
         r = ml.ml_vertcat(r, rk)
         index = ml.ml_false(1, numCols)
         if ml.ml_bool(ml.ml_getfield(rootsPref, 'breakRoot')):
-            index = ml.ml_lt(ml.abs(ml.ml_get(f.pointValues, ml.ml_add(k, 1), ml.ML_COLON)), vtol)
+            index = ml.ml_lt(ml.abs(ml.ml_get(ml.ml_getfield(f, 'pointValues', False), ml.ml_add(k, 1), ml.ML_COLON)), vtol)
         if ml.ml_bool((ml.ml_bool(ml.ml_getfield(rootsPref, 'jumpRoot')) and ml.ml_bool(ml.ml_lt(k, numFuns)))):
             index = ml.ml_or(index, ml.ml_le(ml.ml_times(ml.get(ml.ml_cell_get(funs, k), 'rval'), ml.get(ml.ml_cell_get(funs, ml.ml_add(k, 1)), 'lval')), 0))
         if ml.ml_bool(ml.ml_not(ml.isempty(r))):

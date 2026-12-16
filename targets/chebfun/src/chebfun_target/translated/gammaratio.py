@@ -35,5 +35,5 @@ def gammaratio(m: Any = _UNSET, delta: Any = _UNSET) -> Any:
     p2 = ml.ml_mtimes(ml.ml_mtimes(ml.exp(s), ml.sqrt(ml.ml_add(1, ml.ml_mrdivide(delta, ml.ml_sub(m, 1))))), ml.ml_mpower(ml.ml_sub(m, 1), delta))
     g = ml.ml_horzcat(1, ml.ml_mrdivide(1, 12), ml.ml_mrdivide(1, 288), ml.ml_mrdivide(ml.ml_neg(139), 51840), ml.ml_mrdivide(ml.ml_neg(571), 2488320), ml.ml_mrdivide(163879, 209018880), ml.ml_mrdivide(5246819, 75246796800), ml.ml_mrdivide(ml.ml_neg(534703531), 902961561600), ml.ml_mrdivide(ml.ml_neg(4483131259), 86684309913600), ml.ml_mrdivide(432261921612371, 514904800886784000))
     f = (lambda g=g: (lambda z: ml.sum(ml.ml_times(g, ml.ml_horzcat(1, ml.cumprod(ml.ml_rdivide(ml.ones(1, 9), z)))))))()
-    ratio = ml.ml_mtimes(p2, ml.ml_mrdivide(f(ml.ml_sub(ml.ml_add(m, delta), 1)), f(ml.ml_sub(m, 1))))
+    ratio = ml.ml_mtimes(p2, ml.ml_mrdivide(ml.ml_get(f, ml.ml_sub(ml.ml_add(m, delta), 1)), ml.ml_get(f, ml.ml_sub(m, 1))))
     return ratio

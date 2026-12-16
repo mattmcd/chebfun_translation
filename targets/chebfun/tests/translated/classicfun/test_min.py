@@ -46,12 +46,12 @@ def test_min(pref: Any = _UNSET) -> Any:
     y = _out_0
     x = _out_1
     exact_min = ml.ml_horzcat(ml.exp(1j), ml.ml_neg(ml.exp(ml.ml_mrdivide(ml.ml_neg(1j), 2))))
-    fx = fun_op(x)
+    fx = ml.ml_get(fun_op, x)
     fx = ml.ml_get(fx, ml.ml_horzcat(1, 4))
     tol = ml.ml_mtimes(10, ml.max(ml.ml_mtimes(ml.get(f, 'vscale'), ml.eps)))
     pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.all(ml.ml_lt(ml.abs(ml.ml_sub(y, exact_min)), ml.ml_mtimes(10, tol)))) and ml.ml_bool(ml.all(ml.ml_lt(ml.abs(ml.ml_sub(fx, exact_min)), ml.ml_mtimes(10, tol))))), 7)
     data = ml.ml_setfield(data, 'domain', ml.ml_horzcat(ml.ml_neg(ml.Inf), ml.ml_mtimes(ml.ml_neg(3), ml.pi)))
-    op = (lambda data=data: (lambda x: ml.ml_rdivide(ml.ml_times(x, ml.ml_add(5, ml.exp(ml.ml_power(x, 3)))), ml.ml_sub(ml.ml_get(data.domain, 2), x))))()
+    op = (lambda data=data: (lambda x: ml.ml_rdivide(ml.ml_times(x, ml.ml_add(5, ml.exp(ml.ml_power(x, 3)))), ml.ml_sub(ml.ml_get(ml.ml_getfield(data, 'domain', False), 2), x))))()
     singData = data
     singData = ml.ml_setfield(singData, 'exponents', ml.ml_horzcat(0, ml.ml_neg(1)))
     f = unbndfun(op, singData, singPref)
@@ -59,7 +59,7 @@ def test_min(pref: Any = _UNSET) -> Any:
     y = _out_0
     x = _out_1
     yExact = ml.ml_neg(ml.Inf)
-    xExact = ml.ml_get(data.domain, 2)
+    xExact = ml.ml_get(ml.ml_getfield(data, 'domain', False), 2)
     errX = ml.ml_sub(x, xExact)
     pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.ml_lt(ml.norm(errX, ml.inf), ml.ml_mtimes(ml.eps, ml.get(f, 'vscale')))) and ml.ml_bool(ml.ml_eq(y, yExact))), 8)
     return pass_

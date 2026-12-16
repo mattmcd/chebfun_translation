@@ -14,7 +14,7 @@ def numColumns(f: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.isempty(f)):
         out = 0
     elif ml.ml_bool(ml.ml_eq(ml.numel(f), 1)):
-        out = ml.size(ml.ml_cell_get(f.funs, 1), 2)
+        out = ml.size(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), 1), 2)
     else:
         out = ml.numel(f)
     return out

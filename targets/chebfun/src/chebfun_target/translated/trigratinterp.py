@@ -91,14 +91,14 @@ def parseInputs(f: Any = _UNSET, m: Any = _UNSET, n: Any = _UNSET, *_varargin: A
         if ml.ml_bool((ml.ml_bool(ml.isfloat(f)) or ml.ml_bool(ml.isa(f, 'function_handle')))):
             dom = ml.ml_horzcat(ml.ml_neg(1), 1)
         elif ml.ml_bool(ml.isa(f, 'chebfun')):
-            dom = ml.ml_get(f.domain, ml.ml_horzcat(1, ml.ml_end(f.domain, 0, 1)))
+            dom = ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_horzcat(1, ml.ml_end(ml.ml_getfield(f, 'domain', False), 0, 1)))
         else:
             ml.error('CHEBFUN:trigratinterp:parseInput', 'Can not recognize the input function F.')
         if ml.ml_bool(ml.ml_not(ml.isempty(varargin))):
             domStrIndex = ml.find(ml.strcmpi('dom', varargin))
             if ml.ml_bool(ml.ml_not(ml.isempty(domStrIndex))):
                 dom = ml.ml_cell_get(varargin, ml.ml_add(domStrIndex, 1))
-                if ml.ml_bool((ml.ml_bool(ml.isa(f, 'chebfun')) and ml.ml_bool(ml.any(ml.ml_ne(dom, ml.ml_get(f.domain, ml.ml_horzcat(1, ml.ml_end(f.domain, 0, 1)))))))):
+                if ml.ml_bool((ml.ml_bool(ml.isa(f, 'chebfun')) and ml.ml_bool(ml.any(ml.ml_ne(dom, ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_horzcat(1, ml.ml_end(ml.ml_getfield(f, 'domain', False), 0, 1)))))))):
                     ml.error('CHEBFUN:trigratinterp:npoints', 'F has different domain from the one passed')
                 varargin = ml.ml_set(varargin, ml.ml_empty(), ml.ml_horzcat(domStrIndex, ml.ml_add(domStrIndex, 1)))
         if ml.ml_bool(ml.ml_not(ml.isempty(varargin))):

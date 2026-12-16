@@ -34,11 +34,11 @@ def columnIsequal(f: Any = _UNSET, g: Any = _UNSET) -> Any:
         out = ml.false
         return out
     tol = ml.ml_mtimes(1e1, ml.eps)
-    if ml.ml_bool(ml.ml_gt(ml.norm(ml.ml_sub(ml.ml_get(f.pointValues, ml.ML_COLON), ml.ml_get(g.pointValues, ml.ML_COLON)), ml.inf), tol)):
+    if ml.ml_bool(ml.ml_gt(ml.norm(ml.ml_sub(ml.ml_get(ml.ml_getfield(f, 'pointValues', False), ml.ML_COLON), ml.ml_get(ml.ml_getfield(g, 'pointValues', False), ml.ML_COLON)), ml.inf), tol)):
         out = ml.false
         return out
     for j in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(f, 'funs')))):
-        if ml.ml_bool(ml.ml_not(ml.isequal(ml.ml_cell_get(f.funs, j), ml.ml_cell_get(g.funs, j)))):
+        if ml.ml_bool(ml.ml_not(ml.isequal(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), j), ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), j)))):
             out = ml.false
             return out
     out = ml.true

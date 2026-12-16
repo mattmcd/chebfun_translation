@@ -93,7 +93,7 @@ def aaatrig(F: Any = _UNSET, *_varargin: Any) -> Any:
             zj = ml.ml_vertcat(zj, ml.ml_get(Z, jj))
             fj = ml.ml_vertcat(fj, ml.ml_get(F, jj))
             J = ml.ml_set(J, ml.ml_empty(), ml.ml_eq(J, jj))
-            C = ml.ml_horzcat(C, cst(ml.ml_mrdivide(ml.ml_sub(Z, ml.ml_get(Z, jj)), 2)))
+            C = ml.ml_horzcat(C, ml.ml_get(cst, ml.ml_mrdivide(ml.ml_sub(Z, ml.ml_get(Z, jj)), 2)))
             Sf = ml.diag(fj)
             A = ml.ml_sub(ml.ml_mtimes(SF, C), ml.ml_mtimes(C, Sf))
             Jv = J
@@ -153,7 +153,7 @@ def aaatrig(F: Any = _UNSET, *_varargin: Any) -> Any:
             nj = ml.length(zj)
             A = ml.ml_empty()
             for j in ml.ml_iter(ml.ml_colon(1, nj)):
-                A = ml.ml_horzcat(A, cst(ml.ml_mrdivide(ml.ml_sub(Z, ml.ml_get(zj, j)), 2)), ml.ml_times(F, cst(ml.ml_mrdivide(ml.ml_sub(Z, ml.ml_get(zj, j)), 2))))
+                A = ml.ml_horzcat(A, ml.ml_get(cst, ml.ml_mrdivide(ml.ml_sub(Z, ml.ml_get(zj, j)), 2)), ml.ml_times(F, ml.ml_get(cst, ml.ml_mrdivide(ml.ml_sub(Z, ml.ml_get(zj, j)), 2))))
             for j in ml.ml_iter(ml.ml_colon(1, nj)):
                 _out_0, _out_1 = ml.ml_call_nargout(2, ml.find, ml.ml_eq(Z, ml.ml_get(zj, j)))
                 i = _out_0
@@ -173,8 +173,8 @@ def aaatrig(F: Any = _UNSET, *_varargin: Any) -> Any:
                 denom = ml.zeros(M, 1)
                 num = ml.zeros(M, 1)
                 for j in ml.ml_iter(ml.ml_colon(1, nj)):
-                    denom = ml.ml_add(denom, ml.ml_times(ml.ml_get(c, ml.ml_mtimes(2, j)), cst(ml.ml_mrdivide(ml.ml_sub(Z, ml.ml_get(zj, j)), 2))))
-                    num = ml.ml_sub(num, ml.ml_times(ml.ml_get(c, ml.ml_sub(ml.ml_mtimes(2, j), 1)), cst(ml.ml_mrdivide(ml.ml_sub(Z, ml.ml_get(zj, j)), 2))))
+                    denom = ml.ml_add(denom, ml.ml_times(ml.ml_get(c, ml.ml_mtimes(2, j)), ml.ml_get(cst, ml.ml_mrdivide(ml.ml_sub(Z, ml.ml_get(zj, j)), 2))))
+                    num = ml.ml_sub(num, ml.ml_times(ml.ml_get(c, ml.ml_sub(ml.ml_mtimes(2, j), 1)), ml.ml_get(cst, ml.ml_mrdivide(ml.ml_sub(Z, ml.ml_get(zj, j)), 2))))
                 R = ml.ml_rdivide(num, denom)
                 for j in ml.ml_iter(ml.ml_colon(1, nj)):
                     _out_0, _out_1 = ml.ml_call_nargout(2, ml.find, ml.ml_eq(Z, ml.ml_get(zj, j)))
@@ -243,7 +243,7 @@ def parseInputs(F: Any = _UNSET, *_varargin: Any) -> Any:
         cleanup_tol = 1e-13
         nlawson = ml.Inf
         if ml.ml_bool(ml.isa(F, 'chebfun')):
-            dom = ml.ml_get(F.domain, ml.ml_horzcat(1, ml.ml_end(F.domain, 0, 1)))
+            dom = ml.ml_get(ml.ml_getfield(F, 'domain', False), ml.ml_horzcat(1, ml.ml_end(ml.ml_getfield(F, 'domain', False), 0, 1)))
         else:
             dom = ml.ml_horzcat(0, ml.ml_mtimes(2, ml.pi))
         cleanup_flag = 1
@@ -286,7 +286,7 @@ def parseInputs(F: Any = _UNSET, *_varargin: Any) -> Any:
                     dom = ml.ml_cell_get(varargin, 2)
                 varargin = ml.ml_set(varargin, ml.ml_empty(), ml.ml_horzcat(1, 2))
                 if ml.ml_bool(ml.isa(F, 'chebfun')):
-                    if ml.ml_bool(ml.ml_not(ml.isequal(dom, ml.ml_get(F.domain, ml.ml_horzcat(1, ml.ml_end(F.domain, 0, 1)))))):
+                    if ml.ml_bool(ml.ml_not(ml.isequal(dom, ml.ml_get(ml.ml_getfield(F, 'domain', False), ml.ml_horzcat(1, ml.ml_end(ml.ml_getfield(F, 'domain', False), 0, 1)))))):
                         ml.warning('CHEBFUN:aaatrig:dom', ml.ml_horzcat('Given domain does not match the domain of the chebfun.\\n', 'Results may be inaccurate.'))
             elif ml.ml_bool(ml.strncmpi(ml.ml_cell_get(varargin, 1), 'cleanuptol', 10)):
                 if ml.ml_bool((ml.ml_bool(ml.isfloat(ml.ml_cell_get(varargin, 2))) and ml.ml_bool(ml.isequal(ml.size(ml.ml_cell_get(varargin, 2)), ml.ml_horzcat(1, 1))))):
@@ -368,7 +368,7 @@ def cleanuptrig(r: Any = _UNSET, form: Any = _UNSET, finfP: Any = _UNSET, finfM:
             cst = (lambda x: ml.csc(x))
         SF = ml.spdiags(F, 0, M, M)
         Sf = ml.diag(f)
-        C = cst(ml.ml_mrdivide(ml.bsxfun(ml.ml_sub, Z, ml.ml_transpose(z)), 2))
+        C = ml.ml_get(cst, ml.ml_mrdivide(ml.bsxfun(ml.ml_sub, Z, ml.ml_transpose(z)), 2))
         A = ml.ml_sub(ml.ml_mtimes(SF, C), ml.ml_mtimes(C, Sf))
         if ml.ml_bool(ml.ml_not(ml.isempty(ml.ml_horzcat(finfP, finfM)))):
             if ml.ml_bool(ml.strcmp(form, 'odd')):

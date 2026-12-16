@@ -23,10 +23,10 @@ def test_repmat(pref: Any = _UNSET) -> Any:
     f = chebfun(ml.sin, ml.ml_horzcat(ml.ml_neg(1), 0, 1))
     Q = ml.repmat(f, 1, 3)
     Q_exact = (lambda x: ml.ml_horzcat(ml.sin(x), ml.sin(x), ml.sin(x)))
-    err = ml.ml_sub(ml.feval(Q, xr), Q_exact(xr))
+    err = ml.ml_sub(ml.feval(Q, xr), ml.ml_get(Q_exact, xr))
     pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_get(err, ml.ML_COLON), ml.inf), ml.ml_mtimes(ml.ml_mtimes(10, ml.ml_dispatch('vscale', Q)), ml.eps)), 1)
     Q = ml.repmat(f, ml.ml_horzcat(1, 3))
     Q_exact = (lambda x: ml.ml_horzcat(ml.sin(x), ml.sin(x), ml.sin(x)))
-    err = ml.ml_sub(ml.feval(Q, xr), Q_exact(xr))
+    err = ml.ml_sub(ml.feval(Q, xr), ml.ml_get(Q_exact, xr))
     pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_get(err, ml.ML_COLON), ml.inf), ml.ml_mtimes(ml.ml_mtimes(10, ml.ml_dispatch('vscale', Q)), ml.eps)), 2)
     return pass_

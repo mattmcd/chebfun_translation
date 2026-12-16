@@ -23,11 +23,11 @@ def isnan(F: Any = _UNSET) -> Any:
 def columnIsnan(f: Any = _UNSET) -> Any:
     out = ml.ml_empty()
     out = ml.false
-    if ml.ml_bool(ml.any(ml.isnan(ml.ml_get(f.pointValues, ml.ML_COLON)))):
+    if ml.ml_bool(ml.any(ml.isnan(ml.ml_get(ml.ml_getfield(f, 'pointValues', False), ml.ML_COLON)))):
         out = ml.true
         return out
     for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(f, 'funs')))):
-        if ml.ml_bool(ml.isnan(ml.ml_cell_get(f.funs, k))):
+        if ml.ml_bool(ml.isnan(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k))):
             out = ml.true
             return out
     return out

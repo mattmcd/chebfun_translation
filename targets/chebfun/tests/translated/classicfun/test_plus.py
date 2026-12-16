@@ -28,7 +28,7 @@ def test_plus(pref: Any = _UNSET) -> Any:
     singPref = ml.ml_setfield(singPref, 'blowup', ml.true)
     data = ml.ml_setfield(data, 'domain', ml.ml_horzcat(ml.ml_neg(2), 7))
     seedRNG(6178)
-    x = ml.ml_add(ml.ml_mtimes(ml.diff(ml.ml_getfield(data, 'domain')), ml.rand(100, 1)), ml.ml_get(data.domain, 1))
+    x = ml.ml_add(ml.ml_mtimes(ml.diff(ml.ml_getfield(data, 'domain')), ml.rand(100, 1)), ml.ml_get(ml.ml_getfield(data, 'domain', False), 1))
     alpha = ml.ml_add(ml.ml_neg(0.194758928283640), 0.075474485412665j)
     f = bndfun()
     g = bndfun((lambda x: x), data, pref)
@@ -86,16 +86,16 @@ def test_plus(pref: Any = _UNSET) -> Any:
     h = ml.ml_add(g, f)
     pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.ml_not(ml.get(g, 'ishappy'))) and ml.ml_bool(ml.ml_not(ml.get(h, 'ishappy')))), 21)
     pow = ml.ml_neg(1)
-    op1 = (lambda data=data, pow=pow: (lambda x: ml.ml_times(ml.ml_power(ml.ml_sub(x, ml.ml_get(data.domain, 2)), pow), ml.sin(x))))()
-    op2 = (lambda data=data, pow=pow: (lambda x: ml.ml_times(ml.ml_power(ml.ml_sub(x, ml.ml_get(data.domain, 2)), pow), ml.cos(ml.ml_mtimes(3, x)))))()
+    op1 = (lambda data=data, pow=pow: (lambda x: ml.ml_times(ml.ml_power(ml.ml_sub(x, ml.ml_get(ml.ml_getfield(data, 'domain', False), 2)), pow), ml.sin(x))))()
+    op2 = (lambda data=data, pow=pow: (lambda x: ml.ml_times(ml.ml_power(ml.ml_sub(x, ml.ml_get(ml.ml_getfield(data, 'domain', False), 2)), pow), ml.cos(ml.ml_mtimes(3, x)))))()
     singData = data
     singData = ml.ml_setfield(singData, 'exponents', ml.ml_horzcat(0, pow))
     f = bndfun(op1, singData, singPref)
     g = bndfun(op2, singData, singPref)
     h = ml.ml_add(f, g)
     vals_h = ml.feval(h, x)
-    op = (lambda data=data, pow=pow: (lambda x: ml.ml_times(ml.ml_power(ml.ml_sub(x, ml.ml_get(data.domain, 2)), pow), ml.ml_add(ml.sin(x), ml.cos(ml.ml_mtimes(3, x))))))()
-    h_exact = op(x)
+    op = (lambda data=data, pow=pow: (lambda x: ml.ml_times(ml.ml_power(ml.ml_sub(x, ml.ml_get(ml.ml_getfield(data, 'domain', False), 2)), pow), ml.ml_add(ml.sin(x), ml.cos(ml.ml_mtimes(3, x))))))()
+    h_exact = ml.ml_get(op, x)
     pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(vals_h, h_exact), ml.inf), ml.ml_mtimes(ml.ml_mtimes(1e3, ml.max(ml.eps, ml.eps)), ml.norm(h_exact, ml.inf))), 22)
     data = ml.ml_setfield(data, 'domain', ml.ml_horzcat(ml.ml_neg(ml.Inf), ml.Inf))
     domCheck = ml.ml_horzcat(ml.ml_neg(1e2), 1e2)
@@ -107,7 +107,7 @@ def test_plus(pref: Any = _UNSET) -> Any:
     g = unbndfun(opg, data)
     h = ml.ml_add(f, g)
     hVals = ml.feval(h, x)
-    hExact = oph(x)
+    hExact = ml.ml_get(oph, x)
     err = ml.ml_sub(hVals, hExact)
     pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(err, ml.inf), ml.ml_mtimes(ml.ml_mtimes(1e1, ml.eps), ml.get(h, 'vscale'))), 23)
     return pass_
@@ -118,7 +118,7 @@ def test_add_function_to_scalar(f: Any = _UNSET, f_op: Any = _UNSET, alpha: Any 
     g2 = ml.ml_add(alpha, f)
     result = ml.ml_set(result, ml.isequal(g1, g2), 1)
     g_exact = (lambda alpha=alpha, f_op=f_op: (lambda x: ml.ml_add(ml.ml_get(f_op, x), alpha)))()
-    result = ml.ml_set(result, ml.ml_lt(ml.norm(ml.ml_sub(ml.feval(g1, x), g_exact(x)), ml.inf), ml.ml_mtimes(10, ml.max(ml.ml_mtimes(ml.get(g1, 'vscale'), ml.eps)))), 2)
+    result = ml.ml_set(result, ml.ml_lt(ml.norm(ml.ml_sub(ml.feval(g1, x), ml.ml_get(g_exact, x)), ml.inf), ml.ml_mtimes(10, ml.max(ml.ml_mtimes(ml.get(g1, 'vscale'), ml.eps)))), 2)
     return result
 
 def test_add_function_to_function(f: Any = _UNSET, f_op: Any = _UNSET, g: Any = _UNSET, g_op: Any = _UNSET, x: Any = _UNSET) -> Any:
@@ -127,5 +127,5 @@ def test_add_function_to_function(f: Any = _UNSET, f_op: Any = _UNSET, g: Any = 
     h2 = ml.ml_add(g, f)
     result = ml.ml_set(result, ml.isequal(h1, h2), 1)
     h_exact = (lambda f_op=f_op, g_op=g_op: (lambda x: ml.ml_add(ml.ml_get(f_op, x), ml.ml_get(g_op, x))))()
-    result = ml.ml_set(result, ml.ml_le(ml.norm(ml.ml_sub(ml.feval(h1, x), h_exact(x)), ml.inf), ml.ml_mtimes(100, ml.max(ml.ml_mtimes(ml.get(h1, 'vscale'), ml.eps)))), 2)
+    result = ml.ml_set(result, ml.ml_le(ml.norm(ml.ml_sub(ml.feval(h1, x), ml.ml_get(h_exact, x)), ml.inf), ml.ml_mtimes(100, ml.max(ml.ml_mtimes(ml.get(h1, 'vscale'), ml.eps)))), 2)
     return result

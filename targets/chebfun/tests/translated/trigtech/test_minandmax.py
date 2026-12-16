@@ -30,7 +30,7 @@ def test_minandmax(pref: Any = _UNSET) -> Any:
     y_exact = ml.ml_vertcat(ml.ml_horzcat(ml.exp(ml.ml_neg(1)), ml.ml_neg(1), ml.exp(ml.ml_neg(1))), ml.ml_horzcat(ml.exp(1), 1, 1))
     pass_ = ml.ml_set(pass_, ml.all(ml.ml_lt(ml.abs(ml.ml_sub(ml.ml_get(y, ml.ML_COLON), ml.ml_get(y_exact, ml.ML_COLON))), ml.ml_mtimes(100, ml.max(ml.ml_mtimes(ml.ml_dispatch('vscale', f), ml.eps))))), 6)
     for k in ml.ml_iter(ml.ml_colon(1, ml.size(ml.ml_getfield(f, 'coeffs'), 2), 1)):
-        fx = fun_op(ml.ml_get(x, ml.ML_COLON, k))
+        fx = ml.ml_get(fun_op, ml.ml_get(x, ml.ML_COLON, k))
         if ml.ml_bool(ml.ml_gt(ml.max(ml.abs(ml.ml_sub(ml.ml_get(fx, ml.ML_COLON, k), ml.ml_get(y_exact, ml.ML_COLON, k)))), ml.ml_mtimes(10, ml.max(ml.ml_mtimes(ml.ml_dispatch('vscale', f), ml.eps))))):
             pass_ = ml.ml_set(pass_, 0, 6)
             break

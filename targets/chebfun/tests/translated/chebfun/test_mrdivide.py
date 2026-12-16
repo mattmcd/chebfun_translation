@@ -51,7 +51,7 @@ def test_mrdivide(pref: Any = _UNSET) -> Any:
     g = ml.ml_mrdivide(f, 3)
     op = (lambda x: ml.ml_rdivide(ml.sin(ml.ml_mtimes(20, x)), ml.ml_mtimes(3, ml.ml_add(x, 1))))
     g_vals = ml.feval(g, xr)
-    g_exact = op(xr)
+    g_exact = ml.ml_get(op, xr)
     err = ml.ml_sub(g_vals, g_exact)
     pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(err, ml.inf), ml.ml_mtimes(ml.ml_mtimes(1e5, ml.ml_dispatch('vscale', g)), ml.eps)), 6)
     f = chebfun((lambda x: ml.ml_rdivide(ml.ml_add(ml.ml_power(ml.sin(ml.ml_mtimes(100, x)), 2), 1), ml.ml_power(ml.ml_sub(1, x), 0.4))), 'exps', ml.ml_horzcat(0, ml.ml_neg(0.4)), 'splitting', 'on')
@@ -76,7 +76,7 @@ def test_mrdivide(pref: Any = _UNSET) -> Any:
     X = ml.ml_mrdivide(A, B, 'ls')
     opExact = (lambda x: ml.ml_horzcat(ml.ml_mrdivide(ml.exp(x), 3), ml.ml_mrdivide(ml.ml_times(x, ml.exp(x)), 3), ml.ml_rdivide(ml.ml_sub(1, ml.exp(x)), ml.ml_mtimes(3, x))))
     XVals = ml.feval(X, x)
-    XExact = opExact(x)
+    XExact = ml.ml_get(opExact, x)
     err = ml.ml_sub(XVals, XExact)
     pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(err, ml.inf), ml.ml_mtimes(1e2, ml.max(ml.ml_mtimes(ml.eps, ml.get(X, 'vscale'))))), 9)
     try:

@@ -25,7 +25,7 @@ def times(f: Any = _UNSET, g: Any = _UNSET, *_varargin: Any) -> Any:
         else:
             f = ml.ml_setfield(f, 'coeffs', ml.ml_mtimes(ml.ml_getfield(f, 'coeffs'), g))
         if ml.ml_bool(ml.ml_not(ml.any(ml.ml_getfield(f, 'coeffs')))):
-            f = ml.ml_setfield(f, 'coeffs', ml.ml_mtimes(0, ml.ml_get(f.coeffs, 1, ml.ML_COLON)))
+            f = ml.ml_setfield(f, 'coeffs', ml.ml_mtimes(0, ml.ml_get(ml.ml_getfield(f, 'coeffs', False), 1, ml.ML_COLON)))
         return f
     elif ml.ml_bool((ml.ml_bool(ml.ml_not(ml.isa(f, 'chebtech'))) or ml.ml_bool(ml.ml_not(ml.isa(g, 'chebtech'))))):
         ml.error('CHEBFUN:CHEBTECH:times:typeMismatch', ml.ml_horzcat('Incompatible operation between objects.\\n', 'Make sure functions are of the same type.'))

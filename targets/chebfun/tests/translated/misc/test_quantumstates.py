@@ -30,7 +30,7 @@ def test_quantumstates(pref: Any = _UNSET) -> Any:
     evals = _out_1
     efuns = ml.ml_horzcat(ml.ml_cell_get(efuns, ml.ml_colon(1, n)))
     op = (lambda V=V, h=h, n=n: (lambda u: ml.ml_add(ml.ml_mtimes(ml.ml_neg(ml.ml_mpower(h, 2)), ml.diff(u, 2)), ml.ml_times(ml.repmat(V, 1, n), u))))()
-    err = ml.norm(ml.ml_sub(op(efuns), ml.ml_mtimes(efuns, evals)))
+    err = ml.norm(ml.ml_sub(ml.ml_get(op, efuns), ml.ml_mtimes(efuns, evals)))
     pass_ = ml.ml_set(pass_, ml.ml_lt(err, 5e-8), 2)
     V = chebfun('sin(pi*x/2)^2', 'trig')
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.ml_dispatch, 'quantumstates', V, 'noplot')

@@ -16,8 +16,9 @@ class chebcolloc(valsDiscretization):
         super()._init_default_props(obj)
 
     def __new__(cls, *args: Any, **kwargs: Any) -> Any:
-        if args and isinstance(args[0], ml.MatlabObject) and not isinstance(args[0], cls) and hasattr(type(args[0]), 'chebcolloc'):
-            return getattr(type(args[0]), 'chebcolloc')(*args)
+        _arg0_cls = ml.ml_object_class(args[0]) if args else None
+        if _arg0_cls is not None and not issubclass(_arg0_cls, cls) and hasattr(_arg0_cls, 'chebcolloc'):
+            return getattr(_arg0_cls, 'chebcolloc')(*args)
         obj = object.__new__(cls)
         cls._init_default_props(obj)
         return cls._matlab_ctor(obj, *args, **kwargs)

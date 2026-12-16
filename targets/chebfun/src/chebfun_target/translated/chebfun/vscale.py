@@ -30,5 +30,5 @@ def vscale(F: Any = _UNSET, supString: Any = _UNSET) -> Any:
         v = ml.get(ml.ml_get(F, k), 'vscale-local')
         out = ml.max(out, ml.max(ml.ml_get(v, ml.ML_COLON)))
         if ml.ml_bool(ml.ml_not(ignoreBreaks)):
-            out = ml.max(out, ml.max(ml.abs(ml.ml_get(ml.ml_get(F, k).pointValues, ml.ML_COLON))))
+            out = ml.max(out, ml.max(ml.abs(ml.ml_get(ml.ml_getfield(ml.ml_get(F, k), 'pointValues', False), ml.ML_COLON))))
     return out

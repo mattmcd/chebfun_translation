@@ -19,11 +19,11 @@ def isfinite(F: Any = _UNSET) -> Any:
 
 def columnIsfinite(f: Any = _UNSET) -> Any:
     out = ml.ml_empty()
-    if ml.ml_bool(ml.any(ml.ml_not(ml.isfinite(ml.ml_get(f.pointValues, ml.ML_COLON))))):
+    if ml.ml_bool(ml.any(ml.ml_not(ml.isfinite(ml.ml_get(ml.ml_getfield(f, 'pointValues', False), ml.ML_COLON))))):
         out = ml.false
         return out
     for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(f, 'funs')))):
-        if ml.ml_bool(ml.ml_not(ml.isfinite(ml.ml_cell_get(f.funs, k)))):
+        if ml.ml_bool(ml.ml_not(ml.isfinite(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k)))):
             out = ml.false
             return out
     out = ml.true

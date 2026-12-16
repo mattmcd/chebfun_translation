@@ -114,7 +114,7 @@ def getSimpleNumericLocalPropArrayValued(f: Any = _UNSET, prop: Any = _UNSET) ->
     nFuns = ml.numel(ml.ml_getfield(f, 'funs'))
     tmp = ml.cell(nFuns, nCols)
     for j in ml.ml_iter(ml.ml_colon(1, nFuns)):
-        funPropVal = ml.get(ml.ml_cell_get(f.funs, j), prop)
+        funPropVal = ml.get(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), j), prop)
         _out_0, _out_1 = ml.ml_call_nargout(2, ml.size, funPropVal)
         funPropValRows = _out_0
         funPropValCols = _out_1
@@ -136,7 +136,7 @@ def getArbitraryLocalPropQuasimatrix(f: Any = _UNSET, prop: Any = _UNSET) -> Any
         nFuns = ml.numel(ml.ml_getfield(ml.ml_get(f, k), 'funs'))
         out = ml.ml_cell_set(out, ml.cell(nFuns, 1), k)
         for j in ml.ml_iter(ml.ml_colon(1, nFuns)):
-            _nested_tmp = ml.ml_cell_set(ml.ml_cell_get(out, k), ml.get(ml.ml_cell_get(ml.ml_get(f, k).funs, j), prop), j)
+            _nested_tmp = ml.ml_cell_set(ml.ml_cell_get(out, k), ml.get(ml.ml_cell_get(ml.ml_getfield(ml.ml_get(f, k), 'funs', False), j), prop), j)
             out = ml.ml_cell_set(out, _nested_tmp, k)
     return out
 

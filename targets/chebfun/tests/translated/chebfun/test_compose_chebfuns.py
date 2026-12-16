@@ -57,7 +57,7 @@ def test_compose_chebfuns(pref: Any = _UNSET) -> Any:
     g = chebfun(opg, ml.ml_horzcat(ml.ml_neg(1), 1))
     h = ml.compose(f, g)
     hVals = ml.feval(h, x)
-    hExact = oph(x)
+    hExact = ml.ml_get(oph, x)
     err = ml.ml_sub(hVals, hExact)
     pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(err, ml.inf), ml.ml_mtimes(ml.ml_mtimes(1e1, ml.eps), ml.get(h, 'vscale'))), 11)
     ep = 0.25
@@ -143,7 +143,7 @@ def test_one_compose_chebfuns(f_exact: Any = _UNSET, g_exact: Any = _UNSET, dom:
     h = ml.compose(f, g, ml.ml_empty(), pref)
     h_exact = (lambda f_exact=f_exact, g_exact=g_exact: (lambda x: ml.ml_get(g_exact, ml.ml_get(f_exact, x))))()
     x = ml.ml_add(ml.ml_add(ml.ml_mtimes(ml.ml_mrdivide(ml.ml_sub(ml.ml_get(dom, ml.ml_end(dom, 0, 1)), ml.ml_get(dom, 1)), 2), xr), ml.ml_get(dom, 1)), ml.ml_mrdivide(ml.ml_sub(ml.ml_get(dom, ml.ml_end(dom, 0, 1)), ml.ml_get(dom, 1)), 2))
-    err = ml.norm(ml.ml_sub(ml.feval(h, x), h_exact(x)), ml.inf)
+    err = ml.norm(ml.ml_sub(ml.feval(h, x), ml.ml_get(h_exact, x)), ml.inf)
     pass_ = (ml.ml_bool(ml.ml_lt(err, ml.ml_mtimes(ml.ml_mtimes(20, ml.ml_dispatch('vscale', h)), ml.eps))) and ml.ml_bool(ml.isequal(ml.feval(g, ml.feval(f, dom)), ml.feval(h, dom))))
     return pass_
 
@@ -154,6 +154,6 @@ def test_one_compose_chebfuns_quasi(f_exact: Any = _UNSET, g_exact: Any = _UNSET
     h = ml.compose(f, g, ml.ml_empty(), pref)
     h_exact = (lambda f_exact=f_exact, g_exact=g_exact: (lambda x: ml.ml_get(g_exact, ml.ml_get(f_exact, x))))()
     x = ml.ml_add(ml.ml_add(ml.ml_mtimes(ml.ml_mrdivide(ml.ml_sub(ml.ml_get(dom, ml.ml_end(dom, 0, 1)), ml.ml_get(dom, 1)), 2), xr), ml.ml_get(dom, 1)), ml.ml_mrdivide(ml.ml_sub(ml.ml_get(dom, ml.ml_end(dom, 0, 1)), ml.ml_get(dom, 1)), 2))
-    err = ml.norm(ml.ml_sub(ml.feval(h, x), h_exact(x)), ml.inf)
+    err = ml.norm(ml.ml_sub(ml.feval(h, x), ml.ml_get(h_exact, x)), ml.inf)
     pass_ = (ml.ml_bool(ml.ml_lt(err, ml.ml_mtimes(ml.ml_mtimes(20, ml.ml_dispatch('vscale', h)), ml.eps))) and ml.ml_bool(ml.isequal(ml.feval(g, ml.feval(f, dom)), ml.feval(h, dom))))
     return pass_

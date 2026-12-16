@@ -30,7 +30,7 @@ def nextpow2(f: Any = _UNSET, pref: Any = _UNSET) -> Any:
         mynextpow2 = ml.nextpow2
     absf = ml.abs(f)
     mm = ml.minandmax(absf)
-    pows = ml.ml_power(2, ml.ml_colon(mynextpow2(ml.min(ml.ml_get(mm, 1, ml.ML_COLON))), mynextpow2(ml.max(ml.ml_get(mm, 2, ml.ML_COLON)))))
+    pows = ml.ml_power(2, ml.ml_colon(ml.ml_get(mynextpow2, ml.min(ml.ml_get(mm, 1, ml.ML_COLON))), ml.ml_get(mynextpow2, ml.max(ml.ml_get(mm, 2, ml.ML_COLON)))))
     r = ml.ml_transpose(ml.ml_getfield(f, 'domain'))
     for k in ml.ml_iter(ml.ml_colon(1, ml.numel(pows))):
         rk = ml.roots(ml.ml_sub(absf, ml.ml_get(pows, k)))
@@ -39,7 +39,7 @@ def nextpow2(f: Any = _UNSET, pref: Any = _UNSET) -> Any:
     r = ml.ml_set(r, ml.ml_empty(), ml.isnan(r))
     f = ml.ml_dispatch('addBreaks', f, ml.ml_transpose(r))
     pref = ml.ml_setfield(pref, 'extrapolate', ml.true)
-    g = ml.compose(f, (lambda mynextpow2=mynextpow2: (lambda n: mynextpow2(n)))(), ml.ml_empty(), pref)
+    g = ml.compose(f, (lambda mynextpow2=mynextpow2: (lambda n: ml.ml_get(mynextpow2, n)))(), ml.ml_empty(), pref)
     g = ml.ml_dispatch('merge', g)
     return g
 

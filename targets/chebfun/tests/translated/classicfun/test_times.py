@@ -28,7 +28,7 @@ def test_times(pref: Any = _UNSET) -> Any:
     singPref = ml.ml_setfield(singPref, 'blowup', ml.true)
     data = ml.ml_setfield(data, 'domain', ml.ml_horzcat(ml.ml_neg(2), 7))
     seedRNG(6178)
-    x = ml.ml_add(ml.ml_mtimes(ml.diff(ml.ml_getfield(data, 'domain')), ml.rand(1000, 1)), ml.ml_get(data.domain, 1))
+    x = ml.ml_add(ml.ml_mtimes(ml.diff(ml.ml_getfield(data, 'domain')), ml.rand(1000, 1)), ml.ml_get(ml.ml_getfield(data, 'domain', False), 1))
     alpha = ml.ml_add(ml.ml_neg(0.194758928283640), 0.075474485412665j)
     beta = ml.ml_sub(ml.ml_neg(0.526634844879922), 0.685484380523668j)
     f = bndfun()
@@ -70,12 +70,12 @@ def test_times(pref: Any = _UNSET) -> Any:
     h2 = ml.ml_times(g, f)
     pass_ = ml.ml_set(pass_, ml.ml_lt(ml.ml_dispatch('normest', ml.ml_sub(h1, h2)), ml.ml_mtimes(1000, ml.max(ml.ml_mtimes(ml.get(h1, 'vscale'), ml.eps)))), 12)
     h_exact = (lambda x: ml.ml_horzcat(ml.ml_times(ml.tanh(x), ml.sin(x)), ml.ml_times(ml.tanh(x), ml.cos(x)), ml.ml_times(ml.tanh(x), ml.exp(x))))
-    err = ml.ml_sub(ml.feval(h1, x), h_exact(x))
+    err = ml.ml_sub(ml.feval(h1, x), ml.ml_get(h_exact, x))
     pass_ = ml.ml_set(pass_, ml.ml_lt(ml.max(ml.abs(ml.ml_get(err, ml.ML_COLON))), ml.ml_mtimes(10, ml.max(ml.ml_mtimes(ml.get(h1, 'vscale'), ml.eps)))), 13)
     g = bndfun((lambda x: ml.ml_horzcat(ml.sinh(x), ml.cosh(x), ml.tanh(x))), data, pref)
     h = ml.ml_times(f, g)
     h_exact = (lambda x: ml.ml_horzcat(ml.ml_times(ml.sinh(x), ml.sin(x)), ml.ml_times(ml.cosh(x), ml.cos(x)), ml.ml_times(ml.tanh(x), ml.exp(x))))
-    err = ml.ml_sub(ml.feval(h, x), h_exact(x))
+    err = ml.ml_sub(ml.feval(h, x), ml.ml_get(h_exact, x))
     pass_ = ml.ml_set(pass_, ml.ml_lt(ml.max(ml.abs(ml.ml_get(err, ml.ML_COLON))), ml.ml_mtimes(10, ml.max(ml.ml_mtimes(ml.get(h, 'vscale'), ml.eps)))), 14)
     try:
         g = bndfun((lambda x: ml.ml_horzcat(ml.sinh(x), ml.cosh(x))), data, pref)
@@ -97,7 +97,7 @@ def test_times(pref: Any = _UNSET) -> Any:
     g = bndfun(g_op, data, pref)
     h1 = ml.ml_times(f, g)
     h1_vals = ml.feval(h1, x)
-    h2 = bndfun((lambda f_op=f_op, g_op=g_op: (lambda x: ml.ml_times(f_op(x), g_op(x))))(), data, pref)
+    h2 = bndfun((lambda f_op=f_op, g_op=g_op: (lambda x: ml.ml_times(ml.ml_get(f_op, x), ml.ml_get(g_op, x))))(), data, pref)
     h2_vals = ml.feval(h2, x)
     pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(h1_vals, h2_vals), ml.inf), ml.ml_mtimes(ml.ml_mtimes(2e1, ml.eps), ml.get(h1, 'vscale'))), 21)
     f = bndfun((lambda x: ml.cos(ml.ml_add(x, 1))), data)
@@ -108,8 +108,8 @@ def test_times(pref: Any = _UNSET) -> Any:
     pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.ml_not(ml.get(g, 'ishappy'))) and ml.ml_bool(ml.ml_not(ml.get(h, 'ishappy')))), 23)
     c = 3
     pow = ml.ml_neg(0.5)
-    op = (lambda data=data, pow=pow: (lambda x: ml.ml_times(ml.ml_power(ml.ml_sub(x, ml.ml_get(data.domain, 2)), pow), ml.sin(x))))()
-    op_exact = (lambda c=c, data=data, pow=pow: (lambda x: ml.ml_times(ml.ml_mtimes(c, ml.ml_power(ml.ml_sub(x, ml.ml_get(data.domain, 2)), pow)), ml.sin(x))))()
+    op = (lambda data=data, pow=pow: (lambda x: ml.ml_times(ml.ml_power(ml.ml_sub(x, ml.ml_get(ml.ml_getfield(data, 'domain', False), 2)), pow), ml.sin(x))))()
+    op_exact = (lambda c=c, data=data, pow=pow: (lambda x: ml.ml_times(ml.ml_mtimes(c, ml.ml_power(ml.ml_sub(x, ml.ml_get(ml.ml_getfield(data, 'domain', False), 2)), pow)), ml.sin(x))))()
     singData = data
     singData = ml.ml_setfield(singData, 'exponents', ml.ml_horzcat(0, pow))
     f = bndfun(op, singData, singPref)
@@ -120,9 +120,9 @@ def test_times(pref: Any = _UNSET) -> Any:
     pass_ = ml.ml_set(pass_, ml.ml_lt(err, tol), 24)
     pow1 = ml.ml_neg(0.3)
     pow2 = ml.ml_neg(0.5)
-    op1 = (lambda data=data, pow1=pow1: (lambda x: ml.ml_times(ml.ml_power(ml.ml_sub(x, ml.ml_get(data.domain, 2)), pow1), ml.sin(x))))()
-    op2 = (lambda data=data, pow2=pow2: (lambda x: ml.ml_times(ml.ml_power(ml.ml_sub(x, ml.ml_get(data.domain, 2)), pow2), ml.cos(ml.ml_mtimes(3, x)))))()
-    op_exact = (lambda data=data, pow1=pow1, pow2=pow2: (lambda x: ml.ml_times(ml.ml_times(ml.ml_power(ml.ml_sub(x, ml.ml_get(data.domain, 2)), ml.ml_add(pow1, pow2)), ml.sin(x)), ml.cos(ml.ml_mtimes(3, x)))))()
+    op1 = (lambda data=data, pow1=pow1: (lambda x: ml.ml_times(ml.ml_power(ml.ml_sub(x, ml.ml_get(ml.ml_getfield(data, 'domain', False), 2)), pow1), ml.sin(x))))()
+    op2 = (lambda data=data, pow2=pow2: (lambda x: ml.ml_times(ml.ml_power(ml.ml_sub(x, ml.ml_get(ml.ml_getfield(data, 'domain', False), 2)), pow2), ml.cos(ml.ml_mtimes(3, x)))))()
+    op_exact = (lambda data=data, pow1=pow1, pow2=pow2: (lambda x: ml.ml_times(ml.ml_times(ml.ml_power(ml.ml_sub(x, ml.ml_get(ml.ml_getfield(data, 'domain', False), 2)), ml.ml_add(pow1, pow2)), ml.sin(x)), ml.cos(ml.ml_mtimes(3, x)))))()
     singData = data
     singData = ml.ml_setfield(singData, 'exponents', ml.ml_horzcat(0, pow1))
     f = bndfun(op1, singData, singPref)
@@ -144,7 +144,7 @@ def test_times(pref: Any = _UNSET) -> Any:
     g = unbndfun(opg, data)
     h = ml.ml_times(f, g)
     hVals = ml.feval(h, x)
-    hExact = oph(x)
+    hExact = ml.ml_get(oph, x)
     err = ml.norm(ml.ml_sub(hVals, hExact), ml.inf)
     tol = ml.ml_mtimes(ml.eps, ml.get(f, 'vscale'))
     pass_ = ml.ml_set(pass_, ml.ml_lt(err, ml.ml_mtimes(2, tol)), 26)
@@ -157,7 +157,7 @@ def test_mult_function_by_scalar(f: Any = _UNSET, f_op: Any = _UNSET, alpha: Any
     result = ml.ml_set(result, ml.isequal(g1, g2), 1)
     g_exact = (lambda alpha=alpha, f_op=f_op: (lambda x: ml.ml_times(ml.ml_get(f_op, x), alpha)))()
     tol = ml.ml_mtimes(10, ml.max(ml.ml_mtimes(ml.get(g1, 'vscale'), ml.eps)))
-    result = ml.ml_set(result, ml.ml_lt(ml.norm(ml.ml_sub(ml.feval(g1, x), g_exact(x)), ml.inf), tol), 2)
+    result = ml.ml_set(result, ml.ml_lt(ml.norm(ml.ml_sub(ml.feval(g1, x), ml.ml_get(g_exact, x)), ml.inf), tol), 2)
     return result
 
 def test_mult_function_by_function(f: Any = _UNSET, f_op: Any = _UNSET, g: Any = _UNSET, g_op: Any = _UNSET, x: Any = _UNSET, checkpos: Any = _UNSET) -> Any:
@@ -165,7 +165,7 @@ def test_mult_function_by_function(f: Any = _UNSET, f_op: Any = _UNSET, g: Any =
     h = ml.ml_times(f, g)
     h_exact = (lambda f_op=f_op, g_op=g_op: (lambda x: ml.ml_times(ml.ml_get(f_op, x), ml.ml_get(g_op, x))))()
     tol = ml.ml_mtimes(10, ml.max(ml.ml_mtimes(ml.get(h, 'vscale'), ml.eps)))
-    result = ml.ml_set(result, ml.all(ml.ml_lt(ml.max(ml.abs(ml.ml_sub(ml.feval(h, x), h_exact(x)))), ml.ml_mtimes(1e4, tol))), 1)
+    result = ml.ml_set(result, ml.all(ml.ml_lt(ml.max(ml.abs(ml.ml_sub(ml.feval(h, x), ml.ml_get(h_exact, x)))), ml.ml_mtimes(1e4, tol))), 1)
     if ml.ml_bool(checkpos):
         result = ml.ml_set(result, ml.all(ml.ml_ge(ml.feval(h, x), 0)), 2)
     return result

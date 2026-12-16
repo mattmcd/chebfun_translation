@@ -23,7 +23,7 @@ def circconv(f: Any = _UNSET, g: Any = _UNSET) -> Any:
         ml.error('CHEBFUN:circconv:transposed', 'CHEBFUN dimensions do not agree.')
     if ml.ml_bool((ml.ml_bool(ml.ml_gt(ml.numel(ml.ml_getfield(f, 'funs')), 1)) or ml.ml_bool(ml.ml_gt(ml.numel(ml.ml_getfield(g, 'funs')), 1)))):
         ml.error('CHEBFUN:circconv:pwsmooth', 'No support for piecewise-smooth CHEBFUN objects.')
-    if ml.ml_bool((ml.ml_bool(ml.ml_not(ml.isa(ml.ml_getfield(ml.ml_cell_get(f.funs, 1), 'onefun'), 'trigtech'))) or ml.ml_bool(ml.ml_not(ml.isa(ml.ml_getfield(ml.ml_cell_get(g.funs, 1), 'onefun'), 'trigtech'))))):
+    if ml.ml_bool((ml.ml_bool(ml.ml_not(ml.isa(ml.ml_getfield(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), 1), 'onefun'), 'trigtech'))) or ml.ml_bool(ml.ml_not(ml.isa(ml.ml_getfield(ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), 1), 'onefun'), 'trigtech'))))):
         ml.error('CHEBFUN:circconv:chebyshev', 'No support for Chebyshev-based CHEBFUN objects.')
     _out_0, _out_1 = ml.ml_call_nargout(2, domain, f)
     a = _out_0
@@ -35,5 +35,5 @@ def circconv(f: Any = _UNSET, g: Any = _UNSET) -> Any:
         ml.error('CHEBFUN:circconv:domain', 'Domains of f and g must match.')
     if ml.ml_bool(ml.any(ml.ml_not(ml.isfinite(ml.ml_horzcat(a, b, c, d))))):
         ml.error('CHEBFUN:circconv:unbnddomain', 'Domains of f and g must be finite.')
-    h = chebfun(ml.ml_dispatch('circconv', ml.ml_cell_get(f.funs, 1), ml.ml_cell_get(g.funs, 1)), domain(f))
+    h = chebfun(ml.ml_dispatch('circconv', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), 1), ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), 1)), domain(f))
     return h

@@ -20,7 +20,7 @@ def reduce(disc: Any = _UNSET, A: Any = _UNSET, S: Any = _UNSET) -> Any:
         PS = ml.ml_empty()
         r = ml.ml_getfield(disc, 'projOrder')
         dim = ml.ml_getfield(disc, 'dimension')
-        dimAdjust = ml.ml_get(disc.dimAdjust, 1, ml.ML_COLON)
+        dimAdjust = ml.ml_get(ml.ml_getfield(disc, 'dimAdjust', False), 1, ml.ML_COLON)
         if ml.ml_bool(ml.ml_eq(ml.numel(dimAdjust), 1)):
             dimAdjust = ml.repmat(dimAdjust, 1, ml.size(A, 2))
         PA = ml.cell(1, ml.size(A, 2))

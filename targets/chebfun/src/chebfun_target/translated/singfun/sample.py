@@ -15,8 +15,8 @@ def sample(f: Any = _UNSET, *_varargin: Any) -> Any:
         varargin = [list(_varargin)] if _varargin else []
         varargout = ml.ml_cell()
         varargout = ml.ml_cell_set(varargout, ml.ml_dispatch('sample', ml.ml_getfield(f, 'smoothPart'), *(varargin[0] if varargin else ())), ml.ml_colon(1, _nargout))
-        if ml.ml_bool(ml.ml_get(f.exponents, 1)):
-            varargout = ml.ml_cell_set(varargout, ml.ml_times(ml.ml_cell_get(varargout, 1), ml.ml_power(ml.ml_add(1, x), ml.ml_get(f.exponents, 1))), 1)
-        if ml.ml_bool(ml.ml_get(f.exponents, 2)):
-            varargout = ml.ml_cell_set(varargout, ml.ml_times(ml.ml_cell_get(varargout, 1), ml.ml_power(ml.ml_sub(1, x), ml.ml_get(f.exponents, 2))), 1)
+        if ml.ml_bool(ml.ml_get(ml.ml_getfield(f, 'exponents', False), 1)):
+            varargout = ml.ml_cell_set(varargout, ml.ml_times(ml.ml_cell_get(varargout, 1), ml.ml_power(ml.ml_add(1, x), ml.ml_get(ml.ml_getfield(f, 'exponents', False), 1))), 1)
+        if ml.ml_bool(ml.ml_get(ml.ml_getfield(f, 'exponents', False), 2)):
+            varargout = ml.ml_cell_set(varargout, ml.ml_times(ml.ml_cell_get(varargout, 1), ml.ml_power(ml.ml_sub(1, x), ml.ml_get(ml.ml_getfield(f, 'exponents', False), 2))), 1)
         return ml.ml_unpack_varargout(varargout, _nargout)

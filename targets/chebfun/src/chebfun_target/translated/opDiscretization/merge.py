@@ -34,7 +34,7 @@ def merge(*_varargin: Any) -> Any:
             dimension = ml.ml_horzcat(dimension, ml.repmat(ml.ml_get(dimension, ml.ml_end(dimension, 0, 1)), 1, ml.ml_sub(numInt, ld1)))
             ld2 = ml.length(ml.ml_getfield(disc, 'dimension'))
             if ml.ml_bool(ml.ml_not(ml.isempty(ml.ml_getfield(disc, 'dimension')))):
-                temp = ml.ml_horzcat(ml.ml_getfield(disc, 'dimension'), ml.repmat(ml.ml_get(disc.dimension, ml.ml_end(disc.dimension, 0, 1)), 1, ml.ml_sub(numInt, ld2)))
+                temp = ml.ml_horzcat(ml.ml_getfield(disc, 'dimension'), ml.repmat(ml.ml_get(ml.ml_getfield(disc, 'dimension', False), ml.ml_end(ml.ml_getfield(disc, 'dimension', False), 0, 1)), 1, ml.ml_sub(numInt, ld2)))
             dimension = mymax(dimension, temp)
         for k in ml.ml_iter(ml.ml_colon(1, _nargin)):
             _nested_tmp = ml.ml_setfield(ml.ml_cell_get(varargout, k), 'domain', dom)

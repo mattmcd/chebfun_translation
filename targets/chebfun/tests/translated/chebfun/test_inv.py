@@ -38,9 +38,9 @@ def test_inv(pref: Any = _UNSET) -> Any:
         f = chebfun(ml.exp)
         f_inv = ml.inv(f, pref, 'algorithm', ml.ml_cell_get(algoList, k), 'monocheck', 'on', 'rangecheck', 'on')
         tol = ml.ml_mtimes(ml.ml_mtimes(100, ml.eps), ml.ml_dispatch('vscale', f_inv))
-        xx = ml.linspace(ml.ml_get(f_inv.domain, 1), ml.ml_get(f_inv.domain, ml.ml_end(f_inv.domain, 0, 1)), 20)
+        xx = ml.linspace(ml.ml_get(ml.ml_getfield(f_inv, 'domain', False), 1), ml.ml_get(ml.ml_getfield(f_inv, 'domain', False), ml.ml_end(ml.ml_getfield(f_inv, 'domain', False), 0, 1)), 20)
         pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(f, ml.ml_get(f_inv, xx)), xx), ml.inf), tol), k, 4)
-        pass_ = ml.ml_set(pass_, ml.all(ml.ml_lt(ml.abs(ml.ml_sub(ml.ml_get(f_inv.domain, ml.ml_horzcat(1, ml.ml_end(f_inv.domain, 0, 1))), ml.exp(ml.ml_horzcat(ml.ml_neg(1), 1)))), ml.ml_mtimes(10, ml.eps))), k, 5)
+        pass_ = ml.ml_set(pass_, ml.all(ml.ml_lt(ml.abs(ml.ml_sub(ml.ml_get(ml.ml_getfield(f_inv, 'domain', False), ml.ml_horzcat(1, ml.ml_end(ml.ml_getfield(f_inv, 'domain', False), 0, 1))), ml.exp(ml.ml_horzcat(ml.ml_neg(1), 1)))), ml.ml_mtimes(10, ml.eps))), k, 5)
     try:
         f = chebfun((lambda x: ml.ml_power(x, 2)))
         f_inv = ml.inv(f, pref, 'splitting', 'on', 'monocheck', 'on')
@@ -54,12 +54,12 @@ def test_inv(pref: Any = _UNSET) -> Any:
     x = chebfun('x')
     f = ml.ml_add(ml.ml_add(x, ml.ml_mtimes(0.5, ml.abs(x))), ml.ml_mtimes(0.6, ml.sign(ml.ml_sub(x, 0.5))))
     g = ml.inv(f)
-    xx = ml.linspace(ml.ml_get(f.domain, 1), ml.ml_get(f.domain, ml.ml_end(f.domain, 0, 1)), 10)
+    xx = ml.linspace(ml.ml_get(ml.ml_getfield(f, 'domain', False), 1), ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_end(ml.ml_getfield(f, 'domain', False), 0, 1)), 10)
     pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(g, ml.ml_get(f, xx)), xx), ml.inf), ml.ml_mtimes(ml.ml_mtimes(10, ml.ml_dispatch('vscale', g)), ml.eps)), ml.ML_COLON, 7)
     x = chebfun('x')
     f = ml.ml_neg(ml.sin(x))
     g = ml.inv(f)
-    xx = ml.linspace(ml.ml_get(f.domain, 1), ml.ml_get(f.domain, ml.ml_end(f.domain, 0, 1)), 10)
+    xx = ml.linspace(ml.ml_get(ml.ml_getfield(f, 'domain', False), 1), ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_end(ml.ml_getfield(f, 'domain', False), 0, 1)), 10)
     pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(g, ml.ml_get(f, xx)), xx), ml.inf), ml.ml_mtimes(ml.ml_mtimes(10, ml.ml_dispatch('vscale', g)), ml.eps)), ml.ML_COLON, 8)
     return pass_
 

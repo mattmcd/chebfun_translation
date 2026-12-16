@@ -22,7 +22,7 @@ def test_simplify(pref: Any = _UNSET) -> Any:
     x = ml.ml_sub(ml.ml_mtimes(2, ml.rand(100, 1)), 1)
     tol = ml.ml_getfield(pref, 'chebfuneps')
     op = (lambda x: ml.ml_horzcat(ml.ml_rdivide(1, ml.ml_add(1, ml.ml_mtimes(10, ml.ml_power(ml.ml_sub(x, 0.1), 2)))), ml.ml_rdivide(1e-7, ml.ml_add(1, ml.ml_mtimes(30, ml.ml_power(ml.ml_sub(x, 0.1), 2))))))
-    f = chebfun((lambda op=op: (lambda x: op(x)))(), ml.ml_horzcat(ml.ml_neg(1), 1), pref)
+    f = chebfun((lambda op=op: (lambda x: ml.ml_get(op, x)))(), ml.ml_horzcat(ml.ml_neg(1), 1), pref)
     f2 = ml.ml_dispatch('simplify', f)
     pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(f, x), ml.ml_get(f2, x)), ml.inf), ml.ml_mtimes(ml.ml_mtimes(1e1, tol), ml.norm(ml.ml_get(f, x), ml.inf))), 1)
     tol = ml.ml_mtimes(1e4, ml.ml_getfield(pref, 'chebfuneps'))

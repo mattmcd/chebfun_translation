@@ -23,14 +23,14 @@ def test_trig(pref: Any = _UNSET) -> Any:
     pref = ml.ml_setfield(pref, 'splitting', 1)
     seedRNG(7681)
     xr = ml.ml_sub(ml.ml_mtimes(2, ml.rand(1000, 1)), 1)
-    trigFunctions = ml.ml_cell((ml.acos, (lambda *_a: ml.ml_dispatch('acosd', *_a)), ml.acosh, (lambda *_a: ml.ml_dispatch('acot', *_a)), (lambda *_a: ml.ml_dispatch('acotd', *_a)), (lambda *_a: ml.ml_dispatch('acoth', *_a)), (lambda *_a: ml.ml_dispatch('acsc', *_a)), (lambda *_a: ml.ml_dispatch('acscd', *_a)), (lambda *_a: ml.ml_dispatch('acsch', *_a)), (lambda *_a: ml.ml_dispatch('asec', *_a)), (lambda *_a: ml.ml_dispatch('asecd', *_a)), (lambda *_a: ml.ml_dispatch('asech', *_a)), ml.asin, (lambda *_a: ml.ml_dispatch('asind', *_a)), ml.asinh, ml.atan, (lambda *_a: ml.ml_dispatch('atand', *_a)), ml.atanh, ml.cos, ml.cosd, ml.cosh, ml.cot, (lambda *_a: ml.ml_dispatch('cotd', *_a)), ml.coth, ml.csc, (lambda *_a: ml.ml_dispatch('cscd', *_a)), ml.csch, ml.sec, (lambda *_a: ml.ml_dispatch('secd', *_a)), ml.sech, ml.sin, ml.sind, ml.sinh, ml.tan, ml.tand, ml.tanh, mysinc))
+    trigFunctions = ml.ml_cell((ml.acos, ml.acosd, ml.acosh, ml.acot, ml.acotd, ml.acoth, ml.acsc, ml.acscd, ml.acsch, ml.asec, ml.asecd, ml.asech, ml.asin, ml.asind, ml.asinh, ml.atan, ml.atand, ml.atanh, ml.cos, ml.cosd, ml.cosh, ml.cot, ml.cotd, ml.coth, ml.csc, ml.cscd, ml.csch, ml.sec, ml.secd, ml.sech, ml.sin, ml.sind, ml.sinh, ml.tan, ml.tand, ml.tanh, mysinc))
     base_op = (lambda x: ml.ml_add(ml.ml_mtimes(ml.ml_times(ml.ml_times(ml.sign(ml.ml_sub(x, 0.1)), ml.abs(ml.ml_add(x, 0.2))), ml.sin(ml.ml_mtimes(3, x))), ml.ml_mrdivide(ml.pi, 16)), ml.ml_mrdivide(ml.pi, 8)))
     f = chebfun(base_op, ml.ml_horzcat(ml.ml_neg(1), ml.ml_neg(0.2), 0.1, 1), pref)
     for k in ml.ml_iter(ml.ml_colon(1, ml.numel(trigFunctions), 1)):
         trig_op = ml.ml_cell_get(trigFunctions, k)
-        g_exact = (lambda base_op=base_op, trig_op=trig_op: (lambda x: ml.ml_get(trig_op, base_op(x))))()
+        g_exact = (lambda base_op=base_op, trig_op=trig_op: (lambda x: ml.ml_get(trig_op, ml.ml_get(base_op, x))))()
         g = ml.ml_get(trig_op, f, pref)
-        err = ml.ml_sub(ml.feval(g, xr), g_exact(xr))
+        err = ml.ml_sub(ml.feval(g, xr), ml.ml_get(g_exact, xr))
         pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(err, ml.inf), ml.ml_mtimes(ml.ml_mtimes(50, ml.ml_dispatch('vscale', g)), ml.eps)), k)
     return pass_
 

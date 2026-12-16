@@ -62,9 +62,9 @@ def plus(f: Any = _UNSET, g: Any = _UNSET) -> Any:
             else:
                 newFactor = (lambda e=e: (lambda x: ml.ml_power(ml.ml_sub(1, x), ml.diff(e))))()
             if ml.ml_bool(ml.ml_eq(ml.ml_get(k, 1), 1)):
-                factorG = (lambda factorG=factorG, newFactor=newFactor: (lambda x: ml.ml_times(factorG(x), newFactor(x))))()
+                factorG = (lambda factorG=factorG, newFactor=newFactor: (lambda x: ml.ml_times(ml.ml_get(factorG, x), ml.ml_get(newFactor, x))))()
             else:
-                factorF = (lambda factorF=factorF, newFactor=newFactor: (lambda x: ml.ml_times(factorF(x), newFactor(x))))()
+                factorF = (lambda factorF=factorF, newFactor=newFactor: (lambda x: ml.ml_times(ml.ml_get(factorF, x), ml.ml_get(newFactor, x))))()
         s = f
         s = ml.ml_setfield(s, 'smoothPart', ml.ml_add(ml.ml_times(ml.ml_getfield(f, 'smoothPart'), ml.ml_getfield(f, 'smoothPart').make(factorF)), ml.ml_times(ml.ml_getfield(g, 'smoothPart'), ml.ml_getfield(g, 'smoothPart').make(factorG))))
         s = ml.ml_setfield(s, 'exponents', newExps)

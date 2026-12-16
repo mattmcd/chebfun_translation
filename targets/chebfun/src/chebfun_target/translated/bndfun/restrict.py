@@ -20,14 +20,14 @@ def restrict(f: Any = _UNSET, s: Any = _UNSET) -> Any:
         g = f
         return g
     hs = ml.ml_mtimes(ml.diff(ml.ml_getfield(f, 'domain')), ml.eps)
-    if ml.ml_bool(ml.ml_lt(ml.ml_get(s, 1), ml.ml_get(f.domain, 1))):
-        if ml.ml_bool(ml.ml_lt(ml.abs(ml.ml_sub(ml.ml_get(s, 1), ml.ml_get(f.domain, 1))), hs)):
-            s = ml.ml_set(s, ml.ml_get(f.domain, 1), 1)
+    if ml.ml_bool(ml.ml_lt(ml.ml_get(s, 1), ml.ml_get(ml.ml_getfield(f, 'domain', False), 1))):
+        if ml.ml_bool(ml.ml_lt(ml.abs(ml.ml_sub(ml.ml_get(s, 1), ml.ml_get(ml.ml_getfield(f, 'domain', False), 1))), hs)):
+            s = ml.ml_set(s, ml.ml_get(ml.ml_getfield(f, 'domain', False), 1), 1)
         else:
             ml.error('CHEBFUN:BNDFUN:restrict:badInterval', 'Not a valid interval.')
-    if ml.ml_bool(ml.ml_gt(ml.ml_get(s, ml.ml_end(s, 0, 1)), ml.ml_get(f.domain, 2))):
-        if ml.ml_bool(ml.ml_lt(ml.abs(ml.ml_sub(ml.ml_get(s, ml.ml_end(s, 0, 1)), ml.ml_get(f.domain, 2))), hs)):
-            s = ml.ml_set(s, ml.ml_get(f.domain, 2), ml.ml_end(s, 0, 1))
+    if ml.ml_bool(ml.ml_gt(ml.ml_get(s, ml.ml_end(s, 0, 1)), ml.ml_get(ml.ml_getfield(f, 'domain', False), 2))):
+        if ml.ml_bool(ml.ml_lt(ml.abs(ml.ml_sub(ml.ml_get(s, ml.ml_end(s, 0, 1)), ml.ml_get(ml.ml_getfield(f, 'domain', False), 2))), hs)):
+            s = ml.ml_set(s, ml.ml_get(ml.ml_getfield(f, 'domain', False), 2), ml.ml_end(s, 0, 1))
         else:
             ml.error('CHEBFUN:BNDFUN:restrict:badInterval', 'Not a valid interval.')
     if ml.ml_bool(ml.any(ml.ml_le(ml.diff(s), 0))):
@@ -35,7 +35,7 @@ def restrict(f: Any = _UNSET, s: Any = _UNSET) -> Any:
     if ml.ml_bool((ml.ml_bool(ml.ml_eq(ml.numel(s), 2)) and ml.ml_bool(ml.all(ml.ml_eq(s, ml.ml_getfield(f, 'domain')))))):
         g = f
         return g
-    t = ml.ml_get(ml.ml_getfield(f, 'mapping').Inv, s)
+    t = ml.ml_get(ml.ml_getfield(ml.ml_getfield(f, 'mapping'), 'Inv', False), s)
     restrictedOnefuns = ml.ml_dispatch('restrict', ml.ml_getfield(f, 'onefun'), t)
     if ml.ml_bool(ml.ml_eq(ml.length(s), 2)):
         g = bndfun()

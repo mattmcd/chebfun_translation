@@ -27,7 +27,7 @@ def columnFliplr(f: Any = _UNSET) -> Any:
         f = ml.ml_copy(f)
     if ml.ml_bool(ml.ml_not(ml.ml_getfield(f, 'isTransposed'))):
         for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(f, 'funs')))):
-            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.fliplr(ml.ml_cell_get(f.funs, k)), k)
+            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.fliplr(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k)), k)
             f = ml.ml_setfield(f, 'funs', _nested_tmp)
         f = ml.ml_setfield(f, 'pointValues', ml.fliplr(ml.ml_getfield(f, 'pointValues')))
     else:

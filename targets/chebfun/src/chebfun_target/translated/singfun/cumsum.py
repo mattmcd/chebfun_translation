@@ -39,7 +39,7 @@ def singIntegral(f: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_not(ml.isa(ml.ml_getfield(f, 'smoothPart'), 'chebtech'))):
         ml.error('CHEBFUN:SINGFUN:cumsum:noSupport', ml.ml_horzcat('CUMSUM() does not support a singfun with the current type of ', 'smoothPart.'))
     flip = ml.false
-    if ml.ml_bool(ml.ml_ne(ml.ml_get(f.exponents, 2), 0)):
+    if ml.ml_bool(ml.ml_ne(ml.ml_get(ml.ml_getfield(f, 'exponents', False), 2), 0)):
         f = ml.flipud(f)
         flip = ml.true
     exps = ml.ml_getfield(f, 'exponents')
@@ -100,7 +100,7 @@ def singIntegral(f: Any = _UNSET) -> Any:
         ml.error('CHEBFUN:SINGFUN:cumsum:noLog', ml.ml_horzcat('cumsum does not support the case in which the indefinite ', 'integral has a logarithmic term.'))
     if ml.ml_bool(flip):
         g = ml.ml_neg(ml.flipud(g))
-    if ml.ml_bool(ml.ml_ge(ml.ml_get(g.exponents, 1), 0)):
+    if ml.ml_bool(ml.ml_ge(ml.ml_get(ml.ml_getfield(g, 'exponents', False), 1), 0)):
         warnState = ml.warning('off', 'CHEBFUN:SINGFUN:plus:exponentDiff')
         g = ml.ml_sub(g, ml.get(g, 'lval'))
         ml.warning(warnState)

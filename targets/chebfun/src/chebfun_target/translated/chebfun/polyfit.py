@@ -20,11 +20,11 @@ def polyfit(y: Any = _UNSET, n: Any = _UNSET) -> Any:
         ml.error('CHEBFUN:CHEBFUN:polyfit:input2', 'N must be scalar integer.')
     if ml.ml_bool(ml.any(ml.isinf(ml.ml_getfield(y, 'domain')))):
         ml.error('CHEBFUN:CHEBFUN:polyfit:unbounded', 'Unbounded domains are not supported.')
-    if ml.ml_bool((ml.ml_bool((ml.ml_bool(ml.ml_gt(n, ml.length(y))) and ml.ml_bool(ml.ml_eq(ml.numel(ml.ml_getfield(y, 'funs')), 1)))) and ml.ml_bool(ml.isa(ml.ml_getfield(ml.ml_cell_get(y.funs, 1), 'onefun'), 'chebtech')))):
+    if ml.ml_bool((ml.ml_bool((ml.ml_bool(ml.ml_gt(n, ml.length(y))) and ml.ml_bool(ml.ml_eq(ml.numel(ml.ml_getfield(y, 'funs')), 1)))) and ml.ml_bool(ml.isa(ml.ml_getfield(ml.ml_cell_get(ml.ml_getfield(y, 'funs', False), 1), 'onefun'), 'chebtech')))):
         f = y
         return f
     if ml.ml_bool(ml.ml_dispatch('isPeriodicTech', y)):
-        c = ml.ml_dispatch('truncCoeffs', ml.ml_cell_get(y.funs, 1), n)
+        c = ml.ml_dispatch('truncCoeffs', ml.ml_cell_get(ml.ml_getfield(y, 'funs', False), 1), n)
         f = chebfun(c, ml.ml_getfield(y, 'domain'), 'coeffs', 'periodic')
         return f
     cleg = ml.ml_dispatch('legcoeffs', y, ml.ml_add(n, 1))

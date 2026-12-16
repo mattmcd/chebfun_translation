@@ -42,7 +42,7 @@ def jaccoeffs(f: Any = _UNSET, n: Any = _UNSET, a: Any = _UNSET, b: Any = _UNSET
         out = ml.ml_rdivide(ml.ml_times(ml.ml_ctranspose(ml.ml_colon(1, n)), out), scl)
         return out
     if ml.ml_bool(ml.ml_eq(ml.numel(ml.ml_getfield(f, 'funs')), 1)):
-        out = ml.ml_dispatch('jaccoeffs', ml.ml_cell_get(f.funs, 1), n, a, b)
+        out = ml.ml_dispatch('jaccoeffs', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), 1), n, a, b)
     else:
         Enorm = jacpoly(ml.ml_colon(0, ml.ml_sub(n, 1)), a, b, ml.ml_getfield(f, 'domain'))
         out = ml.ml_mldivide(Enorm, f)

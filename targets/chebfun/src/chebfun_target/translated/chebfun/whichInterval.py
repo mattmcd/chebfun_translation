@@ -24,7 +24,7 @@ def whichInterval(dom: Any = _UNSET, x: Any = _UNSET, direction: Any = _UNSET) -
         mylt = (lambda x, y: ml.ml_le(x, y))
     indx = ml.ml_set(indx, 1, ml.ml_eq(xReal, ml.ml_get(dom, 1)))
     for j in ml.ml_iter(ml.ml_colon(1, numInts)):
-        indx = ml.ml_set(indx, j, ml.ml_and(mygt(xReal, ml.ml_get(dom, j)), mylt(xReal, ml.ml_get(dom, ml.ml_add(j, 1)))))
+        indx = ml.ml_set(indx, j, ml.ml_and(ml.ml_get(mygt, xReal, ml.ml_get(dom, j)), ml.ml_get(mylt, xReal, ml.ml_get(dom, ml.ml_add(j, 1)))))
     indx = ml.ml_set(indx, numInts, ml.ml_eq(xReal, ml.ml_get(dom, ml.ml_end(dom, 0, 1))))
     indx = ml.ml_set(indx, ml.inf, ml.ml_gt(xReal, ml.ml_get(dom, ml.ml_end(dom, 0, 1))))
     return indx

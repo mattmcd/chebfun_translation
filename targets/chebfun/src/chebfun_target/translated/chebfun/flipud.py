@@ -26,13 +26,13 @@ def columnFlipud(f: Any = _UNSET) -> Any:
     if f is not _UNSET:
         f = ml.ml_copy(f)
     if ml.ml_bool(ml.ml_not(ml.ml_getfield(f, 'isTransposed'))):
-        newDomain = ml.ml_add(ml.ml_neg(ml.fliplr(ml.ml_getfield(f, 'domain'))), ml.sum(ml.ml_get(f.domain, ml.ml_horzcat(1, ml.ml_end(f.domain, 0, 1)))))
+        newDomain = ml.ml_add(ml.ml_neg(ml.fliplr(ml.ml_getfield(f, 'domain'))), ml.sum(ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_horzcat(1, ml.ml_end(ml.ml_getfield(f, 'domain', False), 0, 1)))))
         f = ml.ml_setfield(f, 'pointValues', ml.flipud(ml.ml_getfield(f, 'pointValues')))
-        f = ml.ml_setfield(f, 'funs', ml.ml_get(f.funs, ml.ml_colon(ml.ml_end(f.funs, 0, 1), 1, ml.ml_neg(1))))
+        f = ml.ml_setfield(f, 'funs', ml.ml_get(ml.ml_getfield(f, 'funs', False), ml.ml_colon(ml.ml_end(ml.ml_getfield(f, 'funs', False), 0, 1), 1, ml.ml_neg(1))))
         for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(f, 'funs')))):
-            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.flipud(ml.ml_cell_get(f.funs, k)), k)
+            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.flipud(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k)), k)
             f = ml.ml_setfield(f, 'funs', _nested_tmp)
-            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(f.funs, k), ml.ml_get(newDomain, ml.ml_colon(k, ml.ml_add(k, 1)))), k)
+            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), ml.ml_get(newDomain, ml.ml_colon(k, ml.ml_add(k, 1)))), k)
             f = ml.ml_setfield(f, 'funs', _nested_tmp)
         f = ml.ml_setfield(f, 'domain', newDomain)
     else:

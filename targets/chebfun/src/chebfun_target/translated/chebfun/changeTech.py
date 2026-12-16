@@ -14,7 +14,7 @@ _PERSIST: dict[str, Any] = {}
 def changeTech(f: Any = _UNSET, newtech: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.isempty(f)):
         return f
-    if ml.ml_bool(ml.ml_not(ml.isequal(ml.get(ml.ml_cell_get(f.funs, 1), 'tech'), newtech))):
+    if ml.ml_bool(ml.ml_not(ml.isequal(ml.get(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), 1), 'tech'), newtech))):
         f = chebfun(f, ml.ml_getfield(f, 'domain'), 'tech', newtech)
     else:
         return f

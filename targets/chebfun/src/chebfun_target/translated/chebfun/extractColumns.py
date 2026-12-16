@@ -25,7 +25,7 @@ def extractColumns(F: Any = _UNSET, colIdx: Any = _UNSET) -> Any:
         F = ml.ml_get(F, colIdx)
     else:
         for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(F, 'funs')))):
-            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(F, 'funs'), ml.ml_dispatch('extractColumns', ml.ml_cell_get(F.funs, k), colIdx), k)
+            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(F, 'funs'), ml.ml_dispatch('extractColumns', ml.ml_cell_get(ml.ml_getfield(F, 'funs', False), k), colIdx), k)
             F = ml.ml_setfield(F, 'funs', _nested_tmp)
-        F = ml.ml_setfield(F, 'pointValues', ml.ml_get(F.pointValues, ml.ML_COLON, colIdx))
+        F = ml.ml_setfield(F, 'pointValues', ml.ml_get(ml.ml_getfield(F, 'pointValues', False), ml.ML_COLON, colIdx))
     return F

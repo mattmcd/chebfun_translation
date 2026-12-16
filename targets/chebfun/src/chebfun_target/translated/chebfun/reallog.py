@@ -19,5 +19,5 @@ def reallog(f: Any = _UNSET, pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_lt(_nargin, 2)):
         pref = chebfunpref()
     f = ml.ml_dispatch('addBreaksAtRoots', f)
-    g = ml.compose(f, (lambda x: ml.ml_dispatch('reallog', x)), ml.ml_empty(), pref)
+    g = ml.compose(f, (lambda x: ml.reallog(x)), ml.ml_empty(), pref)
     return g

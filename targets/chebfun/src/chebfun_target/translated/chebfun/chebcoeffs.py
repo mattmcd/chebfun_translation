@@ -45,7 +45,7 @@ def chebcoeffs(f: Any = _UNSET, *_varargin: Any) -> Any:
     if ml.ml_bool(ml.any(ml.isinf(ml.ml_getfield(f, 'domain')))):
         ml.error('CHEBFUN:CHEBFUN:chebcoeffs:infint', 'Infinite intervals are not supported here.')
     if ml.ml_bool(ml.ml_eq(numFuns, 1)):
-        out = ml.chebcoeffs(ml.ml_cell_get(f.funs, 1), N, kind)
+        out = ml.chebcoeffs(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), 1), N, kind)
     else:
         d = ml.ml_getfield(f, 'domain')
         x = chebfun(ml.ml_vertcat(ml.ml_get(d, 1), ml.ml_get(d, ml.ml_end(d, 0, 1))), ml.ml_horzcat(ml.ml_get(d, 1), ml.ml_get(d, ml.ml_end(d, 0, 1))))

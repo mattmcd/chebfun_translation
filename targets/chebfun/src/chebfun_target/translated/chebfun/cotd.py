@@ -11,5 +11,5 @@ _PERSIST: dict[str, Any] = {}
 
 def cotd(F: Any = _UNSET, *_varargin: Any) -> Any:
     varargin = [list(_varargin)] if _varargin else []
-    F = ml.compose(F, cotd, *(varargin[0] if varargin else ()))
+    F = ml.compose(F, ml.cotd, *(varargin[0] if varargin else ()))
     return F

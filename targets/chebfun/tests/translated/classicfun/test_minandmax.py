@@ -39,7 +39,7 @@ def test_minandmax(pref: Any = _UNSET) -> Any:
     pass_ = ml.ml_set(pass_, ml.all(ml.ml_lt(ml.abs(ml.ml_sub(ml.ml_get(y, ml.ML_COLON), ml.ml_get(y_exact, ml.ML_COLON))), ml.ml_mtimes(100, ml.eps))), 5)
     pass_ = ml.ml_set(pass_, 1, 6)
     for k in ml.ml_iter(ml.ml_colon(1, ml.size(f, 2), 1)):
-        fx = fun_op(ml.ml_get(x, ml.ML_COLON, k))
+        fx = ml.ml_get(fun_op, ml.ml_get(x, ml.ML_COLON, k))
         ml.max(ml.ml_sub(ml.abs(ml.ml_get(fx, ml.ML_COLON, k)), ml.ml_get(y_exact, ml.ML_COLON, k)))
         if ml.ml_bool(ml.ml_gt(ml.max(ml.abs(ml.ml_sub(ml.ml_get(fx, ml.ML_COLON, k), ml.ml_get(y_exact, ml.ML_COLON, k)))), ml.ml_mtimes(10, ml.eps))):
             pass_ = ml.ml_set(pass_, 0, 6)
@@ -58,7 +58,7 @@ def test_minandmax(pref: Any = _UNSET) -> Any:
     pos2 = _out_1
     pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.abs(vals), ml.abs(ml.ml_horzcat(vals1, vals2))), ml.inf), ml.ml_mtimes(100, ml.max(ml.ml_mtimes(ml.get(f, 'vscale'), ml.eps)))), 7)
     pow = ml.ml_neg(0.5)
-    op = (lambda data=data, pow=pow: (lambda x: ml.ml_times(ml.ml_power(ml.ml_sub(x, ml.ml_get(data.domain, 1)), pow), ml.ml_power(ml.sin(x), 2))))()
+    op = (lambda data=data, pow=pow: (lambda x: ml.ml_times(ml.ml_power(ml.ml_sub(x, ml.ml_get(ml.ml_getfield(data, 'domain', False), 1)), pow), ml.ml_power(ml.sin(x), 2))))()
     singData = data
     singData = ml.ml_setfield(singData, 'exponents', ml.ml_horzcat(pow, 0))
     pass_ = ml.ml_set(pass_, test_spotcheck_minmax(op, singData, 0, ml.Inf, singPref), 8)

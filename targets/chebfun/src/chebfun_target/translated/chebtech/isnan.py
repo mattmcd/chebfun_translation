@@ -11,5 +11,5 @@ _PERSIST: dict[str, Any] = {}
 
 def isnan(f: Any = _UNSET) -> Any:
     out = ml.ml_empty()
-    out = ml.any(ml.isnan(ml.ml_get(f.coeffs, ml.ML_COLON)))
+    out = ml.any(ml.isnan(ml.ml_get(ml.ml_getfield(f, 'coeffs', False), ml.ML_COLON)))
     return out

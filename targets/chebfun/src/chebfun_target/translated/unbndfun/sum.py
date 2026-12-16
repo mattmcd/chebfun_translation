@@ -54,7 +54,7 @@ def sum(g: Any = _UNSET) -> Any:
         newExponents = ml.mod(ml.ml_sub(exponents, ml.ml_mtimes(2, ml.isinf(dom))), 1)
         data = ml.ml_setfield(data, 'exponents', newExponents)
         techPrefs = ml.ml_empty()
-    integrand = tech((lambda g=g: (lambda x: unbndfunIntegrand(x, g)))(), data, techPrefs)
+    integrand = ml.ml_get(tech, (lambda g=g: (lambda x: unbndfunIntegrand(x, g)))(), data, techPrefs)
     out = ml.sum(integrand)
     mask = ml.isinf(tmp_out)
     out = ml.ml_set(out, ml.ml_get(tmp_out, mask), mask)
@@ -63,7 +63,7 @@ def sum(g: Any = _UNSET) -> Any:
 def unbndfunIntegrand(x: Any = _UNSET, g: Any = _UNSET) -> Any:
     y = ml.ml_empty()
     tol = ml.ml_mtimes(ml.ml_mtimes(10, ml.eps), ml.get(g, 'vscale'))
-    y = ml.feval(g, ml.ml_get(ml.ml_getfield(g, 'mapping').For, x))
+    y = ml.feval(g, ml.ml_get(ml.ml_getfield(ml.ml_getfield(g, 'mapping'), 'For', False), x))
     y = ml.ml_set(y, 0, ml.ml_lt(ml.abs(y), ml.repmat(tol, ml.size(y, 1), 1)))
-    y = ml.ml_times(y, ml.repmat(ml.ml_get(ml.ml_getfield(g, 'mapping').Der, x), 1, ml.size(y, 2)))
+    y = ml.ml_times(y, ml.repmat(ml.ml_get(ml.ml_getfield(ml.ml_getfield(g, 'mapping'), 'Der', False), x), 1, ml.size(y, 2)))
     return y

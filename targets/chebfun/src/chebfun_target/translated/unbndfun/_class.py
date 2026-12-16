@@ -19,8 +19,9 @@ class unbndfun(classicfun):
         super()._init_default_props(obj)
 
     def __new__(cls, *args: Any, **kwargs: Any) -> Any:
-        if args and isinstance(args[0], ml.MatlabObject) and not isinstance(args[0], cls) and hasattr(type(args[0]), 'unbndfun'):
-            return getattr(type(args[0]), 'unbndfun')(*args)
+        _arg0_cls = ml.ml_object_class(args[0]) if args else None
+        if _arg0_cls is not None and not issubclass(_arg0_cls, cls) and hasattr(_arg0_cls, 'unbndfun'):
+            return getattr(_arg0_cls, 'unbndfun')(*args)
         obj = object.__new__(cls)
         cls._init_default_props(obj)
         return cls._matlab_ctor(obj, *args, **kwargs)
@@ -46,9 +47,9 @@ class unbndfun(classicfun):
             ml.error('CHEBFUN:UNBNDFUN:unbndfun:boundedDomain', 'Domain argument should be unbounded.')
         unbndmap = unbndfun.createMap(ml.ml_getfield(data, 'domain'))
         if ml.ml_bool(ml.isa(op, 'function_handle')):
-            op = (lambda op=op, unbndmap=unbndmap: (lambda x: op(ml.ml_get(unbndmap.For, x))))()
+            op = (lambda op=op, unbndmap=unbndmap: (lambda x: ml.ml_get(op, ml.ml_get(ml.ml_getfield(unbndmap, 'For', False), x))))()
         elif ml.ml_bool(ml.isnumeric(op)):
-            if ml.ml_bool(ml.ml_not(ml.any(op(ml.ML_COLON)))):
+            if ml.ml_bool(ml.ml_not(ml.any(ml.ml_get(op, ml.ML_COLON)))):
                 op = (lambda op=op: (lambda x: ml.zeros(ml.length(x), ml.size(op, 2))))()
             else:
                 ml.error('CHEBFUN:UNBNDFUN:unbndfun:inputValues', ml.ml_horzcat('UNBNDFUN does not support non-zero construction ', 'from values.'))
@@ -62,7 +63,7 @@ class unbndfun(classicfun):
         else:
             ind = ml.isinf(ml.ml_getfield(data, 'domain'))
             pref = ml.ml_setfield(pref, 'blowup', ml.true)
-            _nested_tmp = ml.ml_set(ml.ml_getfield(data, 'exponents'), ml.ml_neg(ml.ml_get(data.exponents, ind)), ind)
+            _nested_tmp = ml.ml_set(ml.ml_getfield(data, 'exponents'), ml.ml_neg(ml.ml_get(ml.ml_getfield(data, 'exponents', False), ind)), ind)
             data = ml.ml_setfield(data, 'exponents', _nested_tmp)
         obj = ml.ml_setfield(obj, 'onefun', onefun.constructor(op, data, pref))
         obj = ml.ml_setfield(obj, 'domain', ml.ml_getfield(data, 'domain'))

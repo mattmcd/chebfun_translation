@@ -355,6 +355,7 @@ def emit_class_package(
     extra_symbol_aliases: Mapping[str, str] | None = None,
     class_names: frozenset[str] = frozenset(),
     class_method_names: frozenset[str] = frozenset(),
+    external_func_names: frozenset[str] = frozenset(),
 ) -> list[Path]:
     """Emit a package-per-class Python package for *bundle* into *out_dir*.
 
@@ -400,6 +401,7 @@ def emit_class_package(
                 private_aliases=priv_aliases,
                 class_names=class_names,
                 class_method_names=class_method_names,
+                external_func_names=external_func_names,
             ).emit(p_mod)
             p_path = priv_dir / f"{_safe_ident(p_name)}.py"
             p_path.write_text(code, encoding="utf-8")
@@ -415,6 +417,7 @@ def emit_class_package(
             private_import_prefix="._private",
         )
         m_aliases = dict(aliases)
+        m_class_aliases: dict[str, str] = {}
         # In MATLAB, a bare call `foo(...)` inside a Static method `@Cls/foo.m`
         # resolves to the root workspace function `foo.m`, not recursive `Cls.foo`.
         if m_name in static_set and m_name in symbol_registry:
@@ -425,6 +428,17 @@ def emit_class_package(
                 extra_imps.insert(0, lazy_imp)
             extra_imps.append(f"{root_alias} = LazySymbol({mod_path!r}, {attr_name!r})")
             m_aliases[m_name] = root_alias
+        # When a method `@Cls/domain.m` shares its name with another class `@domain`,
+        # static calls like `domain.merge(...)` inside the method must refer to the
+        # class, not the local `def domain(...)` function.
+        if m_name in class_names and m_name != bundle.name and m_name in symbol_registry:
+            mod_path, attr_name = symbol_registry[m_name]
+            cls_alias = f"_cls_{_safe_ident(m_name)}"
+            lazy_imp = f"from {package_root}._lazy import LazySymbol"
+            if lazy_imp not in extra_imps:
+                extra_imps.insert(0, lazy_imp)
+            extra_imps.append(f"{cls_alias} = LazySymbol({mod_path!r}, {attr_name!r})")
+            m_class_aliases[m_name] = cls_alias
 
         code = NumpyBackendVisitor(
             extra_imports=extra_imps,
@@ -433,6 +447,8 @@ def emit_class_package(
             private_aliases=priv_aliases,
             class_names=class_names,
             class_method_names=class_method_names,
+            external_func_names=external_func_names,
+            class_aliases=m_class_aliases,
         ).emit(m_mod)
         m_path = out_dir / f"{_safe_ident(m_name)}.py"
         m_path.write_text(code, encoding="utf-8")
@@ -465,6 +481,7 @@ def emit_class_package(
             private_aliases=priv_aliases,
             class_names=class_names,
             class_method_names=class_method_names,
+            external_func_names=external_func_names,
         ).emit(bundle.classdef_module)
         inline_methods = {
             fn.name

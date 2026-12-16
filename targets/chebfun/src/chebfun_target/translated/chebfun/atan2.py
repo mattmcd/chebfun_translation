@@ -44,8 +44,8 @@ def columnAtan(y: Any = _UNSET, x: Any = _UNSET, pref: Any = _UNSET) -> Any:
     ry = ml.ml_set(ry, ml.ml_empty(), ml.ml_gt(ml.feval(x, ry), tol))
     rx = ml.ml_empty()
     for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(y, 'funs')))):
-        if ml.ml_bool(ml.ml_dispatch('iszero', ml.ml_cell_get(y.funs, k))):
-            rx = ml.ml_vertcat(rx, ml.roots(ml.ml_cell_get(x.funs, k)))
+        if ml.ml_bool(ml.ml_dispatch('iszero', ml.ml_cell_get(ml.ml_getfield(y, 'funs', False), k))):
+            rx = ml.ml_vertcat(rx, ml.roots(ml.ml_cell_get(ml.ml_getfield(x, 'funs', False), k)))
     r = ml.unique(ml.ml_vertcat(ry, rx))
     nr = ml.ml_add(ml.numel(r), 1)
     while ml.ml_bool(ml.ml_ne(nr, ml.numel(r))):

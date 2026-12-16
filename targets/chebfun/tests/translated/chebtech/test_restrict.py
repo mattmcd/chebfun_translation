@@ -81,6 +81,6 @@ def test_spotcheck_restrict(testclass: Any = _UNSET, fun_op: Any = _UNSET, subin
     map = (lambda a=a, b=b: (lambda t: ml.ml_sub(ml.ml_mtimes(ml.ml_mrdivide(2, ml.ml_sub(b, a)), ml.ml_sub(t, a)), 1)))()
     x = ml.ml_transpose(ml.linspace(a, b, 100))
     y_exact = ml.ml_get(fun_op, x)
-    y_approx = ml.feval(g, map(x))
+    y_approx = ml.feval(g, ml.ml_get(map, x))
     result = ml.ml_lt(ml.norm(ml.ml_sub(y_exact, y_approx), ml.Inf), ml.ml_mtimes(1e3, ml.max(ml.ml_mtimes(ml.ml_dispatch('vscale', g), ml.eps))))
     return result

@@ -11,5 +11,5 @@ _PERSIST: dict[str, Any] = {}
 
 def isPeriodicTech(f: Any = _UNSET) -> Any:
     out = ml.ml_empty()
-    out = ml.ml_dispatch('isPeriodicTech', ml.ml_cell_get(f.funs, 1))
+    out = ml.ml_dispatch('isPeriodicTech', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), 1))
     return out

@@ -67,12 +67,12 @@ def test_times(pref: Any = _UNSET) -> Any:
         h2 = ml.ml_times(g, f)
         pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_getfield(h1, 'coeffs'), ml.ml_getfield(h2, 'coeffs'))), ml.ml_mtimes(10, ml.eps)), n, 12)
         h_exact = (lambda x: ml.ml_horzcat(ml.ml_times(ml.tanh(x), ml.sin(x)), ml.ml_times(ml.tanh(x), ml.cos(x)), ml.ml_times(ml.tanh(x), ml.exp(x))))
-        err = ml.ml_sub(ml.feval(h1, x), h_exact(x))
+        err = ml.ml_sub(ml.feval(h1, x), ml.ml_get(h_exact, x))
         pass_ = ml.ml_set(pass_, ml.ml_lt(ml.max(ml.abs(ml.ml_get(err, ml.ML_COLON))), ml.ml_mtimes(10, ml.eps)), n, 13)
         g = testclass.make((lambda x: ml.ml_horzcat(ml.sinh(x), ml.cosh(x), ml.tanh(x))), ml.ml_empty(), pref)
         h = ml.ml_times(f, g)
         h_exact = (lambda x: ml.ml_horzcat(ml.ml_times(ml.sinh(x), ml.sin(x)), ml.ml_times(ml.cosh(x), ml.cos(x)), ml.ml_times(ml.tanh(x), ml.exp(x))))
-        err = ml.ml_sub(ml.feval(h, x), h_exact(x))
+        err = ml.ml_sub(ml.feval(h, x), ml.ml_get(h_exact, x))
         pass_ = ml.ml_set(pass_, ml.ml_lt(ml.max(ml.abs(ml.ml_get(err, ml.ML_COLON))), ml.ml_mtimes(10, ml.eps)), n, 14)
         try:
             g = testclass.make((lambda x: ml.ml_horzcat(ml.sinh(x), ml.cosh(x))), ml.ml_empty(), pref)
@@ -94,7 +94,7 @@ def test_times(pref: Any = _UNSET) -> Any:
         g_op = (lambda x: ml.ml_rdivide(1, ml.ml_add(1, ml.ml_power(x, 2))))
         g = testclass.make(g_op, ml.ml_empty(), pref)
         h1 = ml.ml_times(f, g)
-        h2 = testclass.make((lambda f_op=f_op, g_op=g_op: (lambda x: ml.ml_times(f_op(x), g_op(x))))(), ml.ml_empty(), pref)
+        h2 = testclass.make((lambda f_op=f_op, g_op=g_op: (lambda x: ml.ml_times(ml.ml_get(f_op, x), ml.ml_get(g_op, x))))(), ml.ml_empty(), pref)
         h2 = ml.ml_dispatch('prolong', h2, ml.length(h1))
         pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_getfield(h1, 'coeffs'), ml.ml_getfield(h2, 'coeffs')), ml.inf), tol), n, 21)
         f = testclass.make((lambda x: x))
@@ -102,7 +102,7 @@ def test_times(pref: Any = _UNSET) -> Any:
         f20 = ml.ml_horzcat(f8, f8, f, f, f, f)
         f8_2 = ml.ml_times(f8, f8)
         f20_2 = ml.ml_times(f20, f20)
-        pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(f8_2.coeffs, ml.ML_COLON, 1), ml.ml_get(f20_2.coeffs, ml.ML_COLON, 1)), ml.inf), tol), n, 22)
+        pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(ml.ml_getfield(f8_2, 'coeffs', False), ml.ML_COLON, 1), ml.ml_get(ml.ml_getfield(f20_2, 'coeffs', False), ml.ML_COLON, 1)), ml.inf), tol), n, 22)
         # command: warning off
         ml.warning('off')
         f = testclass.make((lambda x: ml.cos(ml.ml_add(x, 1))))
@@ -126,7 +126,7 @@ def test_mult_function_by_scalar(f: Any = _UNSET, f_op: Any = _UNSET, alpha: Any
     g2 = ml.ml_times(alpha, f)
     result = ml.ml_set(result, ml.isequal(g1, g2), 1)
     g_exact = (lambda alpha=alpha, f_op=f_op: (lambda x: ml.ml_times(ml.ml_get(f_op, x), alpha)))()
-    result = ml.ml_set(result, ml.ml_lt(ml.norm(ml.ml_sub(ml.feval(g1, x), g_exact(x)), ml.inf), ml.ml_mtimes(10, ml.max(ml.ml_mtimes(ml.ml_dispatch('vscale', g1), ml.eps)))), 2)
+    result = ml.ml_set(result, ml.ml_lt(ml.norm(ml.ml_sub(ml.feval(g1, x), ml.ml_get(g_exact, x)), ml.inf), ml.ml_mtimes(10, ml.max(ml.ml_mtimes(ml.ml_dispatch('vscale', g1), ml.eps)))), 2)
     return result
 
 def test_mult_function_by_function(f: Any = _UNSET, f_op: Any = _UNSET, g: Any = _UNSET, g_op: Any = _UNSET, x: Any = _UNSET, checkpos: Any = _UNSET) -> Any:
@@ -134,7 +134,7 @@ def test_mult_function_by_function(f: Any = _UNSET, f_op: Any = _UNSET, g: Any =
     h = ml.ml_times(f, g)
     h_exact = (lambda f_op=f_op, g_op=g_op: (lambda x: ml.ml_times(ml.ml_get(f_op, x), ml.ml_get(g_op, x))))()
     tol = ml.ml_mtimes(1e4, ml.max(ml.ml_mtimes(ml.ml_dispatch('vscale', h), ml.eps)))
-    result = ml.ml_set(result, ml.ml_lt(ml.norm(ml.ml_sub(ml.feval(h, x), h_exact(x)), ml.inf), tol), 1)
+    result = ml.ml_set(result, ml.ml_lt(ml.norm(ml.ml_sub(ml.feval(h, x), ml.ml_get(h_exact, x)), ml.inf), tol), 1)
     if ml.ml_bool(checkpos):
         values = h.coeffs2vals(ml.ml_getfield(h, 'coeffs'))
         result = ml.ml_set(result, ml.all(ml.ml_ge(values, ml.ml_neg(tol))), 2)

@@ -29,7 +29,7 @@ def test_airy(pref: Any = _UNSET) -> Any:
                     F = (lambda K=K, im=im: (lambda x: ml.airy(K, ml.ml_mtimes(ml.ml_add(1, ml.ml_mtimes(im, 1j)), x))))()
                 else:
                     F = (lambda K=K, im=im, scale=scale: (lambda x: ml.airy(K, ml.ml_mtimes(ml.ml_add(1, ml.ml_mtimes(im, 1j)), x), scale)))()
-                f = F(x)
-                pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.feval(f, xx), F(xx)), ml.inf), ml.ml_mtimes(1e2, ml.max(ml.ml_mtimes(ml.eps, ml.ml_dispatch('vscale', f))))), ml.ml_add(im, 1), k)
+                f = ml.ml_get(F, x)
+                pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.feval(f, xx), ml.ml_get(F, xx)), ml.inf), ml.ml_mtimes(1e2, ml.max(ml.ml_mtimes(ml.eps, ml.ml_dispatch('vscale', f))))), ml.ml_add(im, 1), k)
                 k = ml.ml_add(k, 1)
     return pass_

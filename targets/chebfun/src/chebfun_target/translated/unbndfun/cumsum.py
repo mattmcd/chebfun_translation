@@ -39,7 +39,7 @@ def cumsumCtsDim(f: Any = _UNSET, pref: Any = _UNSET) -> Any:
     g = ml.ml_empty()
     g = f
     pref = ml.ml_setfield(pref, 'blowup', ml.true)
-    rescaleFactor = onefun.constructor((lambda g=g: (lambda x: ml.ml_get(ml.ml_getfield(g, 'mapping').Der, x)))(), ml.ml_empty(), pref)
+    rescaleFactor = onefun.constructor((lambda g=g: (lambda x: ml.ml_get(ml.ml_getfield(ml.ml_getfield(g, 'mapping'), 'Der', False), x)))(), ml.ml_empty(), pref)
     exps = ml.get(rescaleFactor, 'exponents')
     numRoots = ml.ml_neg(ml.repmat(ml.ml_transpose(exps), 1, ml.size(g, 2)))
     _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.ml_dispatch, 'extractBoundaryRoots', ml.ml_getfield(g, 'onefun'), numRoots)

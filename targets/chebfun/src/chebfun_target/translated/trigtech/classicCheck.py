@@ -44,11 +44,11 @@ def classicCheck(f: Any = _UNSET, values: Any = _UNSET, data: Any = _UNSET, pref
             return ml.ml_return_n(_nargout, ishappy, cutoff)
         _nested_tmp = ml.ml_set(ml.ml_getfield(data, 'vscale'), ml.eps, ml.ml_eq(ml.ml_getfield(data, 'vscale'), 0))
         data = ml.ml_setfield(data, 'vscale', _nested_tmp)
-        if ml.ml_bool(ml.any(ml.isnan(ml.ml_get(f.coeffs, ml.ML_COLON)))):
+        if ml.ml_bool(ml.any(ml.isnan(ml.ml_get(ml.ml_getfield(f, 'coeffs', False), ml.ML_COLON)))):
             ml.error('CHEBFUN:FUN:classicCheck:NaNeval', 'Function returned NaN when evaluated.')
         if ml.ml_bool(ml.isempty(values)):
             values = f.coeffs2vals(ml.ml_getfield(f, 'coeffs'))
-        absCoeffs = ml.abs(ml.ml_get(f.coeffs, ml.ml_colon(ml.ml_end(f.coeffs, 0, 2), 1, ml.ml_neg(1)), ml.ML_COLON))
+        absCoeffs = ml.abs(ml.ml_get(ml.ml_getfield(f, 'coeffs', False), ml.ml_colon(ml.ml_end(ml.ml_getfield(f, 'coeffs', False), 0, 2), 1, ml.ml_neg(1)), ml.ML_COLON))
         isEven = ml.ml_not(ml.mod(n, 2))
         if ml.ml_bool(isEven):
             f = ml.ml_setfield(f, 'coeffs', ml.ml_vertcat(ml.ml_get(absCoeffs, n, ml.ML_COLON), ml.ml_add(ml.ml_get(absCoeffs, ml.ml_colon(ml.ml_sub(n, 1), ml.ml_add(ml.ml_mrdivide(n, 2), 1), ml.ml_neg(1)), ml.ML_COLON), ml.ml_get(absCoeffs, ml.ml_colon(1, ml.ml_sub(ml.ml_mrdivide(n, 2), 1)), ml.ML_COLON)), ml.ml_get(absCoeffs, ml.ml_mrdivide(n, 2), ml.ML_COLON)))

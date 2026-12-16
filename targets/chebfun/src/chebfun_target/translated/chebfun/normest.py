@@ -14,5 +14,5 @@ def normest(f: Any = _UNSET) -> Any:
     for j in ml.ml_iter(ml.ml_colon(1, ml.numel(f))):
         out = 0
         for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(ml.ml_get(f, j), 'funs')))):
-            out = ml.ml_add(out, ml.ml_dispatch('normest', ml.ml_cell_get(ml.ml_get(f, j).funs, k)))
+            out = ml.ml_add(out, ml.ml_dispatch('normest', ml.ml_cell_get(ml.ml_getfield(ml.ml_get(f, j), 'funs', False), k)))
     return out

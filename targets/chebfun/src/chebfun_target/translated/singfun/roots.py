@@ -18,7 +18,7 @@ def roots(f: Any = _UNSET, *_varargin: Any) -> Any:
         return out
     out = ml.roots(ml.ml_getfield(f, 'smoothPart'), *(varargin[0] if varargin else ()))
     anyRoots = ml.ml_not(ml.isempty(out))
-    if ml.ml_bool(ml.ml_gt(ml.ml_get(f.exponents, 1), 0)):
+    if ml.ml_bool(ml.ml_gt(ml.ml_get(ml.ml_getfield(f, 'exponents', False), 1), 0)):
         if ml.ml_bool(anyRoots):
             if ml.ml_bool(ml.ml_lt(ml.abs(ml.ml_add(1, ml.ml_get(out, 1))), tol)):
                 out = ml.ml_set(out, ml.ml_neg(1), 1)
@@ -26,7 +26,7 @@ def roots(f: Any = _UNSET, *_varargin: Any) -> Any:
                 out = ml.ml_vertcat(ml.ml_neg(1), out)
         else:
             out = ml.ml_neg(1)
-    if ml.ml_bool(ml.ml_gt(ml.ml_get(f.exponents, 2), 0)):
+    if ml.ml_bool(ml.ml_gt(ml.ml_get(ml.ml_getfield(f, 'exponents', False), 2), 0)):
         if ml.ml_bool(anyRoots):
             if ml.ml_bool(ml.ml_lt(ml.abs(ml.ml_sub(1, ml.ml_get(out, ml.ml_end(out, 0, 1)))), tol)):
                 out = ml.ml_set(out, 1, ml.ml_end(out, 0, 1))

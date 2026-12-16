@@ -93,7 +93,7 @@ def columnPower(f: Any = _UNSET, b: Any = _UNSET, pref: Any = _UNSET) -> Any:
     elif ml.ml_bool(ml.isa(f, 'chebfun')):
         if ml.ml_bool(ml.ml_eq(b, 0)):
             vals = ml.ones(1, ml.ml_dispatch('numColumns', f))
-            g = chebfun(vals, ml.ml_get(f.domain, ml.ml_horzcat(1, ml.ml_end(f.domain, 0, 1))))
+            g = chebfun(vals, ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_horzcat(1, ml.ml_end(ml.ml_getfield(f, 'domain', False), 0, 1))))
         elif ml.ml_bool(ml.ml_eq(b, 1)):
             g = f
         elif ml.ml_bool(ml.ml_eq(b, 2)):
@@ -103,7 +103,7 @@ def columnPower(f: Any = _UNSET, b: Any = _UNSET, pref: Any = _UNSET) -> Any:
                 g = f
                 numFuns = ml.numel(ml.ml_getfield(f, 'funs'))
                 for k in ml.ml_iter(ml.ml_colon(1, numFuns)):
-                    _nested_tmp = ml.ml_cell_set(ml.ml_getfield(g, 'funs'), ml.ml_power(ml.ml_cell_get(f.funs, k), b), k)
+                    _nested_tmp = ml.ml_cell_set(ml.ml_getfield(g, 'funs'), ml.ml_power(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), b), k)
                     g = ml.ml_setfield(g, 'funs', _nested_tmp)
                 g = ml.ml_setfield(g, 'pointValues', ml.ml_power(ml.ml_getfield(g, 'pointValues'), b))
             else:
@@ -123,7 +123,7 @@ def columnPower(f: Any = _UNSET, b: Any = _UNSET, pref: Any = _UNSET) -> Any:
             numFuns = ml.numel(ml.ml_getfield(f, 'funs'))
             g = f
             for k in ml.ml_iter(ml.ml_colon(1, numFuns)):
-                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(g, 'funs'), ml.ml_power(ml.ml_cell_get(f.funs, k), b), k)
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(g, 'funs'), ml.ml_power(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), b), k)
                 g = ml.ml_setfield(g, 'funs', _nested_tmp)
             g = ml.ml_setfield(g, 'pointValues', ml.ml_power(ml.ml_getfield(g, 'pointValues'), b))
     else:

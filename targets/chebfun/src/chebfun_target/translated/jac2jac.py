@@ -40,11 +40,11 @@ def jacobiFractionalConversion(v: Any = _UNSET, alpha: Any = _UNSET, beta: Any =
     if ml.ml_bool(ml.ml_eq(N, 1)):
         c_jac = v
         return c_jac
-    D1 = ml.spdiags(ml.ml_ctranspose(ml.ml_times(ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_mtimes(2, ml.ml_colon(0, ml.ml_sub(N, 1))), gam), beta), 1), Lambda3(ml.ml_horzcat(1, ml.ml_colon(1, ml.ml_sub(N, 1)))))), 0, N, N)
+    D1 = ml.spdiags(ml.ml_ctranspose(ml.ml_times(ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_mtimes(2, ml.ml_colon(0, ml.ml_sub(N, 1))), gam), beta), 1), ml.ml_get(Lambda3, ml.ml_horzcat(1, ml.ml_colon(1, ml.ml_sub(N, 1)))))), 0, N, N)
     D1 = ml.ml_set(D1, 1, 1, 1)
-    D2 = ml.ml_mtimes(ml.ml_rdivide(1, ml.gamma(ml.ml_sub(alpha, gam))), ml.spdiags(ml.ml_ctranspose(Lambda4(ml.ml_horzcat(1, ml.ml_colon(1, ml.ml_sub(N, 1))))), 0, N, N))
+    D2 = ml.ml_mtimes(ml.ml_rdivide(1, ml.gamma(ml.ml_sub(alpha, gam))), ml.spdiags(ml.ml_ctranspose(ml.ml_get(Lambda4, ml.ml_horzcat(1, ml.ml_colon(1, ml.ml_sub(N, 1))))), 0, N, N))
     D2 = ml.ml_set(D2, 0, 1, 1)
-    vals = ml.ml_ctranspose(Lambda1(ml.ml_horzcat(1, ml.ml_colon(1, ml.ml_sub(ml.ml_mtimes(2, N), 1)))))
+    vals = ml.ml_ctranspose(ml.ml_get(Lambda1, ml.ml_horzcat(1, ml.ml_colon(1, ml.ml_sub(ml.ml_mtimes(2, N), 1)))))
     vals = ml.ml_set(vals, 0, 1)
     d = ml.ml_get(vals, ml.ml_colon(1, ml.ml_end(vals, 0, 1), 2))
     pivotValues = ml.ml_empty()
@@ -67,7 +67,7 @@ def jacobiFractionalConversion(v: Any = _UNSET, alpha: Any = _UNSET, beta: Any =
     C = ml.ml_mtimes(C, ml.spdiags(ml.sqrt(pivotValues), 0, sz, sz))
     if ml.ml_bool(ml.ml_eq(sz, 1)):
         C = ml.full(C)
-    T_row = Lambda2(ml.ml_horzcat(1, ml.ml_colon(1, ml.ml_sub(N, 1))))
+    T_row = ml.ml_get(Lambda2, ml.ml_horzcat(1, ml.ml_colon(1, ml.ml_sub(N, 1))))
     T_row = ml.ml_set(T_row, ml.ml_mrdivide(ml.gamma(ml.ml_add(ml.ml_sub(alpha, gam), 1)), ml.ml_sub(alpha, gam)), 1)
     Z = ml.ml_vertcat(ml.ml_get(T_row, 1), ml.zeros(ml.ml_sub(N, 1), 1))
     a = ml.fft(ml.ml_vertcat(Z, ml.ml_ctranspose(ml.ml_get(T_row, ml.ml_colon(ml.ml_end(T_row, 0, 1), 2, ml.ml_neg(1))))))

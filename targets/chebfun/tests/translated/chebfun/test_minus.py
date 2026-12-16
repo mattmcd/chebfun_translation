@@ -40,8 +40,8 @@ def test_minus(pref: Any = _UNSET) -> Any:
     g2_op = (lambda x: ml.ml_horzcat(ml.ml_times(ml.cos(x), ml.sign(ml.ml_add(x, 0.2))), ml.tan(x)))
     g2 = chebfun(g2_op, pref)
     pass_ = ml.ml_set(pass_, test_sub_function_and_function(f2, f2_op, g2, g2_op, x), ml.ml_colon(9, 10))
-    pass_ = ml.ml_set(pass_, test_sub_function_and_scalar(ml.ml_transpose(f1), (lambda f1_op=f1_op: (lambda x: ml.ml_transpose(f1_op(x))))(), alpha, x), ml.ml_colon(11, 12))
-    pass_ = ml.ml_set(pass_, test_sub_function_and_function(ml.ml_transpose(f1), (lambda f1_op=f1_op: (lambda x: ml.ml_transpose(f1_op(x))))(), ml.ml_transpose(g1), (lambda g1_op=g1_op: (lambda x: ml.ml_transpose(g1_op(x))))(), x), ml.ml_colon(13, 14))
+    pass_ = ml.ml_set(pass_, test_sub_function_and_scalar(ml.ml_transpose(f1), (lambda f1_op=f1_op: (lambda x: ml.ml_transpose(ml.ml_get(f1_op, x))))(), alpha, x), ml.ml_colon(11, 12))
+    pass_ = ml.ml_set(pass_, test_sub_function_and_function(ml.ml_transpose(f1), (lambda f1_op=f1_op: (lambda x: ml.ml_transpose(ml.ml_get(f1_op, x))))(), ml.ml_transpose(g1), (lambda g1_op=g1_op: (lambda x: ml.ml_transpose(ml.ml_get(g1_op, x))))(), x), ml.ml_colon(13, 14))
     try:
         h = ml.ml_sub(f1, ml.uint8(128))
         pass_ = ml.ml_set(pass_, ml.strcmp(ml.ml_getfield(ME, 'identifier'), 'CHEBFUN:plus:unknown'), 15)
@@ -64,7 +64,7 @@ def test_minus(pref: Any = _UNSET) -> Any:
     g = chebfun(opg, dom)
     h = ml.ml_sub(f, g)
     hVals = ml.feval(h, x)
-    hExact = oph(x)
+    hExact = ml.ml_get(oph, x)
     err = ml.ml_sub(hVals, hExact)
     pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(err, ml.inf), ml.ml_mtimes(ml.ml_mtimes(1e1, ml.eps), ml.get(h, 'vscale'))), 17)
     return pass_
@@ -75,7 +75,7 @@ def test_sub_function_and_scalar(f: Any = _UNSET, f_op: Any = _UNSET, alpha: Any
     g2 = ml.ml_sub(alpha, f)
     result = ml.ml_set(result, ml.isequal(g1, ml.ml_neg(g2)), 1)
     g_exact = (lambda alpha=alpha, f_op=f_op: (lambda x: ml.ml_sub(ml.ml_get(f_op, x), alpha)))()
-    result = ml.ml_set(result, ml.ml_lt(ml.norm(ml.ml_sub(ml.feval(g1, x), g_exact(x)), ml.inf), ml.ml_mtimes(ml.ml_mtimes(100, ml.ml_dispatch('vscale', g1)), ml.eps)), 2)
+    result = ml.ml_set(result, ml.ml_lt(ml.norm(ml.ml_sub(ml.feval(g1, x), ml.ml_get(g_exact, x)), ml.inf), ml.ml_mtimes(ml.ml_mtimes(100, ml.ml_dispatch('vscale', g1)), ml.eps)), 2)
     return result
 
 def test_sub_function_and_function(f: Any = _UNSET, f_op: Any = _UNSET, g: Any = _UNSET, g_op: Any = _UNSET, x: Any = _UNSET) -> Any:
@@ -84,6 +84,6 @@ def test_sub_function_and_function(f: Any = _UNSET, f_op: Any = _UNSET, g: Any =
     h2 = ml.ml_sub(g, f)
     result = ml.ml_set(result, ml.isequal(h1, ml.ml_neg(h2)), 1)
     h_exact = (lambda f_op=f_op, g_op=g_op: (lambda x: ml.ml_sub(ml.ml_get(f_op, x), ml.ml_get(g_op, x))))()
-    ml.norm(ml.ml_sub(ml.feval(h1, x), h_exact(x)), ml.inf)
-    result = ml.ml_set(result, ml.ml_lt(ml.norm(ml.ml_sub(ml.feval(h1, x), h_exact(x)), ml.inf), ml.ml_mtimes(ml.ml_mtimes(100, ml.ml_dispatch('vscale', h1)), ml.eps)), 2)
+    ml.norm(ml.ml_sub(ml.feval(h1, x), ml.ml_get(h_exact, x)), ml.inf)
+    result = ml.ml_set(result, ml.ml_lt(ml.norm(ml.ml_sub(ml.feval(h1, x), ml.ml_get(h_exact, x)), ml.inf), ml.ml_mtimes(ml.ml_mtimes(100, ml.ml_dispatch('vscale', h1)), ml.eps)), 2)
     return result

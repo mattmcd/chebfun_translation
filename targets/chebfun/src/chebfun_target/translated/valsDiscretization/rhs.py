@@ -15,8 +15,8 @@ def rhs(disc: Any = _UNSET, f: Any = _UNSET) -> Any:
     b = ml.ml_empty()
     xOut = ml.ml_dispatch('equationPoints', disc)
     for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(f, 'blocks')))):
-        if ml.ml_bool(ml.ml_not(ml.isnumeric(ml.ml_cell_get(f.blocks, k)))):
-            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'blocks'), ml.feval(ml.ml_cell_get(f.blocks, k), xOut), k)
+        if ml.ml_bool(ml.ml_not(ml.isnumeric(ml.ml_cell_get(ml.ml_getfield(f, 'blocks', False), k)))):
+            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'blocks'), ml.feval(ml.ml_cell_get(ml.ml_getfield(f, 'blocks', False), k), xOut), k)
             f = ml.ml_setfield(f, 'blocks', _nested_tmp)
     b = ml.cell2mat(ml.ml_getfield(f, 'blocks'))
     L = ml.ml_getfield(disc, 'source')

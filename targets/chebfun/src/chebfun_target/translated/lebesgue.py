@@ -103,14 +103,14 @@ def trigLebesgue(x: Any = _UNSET, d: Any = _UNSET) -> Any:
     L = ml.ml_empty()
     xm = ml.ml_empty()
     map = (lambda d=d: (lambda t: ml.ml_mtimes(ml.ml_mrdivide(ml.pi, ml.ml_sub(ml.ml_get(d, 2), ml.ml_get(d, 1))), ml.ml_sub(ml.ml_sub(ml.ml_mtimes(2, t), ml.ml_get(d, 1)), ml.ml_get(d, 2)))))()
-    xm = map(x)
+    xm = ml.ml_get(map, x)
     if ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_horzcat(ml.ml_get(xm, 1), ml.ml_get(xm, ml.ml_end(xm, 0, 1))), ml.ml_horzcat(ml.ml_neg(ml.pi), ml.pi)), ml.Inf), ml.ml_mtimes(ml.ml_mtimes(2, ml.pi), ml.eps))):
         xm = ml.ml_set(xm, ml.ml_empty(), ml.ml_end(xm, 0, 1))
     if ml.ml_bool(ml.ml_eq(ml.mod(ml.length(xm), 2), 0)):
         ml.error('CHEBFUN:lebesgue:trigLebesgue:evenLengthGrid', ml.ml_horzcat('LEBESGUE for trigonometric interpolation requires an ', 'odd-length grid.\\n(If you supplied an odd-length grid, ', 'perhaps it has a periodic endpoint?)'))
     w = trigBaryWeights(xm)
     dom = ml.ml_transpose(ml.unique(ml.ml_vertcat(ml.ml_get(x, ml.ML_COLON), ml.ml_transpose(d))))
-    L = chebfun((lambda map=map, w=w, xm=xm: (lambda t: trigLebesgueFun(map(t), ml.ml_get(xm, ml.ML_COLON), w)))(), dom)
+    L = chebfun((lambda map=map, w=w, xm=xm: (lambda t: trigLebesgueFun(ml.ml_get(map, t), ml.ml_get(xm, ml.ML_COLON), w)))(), dom)
     return L
 
 def trigLebesgueFun(t: Any = _UNSET, x: Any = _UNSET, w: Any = _UNSET) -> Any:

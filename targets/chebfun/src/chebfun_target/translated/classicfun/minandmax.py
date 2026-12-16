@@ -17,5 +17,5 @@ def minandmax(f: Any = _UNSET) -> Any:
         _out_0, _out_1 = ml.ml_call_nargout(2, ml.minandmax, ml.ml_getfield(f, 'onefun'))
         vals = _out_0
         onefunPos = _out_1
-        pos = ml.ml_get(ml.ml_getfield(f, 'mapping').For, onefunPos)
+        pos = ml.ml_get(ml.ml_getfield(ml.ml_getfield(f, 'mapping'), 'For', False), onefunPos)
         return ml.ml_return_n(_nargout, vals, pos)

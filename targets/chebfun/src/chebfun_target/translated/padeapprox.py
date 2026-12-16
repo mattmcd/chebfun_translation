@@ -84,5 +84,5 @@ def padeapprox(f: Any = _UNSET, m: Any = _UNSET, n: Any = _UNSET, tol: Any = _UN
         if ml.ml_bool(ml.ml_gt(_nargout, 5)):
             poles = ml.roots(ml.ml_get(b, ml.ml_colon(ml.ml_end(b, 0, 1), 1, ml.ml_neg(1))))
             t = ml.max(tol, 1e-7)
-            residues = ml.ml_mrdivide(ml.ml_mtimes(t, ml.ml_sub(r(ml.ml_add(poles, t)), r(ml.ml_sub(poles, t)))), 2)
+            residues = ml.ml_mrdivide(ml.ml_mtimes(t, ml.ml_sub(ml.ml_get(r, ml.ml_add(poles, t)), ml.ml_get(r, ml.ml_sub(poles, t)))), 2)
         return ml.ml_return_n(_nargout, r, a, b, mu, nu, poles, residues)

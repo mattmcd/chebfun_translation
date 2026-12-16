@@ -18,14 +18,14 @@ def detectEdge(f: Any = _UNSET, op: Any = _UNSET, hscale: Any = _UNSET, vscale: 
         forHandle = (lambda x: x)
         derHandle = (lambda x: ml.ml_add(ml.ml_mtimes(0, x), 1))
         if ml.ml_bool(ml.any(exps)):
-            op = (lambda dom=dom, exps=exps, op=op: (lambda x: ml.ml_rdivide(op(x), ml.ml_times(ml.ml_power(ml.ml_sub(x, ml.ml_get(dom, 1)), ml.ml_get(exps, 1)), ml.ml_power(ml.ml_sub(ml.ml_get(dom, 2), x), ml.ml_get(exps, 2))))))()
+            op = (lambda dom=dom, exps=exps, op=op: (lambda x: ml.ml_rdivide(ml.ml_get(op, x), ml.ml_times(ml.ml_power(ml.ml_sub(x, ml.ml_get(dom, 1)), ml.ml_get(exps, 1)), ml.ml_power(ml.ml_sub(ml.ml_get(dom, 2), x), ml.ml_get(exps, 2))))))()
     else:
         forHandle = ml.ml_getfield(ml.ml_getfield(f, 'mapping'), 'For')
         derHandle = ml.ml_getfield(ml.ml_getfield(f, 'mapping'), 'Der')
         dom = ml.ml_horzcat(ml.ml_add(ml.ml_neg(1), ml.eps), ml.ml_sub(1, ml.eps))
-        op = (lambda forHandle=forHandle, op=op: (lambda x: op(forHandle(x))))()
+        op = (lambda forHandle=forHandle, op=op: (lambda x: ml.ml_get(op, ml.ml_get(forHandle, x))))()
         if ml.ml_bool(ml.any(exps)):
-            op = (lambda exps=exps, op=op: (lambda x: ml.ml_times(op(x), ml.ml_times(ml.ml_power(ml.ml_add(x, 1), ml.ml_get(exps, 1)), ml.ml_power(ml.ml_sub(1, x), ml.ml_get(exps, 2))))))()
+            op = (lambda exps=exps, op=op: (lambda x: ml.ml_times(ml.ml_get(op, x), ml.ml_times(ml.ml_power(ml.ml_add(x, 1), ml.ml_get(exps, 1)), ml.ml_power(ml.ml_sub(1, x), ml.ml_get(exps, 2))))))()
     vscale = ml.max(vscale)
     edge = detectedgeMain(op, dom, vscale, hscale, derHandle, pref)
     htol = ml.ml_mtimes(1e-14, hscale)
@@ -41,7 +41,7 @@ def detectEdge(f: Any = _UNSET, op: Any = _UNSET, hscale: Any = _UNSET, vscale: 
             edge = ml.ml_empty()
     if ml.ml_bool(ml.isempty(edge)):
         edge = ml.mean(dom)
-    edge = forHandle(edge)
+    edge = ml.ml_get(forHandle, edge)
     return edge
 
 def detectedgeMain(op: Any = _UNSET, dom: Any = _UNSET, vscale: Any = _UNSET, hscale: Any = _UNSET, derHandle: Any = _UNSET, pref: Any = _UNSET) -> Any:

@@ -50,9 +50,9 @@ def test_compose_unary(pref: Any = _UNSET) -> Any:
     g = ml.sin(f)
     gVals = ml.feval(g, x)
     opg = (lambda x: ml.sin(ml.sqrt(x)))
-    gExact = opg(x)
+    gExact = ml.ml_get(opg, x)
     err = ml.ml_sub(gVals, gExact)
-    pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.ml_lt(ml.norm(err, ml.inf), ml.ml_mtimes(ml.ml_mtimes(1e1, ml.ml_dispatch('vscale', g)), ml.eps))) and ml.ml_bool(ml.isequal(opg(domain(f)), ml.feval(g, domain(f))))), 10)
+    pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.ml_lt(ml.norm(err, ml.inf), ml.ml_mtimes(ml.ml_mtimes(1e1, ml.ml_dispatch('vscale', g)), ml.eps))) and ml.ml_bool(ml.isequal(ml.ml_get(opg, domain(f)), ml.feval(g, domain(f))))), 10)
     dom = ml.ml_horzcat(0, ml.Inf)
     domCheck = ml.ml_horzcat(0, 1e2)
     x = ml.ml_add(ml.ml_mtimes(ml.diff(domCheck), ml.rand(100, 1)), ml.ml_get(domCheck, 1))
@@ -61,7 +61,7 @@ def test_compose_unary(pref: Any = _UNSET) -> Any:
     f = chebfun(opf, dom)
     g = ml.compose(f, ml.sin)
     gVals = ml.feval(g, x)
-    gExact = opg(x)
+    gExact = ml.ml_get(opg, x)
     err = ml.ml_sub(gVals, gExact)
     pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(err, ml.inf), ml.ml_mtimes(ml.ml_mtimes(1e1, ml.eps), ml.get(g, 'vscale'))), 11)
     vals = ml.ml_vertcat(3.141592652798157, 3.141592652796547, 3.141592652772516, 3.141592652667793, 3.141592652373061, 3.141592651675060, 3.141592650102323, 3.141592646526151, 3.141592638146115, 3.141592617916730, 3.141592568136906, 3.141592445124339, 3.141592145023115, 3.141591435222665, 3.141589837802166, 3.141586481864910, 3.141580027749437, 3.141568894324190, 3.141552052732393, 3.141530333262496, 3.141507475435311, 3.141489646225016, 3.141482861866948)
@@ -78,8 +78,8 @@ def test_one_compose_unary(f_exact: Any = _UNSET, dom: Any = _UNSET, op: Any = _
     g = ml.compose(f, op, ml.ml_empty(), pref)
     g_exact = (lambda f_exact=f_exact, op=op: (lambda x: ml.ml_get(op, ml.ml_get(f_exact, x))))()
     x = ml.ml_add(ml.ml_add(ml.ml_mtimes(ml.ml_mrdivide(ml.ml_sub(ml.ml_get(dom, ml.ml_end(dom, 0, 1)), ml.ml_get(dom, 1)), 2), xr), ml.ml_get(dom, 1)), ml.ml_mrdivide(ml.ml_sub(ml.ml_get(dom, ml.ml_end(dom, 0, 1)), ml.ml_get(dom, 1)), 2))
-    err = ml.norm(ml.ml_sub(ml.feval(g, x), g_exact(x)), ml.inf)
-    pass_ = (ml.ml_bool(ml.ml_lt(err, ml.ml_mtimes(ml.ml_mtimes(1e2, ml.ml_dispatch('vscale', g)), ml.eps))) and ml.ml_bool(ml.isequal(g_exact(domain(f)), ml.feval(g, domain(f)))))
+    err = ml.norm(ml.ml_sub(ml.feval(g, x), ml.ml_get(g_exact, x)), ml.inf)
+    pass_ = (ml.ml_bool(ml.ml_lt(err, ml.ml_mtimes(ml.ml_mtimes(1e2, ml.ml_dispatch('vscale', g)), ml.eps))) and ml.ml_bool(ml.isequal(ml.ml_get(g_exact, domain(f)), ml.feval(g, domain(f)))))
     return pass_
 
 def test_one_compose_unary_quasi(f_exact: Any = _UNSET, dom: Any = _UNSET, op: Any = _UNSET, pref: Any = _UNSET) -> Any:
@@ -90,6 +90,6 @@ def test_one_compose_unary_quasi(f_exact: Any = _UNSET, dom: Any = _UNSET, op: A
     g = ml.compose(f, op, ml.ml_empty(), pref)
     g_exact = (lambda f_exact=f_exact, op=op: (lambda x: ml.ml_get(op, ml.ml_get(f_exact, x))))()
     x = ml.ml_add(ml.ml_add(ml.ml_mtimes(ml.ml_mrdivide(ml.ml_sub(ml.ml_get(dom, ml.ml_end(dom, 0, 1)), ml.ml_get(dom, 1)), 2), xr), ml.ml_get(dom, 1)), ml.ml_mrdivide(ml.ml_sub(ml.ml_get(dom, ml.ml_end(dom, 0, 1)), ml.ml_get(dom, 1)), 2))
-    err = ml.norm(ml.ml_sub(ml.feval(g, x), g_exact(x)), ml.inf)
-    pass_ = (ml.ml_bool(ml.ml_lt(err, ml.ml_mtimes(ml.ml_mtimes(20, ml.ml_dispatch('vscale', g)), ml.eps))) and ml.ml_bool(ml.isequal(g_exact(domain(f)), ml.feval(g, domain(f)))))
+    err = ml.norm(ml.ml_sub(ml.feval(g, x), ml.ml_get(g_exact, x)), ml.inf)
+    pass_ = (ml.ml_bool(ml.ml_lt(err, ml.ml_mtimes(ml.ml_mtimes(20, ml.ml_dispatch('vscale', g)), ml.eps))) and ml.ml_bool(ml.isequal(ml.ml_get(g_exact, domain(f)), ml.feval(g, domain(f)))))
     return pass_

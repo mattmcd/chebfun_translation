@@ -38,13 +38,13 @@ def test_max(pref: Any = _UNSET) -> Any:
         pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.all(ml.ml_lt(ml.abs(ml.ml_sub(y, exact_max)), ml.ml_mtimes(10, ml.eps)))) and ml.ml_bool(ml.all(ml.ml_lt(ml.abs(ml.ml_sub(fx, exact_max)), ml.ml_mtimes(10, ml.eps))))), n, 6)
         pass_ = ml.ml_set(pass_, test_spotcheck_max(testclass, (lambda x: ml.ml_times(ml.ml_sub(x, 0.2), ml.ml_add(ml.exp(ml.ml_mtimes(1j, ml.ml_sub(x, 0.2))), ml.ml_mtimes(1j, ml.sin(ml.ml_sub(x, 0.2)))))), ml.ml_add(ml.ml_neg(0.434829305372008), 2.236893806321343j), pref), n, 7)
         z = (lambda x: ml.ml_sub(ml.ml_power(ml.ml_add(ml.ml_sub(x, 0.3), 1j), 3), 2j))
-        fun_op = (lambda z=z: (lambda x: ml.ml_horzcat(ml.sin(z(x)), ml.sinh(z(x)))))()
+        fun_op = (lambda z=z: (lambda x: ml.ml_horzcat(ml.sin(ml.ml_get(z, x)), ml.sinh(ml.ml_get(z, x)))))()
         f = testclass.make(fun_op, ml.ml_empty(), pref)
         _out_0, _out_1 = ml.ml_call_nargout(2, ml.max, f)
         y = _out_0
         x = _out_1
         exact_max = ml.ml_horzcat(ml.ml_neg(10.017874927409903j), 3.626860407847019)
-        fx = ml.ml_horzcat(ml.sin(z(ml.ml_get(x, 1))), ml.sinh(z(ml.ml_get(x, 2))))
+        fx = ml.ml_horzcat(ml.sin(ml.ml_get(z, ml.ml_get(x, 1))), ml.sinh(ml.ml_get(z, ml.ml_get(x, 2))))
         tol = ml.ml_mtimes(10, ml.max(ml.ml_dispatch('vscale', f), ml.eps))
         pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.all(ml.ml_lt(ml.abs(ml.ml_sub(y, exact_max)), tol))) and ml.ml_bool(ml.all(ml.ml_lt(ml.abs(ml.ml_sub(fx, exact_max)), tol)))), n, 8)
     return pass_
