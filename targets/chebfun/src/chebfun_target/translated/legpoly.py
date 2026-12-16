@@ -6,7 +6,7 @@ from typing import Any
 
 import matlab_runtime_numpy as ml
 from chebfun_target.translated._lazy import LazySymbol
-chebfun = LazySymbol('chebfun_target.chebfun', 'Chebfun')
+chebfun = LazySymbol('chebfun_target.translated.chebfun._class', 'chebfun')
 chebfunpref = LazySymbol('chebfun_target.prefs', 'chebfunpref')
 chebpts = LazySymbol('chebfun_target.translated.chebpts', 'chebpts')
 chebtech2 = LazySymbol('chebfun_target.translated.chebtech2._class', 'chebtech2')
@@ -18,6 +18,10 @@ _PERSIST: dict[str, Any] = {}
 def legpoly(n: Any = _UNSET, dom: Any = _UNSET, normalize: Any = _UNSET, method: Any = _UNSET) -> Any:
     _nargin = len([_a for _a in (n, dom, normalize, method) if _a is not _UNSET])
     p = ml.ml_empty()
+    C = ml.ml_empty()
+    P = ml.ml_empty()
+    c_leg = ml.ml_empty()
+    pref = ml.ml_empty()
     methodIsSet = ml.false
     if ml.ml_bool(ml.isempty(n)):
         p = chebfun()
@@ -43,7 +47,7 @@ def legpoly(n: Any = _UNSET, dom: Any = _UNSET, normalize: Any = _UNSET, method:
         ml.error('CHEBFUN:legpoly:infdomain', 'Legendre polynomials are not defined over an unbounded domain.')
     defaultPref = chebfunpref()
     pref = defaultPref
-    tech = ml.feval(pref.tech)
+    tech = ml.feval(ml.ml_getfield(pref, 'tech'))
     if ml.ml_bool(ml.ml_not(ml.isa(tech, 'chebtech'))):
         pref = ml.ml_setfield(pref, 'tech', chebtech2)
     nMax = ml.max(n)
@@ -57,7 +61,7 @@ def legpoly(n: Any = _UNSET, dom: Any = _UNSET, normalize: Any = _UNSET, method:
     if ml.ml_bool((ml.ml_bool((ml.ml_bool((ml.ml_bool(ml.ml_not(methodIsSet)) and ml.ml_bool(ml.ml_eq(method, 3)))) and ml.ml_bool(ml.ml_lt(nMax, 5000)))) and ml.ml_bool(ml.ml_gt(ml.numel(n), ml.ml_mrdivide(nMax, 5))))):
         method = 1
     _switch_val = method
-    if ml.ml_bool(ml.ml_eq(_switch_val, 1)):
+    if ml.ml_switch_match(_switch_val, 1):
         _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.unique, n)
         aa = _out_0
         bb = _out_1
@@ -79,7 +83,7 @@ def legpoly(n: Any = _UNSET, dom: Any = _UNSET, normalize: Any = _UNSET, method:
             L1 = ml.ml_sub(ml.ml_times(ml.ml_mtimes(ml.ml_sub(2, ml.ml_mrdivide(1, k)), x), L1), ml.ml_mtimes(ml.ml_sub(1, ml.ml_mrdivide(1, k)), L0))
             L0 = tmp
         C = chebtech2.vals2coeffs(ml.ml_get(P, ml.ML_COLON, cc))
-    elif ml.ml_bool(ml.ml_eq(_switch_val, 2)):
+    elif ml.ml_switch_match(_switch_val, 2):
         pts = ml.ml_mtimes(2, nMax1)
         _out_0, _out_1 = ml.ml_call_nargout(2, chebpts, pts, 2)
         ignored = _out_0
@@ -98,7 +102,7 @@ def legpoly(n: Any = _UNSET, dom: Any = _UNSET, normalize: Any = _UNSET, method:
             PP = ml.ml_mtimes(ml.ml_get(P, ml.ML_COLON, ml.ml_add(n, 1)), ml.diag(ml.ml_rdivide(1, ml.ml_get(P, ml.ml_end(P, 0, 2), ml.ml_add(n, 1)))))
         C = chebtech2.vals2coeffs(PP)
         C = ml.ml_set(C, ml.ml_empty(), ml.ml_colon(ml.ml_add(nMax1, 1), ml.ml_end(C, 0, 2)), ml.ML_COLON)
-    elif ml.ml_bool(ml.ml_eq(_switch_val, 3)):
+    elif ml.ml_switch_match(_switch_val, 3):
         c_leg = ml.zeros(ml.ml_add(nMax, 1), ml.numel(n))
         c_leg = ml.ml_set(c_leg, ml.eye(ml.numel(n)), ml.ml_add(n, 1), ml.ML_COLON)
         if ml.ml_bool(normalize):

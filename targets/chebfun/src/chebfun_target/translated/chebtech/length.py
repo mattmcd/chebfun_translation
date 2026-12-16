@@ -10,6 +10,6 @@ _UNSET: Any = object()
 _PERSIST: dict[str, Any] = {}
 
 def length(f: Any = _UNSET) -> Any:
-    len = ml.ml_empty()
-    len = ml.size(f.coeffs, 1)
-    return len
+    len_ = ml.ml_empty()
+    len_ = ml.size(ml.ml_getfield(f, 'coeffs'), 1)
+    return len_

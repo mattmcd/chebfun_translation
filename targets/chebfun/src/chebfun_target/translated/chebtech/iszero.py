@@ -11,8 +11,8 @@ _PERSIST: dict[str, Any] = {}
 
 def iszero(f: Any = _UNSET) -> Any:
     out = ml.ml_empty()
-    out = ml.ml_not(ml.any(f.coeffs, 1))
+    out = ml.ml_not(ml.any(ml.ml_getfield(f, 'coeffs'), 1))
     if ml.ml_bool(ml.any(out)):
-        out = ml.ml_and(out, ml.ml_not(ml.any(ml.isnan(f.coeffs), 1)))
+        out = ml.ml_and(out, ml.ml_not(ml.any(ml.isnan(ml.ml_getfield(f, 'coeffs')), 1)))
         return out
     return out

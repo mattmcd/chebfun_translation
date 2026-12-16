@@ -11,5 +11,5 @@ _PERSIST: dict[str, Any] = {}
 
 def rval(f: Any = _UNSET) -> Any:
     out = ml.ml_empty()
-    out = ml.sum(f.coeffs, 1)
+    out = ml.sum(ml.ml_getfield(f, 'coeffs'), 1)
     return out

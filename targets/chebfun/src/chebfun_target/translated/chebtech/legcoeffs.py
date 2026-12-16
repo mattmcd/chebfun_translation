@@ -14,7 +14,7 @@ _PERSIST: dict[str, Any] = {}
 def legcoeffs(f: Any = _UNSET, n: Any = _UNSET) -> Any:
     _nargin = len([_a for _a in (f, n) if _a is not _UNSET])
     b = ml.ml_empty()
-    b = cheb2leg(f.coeffs)
+    b = cheb2leg(ml.ml_getfield(f, 'coeffs'))
     if ml.ml_bool(ml.ml_gt(_nargin, 1)):
         s = ml.size(b)
         if ml.ml_bool(ml.ml_gt(ml.ml_get(s, 1), n)):

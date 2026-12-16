@@ -1,0 +1,31 @@
+"""Auto-translated from /Users/mattmcd/Work/Projects/chebfun-translation/vendor/chebfun/@chebfun/pde23t.m via matlab-backends (NumPy)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import matlab_runtime_numpy as ml
+
+_UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
+
+def pde23t(*_varargin: Any) -> Any:
+    _nargout = ml.nargout()
+    with ml.nargout_context(1):
+        _nargin = 0 + len(_varargin)
+        varargin = [list(_varargin)] if _varargin else []
+        if varargin is not _UNSET:
+            varargin = ml.ml_copy(varargin)
+        varargout = ml.ml_cell()
+        optsPassed = ml.false
+        for k in ml.ml_iter(ml.ml_colon(1, _nargin)):
+            if ml.ml_bool((ml.ml_bool(ml.isstruct(ml.ml_cell_get(varargin, k))) and ml.ml_bool(ml.isfield(ml.ml_cell_get(varargin, k), 'ODESolver')))):
+                _nested_tmp = ml.ml_setfield(ml.ml_cell_get(varargin, k), 'ODESolver', ode23t)
+                varargin = ml.ml_cell_set(varargin, _nested_tmp, k)
+                optsPassed = ml.true
+                break
+        if ml.ml_bool(ml.ml_not(optsPassed)):
+            opts = pdeset('ODESolver', ode23t)
+            varargin = ml.ml_cell_set(varargin, opts, ml.ml_add(ml.ml_end(varargin, 0, 1), 1))
+        varargout = ml.ml_cell_set(varargout, ml.ml_dispatch('pdeSolve', *(varargin[0] if varargin else ())), ml.ml_colon(1, _nargout))
+        return ml.ml_unpack_varargout(varargout, _nargout)

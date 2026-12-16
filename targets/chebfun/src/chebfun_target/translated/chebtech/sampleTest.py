@@ -11,9 +11,9 @@ _PERSIST: dict[str, Any] = {}
 
 def sampleTest(op: Any = _UNSET, values: Any = _UNSET, f: Any = _UNSET, data: Any = _UNSET, pref: Any = _UNSET) -> Any:
     pass_ = ml.ml_empty()
-    tol = ml.sqrt(ml.max(ml.eps, pref.chebfuneps))
+    tol = ml.sqrt(ml.max(ml.eps, ml.ml_getfield(pref, 'chebfuneps')))
     vscaleF = ml.max(ml.abs(values), ml.ml_empty(), 1)
-    tol = ml.ml_times(tol, ml.max(ml.ml_mtimes(data.hscale, vscaleF), data.vscale))
+    tol = ml.ml_times(tol, ml.max(ml.ml_mtimes(ml.ml_getfield(data, 'hscale'), vscaleF), ml.ml_getfield(data, 'vscale')))
     xeval = ml.ml_vertcat(ml.ml_neg(0.357998918959666), 0.036785641195074)
     vFun = ml.feval(f, xeval)
     vOp = ml.feval(op, xeval)

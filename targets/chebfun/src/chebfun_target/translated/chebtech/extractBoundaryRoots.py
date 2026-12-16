@@ -19,6 +19,8 @@ def extractBoundaryRoots(f: Any = _UNSET, numRoots: Any = _UNSET) -> Any:
             numRoots = ml.ml_copy(numRoots)
         rootsLeft = ml.ml_empty()
         rootsRight = ml.ml_empty()
+        D = ml.ml_empty()
+        c = ml.ml_empty()
         if ml.ml_bool(ml.ml_eq(_nargin, 1)):
             numRoots = ml.ml_empty()
         m = ml.size(f, 2)
@@ -28,7 +30,7 @@ def extractBoundaryRoots(f: Any = _UNSET, numRoots: Any = _UNSET) -> Any:
         endValues = ml.abs(ml.feval(f, ml.ml_vertcat(ml.ml_neg(1), 1)))
         if ml.ml_bool(ml.all(ml.ml_gt(ml.min(endValues, ml.ml_empty(), 1), tol))):
             return ml.ml_return_n(_nargout, f, rootsLeft, rootsRight)
-        c = f.coeffs
+        c = ml.ml_getfield(f, 'coeffs')
         while ml.ml_bool((ml.ml_bool((ml.ml_bool(ml.ml_eq(_nargin, 1)) and ml.ml_bool(ml.any(ml.ml_le(ml.min(endValues, ml.ml_empty(), 1), tol))))) or ml.ml_bool((ml.ml_bool(ml.ml_gt(_nargin, 1)) and ml.ml_bool(ml.any(ml.any(ml.ml_gt(numRoots, 0)))))))):
             if ml.ml_bool(ml.ml_eq(_nargin, 1)):
                 if ml.ml_bool(ml.any(ml.ml_le(ml.ml_get(endValues, 1, ml.ML_COLON), tol))):

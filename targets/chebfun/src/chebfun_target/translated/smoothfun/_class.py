@@ -35,9 +35,9 @@ class smoothfun(onefun):
             pref = chebfunpref()
         else:
             pref = chebfunpref(pref)
-        if ml.ml_bool(pref.enableFunqui):
+        if ml.ml_bool(ml.ml_getfield(pref, 'enableFunqui')):
             op = funqui(op)
-        obj = ml.feval(pref.tech, op, data, pref.techPrefs)
+        obj = ml.feval(ml.ml_getfield(pref, 'tech'), op, data, ml.ml_getfield(pref, 'techPrefs'))
         return obj
 
     def isPeriodicTech(f: Any) -> Any:
@@ -48,6 +48,10 @@ class smoothfun(onefun):
 
 def funqui(vals: Any = _UNSET) -> Any:
     f = ml.ml_empty()
+    errs = ml.ml_empty()
+    fvalsrm = ml.ml_empty()
+    w = ml.ml_empty()
+    xrm = ml.ml_empty()
     n = ml.ml_sub(ml.size(vals, 1), 1)
     if ml.ml_bool(ml.ml_lt(n, 60)):
         maxd = ml.min(n, 35)
@@ -103,7 +107,7 @@ def funqui(vals: Any = _UNSET) -> Any:
         w = ml.ml_set(w, ml.ml_neg(ml.ml_get(w, ml.ml_colon(1, ml.ml_end(w, 0, 1), 2))), ml.ml_colon(1, ml.ml_end(w, 0, 1), 2))
     else:
         w = fhBaryWts(x, dOpt)
-    f = (lambda zz: bary(zz, vals, x, w))
+    f = (lambda vals=vals, w=w, x=x: (lambda zz: bary(zz, vals, x, w)))()
     return f
 
 def fhBaryWts(x: Any = _UNSET, d: Any = _UNSET, maxind: Any = _UNSET) -> Any:

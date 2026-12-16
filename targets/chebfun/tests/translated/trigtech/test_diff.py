@@ -1,0 +1,107 @@
+"""Auto-translated from /Users/mattmcd/Work/Projects/chebfun-translation/vendor/chebfun/tests/trigtech/test_diff.m via matlab-backends (NumPy)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import matlab_runtime_numpy as ml
+from chebfun_target.translated._lazy import LazySymbol
+seedRNG = LazySymbol('chebfun_target.translated.seedRNG', 'seedRNG')
+trigtech = LazySymbol('chebfun_target.translated.trigtech._class', 'trigtech')
+
+_UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
+
+def test_diff(pref: Any = _UNSET) -> Any:
+    _nargin = len([_a for _a in (pref,) if _a is not _UNSET])
+    pass_ = ml.ml_empty()
+    if ml.ml_bool(ml.ml_lt(_nargin, 1)):
+        pref = trigtech.techPref()
+    seedRNG(6178)
+    x = ml.ml_sub(ml.ml_mtimes(2, ml.rand(100, 1)), 1)
+    testclass = trigtech()
+    f = testclass.make(ml.ml_cell((ml.ml_empty(), ml.ml_vertcat(ml.ml_neg(0.25), 0.75))))
+    df = ml.diff(f)
+    df_coeffs_exact = ml.ml_vertcat(ml.ml_mtimes(ml.ml_mtimes(0.25, ml.pi), 1j), 0)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_getfield(df, 'coeffs'), df_coeffs_exact), ml.inf), ml.ml_mtimes(ml.eps, ml.norm(df_coeffs_exact, ml.inf))), 1)
+    f = testclass.make((lambda x: ml.exp(ml.cos(ml.ml_mtimes(ml.pi, x)))), ml.ml_empty(), pref)
+    df = ml.diff(f)
+    df_exact = (lambda x: ml.ml_times(ml.ml_mtimes(ml.ml_neg(ml.pi), ml.sin(ml.ml_mtimes(ml.pi, x))), ml.exp(ml.cos(ml.ml_mtimes(ml.pi, x)))))
+    err = ml.ml_sub(df_exact(x), ml.feval(df, x))
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(err, ml.inf), ml.ml_mtimes(ml.ml_mtimes(1e3, ml.ml_dispatch('vscale', df)), ml.eps)), 2)
+    a = 10
+    b = 20
+    f = testclass.make((lambda a=a, b=b: (lambda x: ml.cos(ml.ml_mtimes(ml.ml_mtimes(a, ml.pi), ml.sin(ml.ml_mtimes(ml.ml_mtimes(b, ml.pi), x))))))(), ml.ml_empty(), pref)
+    df = ml.diff(f)
+    df_exact = (lambda a=a, b=b: (lambda x: ml.ml_times(ml.ml_mtimes(ml.ml_mtimes(ml.ml_mtimes(ml.ml_neg(ml.ml_mpower(ml.pi, 2)), a), b), ml.cos(ml.ml_mtimes(ml.ml_mtimes(b, ml.pi), x))), ml.sin(ml.ml_mtimes(ml.ml_mtimes(a, ml.pi), ml.sin(ml.ml_mtimes(ml.ml_mtimes(b, ml.pi), x)))))))()
+    err = ml.ml_sub(df_exact(x), ml.feval(df, x))
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(err, ml.inf), ml.ml_mtimes(ml.ml_mtimes(1e4, ml.ml_dispatch('vscale', df)), ml.eps)), 3)
+    f = testclass.make((lambda x: ml.exp(ml.ml_mtimes(ml.ml_neg(50), ml.ml_power(x, 2)))), ml.ml_empty(), pref)
+    df = ml.diff(f)
+    df_exact = (lambda x: ml.ml_times(ml.ml_mtimes(ml.ml_neg(100), x), ml.exp(ml.ml_mtimes(ml.ml_neg(50), ml.ml_power(x, 2)))))
+    err = ml.ml_sub(df_exact(x), ml.feval(df, x))
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(err, ml.inf), ml.ml_mtimes(ml.ml_mtimes(100, ml.ml_dispatch('vscale', df)), ml.eps)), 4)
+    a1 = 4
+    b1 = 3
+    a2 = 6
+    b2 = 4
+    f = testclass.make((lambda a1=a1, a2=a2, b1=b1, b2=b2: (lambda x: ml.ml_add(ml.cos(ml.ml_mtimes(ml.ml_mtimes(a1, ml.pi), ml.sin(ml.ml_mtimes(ml.ml_mtimes(b1, ml.pi), x)))), ml.ml_mtimes(1j, ml.cos(ml.ml_mtimes(ml.ml_mtimes(a2, ml.pi), ml.sin(ml.ml_mtimes(ml.ml_mtimes(b2, ml.pi), x))))))))(), ml.ml_empty(), pref)
+    df = ml.diff(f)
+    df_exact = (lambda a1=a1, a2=a2, b1=b1, b2=b2: (lambda x: ml.ml_sub(ml.ml_times(ml.ml_mtimes(ml.ml_mtimes(ml.ml_mtimes(ml.ml_neg(ml.ml_mpower(ml.pi, 2)), a1), b1), ml.cos(ml.ml_mtimes(ml.ml_mtimes(b1, ml.pi), x))), ml.sin(ml.ml_mtimes(ml.ml_mtimes(a1, ml.pi), ml.sin(ml.ml_mtimes(ml.ml_mtimes(b1, ml.pi), x))))), ml.ml_times(ml.ml_mtimes(ml.ml_mtimes(ml.ml_mtimes(ml.ml_mtimes(1j, ml.ml_mpower(ml.pi, 2)), a2), b2), ml.cos(ml.ml_mtimes(ml.ml_mtimes(b2, ml.pi), x))), ml.sin(ml.ml_mtimes(ml.ml_mtimes(a2, ml.pi), ml.sin(ml.ml_mtimes(ml.ml_mtimes(b2, ml.pi), x))))))))()
+    err = ml.ml_sub(df_exact(x), ml.feval(df, x))
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(err, ml.inf), ml.ml_mtimes(ml.ml_mtimes(1e3, ml.ml_dispatch('vscale', df)), ml.eps)), 5)
+    f = testclass.make((lambda x: ml.ml_mtimes(ml.ml_mrdivide(ml.ml_mrdivide(1, 21), ml.pi), ml.cos(ml.ml_mtimes(ml.ml_mtimes(21, ml.pi), x)))), ml.ml_empty(), pref)
+    df = testclass.make((lambda x: ml.ml_neg(ml.sin(ml.ml_mtimes(ml.ml_mtimes(21, ml.pi), x)))), ml.ml_empty(), pref)
+    err = ml.ml_sub(ml.diff(f), df)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_getfield(err, 'coeffs'), ml.inf), ml.ml_mtimes(ml.ml_mtimes(100, ml.ml_dispatch('vscale', df)), ml.eps)), 6)
+    f = testclass.make((lambda x: ml.ml_sub(ml.exp(1), ml.exp(ml.cos(ml.ml_mtimes(ml.ml_mtimes(3, ml.pi), x))))), ml.ml_empty(), pref)
+    df = ml.diff(f)
+    g = testclass.make((lambda x: ml.exp(ml.ml_neg(ml.sin(ml.ml_mtimes(ml.ml_mtimes(2, ml.pi), x))))), ml.ml_empty(), pref)
+    dg = ml.diff(g)
+    tol_f = ml.ml_mtimes(ml.ml_mtimes(10, ml.ml_dispatch('vscale', df)), ml.eps)
+    tol_g = ml.ml_mtimes(ml.ml_mtimes(10, ml.ml_dispatch('vscale', dg)), ml.eps)
+    errfn = ml.ml_sub(ml.diff(ml.ml_add(f, g)), ml.ml_add(df, dg))
+    err = ml.feval(errfn, x)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(err, ml.inf), ml.ml_mtimes(10, ml.max(tol_f, tol_g))), 7)
+    errfn = ml.ml_sub(ml.diff(ml.ml_times(f, g)), ml.ml_add(ml.ml_times(f, dg), ml.ml_times(g, df)))
+    err = ml.feval(errfn, x)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(err, ml.inf), ml.ml_mtimes(ml.length(f), ml.max(tol_f, tol_g))), 8)
+    const = testclass.make((lambda x: ml.ones(ml.size(x))), ml.ml_empty(), pref)
+    dconst = ml.diff(const)
+    err = ml.feval(dconst, x)
+    pass_ = ml.ml_set(pass_, ml.ml_eq(ml.norm(err, ml.inf), 0), 9)
+    f = testclass.make((lambda x: ml.ml_sub(ml.exp(ml.cos(ml.ml_mtimes(ml.ml_mtimes(4, ml.pi), x))), 1)), ml.ml_empty(), pref)
+    df2 = ml.diff(f, 2)
+    df2_exact = (lambda x: ml.ml_times(ml.ml_mtimes(ml.ml_mtimes(ml.ml_neg(16), ml.ml_mpower(ml.pi, 2)), ml.exp(ml.cos(ml.ml_mtimes(ml.ml_mtimes(4, ml.pi), x)))), ml.ml_sub(ml.ml_add(ml.cos(ml.ml_mtimes(ml.ml_mtimes(4, ml.pi), x)), ml.ml_power(ml.cos(ml.ml_mtimes(ml.ml_mtimes(4, ml.pi), x)), 2)), 1)))
+    err = ml.ml_sub(df2_exact(x), ml.feval(df2, x))
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(err, ml.inf), ml.ml_mtimes(ml.ml_mtimes(1e3, ml.ml_dispatch('vscale', df2)), ml.eps)), 10)
+    f = testclass.make((lambda x: ml.sin(ml.ml_mtimes(ml.pi, x))), ml.ml_empty(), pref)
+    df6 = ml.diff(f, 6)
+    df6_exact = ml.ml_mtimes(ml.ml_neg(ml.ml_mpower(ml.pi, 6)), f)
+    err = ml.ml_sub(ml.feval(df6_exact, x), ml.feval(df6, x))
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(err, ml.inf), ml.ml_mtimes(ml.ml_mtimes(100, ml.ml_dispatch('vscale', df6)), ml.eps)), 11)
+    f = testclass.make((lambda x: ml.ml_mtimes(ml.ml_mrdivide(ml.ml_mrdivide(1, 10), ml.pi), ml.cos(ml.ml_mtimes(ml.ml_mtimes(10, ml.pi), ml.sin(ml.ml_mtimes(ml.pi, x)))))), ml.ml_empty(), pref)
+    df5 = ml.diff(f, 5)
+    err = ml.feval(df5, ml.ml_vertcat(ml.ml_neg(1), 1))
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(err, ml.inf), ml.ml_mtimes(ml.ml_mtimes(1e3, ml.ml_dispatch('vscale', df5)), ml.eps)), 12)
+    f = testclass.make((lambda x: ml.ml_horzcat(ml.exp(ml.ml_mtimes(ml.ml_neg(50), ml.ml_power(x, 2))), ml.sin(ml.ml_mtimes(ml.ml_mtimes(4, ml.pi), ml.ml_sub(x, 0.2))), ml.ml_mtimes(1j, ml.exp(ml.cos(ml.ml_mtimes(ml.pi, x)))))), ml.ml_empty(), pref)
+    df = ml.diff(f)
+    df_exact = (lambda x: ml.ml_horzcat(ml.ml_times(ml.ml_mtimes(ml.ml_neg(100), x), ml.exp(ml.ml_mtimes(ml.ml_neg(50), ml.ml_power(x, 2)))), ml.ml_mtimes(ml.ml_mtimes(4, ml.pi), ml.cos(ml.ml_mtimes(ml.ml_mtimes(4, ml.pi), ml.ml_sub(x, 0.2)))), ml.ml_times(ml.ml_mtimes(ml.ml_mtimes(ml.ml_neg(ml.pi), 1j), ml.sin(ml.ml_mtimes(ml.pi, x))), ml.exp(ml.cos(ml.ml_mtimes(ml.pi, x))))))
+    err = ml.ml_sub(ml.feval(df, x), df_exact(x))
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_get(err, ml.ML_COLON), ml.inf), ml.ml_mtimes(100, ml.max(ml.ml_mtimes(ml.ml_dispatch('vscale', df), ml.eps)))), 13)
+    dim2df = ml.diff(f, 1, 2)
+    g = (lambda x: ml.ml_horzcat(ml.ml_sub(ml.sin(ml.ml_mtimes(ml.ml_mtimes(4, ml.pi), ml.ml_sub(x, 0.2))), ml.exp(ml.ml_mtimes(ml.ml_neg(50), ml.ml_power(x, 2)))), ml.ml_sub(ml.ml_mtimes(1j, ml.exp(ml.cos(ml.ml_mtimes(ml.pi, x)))), ml.sin(ml.ml_mtimes(ml.ml_mtimes(4, ml.pi), ml.ml_sub(x, 0.2))))))
+    err = ml.ml_sub(ml.feval(dim2df, x), g(x))
+    pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.isequal(ml.size(ml.ml_dispatch('vscale', dim2df)), ml.ml_horzcat(1, 2))) and ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_get(err, ml.ML_COLON), ml.inf), ml.ml_mtimes(100, ml.max(ml.ml_mtimes(ml.ml_dispatch('vscale', dim2df), ml.eps)))))), 14)
+    dim2df2 = ml.diff(f, 2, 2)
+    g = (lambda x: ml.ml_add(ml.ml_sub(ml.exp(ml.ml_mtimes(ml.ml_neg(50), ml.ml_power(x, 2))), ml.ml_mtimes(2, ml.sin(ml.ml_mtimes(ml.ml_mtimes(4, ml.pi), ml.ml_sub(x, 0.2))))), ml.ml_mtimes(1j, ml.exp(ml.cos(ml.ml_mtimes(ml.pi, x))))))
+    err = ml.ml_sub(ml.feval(dim2df2, x), g(x))
+    pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.isequal(ml.size(ml.ml_dispatch('vscale', dim2df2)), ml.ml_horzcat(1, 1))) and ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_get(err, ml.ML_COLON), ml.inf), ml.ml_mtimes(1e3, ml.max(ml.ml_mtimes(ml.ml_dispatch('vscale', dim2df2), ml.eps)))))), 15)
+    f = testclass.make((lambda x: ml.sin(ml.ml_mtimes(ml.pi, x))))
+    dim2df = ml.diff(f, 1, 2)
+    pass_ = ml.ml_set(pass_, ml.isempty(ml.ml_getfield(dim2df, 'coeffs')), 16)
+    f = testclass.make(ml.ml_cell((ml.ml_empty(), ml.ml_vertcat(ml.ml_add(1, 1j), ml.ml_sub(1, 1j)))))
+    df = ml.diff(f)
+    df_coeffs_exact = ml.ml_vertcat(ml.ml_mtimes(ml.ml_mtimes(ml.ml_neg(ml.pi), 1j), ml.ml_add(1, 1j)), 0)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_getfield(df, 'coeffs'), df_coeffs_exact), ml.inf), ml.ml_mtimes(ml.eps, ml.norm(df_coeffs_exact, ml.inf))), 17)
+    return pass_

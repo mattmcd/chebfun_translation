@@ -31,13 +31,13 @@ def diffFiniteDim(f: Any = _UNSET, k: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_ge(k, ml.size(f, 2))):
         f = f.make()
     else:
-        f = ml.ml_setfield(f, 'coeffs', ml.diff(f.coeffs, k, 2))
+        f = ml.ml_setfield(f, 'coeffs', ml.diff(ml.ml_getfield(f, 'coeffs'), k, 2))
     return f
 
 def diffContinuousDim(f: Any = _UNSET, k: Any = _UNSET) -> Any:
     if f is not _UNSET:
         f = ml.ml_copy(f)
-    c = f.coeffs
+    c = ml.ml_getfield(f, 'coeffs')
     n = ml.size(c, 1)
     if ml.ml_bool(ml.ml_ge(k, n)):
         f = f.make(ml.zeros(1, ml.size(f, 2)))

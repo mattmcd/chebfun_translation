@@ -6,6 +6,8 @@ from typing import Any
 
 import matlab_runtime_numpy as ml
 from chebfun_target.translated.chebtech._class import chebtech as chebtech
+from chebfun_target.translated._lazy import LazySymbol
+chebcolloc2 = LazySymbol('chebfun_target.translated.chebcolloc2._class', 'chebcolloc2')
 
 _UNSET: Any = object()
 _PERSIST: dict[str, Any] = {}
@@ -16,6 +18,8 @@ class chebtech2(chebtech):
         super()._init_default_props(obj)
 
     def __new__(cls, *args: Any, **kwargs: Any) -> Any:
+        if args and isinstance(args[0], ml.MatlabObject) and not isinstance(args[0], cls) and hasattr(type(args[0]), 'chebtech2'):
+            return getattr(type(args[0]), 'chebtech2')(*args)
         obj = object.__new__(cls)
         cls._init_default_props(obj)
         return cls._matlab_ctor(obj, *args, **kwargs)
@@ -32,20 +36,20 @@ class chebtech2(chebtech):
         else:
             pref = chebtech.techPref(pref)
         data = chebtech.parseDataInputs(data, pref)
-        if ml.ml_bool((ml.ml_bool((ml.ml_bool(ml.ml_not((ml.ml_bool(ml.isnumeric(op)) or ml.ml_bool(ml.iscell(op))))) and ml.ml_bool(ml.ml_not(ml.isnan(pref.fixedLength))))) and ml.ml_bool(ml.ml_not(pref.useTurbo)))):
-            op = ml.feval(op, chebtech2.chebpts(pref.fixedLength))
+        if ml.ml_bool((ml.ml_bool((ml.ml_bool(ml.ml_not((ml.ml_bool(ml.isnumeric(op)) or ml.ml_bool(ml.iscell(op))))) and ml.ml_bool(ml.ml_not(ml.isnan(ml.ml_getfield(pref, 'fixedLength')))))) and ml.ml_bool(ml.ml_not(ml.ml_getfield(pref, 'useTurbo'))))):
+            op = ml.feval(op, chebtech2.chebpts(ml.ml_getfield(pref, 'fixedLength')))
         _out_0, _out_1 = ml.ml_call_nargout(2, ml.ml_dispatch, 'populate', obj, op, data, pref)
         obj = _out_0
         values = _out_1
         if ml.ml_bool((ml.ml_bool(ml.isnumeric(op)) or ml.ml_bool(ml.iscell(op)))):
-            if ml.ml_bool(ml.ml_not(ml.isnan(pref.fixedLength))):
-                obj = ml.ml_dispatch('prolong', obj, pref.fixedLength)
+            if ml.ml_bool(ml.ml_not(ml.isnan(ml.ml_getfield(pref, 'fixedLength')))):
+                obj = ml.ml_dispatch('prolong', obj, ml.ml_getfield(pref, 'fixedLength'))
             return obj
-        elif ml.ml_bool(obj.ishappy):
-            if ml.ml_bool(pref.useTurbo):
+        elif ml.ml_bool(ml.ml_getfield(obj, 'ishappy')):
+            if ml.ml_bool(ml.ml_getfield(pref, 'useTurbo')):
                 obj = ml.ml_dispatch('constructorTurbo', obj, op, pref)
             return obj
-        if ml.ml_bool(pref.extrapolate):
+        if ml.ml_bool(ml.ml_getfield(pref, 'extrapolate')):
             if ml.ml_bool(ml.any(ml.any(ml.isnan(ml.ml_get(obj.coeffs, ml.ml_colon(2, ml.ml_sub(ml.ml_end(obj.coeffs, 0, 2), 1)), ml.ML_COLON))))):
                 ml.error('CHEBFUN:CHEBTECH2:chebtech2:nanEval', 'Function returned NaN when evaluated.')
             valuesTemp = ml.ml_dispatch('extrapolate', obj, values)
@@ -58,7 +62,7 @@ class chebtech2(chebtech):
     @staticmethod
     def returnValsDisc() -> Any:
         disc = ml.ml_empty()
-        disc = (lambda *_a: ml.ml_dispatch('chebcolloc2', *_a))
+        disc = chebcolloc2
         return disc
 
 # --- Bound standalone @ClassName/*.m methods ---

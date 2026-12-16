@@ -34,19 +34,19 @@ def test_restrict(pref: Any = _UNSET) -> Any:
             pass_ = ml.ml_set(pass_, 0, n, 3)
         except Exception as _raw_exc:
             ME = ml.ml_wrap_exception(_raw_exc)
-            pass_ = ml.ml_set(pass_, ml.strcmp(ME.identifier, 'CHEBFUN:CHEBTECH:restrict:badInterval'), n, 3)
+            pass_ = ml.ml_set(pass_, ml.strcmp(ml.ml_getfield(ME, 'identifier'), 'CHEBFUN:CHEBTECH:restrict:badInterval'), n, 3)
         try:
             g = ml.ml_dispatch('restrict', f, ml.ml_horzcat(ml.ml_neg(2), 1))
             pass_ = ml.ml_set(pass_, 0, n, 4)
         except Exception as _raw_exc:
             ME = ml.ml_wrap_exception(_raw_exc)
-            pass_ = ml.ml_set(pass_, ml.strcmp(ME.identifier, 'CHEBFUN:CHEBTECH:restrict:badInterval'), n, 4)
+            pass_ = ml.ml_set(pass_, ml.strcmp(ml.ml_getfield(ME, 'identifier'), 'CHEBFUN:CHEBTECH:restrict:badInterval'), n, 4)
         try:
             g = ml.ml_dispatch('restrict', f, ml.ml_horzcat(ml.ml_neg(1), ml.ml_neg(0.25), 0.3, 0.1, 1))
             pass_ = ml.ml_set(pass_, 0, n, 5)
         except Exception as _raw_exc:
             ME = ml.ml_wrap_exception(_raw_exc)
-            pass_ = ml.ml_set(pass_, ml.strcmp(ME.identifier, 'CHEBFUN:CHEBTECH:restrict:badInterval'), n, 5)
+            pass_ = ml.ml_set(pass_, ml.strcmp(ml.ml_getfield(ME, 'identifier'), 'CHEBFUN:CHEBTECH:restrict:badInterval'), n, 5)
         pass_ = ml.ml_set(pass_, test_spotcheck_restrict(testclass, (lambda x: ml.ml_sub(ml.exp(x), 1)), ml.ml_horzcat(ml.ml_neg(0.2), 0.1), pref), n, 6)
         pass_ = ml.ml_set(pass_, test_spotcheck_restrict(testclass, (lambda x: ml.ml_rdivide(1, ml.ml_add(1, ml.ml_power(x, 2)))), ml.ml_horzcat(ml.ml_neg(0.7), 0.9), pref), n, 7)
         pass_ = ml.ml_set(pass_, test_spotcheck_restrict(testclass, (lambda x: ml.cos(ml.ml_mtimes(1e3, x))), ml.ml_horzcat(0.1, 0.5), pref), n, 8)
@@ -78,7 +78,7 @@ def test_spotcheck_restrict(testclass: Any = _UNSET, fun_op: Any = _UNSET, subin
     g = ml.ml_dispatch('restrict', f, subint)
     a = ml.ml_get(subint, 1)
     b = ml.ml_get(subint, 2)
-    map = (lambda t: ml.ml_sub(ml.ml_mtimes(ml.ml_mrdivide(2, ml.ml_sub(b, a)), ml.ml_sub(t, a)), 1))
+    map = (lambda a=a, b=b: (lambda t: ml.ml_sub(ml.ml_mtimes(ml.ml_mrdivide(2, ml.ml_sub(b, a)), ml.ml_sub(t, a)), 1)))()
     x = ml.ml_transpose(ml.linspace(a, b, 100))
     y_exact = ml.ml_get(fun_op, x)
     y_approx = ml.feval(g, map(x))

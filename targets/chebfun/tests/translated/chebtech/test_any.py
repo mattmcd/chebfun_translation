@@ -27,8 +27,8 @@ def test_any(pref: Any = _UNSET) -> Any:
         f = testclass.make((lambda x: ml.ml_horzcat(ml.sin(x), ml.ml_mtimes(0, x), ml.cos(x))))
         pass_ = ml.ml_set(pass_, ml.isequal(ml.any(f), ml.ml_horzcat(1, 0, 1)), n, 2)
         g = ml.any(f, 2)
-        pass_ = ml.ml_set(pass_, ml.isequal(g.coeffs, 1), n, 3)
+        pass_ = ml.ml_set(pass_, ml.isequal(ml.ml_getfield(g, 'coeffs'), 1), n, 3)
         f = testclass.make((lambda x: ml.ml_horzcat(ml.ml_mtimes(0, x), ml.ml_mtimes(0, x))))
         g = ml.any(f, 2)
-        pass_ = ml.ml_set(pass_, ml.isequal(g.coeffs, 0), n, 4)
+        pass_ = ml.ml_set(pass_, ml.isequal(ml.ml_getfield(g, 'coeffs'), 0), n, 4)
     return pass_

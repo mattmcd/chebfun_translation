@@ -18,6 +18,7 @@ def fracInt(f: Any = _UNSET, mu: Any = _UNSET, b: Any = _UNSET) -> Any:
     if f is not _UNSET:
         f = ml.ml_copy(f)
     g = ml.ml_empty()
+    D = ml.ml_empty()
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.size, f)
     n = _out_0
     m = _out_1
@@ -26,7 +27,7 @@ def fracInt(f: Any = _UNSET, mu: Any = _UNSET, b: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_lt(_nargin, 3)):
         b = 0
     if ml.ml_bool(ml.ml_eq(b, 0)):
-        c_leg = cheb2leg(f.coeffs)
+        c_leg = cheb2leg(ml.ml_getfield(f, 'coeffs'))
         if ml.ml_bool(ml.ml_ne(mu, 0.5)):
             c_jac = ml.ml_mrdivide(ml.ml_times(c_leg, ml.beta(ml.ml_add(ml.ml_ctranspose(ml.ml_colon(0, ml.ml_sub(n, 1))), 1), mu)), ml.gamma(mu))
             c_new = jac2cheb(c_jac, ml.ml_neg(mu), mu)
@@ -40,7 +41,7 @@ def fracInt(f: Any = _UNSET, mu: Any = _UNSET, b: Any = _UNSET) -> Any:
             D = ml.ml_set(D, 1, 1)
             c_new = ml.ml_vertcat(ml.ml_mldivide(D, ml.ml_get(c_new, ml.ml_colon(2, ml.ml_end(c_new, 0, 2)), ml.ML_COLON)), z)
     else:
-        c_jac1 = cheb2jac(f.coeffs, 0, b)
+        c_jac1 = cheb2jac(ml.ml_getfield(f, 'coeffs'), 0, b)
         c_jac2 = ml.ml_mrdivide(ml.ml_times(c_jac1, ml.beta(ml.ml_add(ml.ml_add(ml.ml_ctranspose(ml.ml_colon(0, ml.ml_sub(n, 1))), b), 1), mu)), ml.gamma(mu))
         c_new = jac2cheb(c_jac2, ml.ml_neg(mu), ml.ml_add(b, mu))
     g = f

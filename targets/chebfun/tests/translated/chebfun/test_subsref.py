@@ -1,0 +1,128 @@
+"""Auto-translated from /Users/mattmcd/Work/Projects/chebfun-translation/vendor/chebfun/tests/chebfun/test_subsref.m via matlab-backends (NumPy)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import matlab_runtime_numpy as ml
+from chebfun_target.translated._lazy import LazySymbol
+chebfun = LazySymbol('chebfun_target.translated.chebfun._class', 'chebfun')
+chebfunpref = LazySymbol('chebfun_target.prefs', 'chebfunpref')
+seedRNG = LazySymbol('chebfun_target.translated.seedRNG', 'seedRNG')
+
+_UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
+
+def test_subsref(pref: Any = _UNSET) -> Any:
+    _nargin = len([_a for _a in (pref,) if _a is not _UNSET])
+    pass_ = ml.ml_empty()
+    f = ml.ml_empty()
+    index = ml.ml_empty()
+    if ml.ml_bool(ml.ml_lt(_nargin, 1)):
+        pref = chebfunpref()
+    seedRNG(7681)
+    xr = ml.ml_sub(ml.ml_mtimes(2, ml.rand(1000, 1)), 1)
+    f = chebfun((lambda x: ml.sin(ml.ml_sub(x, 0.1))))
+    pass_ = ml.ml_set(pass_, ml.isequal(ml.feval(f, xr), ml.ml_get(f, xr)), 1)
+    pass_ = ml.ml_set(pass_, ml.isequal(ml.feval(f, xr, 'left'), ml.ml_get(f, xr, 'left')), 2)
+    pass_ = ml.ml_set(pass_, ml.isequal(ml.feval(f, xr, 'right'), ml.ml_get(f, xr, 'right')), 3)
+    g = chebfun((lambda x: ml.cos(ml.ml_add(x, 0.2))))
+    pass_ = ml.ml_set(pass_, ml.isequal(ml.compose(g, f), ml.ml_get(f, g)), 4)
+    pass_ = ml.ml_set(pass_, ml.isequal(f, ml.ml_get(f, ml.ML_COLON)), 5)
+    try:
+        y = ml.ml_get(f, 'X')
+        pass_ = ml.ml_set(pass_, ml.false, 6)
+    except Exception as _raw_exc:
+        ME = ml.ml_wrap_exception(_raw_exc)
+        pass_ = ml.ml_set(pass_, ml.strcmp(ml.ml_getfield(ME, 'identifier'), 'CHEBFUN:CHEBFUN:subsref:nonnumeric'), 6)
+    x_mtx = ml.reshape(xr, ml.ml_horzcat(100, 10))
+    pass_ = ml.ml_set(pass_, ml.isequal(ml.feval(f, x_mtx), ml.ml_get(f, x_mtx)), 7)
+    x_3mtx = ml.reshape(xr, ml.ml_horzcat(5, 20, 10))
+    pass_ = ml.ml_set(pass_, ml.isequal(ml.feval(f, x_3mtx), ml.ml_get(f, x_3mtx)), 8)
+    x_4mtx = ml.reshape(xr, ml.ml_horzcat(5, 4, 5, 10))
+    pass_ = ml.ml_set(pass_, ml.isequal(ml.feval(f, x_4mtx), ml.ml_get(f, x_4mtx)), 9)
+    f = ml.ml_setfield(f, 'isTransposed', 1)
+    pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.isequal(ml.feval(f, xr), ml.ml_get(f, xr))) and ml.ml_bool(ml.isequal(ml.feval(f, x_4mtx), ml.ml_get(f, x_4mtx)))), 10)
+    f = chebfun((lambda x: ml.ml_horzcat(ml.sin(ml.ml_sub(x, 0.1)), ml.cos(ml.ml_sub(x, 0.2)))))
+    pass_ = ml.ml_set(pass_, ml.isequal(ml.feval(f, xr), ml.ml_get(f, xr)), 11)
+    y1 = ml.feval(f, xr)
+    y1 = ml.ml_get(y1, ml.ML_COLON, 2)
+    y2 = ml.ml_get(f, xr, 2)
+    pass_ = ml.ml_set(pass_, ml.isequal(y1, y2), 12)
+    x_mtx = ml.reshape(xr, ml.ml_horzcat(100, 10))
+    pass_ = ml.ml_set(pass_, ml.isequal(ml.feval(f, x_mtx), ml.ml_get(f, x_mtx)), 13)
+    x_3mtx = ml.reshape(xr, ml.ml_horzcat(5, 20, 10))
+    pass_ = ml.ml_set(pass_, ml.isequal(ml.feval(f, x_3mtx), ml.ml_get(f, x_3mtx)), 14)
+    x_4mtx = ml.reshape(xr, ml.ml_horzcat(5, 4, 5, 10))
+    pass_ = ml.ml_set(pass_, ml.isequal(ml.feval(f, x_4mtx), ml.ml_get(f, x_4mtx)), 15)
+    f = ml.ml_setfield(f, 'isTransposed', 1)
+    pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.isequal(ml.feval(f, xr), ml.ml_get(f, xr))) and ml.ml_bool(ml.isequal(ml.feval(f, x_4mtx), ml.ml_get(f, x_4mtx)))), 16)
+    f = chebfun((lambda x: ml.sin(ml.ml_sub(x, 0.1))))
+    pass_ = ml.ml_set(pass_, ml.isequal(f, *ml.ml_cell_expand(f)), 17)
+    err = ml.norm(ml.ml_sub(ml.ml_cell_get(f, ml.ml_neg(1), ml.ml_neg(0.1), 0.2, 1), ml.ml_dispatch('restrict', f, ml.ml_horzcat(ml.ml_neg(1), ml.ml_neg(0.1), 0.2, 1))))
+    tol = ml.eps
+    pass_ = ml.ml_set(pass_, ml.ml_lt(err, tol), 18)
+    try:
+        y = ml.ml_cell_get(f, 'X')
+        pass_ = ml.ml_set(pass_, ml.false, 19)
+    except Exception as _raw_exc:
+        ME = ml.ml_wrap_exception(_raw_exc)
+        pass_ = ml.ml_set(pass_, ml.strcmp(ml.ml_getfield(ME, 'identifier'), 'CHEBFUN:CHEBFUN:subsref:badDomain'), 19)
+    try:
+        index = ml.ml_setfield(index, 'subs', ml.ml_transpose(ml.ml_cell((ml.ml_horzcat(1, 2), ml.ml_horzcat(3, 4)))))
+        index = ml.ml_setfield(index, 'type', '{}')
+        y = ml.subsref(f, index)
+        pass_ = ml.ml_set(pass_, ml.false, 20)
+    except Exception as _raw_exc:
+        ME = ml.ml_wrap_exception(_raw_exc)
+        pass_ = ml.ml_set(pass_, ml.strcmp(ml.ml_getfield(ME, 'identifier'), 'CHEBFUN:CHEBFUN:subsref:dimensions'), 20)
+    try:
+        index = ml.ml_setfield(index, 'subs', ml.ml_empty())
+        index = ml.ml_setfield(index, 'type', '[]')
+        y = ml.subsref(f, index)
+        pass_ = ml.ml_set(pass_, ml.false, 21)
+    except Exception as _raw_exc:
+        ME = ml.ml_wrap_exception(_raw_exc)
+        pass_ = ml.ml_set(pass_, ml.strcmp(ml.ml_getfield(ME, 'identifier'), 'CHEBFUN:CHEBFUN:subsref:unexpectedType'), 21)
+    f = chebfun((lambda x: ml.ml_horzcat(ml.sin(ml.ml_sub(x, 0.1)), ml.cos(ml.ml_sub(x, 0.2)))))
+    err = ml.norm(ml.ml_sub(ml.ml_cell_get(f, ml.ml_neg(1), ml.ml_neg(0.1), 0.2, 1), ml.ml_dispatch('restrict', f, ml.ml_horzcat(ml.ml_neg(1), ml.ml_neg(0.1), 0.2, 1))), ml.inf)
+    tol = ml.eps
+    pass_ = ml.ml_set(pass_, ml.ml_lt(err, ml.ml_mtimes(5, tol)), 22)
+    f = chebfun((lambda x: ml.cos(x)))
+    g = ml.ml_get(f, ml.ML_COLON, ml.ml_colon(2, ml.ml_end(f, 1, 2)))
+    pass_ = ml.ml_set(pass_, ml.isempty(g), 23)
+    f = chebfun2((lambda x, y: ml.ml_add(x, y)))
+    g = chebfun((lambda t: t), ml.ml_horzcat(ml.ml_neg(2), 2))
+    h = ml.ml_get(g, f)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(h, f)), ml.ml_mtimes(10, tol)), 24)
+    pass_ = ml.ml_set(pass_, ml.isequal(h, ml.compose(f, g)), 25)
+    f = chebfun3((lambda x, y, z: ml.ml_add(ml.ml_add(x, y), z)))
+    g = chebfun((lambda t: t), ml.ml_horzcat(ml.ml_neg(3.1), 3.1))
+    h = ml.ml_get(g, f)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(h, f)), ml.ml_mtimes(100, tol)), 26)
+    pass_ = ml.ml_set(pass_, ml.isequal(h, ml.compose(f, g)), 27)
+    f = chebfun3((lambda x, y, z: ml.ml_add(ml.ml_add(x, y), z)))
+    G = chebfun((lambda t: ml.ml_horzcat(t, ml.ml_power(t, 2))), ml.ml_horzcat(ml.ml_neg(3.1), 3.1))
+    H = ml.ml_get(G, f)
+    H_true = chebfun3v((lambda x, y, z: ml.ml_add(ml.ml_add(x, y), z)), (lambda x, y, z: ml.ml_power(ml.ml_add(ml.ml_add(x, y), z), 2)))
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(H, H_true)), ml.ml_mtimes(100, tol)), 28)
+    f = spherefun((lambda x, y, z: x))
+    g = chebfun((lambda t: ml.ml_power(t, 2)), ml.ml_horzcat(ml.ml_neg(2), 2))
+    h_true = spherefun((lambda x, y, z: ml.ml_power(x, 2)))
+    h = ml.ml_get(g, f)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(h, h_true)), tol), 29)
+    f = spherefun((lambda x, y, z: x))
+    g = chebfun((lambda t: ml.ml_horzcat(t, ml.ml_power(t, 2), ml.ml_power(t, 3))), ml.ml_horzcat(ml.ml_neg(2), 2))
+    h_true = spherefunv((lambda x, y, z: x), (lambda x, y, z: ml.ml_power(x, 2)), (lambda x, y, z: ml.ml_power(x, 3)))
+    h = ml.ml_get(g, f)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(h, h_true)), tol), 30)
+    f = diskfun((lambda x, y: x))
+    g = chebfun((lambda t: ml.ml_power(t, 2)))
+    h_true = diskfun((lambda x, y: ml.ml_power(x, 2)))
+    h = ml.ml_get(g, f)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(h, h_true)), tol), 31)
+    G = chebfun((lambda t: ml.ml_horzcat(ml.ml_power(t, 2), ml.exp(t))))
+    H_true = diskfunv((lambda x, y: ml.ml_power(x, 2)), (lambda x, y: ml.exp(x)))
+    H = ml.ml_get(G, f)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(H, H_true)), tol), 32)
+    return pass_

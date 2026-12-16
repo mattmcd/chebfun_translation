@@ -1,0 +1,75 @@
+"""Auto-translated from /Users/mattmcd/Work/Projects/chebfun-translation/vendor/chebfun/@chebfun/times.m via matlab-backends (NumPy)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import matlab_runtime_numpy as ml
+from chebfun_target.translated._lazy import LazySymbol
+chebfun = LazySymbol('chebfun_target.translated.chebfun._class', 'chebfun')
+
+_UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
+
+def times(f: Any = _UNSET, g: Any = _UNSET) -> Any:
+    if f is not _UNSET:
+        f = ml.ml_copy(f)
+    h = ml.ml_empty()
+    if ml.ml_bool(ml.ml_not(ml.isa(f, 'chebfun'))):
+        if ml.ml_bool(ml.ml_not(ml.ml_getfield(ml.ml_get(g, 1), 'isTransposed'))):
+            f = ml.ml_times(g, f)
+        else:
+            f = ml.ml_transpose(ml.ml_times(ml.ml_transpose(g), ml.ml_transpose(f)))
+    elif ml.ml_bool(ml.isempty(g)):
+        f = ml.ml_empty()
+        return f
+    elif ml.ml_bool(ml.isempty(f)):
+        return f
+    elif ml.ml_bool(ml.isnumeric(g)):
+        if ml.ml_bool(ml.ml_eq(ml.numel(f), 1)):
+            for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(f, 'funs')))):
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.ml_times(ml.ml_cell_get(f.funs, k), g), k)
+                f = ml.ml_setfield(f, 'funs', _nested_tmp)
+            if ml.ml_bool(ml.ml_gt(ml.numel(g), 1)):
+                f = ml.ml_setfield(f, 'pointValues', ml.bsxfun(ml.ml_times, ml.ml_getfield(f, 'pointValues'), g))
+            else:
+                f = ml.ml_setfield(f, 'pointValues', ml.ml_times(ml.ml_getfield(f, 'pointValues'), g))
+        else:
+            numCols = ml.numel(f)
+            if ml.ml_bool(ml.ml_not(ml.isscalar(g))):
+                ml.error('CHEBFUN:CHEBFUN:times:dim', 'Matrix dimensions must agree.')
+            for k in ml.ml_iter(ml.ml_colon(1, numCols)):
+                f = ml.ml_set(f, ml.ml_times(ml.ml_get(f, k), g), k)
+    elif ml.ml_bool(ml.ml_not(ml.isa(g, 'chebfun'))):
+        ml.error('CHEBFUN:CHEBFUN:times:unknown', ml.ml_horzcat("Undefined function 'times' for input arguments of type ", '%s and %s.'), ml.class_(f), ml.class_(g))
+    else:
+        if ml.ml_bool(ml.xor(ml.ml_getfield(ml.ml_get(f, 1), 'isTransposed'), ml.ml_getfield(ml.ml_get(g, 1), 'isTransposed'))):
+            ml.error('CHEBFUN:CHEBFUN:times:matdim', 'Matrix dimensions must agree. (One input is transposed).')
+        ml.ml_dispatch('dimCheck', f, g)
+        if ml.ml_bool((ml.ml_bool(ml.ml_eq(ml.numel(f), 1)) and ml.ml_bool(ml.ml_eq(ml.numel(g), 1)))):
+            if ml.ml_bool((ml.ml_bool(ml.ml_not(ml.ml_dispatch('isPeriodicTech', ml.ml_cell_get(f.funs, 1)))) and ml.ml_bool(ml.ml_dispatch('isPeriodicTech', ml.ml_cell_get(g.funs, 1))))):
+                g = chebfun(g, ml.ml_getfield(g, 'domain'), 'tech', ml.get(ml.ml_cell_get(f.funs, 1), 'tech'))
+            elif ml.ml_bool((ml.ml_bool(ml.ml_dispatch('isPeriodicTech', ml.ml_cell_get(f.funs, 1))) and ml.ml_bool(ml.ml_not(ml.ml_dispatch('isPeriodicTech', ml.ml_cell_get(g.funs, 1)))))):
+                f = chebfun(f, ml.ml_getfield(f, 'domain'), 'tech', ml.get(ml.ml_cell_get(g.funs, 1), 'tech'))
+            _out_0, _out_1 = ml.ml_call_nargout(2, ml.ml_dispatch, 'overlap', f, g)
+            f = _out_0
+            g = _out_1
+            for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(f, 'funs')))):
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.ml_times(ml.ml_cell_get(f.funs, k), ml.ml_cell_get(g.funs, k)), k)
+                f = ml.ml_setfield(f, 'funs', _nested_tmp)
+            f = ml.ml_setfield(f, 'pointValues', ml.ml_times(ml.ml_getfield(f, 'pointValues'), ml.ml_getfield(g, 'pointValues')))
+        else:
+            f = ml.ml_dispatch('cheb2cell', f)
+            g = ml.ml_dispatch('cheb2cell', g)
+            if ml.ml_bool(ml.ml_eq(ml.numel(f), 1)):
+                for k in ml.ml_iter(ml.ml_colon(ml.numel(g), 1, ml.ml_neg(1))):
+                    h = ml.ml_set(h, ml.ml_times(ml.ml_cell_get(f, 1), ml.ml_cell_get(g, k)), k)
+            elif ml.ml_bool(ml.ml_eq(ml.numel(g), 1)):
+                for k in ml.ml_iter(ml.ml_colon(ml.numel(f), 1, ml.ml_neg(1))):
+                    h = ml.ml_set(h, ml.ml_times(ml.ml_cell_get(f, k), ml.ml_cell_get(g, 1)), k)
+            else:
+                for k in ml.ml_iter(ml.ml_colon(ml.numel(f), 1, ml.ml_neg(1))):
+                    h = ml.ml_set(h, ml.ml_times(ml.ml_cell_get(f, k), ml.ml_cell_get(g, k)), k)
+            f = h
+    f = ml.ml_dispatch('thresholdBreakpointValues', f)
+    return f

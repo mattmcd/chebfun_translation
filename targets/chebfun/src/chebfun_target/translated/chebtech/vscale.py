@@ -11,7 +11,7 @@ _PERSIST: dict[str, Any] = {}
 
 def vscale(f: Any = _UNSET) -> Any:
     vscl = ml.ml_empty()
-    c = f.coeffs
+    c = ml.ml_getfield(f, 'coeffs')
     if ml.ml_bool(ml.isempty(c)):
         vscl = 0
     elif ml.ml_bool(ml.ml_eq(ml.size(c, 1), 1)):

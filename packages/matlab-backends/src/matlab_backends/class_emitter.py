@@ -64,6 +64,12 @@ class LazySymbol:
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self._get(), name)
+
+    def __copy__(self) -> LazySymbol:
+        return self
+
+    def __deepcopy__(self, _memo: Any) -> LazySymbol:
+        return self
 '''
 
 
@@ -494,8 +500,10 @@ def emit_class_package(
     bind_lines: list[str] = ["", "# --- Bound standalone @ClassName/*.m methods ---"]
     own_methods = set(inline_methods)
     for m_name, m_mod in bundle.method_modules:
+        if not m_mod.functions:
+            continue
         safe_m = _safe_ident(m_name)
-        fn_name = _safe_ident(m_mod.functions[0].name) if m_mod.functions else safe_m
+        fn_name = _safe_ident(m_mod.functions[0].name)
         mod_alias = f"_m_{safe_m}"
         bind_lines.append(f"from . import {safe_m} as {mod_alias}")
         if m_name in static_set:

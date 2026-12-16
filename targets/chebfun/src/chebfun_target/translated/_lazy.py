@@ -1,4 +1,4 @@
-"""Lazy symbol resolver preventing circular imports across translated MATLAB classes."""
+"""Lazy symbol resolver preventing circular imports across classes."""
 
 from __future__ import annotations
 
@@ -26,3 +26,9 @@ class LazySymbol:
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self._get(), name)
+
+    def __copy__(self) -> LazySymbol:
+        return self
+
+    def __deepcopy__(self, _memo: Any) -> LazySymbol:
+        return self

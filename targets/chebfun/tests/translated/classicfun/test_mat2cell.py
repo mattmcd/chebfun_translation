@@ -1,0 +1,76 @@
+"""Auto-translated from /Users/mattmcd/Work/Projects/chebfun-translation/vendor/chebfun/tests/classicfun/test_mat2cell.m via matlab-backends (NumPy)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import matlab_runtime_numpy as ml
+from chebfun_target.translated._lazy import LazySymbol
+bndfun = LazySymbol('chebfun_target.translated.bndfun._class', 'bndfun')
+chebfunpref = LazySymbol('chebfun_target.prefs', 'chebfunpref')
+seedRNG = LazySymbol('chebfun_target.translated.seedRNG', 'seedRNG')
+unbndfun = LazySymbol('chebfun_target.translated.unbndfun._class', 'unbndfun')
+
+_UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
+
+def test_mat2cell(pref: Any = _UNSET) -> Any:
+    _nargin = len([_a for _a in (pref,) if _a is not _UNSET])
+    pass_ = ml.ml_empty()
+    data = ml.ml_empty()
+    if ml.ml_bool(ml.ml_lt(_nargin, 2)):
+        pref = chebfunpref()
+    data = ml.ml_setfield(data, 'domain', ml.ml_horzcat(ml.ml_neg(2), 7))
+    seedRNG(6178)
+    x = ml.ml_add(ml.ml_mtimes(ml.diff(ml.ml_getfield(data, 'domain')), ml.rand(1000, 1)), ml.ml_get(data.domain, 1))
+    f = bndfun((lambda x: ml.ml_horzcat(ml.sin(x), ml.cos(x), ml.exp(x), x)), data, pref)
+    g = bndfun((lambda x: ml.sin(x)), data, pref)
+    h = bndfun((lambda x: ml.ml_horzcat(ml.cos(x), ml.exp(x))), data, pref)
+    l = bndfun((lambda x: x), data, pref)
+    g_vals = ml.feval(g, x)
+    h_vals = ml.feval(h, x)
+    l_vals = ml.feval(l, x)
+    F = ml.mat2cell(f, 1, ml.ml_horzcat(1, 2, 1))
+    F1_vals = ml.feval(ml.ml_cell_get(F, 1), x)
+    F2_vals = ml.feval(ml.ml_cell_get(F, 2), x)
+    F3_vals = ml.feval(ml.ml_cell_get(F, 3), x)
+    err1 = ml.ml_dispatch('normest', ml.ml_sub(ml.ml_cell_get(F, 1), g))
+    tol1 = ml.ml_mtimes(ml.ml_mtimes(1e2, ml.eps), ml.get(g, 'vscale'))
+    pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.ml_not(ml.isempty(ml.ml_cell_get(F, 1)))) and ml.ml_bool(ml.ml_lt(err1, tol1))), 1)
+    err2 = ml.ml_dispatch('normest', ml.ml_sub(ml.ml_cell_get(F, 2), h))
+    tol2 = ml.ml_mtimes(10, ml.max(ml.ml_mtimes(ml.eps, ml.get(h, 'vscale'))))
+    pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.ml_not(ml.isempty(ml.ml_cell_get(F, 2)))) and ml.ml_bool(ml.ml_lt(err2, tol2))), 2)
+    err3 = ml.ml_dispatch('normest', ml.ml_sub(ml.ml_cell_get(F, 3), l))
+    tol3 = ml.ml_mtimes(ml.ml_mtimes(10, ml.eps), ml.get(l, 'vscale'))
+    pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.ml_not(ml.isempty(ml.ml_cell_get(F, 3)))) and ml.ml_bool(ml.ml_lt(err3, tol3))), 3)
+    F = ml.mat2cell(f, ml.ml_horzcat(1, 2, 1))
+    F1_vals = ml.feval(ml.ml_cell_get(F, 1), x)
+    F2_vals = ml.feval(ml.ml_cell_get(F, 2), x)
+    F3_vals = ml.feval(ml.ml_cell_get(F, 3), x)
+    err4 = ml.ml_dispatch('normest', ml.ml_sub(ml.ml_cell_get(F, 1), g))
+    tol4 = ml.ml_mtimes(ml.ml_mtimes(1e2, ml.eps), ml.get(g, 'vscale'))
+    pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.ml_not(ml.isempty(ml.ml_cell_get(F, 1)))) and ml.ml_bool(ml.ml_lt(err4, tol4))), 4)
+    ml.ml_lt(ml.norm(ml.ml_sub(F1_vals, g_vals), ml.inf), ml.ml_mtimes(ml.ml_mtimes(1e1, ml.eps), ml.get(g, 'vscale')))
+    err5 = ml.ml_dispatch('normest', ml.ml_sub(ml.ml_cell_get(F, 2), h))
+    tol5 = ml.ml_mtimes(10, ml.max(ml.ml_mtimes(ml.eps, ml.get(h, 'vscale'))))
+    pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.ml_not(ml.isempty(ml.ml_cell_get(F, 2)))) and ml.ml_bool(ml.ml_lt(err5, tol5))), 5)
+    ml.ml_lt(ml.norm(ml.ml_sub(F2_vals, h_vals), ml.inf), ml.max(ml.ml_mtimes(ml.eps, ml.get(h, 'vscale'))))
+    err6 = ml.ml_dispatch('normest', ml.ml_sub(ml.ml_cell_get(F, 3), l))
+    tol6 = ml.ml_mtimes(ml.ml_mtimes(10, ml.eps), ml.get(l, 'vscale'))
+    pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.ml_not(ml.isempty(ml.ml_cell_get(F, 3)))) and ml.ml_bool(ml.ml_lt(err6, tol6))), 6)
+    data = ml.ml_setfield(data, 'domain', ml.ml_horzcat(ml.ml_neg(ml.Inf), ml.ml_mtimes(ml.ml_neg(3), ml.pi)))
+    domCheck = ml.ml_horzcat(ml.ml_neg(1e6), ml.ml_mtimes(ml.ml_neg(3), ml.pi))
+    x = ml.ml_add(ml.ml_mtimes(ml.diff(domCheck), ml.rand(100, 1)), ml.ml_get(domCheck, 1))
+    op = (lambda x: ml.ml_horzcat(ml.exp(x), ml.ml_times(x, ml.exp(x)), ml.ml_rdivide(ml.ml_sub(1, ml.exp(x)), x)))
+    opg = (lambda x: ml.exp(x))
+    oph = (lambda x: ml.ml_horzcat(ml.ml_times(x, ml.exp(x)), ml.ml_rdivide(ml.ml_sub(1, ml.exp(x)), x)))
+    f = unbndfun(op, data)
+    F = ml.mat2cell(f, 1, ml.ml_horzcat(1, 2))
+    F1Vals = ml.feval(ml.ml_cell_get(F, 1), x)
+    F2Vals = ml.feval(ml.ml_cell_get(F, 2), x)
+    F1Exact = opg(x)
+    F2Exact = oph(x)
+    err1 = ml.ml_sub(F1Vals, F1Exact)
+    err2 = ml.ml_sub(F2Vals, F2Exact)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_vertcat(err1, ml.ml_get(err2, ml.ML_COLON)), ml.inf), ml.ml_mtimes(1e2, ml.max(ml.ml_mtimes(ml.eps, ml.get(f, 'vscale'))))), 7)
+    return pass_

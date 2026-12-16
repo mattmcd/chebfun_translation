@@ -1,25 +1,49 @@
-"""Translated 1D Chebfun classes and thin SymPy/MATLAB-like Python facade."""
+"""Translated 1D Chebfun classes, standalone approximation algorithms, and Pythonic facade."""
 
 from chebfun_target.api import (
+    aaa,
+    aaatrig,
     abs,
+    bary,
+    barymat,
+    baryWeights,
+    chebfun,
+    chebfun_v5,
+    conv,
     cos,
     cosh,
     cumsum,
+    cumsummat,
     diff,
+    diffmat,
     exp,
+    hermpts,
+    intmat,
+    jacpts,
+    lagpts,
+    lebesgue,
+    legpts,
     log,
     minandmax,
+    minimax,
     norm,
+    padeapprox,
+    qr,
     roots,
+    sign,
     sin,
     sinh,
     sqrt,
     sum,
+    svd,
     tan,
     tanh,
+    trigBary,
+    trigpts,
+    trigtech,
     var,
 )
-from chebfun_target.chebfun import Chebfun, chebfun
+from chebfun_target.chebfun import Chebfun
 from chebfun_target.chebop import Chebop, chebop
 from chebfun_target.chebtech2 import (
     chebtech,
@@ -30,15 +54,27 @@ from chebfun_target.chebtech2 import (
     smoothfun,
 )
 from chebfun_target.prefs import chebfunpref, cheboppref, chebpref
-from chebfun_target.translated.bary import bary
+from chebfun_target.translated.bndfun import bndfun
+from chebfun_target.translated.classicfun import classicfun
+from chebfun_target.translated.domain import domain
+from chebfun_target.translated.fun import fun
+from chebfun_target.translated.mapping import mapping
+from chebfun_target.translated.singfun import singfun
 from chebfun_target.translated.standardChop import standardChop
+from chebfun_target.translated.unbndfun import unbndfun
 
 __all__ = [
     "Chebfun",
     "Chebop",
+    "aaa",
+    "aaatrig",
     "abs",
     "bary",
+    "baryWeights",
+    "barymat",
+    "bndfun",
     "chebfun",
+    "chebfun_v5",
     "chebfunpref",
     "chebop",
     "cheboppref",
@@ -47,23 +83,46 @@ __all__ = [
     "chebtech1",
     "chebtech2",
     "chebtech2_from_coeffs",
+    "classicfun",
+    "conv",
     "cos",
     "cosh",
     "cumsum",
+    "cumsummat",
     "diff",
+    "diffmat",
+    "domain",
     "exp",
+    "fun",
+    "hermpts",
+    "intmat",
+    "jacpts",
+    "lagpts",
+    "lebesgue",
+    "legpts",
     "log",
+    "mapping",
     "minandmax",
+    "minimax",
     "norm",
     "onefun",
+    "padeapprox",
+    "qr",
     "roots",
+    "sign",
     "sin",
+    "singfun",
     "sinh",
     "smoothfun",
     "sqrt",
     "standardChop",
     "sum",
+    "svd",
     "tan",
     "tanh",
+    "trigBary",
+    "trigpts",
+    "trigtech",
+    "unbndfun",
     "var",
 ]

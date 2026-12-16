@@ -68,7 +68,7 @@ def test_plus(pref: Any = _UNSET) -> Any:
         except Exception as _raw_exc:
             ME = ml.ml_wrap_exception(_raw_exc)
             if ml.ml_bool(ml.verLessThan('matlab', '9.1')):
-                pass_ = ml.ml_set(pass_, ml.strcmp(ME.identifier, 'MATLAB:dimagree'), n, 18)
+                pass_ = ml.ml_set(pass_, ml.strcmp(ml.ml_getfield(ME, 'identifier'), 'MATLAB:dimagree'), n, 18)
             else:
                 pass_ = ml.ml_set(pass_, ml.false, n, 18)
         tol = ml.ml_mtimes(10, ml.eps)
@@ -76,13 +76,13 @@ def test_plus(pref: Any = _UNSET) -> Any:
         g = testclass.make((lambda x: ml.ml_sub(ml.cos(x), 1)), ml.ml_empty(), pref)
         h1 = ml.ml_add(f, g)
         h2 = testclass.make((lambda x: ml.ml_sub(ml.ml_add(x, ml.cos(x)), 1)), ml.ml_empty(), pref)
-        pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(h1.coeffs, h2.coeffs), ml.inf), tol), n, 19)
+        pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_getfield(h1, 'coeffs'), ml.ml_getfield(h2, 'coeffs')), ml.inf), tol), n, 19)
         f = testclass.make((lambda x: ml.cos(ml.ml_add(x, 1))))
         g = testclass.make((lambda x: ml.sqrt(ml.ml_add(x, 1))))
         h = ml.ml_add(f, g)
-        pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.ml_not(g.ishappy)) and ml.ml_bool(ml.ml_not(h.ishappy))), n, 20)
+        pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.ml_not(ml.ml_getfield(g, 'ishappy'))) and ml.ml_bool(ml.ml_not(ml.ml_getfield(h, 'ishappy')))), n, 20)
         h = ml.ml_add(g, f)
-        pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.ml_not(g.ishappy)) and ml.ml_bool(ml.ml_not(h.ishappy))), n, 21)
+        pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.ml_not(ml.ml_getfield(g, 'ishappy'))) and ml.ml_bool(ml.ml_not(ml.ml_getfield(h, 'ishappy')))), n, 21)
         f = testclass.make((lambda x: ml.ml_horzcat(ml.sin(x), ml.cos(x), ml.exp(x))))
         g = ml.ml_add(f, ml.ml_horzcat(1, 2, 3))
         g_exact = (lambda x: ml.ml_horzcat(ml.ml_add(1, ml.sin(x)), ml.ml_add(2, ml.cos(x)), ml.ml_add(3, ml.exp(x))))
@@ -92,7 +92,7 @@ def test_plus(pref: Any = _UNSET) -> Any:
         g = ml.ml_add(f, ml.ml_horzcat(1, 2, 3))
         g_exact = (lambda x: ml.ml_horzcat(ml.ml_add(1, ml.sin(x)), ml.ml_add(2, ml.sin(x)), ml.ml_add(3, ml.sin(x))))
         err = ml.ml_sub(ml.feval(g, x), g_exact(x))
-        pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.isequal(ml.size(g.coeffs, 2), 3)) and ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_get(err, ml.ML_COLON), ml.inf), ml.ml_mtimes(10, ml.max(ml.ml_mtimes(ml.ml_dispatch('vscale', g), ml.eps)))))), n, 23)
+        pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.isequal(ml.size(ml.ml_getfield(g, 'coeffs'), 2), 3)) and ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_get(err, ml.ML_COLON), ml.inf), ml.ml_mtimes(10, ml.max(ml.ml_mtimes(ml.ml_dispatch('vscale', g), ml.eps)))))), n, 23)
     return pass_
 
 def test_add_function_to_scalar(f: Any = _UNSET, f_op: Any = _UNSET, alpha: Any = _UNSET, x: Any = _UNSET) -> Any:
@@ -100,7 +100,7 @@ def test_add_function_to_scalar(f: Any = _UNSET, f_op: Any = _UNSET, alpha: Any 
     g1 = ml.ml_add(f, alpha)
     g2 = ml.ml_add(alpha, f)
     result = ml.ml_set(result, ml.isequal(g1, g2), 1)
-    g_exact = (lambda x: ml.ml_add(ml.ml_get(f_op, x), alpha))
+    g_exact = (lambda alpha=alpha, f_op=f_op: (lambda x: ml.ml_add(ml.ml_get(f_op, x), alpha)))()
     result = ml.ml_set(result, ml.ml_le(ml.norm(ml.ml_sub(ml.feval(g1, x), g_exact(x)), ml.inf), ml.ml_mtimes(10, ml.max(ml.ml_mtimes(ml.ml_dispatch('vscale', g1), ml.eps)))), 2)
     return result
 
@@ -109,7 +109,7 @@ def test_add_function_to_function(f: Any = _UNSET, f_op: Any = _UNSET, g: Any = 
     h1 = ml.ml_add(f, g)
     h2 = ml.ml_add(g, f)
     result = ml.ml_set(result, ml.isequal(h1, h2), 1)
-    h_exact = (lambda x: ml.ml_add(ml.ml_get(f_op, x), ml.ml_get(g_op, x)))
+    h_exact = (lambda f_op=f_op, g_op=g_op: (lambda x: ml.ml_add(ml.ml_get(f_op, x), ml.ml_get(g_op, x))))()
     ml.norm(ml.ml_sub(ml.feval(h1, x), h_exact(x)), ml.inf)
     result = ml.ml_set(result, ml.ml_le(ml.norm(ml.ml_sub(ml.feval(h1, x), h_exact(x)), ml.inf), ml.ml_mtimes(1e4, ml.max(ml.ml_mtimes(ml.ml_dispatch('vscale', h1), ml.eps)))), 2)
     return result

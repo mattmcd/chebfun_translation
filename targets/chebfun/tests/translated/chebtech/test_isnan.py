@@ -35,13 +35,13 @@ def test_isnan(pref: Any = _UNSET) -> Any:
             pass_ = ml.ml_set(pass_, ml.isnan(f), n, 4)
         except Exception as _raw_exc:
             ME = ml.ml_wrap_exception(_raw_exc)
-            pass_ = ml.ml_set(pass_, ml.strcmpi(ME.message, 'Too many NaNs/Infs to handle.'), n, 4)
+            pass_ = ml.ml_set(pass_, ml.strcmpi(ml.ml_getfield(ME, 'message'), 'Too many NaNs/Infs to handle.'), n, 4)
         try:
             g = testclass.make((lambda x: ml.ml_horzcat(x, ml.ml_add(x, ml.NaN))))
             pass_ = ml.ml_set(pass_, ml.isnan(g), n, 5)
         except Exception as _raw_exc:
             ME = ml.ml_wrap_exception(_raw_exc)
-            pass_ = ml.ml_set(pass_, ml.strcmpi(ME.message, 'Too many NaNs/Infs to handle.'), n, 5)
+            pass_ = ml.ml_set(pass_, ml.strcmpi(ml.ml_getfield(ME, 'message'), 'Too many NaNs/Infs to handle.'), n, 5)
     return pass_
 
 def myfun(x: Any = _UNSET) -> Any:

@@ -203,12 +203,16 @@ from . import vscale as _m_vscale
 chebtech.vscale = _m_vscale.vscale
 
 # --- Auto-wired Python operator dunders ---
-def _dunder_add(self: Any, other: Any) -> Any: return chebtech.plus(self, other)
-def _dunder_radd(self: Any, other: Any) -> Any: return chebtech.plus(other, self)
+def _dunder_add(self: Any, other: Any) -> Any:
+    return chebtech.plus(self, other)
+def _dunder_radd(self: Any, other: Any) -> Any:
+    return chebtech.plus(other, self)
 chebtech.__add__ = _dunder_add
 chebtech.__radd__ = _dunder_radd
-def _dunder_sub(self: Any, other: Any) -> Any: return chebtech.minus(self, other)
-def _dunder_rsub(self: Any, other: Any) -> Any: return chebtech.minus(other, self)
+def _dunder_sub(self: Any, other: Any) -> Any:
+    return chebtech.minus(self, other)
+def _dunder_rsub(self: Any, other: Any) -> Any:
+    return chebtech.minus(other, self)
 chebtech.__sub__ = _dunder_sub
 chebtech.__rsub__ = _dunder_rsub
 chebtech.__neg__ = lambda self: chebtech.uminus(self)
@@ -217,7 +221,8 @@ def _dunder_mul(self: Any, other: Any) -> Any:
     if isinstance(other, chebtech):
         return chebtech.times(self, other)
     return chebtech.mtimes(self, other)
-def _dunder_rmul(self: Any, other: Any) -> Any: return chebtech.mtimes(other, self)
+def _dunder_rmul(self: Any, other: Any) -> Any:
+    return chebtech.mtimes(other, self)
 chebtech.__mul__ = _dunder_mul
 chebtech.__rmul__ = _dunder_rmul
 chebtech.__matmul__ = lambda self, other: chebtech.mtimes(self, other)
@@ -225,7 +230,8 @@ def _dunder_truediv(self: Any, other: Any) -> Any:
     if isinstance(other, chebtech):
         return chebtech.rdivide(self, other)
     return chebtech.mrdivide(self, other)
-def _dunder_rtruediv(self: Any, other: Any) -> Any: return chebtech.rdivide(other, self)
+def _dunder_rtruediv(self: Any, other: Any) -> Any:
+    return chebtech.rdivide(other, self)
 chebtech.__truediv__ = _dunder_truediv
 chebtech.__rtruediv__ = _dunder_rtruediv
 chebtech.__mldivide__ = lambda self, other: chebtech.mldivide(self, other)

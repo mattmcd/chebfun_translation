@@ -11,7 +11,7 @@ from matlab_backends import load_manifest, run_manifest
 
 def main() -> None:
     repo_root = Path(__file__).resolve().parents[3]
-    default_manifest = repo_root / "packages" / "matlab-backends" / "manifests" / "chebfun_m6.yaml"
+    default_manifest = repo_root / "packages" / "matlab-backends" / "manifests" / "chebfun_m7.yaml"
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(

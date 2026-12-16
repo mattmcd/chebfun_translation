@@ -12,5 +12,5 @@ _PERSIST: dict[str, Any] = {}
 def uminus(f: Any = _UNSET) -> Any:
     if f is not _UNSET:
         f = ml.ml_copy(f)
-    f = ml.ml_setfield(f, 'coeffs', ml.ml_neg(f.coeffs))
+    f = ml.ml_setfield(f, 'coeffs', ml.ml_neg(ml.ml_getfield(f, 'coeffs')))
     return f

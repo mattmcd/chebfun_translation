@@ -17,6 +17,7 @@ def populate(f: Any = _UNSET, op: Any = _UNSET, data: Any = _UNSET, pref: Any = 
         if data is not _UNSET:
             data = ml.ml_copy(data)
         values = ml.ml_empty()
+        valuesTemp = ml.ml_empty()
         if ml.ml_bool((ml.ml_bool(ml.isnumeric(op)) or ml.ml_bool(ml.iscell(op)))):
             values = op
             if ml.ml_bool(ml.isnumeric(op)):
@@ -38,7 +39,7 @@ def populate(f: Any = _UNSET, op: Any = _UNSET, data: Any = _UNSET, pref: Any = 
                 break
             valuesTemp = values
             valuesTemp = ml.ml_set(valuesTemp, 0, ml.ml_not(ml.isfinite(values)))
-            data = ml.ml_setfield(data, 'vscale', ml.max(data.vscale, ml.max(ml.abs(valuesTemp))))
+            data = ml.ml_setfield(data, 'vscale', ml.max(ml.ml_getfield(data, 'vscale'), ml.max(ml.abs(valuesTemp))))
             _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.ml_dispatch, 'extrapolate', f, values)
             values = _out_0
             maskNaN = _out_1

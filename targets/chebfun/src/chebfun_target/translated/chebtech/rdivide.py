@@ -16,16 +16,17 @@ def rdivide(f: Any = _UNSET, c: Any = _UNSET, pref: Any = _UNSET) -> Any:
     if f is not _UNSET:
         f = ml.ml_copy(f)
     if ml.ml_bool(ml.isa(c, 'double')):
-        if ml.ml_bool((ml.ml_bool(ml.ml_gt(ml.size(c, 1), 1)) or ml.ml_bool((ml.ml_bool(ml.ml_gt(ml.numel(c), 1)) and ml.ml_bool(ml.ml_ne(ml.size(f.coeffs, 2), ml.size(c, 2))))))):
+        if ml.ml_bool((ml.ml_bool(ml.ml_gt(ml.size(c, 1), 1)) or ml.ml_bool((ml.ml_bool(ml.ml_gt(ml.numel(c), 1)) and ml.ml_bool(ml.ml_ne(ml.size(ml.ml_getfield(f, 'coeffs'), 2), ml.size(c, 2))))))):
             ml.error('CHEBFUN:CHEBTECH:rdivide:size', 'Matrix dimensions must agree.')
         if ml.ml_bool(ml.ml_not(ml.any(ml.ml_get(c, ml.ML_COLON)))):
             f = f.make(ml.ml_nan(1, ml.size(f, 2)))
         elif ml.ml_bool(ml.ml_eq(ml.numel(c), 1)):
-            f = ml.ml_setfield(f, 'coeffs', ml.ml_mrdivide(f.coeffs, c))
+            f = ml.ml_setfield(f, 'coeffs', ml.ml_mrdivide(ml.ml_getfield(f, 'coeffs'), c))
         else:
-            n = ml.size(f.coeffs, 1)
-            f = ml.ml_setfield(f, 'coeffs', ml.ml_rdivide(f.coeffs, ml.repmat(c, n, 1)))
-            f.coeffs = ml.ml_set(f.coeffs, ml.NaN, ml.ML_COLON, ml.ml_eq(c, 0))
+            n = ml.size(ml.ml_getfield(f, 'coeffs'), 1)
+            f = ml.ml_setfield(f, 'coeffs', ml.ml_rdivide(ml.ml_getfield(f, 'coeffs'), ml.repmat(c, n, 1)))
+            _nested_tmp = ml.ml_set(ml.ml_getfield(f, 'coeffs'), ml.NaN, ml.ML_COLON, ml.ml_eq(c, 0))
+            f = ml.ml_setfield(f, 'coeffs', _nested_tmp)
     else:
         if ml.ml_bool(ml.ml_lt(_nargin, 3)):
             pref = chebtech.techPref()
@@ -35,6 +36,6 @@ def rdivide(f: Any = _UNSET, c: Any = _UNSET, pref: Any = _UNSET) -> Any:
             else:
                 ml.error('CHEBFUN:CHEBTECH:rdivide:chebtechRdivideUnknown', 'rdivide does not know how to divide a CHEBTECH and a %s.', ml.class_(c))
         else:
-            op = (lambda x: ml.ml_rdivide(f, x))
+            op = (lambda f=f: (lambda x: ml.ml_rdivide(f, x)))()
             f = ml.compose(c, op, ml.ml_empty(), ml.ml_empty(), pref)
     return f

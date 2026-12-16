@@ -1,0 +1,166 @@
+name: chebfun_m7
+source_root: vendor/chebfun
+output_src_root: targets/chebfun/src/chebfun_target/translated
+output_package: chebfun_target.translated
+output_tests_root: targets/chebfun/tests/translated
+
+# Classes in topological base-first order
+classes:
+  - domain
+  - mapping
+  - onefun
+  - smoothfun
+  - chebtech
+  - chebtech1
+  - chebtech2
+  - trigtech
+  - singfun
+  - fun
+  - classicfun
+  - bndfun
+  - unbndfun
+  - chebfun
+  - opDiscretization
+  - valsDiscretization
+  - chebcolloc
+  - chebcolloc1
+  - chebcolloc2
+  - trigcolloc
+
+# Exclude MATLAB plotting, graphics, and GUI methods (numerical core only)
+exclude_patterns:
+  - "plot*"
+  - "surf*"
+  - "mesh*"
+  - "contour*"
+  - "quiver*"
+  - "waterfall*"
+  - "chebgui*"
+  - "disp"
+  - "display"
+  - "plotcoeffs*"
+  - "movie*"
+  - "comet*"
+  - "stem*"
+  - "area*"
+  - "fill*"
+  - "spy*"
+  - "arrowplot*"
+  - "comet3*"
+  - "cylinder*"
+  - "plot3*"
+  - "plotregion*"
+  - "quantumstates*"
+  - "scribble*"
+  - "sound*"
+  - "soundsc*"
+  - "waterfall*"
+  - "update"
+
+# Root standalone Chebfun functions (core helpers + Milestone 7 approx algorithms)
+root_functions:
+  - VAeval.m
+  - VAorthog.m
+  - aaa.m
+  - aaatrig.m
+  - abstractQR.m
+  - bary.m
+  - baryWeights.m
+  - barymat.m
+  - besselroots.m
+  - blowup.m
+  - cheb2jac.m
+  - cheb2leg.m
+  - chebcoeffs2chebvals.m
+  - chebcoeffs2legcoeffs.m
+  - chebcoeffs2legvals.m
+  - chebfuneps.m
+  - chebfunroot.m
+  - chebkind.m
+  - chebpoly.m
+  - chebpolyval.m
+  - chebpts.m
+  - chebvals2chebcoeffs.m
+  - chebvals2chebvals.m
+  - chebvals2legcoeffs.m
+  - chebvals2legvals.m
+  - cumsummat.m
+  - diffbarytrig.m
+  - diffmat.m
+  - diffrow.m
+  - gammaratio.m
+  - hermpoly.m
+  - hermpts.m
+  - intmat.m
+  - introw.m
+  - isSubset.m
+  - jac2cheb.m
+  - jac2jac.m
+  - jacpoly.m
+  - jacpts.m
+  - lagpoly.m
+  - lagpts.m
+  - lebesgue.m
+  - leg2cheb.m
+  - legcoeffs2chebcoeffs.m
+  - legcoeffs2chebvals.m
+  - legcoeffs2legvals.m
+  - legpoly.m
+  - legpts.m
+  - legvals2chebcoeffs.m
+  - legvals2chebvals.m
+  - legvals2legcoeffs.m
+  - lobpts.m
+  - minimax.m
+  - outerProd.m
+  - padeapprox.m
+  - prz.m
+  - prztrig.m
+  - pswf.m
+  - pswfpts.m
+  - quasimatrix.m
+  - radaupts.m
+  - randnfun.m
+  - ratinterp.m
+  - resampling.m
+  - reval.m
+  - revaltrig.m
+  - seedRNG.m
+  - smoothie.m
+  - splitting.m
+  - standardChop.m
+  - trigBary.m
+  - trigBaryWeights.m
+  - trigpoly.m
+  - trigpts.m
+  - trigratinterp.m
+  - ultra2ultra.m
+  - ultrapoly.m
+  - ultrapts.m
+
+# External Python shims / hand-written targets referenced by translated code
+external_symbols:
+  chebpref:
+    module: chebfun_target.prefs
+    attr: chebpref
+  chebfunpref:
+    module: chebfun_target.prefs
+    attr: chebfunpref
+  cheboppref:
+    module: chebfun_target.prefs
+    attr: cheboppref
+  chebop:
+    module: chebfun_target.chebop
+    attr: chebop
+
+# Native Chebfun test suites translated for the Milestone 7 parity scoreboard
+test_suites:
+  - tests/chebtech1
+  - tests/chebtech2
+  - tests/chebtech
+  - tests/trigtech
+  - tests/classicfun
+  - tests/bndfun
+  - tests/unbndfun
+  - tests/chebfun
+  - tests/misc

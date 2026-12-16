@@ -1,0 +1,16 @@
+"""Auto-translated from /Users/mattmcd/Work/Projects/chebfun-translation/vendor/chebfun/@domain/volt.m via matlab-backends (NumPy)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import matlab_runtime_numpy as ml
+
+_UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
+
+def volt(k: Any = _UNSET, d: Any = _UNSET, *_varargin: Any) -> Any:
+    varargin = [list(_varargin)] if _varargin else []
+    V = ml.ml_empty()
+    V = linop(operatorBlock.volt(k, ml.double(d), *(varargin[0] if varargin else ())))
+    return V

@@ -1,0 +1,27 @@
+"""Auto-translated from /Users/mattmcd/Work/Projects/chebfun-translation/vendor/chebfun/@chebfun/null.m via matlab-backends (NumPy)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import matlab_runtime_numpy as ml
+
+_UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
+
+def null(A: Any = _UNSET) -> Any:
+    _nargin = len([_a for _a in (A,) if _a is not _UNSET])
+    Z = ml.ml_empty()
+    if ml.ml_bool(ml.ml_getfield(ml.ml_get(A, 1), 'isTransposed')):
+        ml.error('CHEBFUN:CHEBFUN:null:row', 'NULL() only defined for column CHEBFUN objects.')
+    _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.svd, A, 0)
+    U = _out_0
+    S = _out_1
+    V = _out_2
+    s = ml.diag(S)
+    if ml.ml_bool(ml.ml_eq(_nargin, 1)):
+        tol = ml.max(ml.ml_mtimes(ml.length(A), ml.ml_eps(ml.max(s))), ml.ml_mtimes(ml.ml_dispatch('vscale', A), ml.eps))
+    r = ml.sum(ml.ml_gt(s, tol))
+    dimV = ml.size(V, 2)
+    Z = ml.ml_get(V, ml.ML_COLON, ml.ml_colon(ml.ml_add(r, 1), dimV))
+    return Z

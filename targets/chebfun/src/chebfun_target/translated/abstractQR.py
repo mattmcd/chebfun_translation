@@ -19,6 +19,7 @@ def abstractQR(A: Any = _UNSET, E: Any = _UNSET, myInnerProduct: Any = _UNSET, m
             E = ml.ml_copy(E)
         Q = ml.ml_empty()
         R = ml.ml_empty()
+        V = ml.ml_empty()
         numCols = ml.size(A, 2)
         R = ml.zeros(numCols)
         V = A

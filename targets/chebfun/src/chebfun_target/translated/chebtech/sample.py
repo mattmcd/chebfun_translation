@@ -17,7 +17,7 @@ def sample(f: Any = _UNSET, n: Any = _UNSET) -> Any:
         points = ml.ml_empty()
         if ml.ml_bool(ml.ml_lt(_nargin, 2)):
             n = ml.length(f)
-        values = f.coeffs2vals(f.alias(f.coeffs, n))
+        values = f.coeffs2vals(f.alias(ml.ml_getfield(f, 'coeffs'), n))
         if ml.ml_bool(ml.ml_gt(_nargout, 1)):
             points = f.chebpts(n)
         return ml.ml_return_n(_nargout, values, points)

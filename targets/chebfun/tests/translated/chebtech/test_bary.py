@@ -18,7 +18,7 @@ def test_bary(pref: Any = _UNSET) -> Any:
     pass_ = ml.ml_empty()
     if ml.ml_bool(ml.ml_lt(_nargin, 1)):
         pref = chebtech.techPref()
-    tol = ml.ml_mtimes(20, pref.chebfuneps)
+    tol = ml.ml_mtimes(20, ml.ml_getfield(pref, 'chebfuneps'))
     for n in ml.ml_iter(ml.ml_colon(1, 2)):
         if ml.ml_bool(ml.ml_eq(n, 1)):
             testclass = chebtech1()

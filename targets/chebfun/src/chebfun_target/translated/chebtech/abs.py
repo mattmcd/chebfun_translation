@@ -14,7 +14,7 @@ def abs(f: Any = _UNSET, *_varargin: Any) -> Any:
     if f is not _UNSET:
         f = ml.ml_copy(f)
     if ml.ml_bool((ml.ml_bool(ml.isreal(f)) or ml.ml_bool(ml.isreal(ml.ml_mtimes(1j, f))))):
-        values = f.coeffs2vals(f.coeffs)
+        values = f.coeffs2vals(ml.ml_getfield(f, 'coeffs'))
         values = ml.abs(values)
         f = ml.ml_setfield(f, 'coeffs', f.vals2coeffs(values))
     else:

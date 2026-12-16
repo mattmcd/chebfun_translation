@@ -11,5 +11,5 @@ _PERSIST: dict[str, Any] = {}
 
 def isreal(f: Any = _UNSET) -> Any:
     out = ml.ml_empty()
-    out = ml.isreal(f.coeffs)
+    out = ml.isreal(ml.ml_getfield(f, 'coeffs'))
     return out

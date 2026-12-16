@@ -17,7 +17,7 @@ def standardCheck(f: Any = _UNSET, values: Any = _UNSET, data: Any = _UNSET, pre
         _nargin = len([_a for _a in (f, values, data, pref) if _a is not _UNSET])
         ishappy = ml.ml_empty()
         cutoff = ml.ml_empty()
-        coeffs = f.coeffs
+        coeffs = ml.ml_getfield(f, 'coeffs')
         _out_0, _out_1 = ml.ml_call_nargout(2, ml.size, coeffs)
         n = _out_0
         m = _out_1
@@ -25,17 +25,17 @@ def standardCheck(f: Any = _UNSET, values: Any = _UNSET, data: Any = _UNSET, pre
             ml.error('CHEBFUN:CHEBTECH:standardCheck:nanEval', 'Function returned NaN when evaluated.')
         if ml.ml_bool(ml.ml_eq(_nargin, 1)):
             pref = f.techPref()
-            tol = pref.chebfuneps
+            tol = ml.ml_getfield(pref, 'chebfuneps')
         elif ml.ml_bool(ml.isnumeric(pref)):
             tol = pref
         else:
-            tol = pref.chebfuneps
+            tol = ml.ml_getfield(pref, 'chebfuneps')
         if ml.ml_bool(ml.ml_ne(ml.size(tol, 2), m)):
             tol = ml.ml_mtimes(ml.ones(1, m), ml.max(tol))
         if ml.ml_bool((ml.ml_bool(ml.ml_lt(_nargin, 2)) or ml.ml_bool(ml.isempty(values)))):
-            values = f.coeffs2vals(f.coeffs)
+            values = f.coeffs2vals(ml.ml_getfield(f, 'coeffs'))
         vscaleF = ml.max(ml.abs(values), ml.ml_empty(), 1)
-        tol = ml.ml_times(tol, ml.max(data.hscale, ml.ml_rdivide(data.vscale, vscaleF)))
+        tol = ml.ml_times(tol, ml.max(ml.ml_getfield(data, 'hscale'), ml.ml_rdivide(ml.ml_getfield(data, 'vscale'), vscaleF)))
         ishappy = ml.ml_false(1, m)
         cutoff = ml.zeros(1, m)
         for k in ml.ml_iter(ml.ml_colon(1, m)):

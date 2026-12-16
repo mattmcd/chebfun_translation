@@ -15,13 +15,15 @@ def assignColumns(f: Any = _UNSET, colIdx: Any = _UNSET, g: Any = _UNSET) -> Any
     h = ml.ml_empty()
     if ml.ml_bool(ml.isempty(g)):
         h = f
-        h.coeffs = ml.ml_set(h.coeffs, ml.ml_empty(), ml.ML_COLON, colIdx)
+        _nested_tmp = ml.ml_set(ml.ml_getfield(h, 'coeffs'), ml.ml_empty(), ml.ML_COLON, colIdx)
+        h = ml.ml_setfield(h, 'coeffs', _nested_tmp)
         return h
     if ml.ml_bool(ml.ml_gt(ml.length(f), ml.length(g))):
         g = ml.ml_dispatch('prolong', g, ml.length(f))
     elif ml.ml_bool(ml.ml_gt(ml.length(g), ml.length(f))):
         f = ml.ml_dispatch('prolong', f, ml.length(g))
     h = f
-    h.coeffs = ml.ml_set(h.coeffs, g.coeffs, ml.ML_COLON, colIdx)
-    h = ml.ml_setfield(h, 'ishappy', (ml.ml_bool(f.ishappy) and ml.ml_bool(g.ishappy)))
+    _nested_tmp = ml.ml_set(ml.ml_getfield(h, 'coeffs'), ml.ml_getfield(g, 'coeffs'), ml.ML_COLON, colIdx)
+    h = ml.ml_setfield(h, 'coeffs', _nested_tmp)
+    h = ml.ml_setfield(h, 'ishappy', (ml.ml_bool(ml.ml_getfield(f, 'ishappy')) and ml.ml_bool(ml.ml_getfield(g, 'ishappy'))))
     return h

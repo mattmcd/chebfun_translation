@@ -31,6 +31,8 @@ def cheb2jac(c_cheb: Any = _UNSET, alpha: Any = _UNSET, beta: Any = _UNSET) -> A
 
 def cheb2jac_direct(c_cheb: Any = _UNSET, a: Any = _UNSET, b: Any = _UNSET) -> Any:
     c_jac = ml.ml_empty()
+    P = ml.ml_empty()
+    scale = ml.ml_empty()
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.size, c_cheb)
     N = _out_0
     m = _out_1
@@ -69,6 +71,7 @@ def ccjQuadwts(n: Any = _UNSET, a: Any = _UNSET, b: Any = _UNSET) -> Any:
     with ml.nargout_context(1):
         w = ml.ml_empty()
         x = ml.ml_empty()
+        c = ml.ml_empty()
         if ml.ml_bool((ml.ml_bool(ml.ml_eq(a, b)) and ml.ml_bool(ml.ml_eq(a, 0)))):
             c = ml.ml_rdivide(2, ml.ml_horzcat(1, ml.ml_sub(1, ml.ml_power(ml.ml_colon(2, ml.ml_sub(n, 1), 2), 2))))
             c = ml.ml_horzcat(c, ml.ml_get(c, ml.ml_colon(ml.floor(ml.ml_mrdivide(n, 2)), 2, ml.ml_neg(1))))

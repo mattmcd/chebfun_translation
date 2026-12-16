@@ -26,10 +26,14 @@ def jac2jac(c_jac: Any = _UNSET, alpha: Any = _UNSET, beta: Any = _UNSET, gam: A
 
 def jacobiFractionalConversion(v: Any = _UNSET, alpha: Any = _UNSET, beta: Any = _UNSET, gam: Any = _UNSET) -> Any:
     c_jac = ml.ml_empty()
-    Lambda1 = (lambda z: ml.exp(ml.ml_sub(ml.gammaln(ml.ml_add(ml.ml_add(ml.ml_add(z, alpha), beta), 1)), ml.gammaln(ml.ml_add(ml.ml_add(ml.ml_add(z, gam), beta), 2)))))
-    Lambda2 = (lambda z: ml.exp(ml.ml_sub(ml.gammaln(ml.ml_sub(ml.ml_add(z, alpha), gam)), ml.gammaln(ml.ml_add(z, 1)))))
-    Lambda3 = (lambda z: ml.exp(ml.ml_sub(ml.gammaln(ml.ml_add(ml.ml_add(ml.ml_add(z, gam), beta), 1)), ml.gammaln(ml.ml_add(ml.ml_add(z, beta), 1)))))
-    Lambda4 = (lambda z: ml.exp(ml.ml_sub(ml.gammaln(ml.ml_add(ml.ml_add(z, beta), 1)), ml.gammaln(ml.ml_add(ml.ml_add(ml.ml_add(z, alpha), beta), 1)))))
+    D1 = ml.ml_empty()
+    D2 = ml.ml_empty()
+    T_row = ml.ml_empty()
+    vals = ml.ml_empty()
+    Lambda1 = (lambda alpha=alpha, beta=beta, gam=gam: (lambda z: ml.exp(ml.ml_sub(ml.gammaln(ml.ml_add(ml.ml_add(ml.ml_add(z, alpha), beta), 1)), ml.gammaln(ml.ml_add(ml.ml_add(ml.ml_add(z, gam), beta), 2))))))()
+    Lambda2 = (lambda alpha=alpha, gam=gam: (lambda z: ml.exp(ml.ml_sub(ml.gammaln(ml.ml_sub(ml.ml_add(z, alpha), gam)), ml.gammaln(ml.ml_add(z, 1))))))()
+    Lambda3 = (lambda beta=beta, gam=gam: (lambda z: ml.exp(ml.ml_sub(ml.gammaln(ml.ml_add(ml.ml_add(ml.ml_add(z, gam), beta), 1)), ml.gammaln(ml.ml_add(ml.ml_add(z, beta), 1))))))()
+    Lambda4 = (lambda alpha=alpha, beta=beta: (lambda z: ml.exp(ml.ml_sub(ml.gammaln(ml.ml_add(ml.ml_add(z, beta), 1)), ml.gammaln(ml.ml_add(ml.ml_add(ml.ml_add(z, alpha), beta), 1))))))()
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.size, v)
     N = _out_0
     numCols = _out_1

@@ -18,7 +18,7 @@ def jaccoeffs(f: Any = _UNSET, n: Any = _UNSET, alp: Any = _UNSET, bet: Any = _U
         bet = alp
         alp = n
         n = ml.length(f)
-    c = cheb2jac(f.coeffs, alp, bet)
+    c = cheb2jac(ml.ml_getfield(f, 'coeffs'), alp, bet)
     s = ml.size(c)
     if ml.ml_bool(ml.ml_gt(ml.ml_get(s, 1), n)):
         c = ml.ml_get(c, ml.ml_colon(1, n), ml.ML_COLON)

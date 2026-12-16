@@ -24,16 +24,16 @@ def test_qr(pref: Any = _UNSET) -> Any:
     x = ml.ml_sub(ml.ml_mtimes(2, ml.rand(100, 1)), 1)
     for n in ml.ml_iter(ml.ml_colon(1, 4)):
         _switch_val = n
-        if ml.ml_bool(ml.ml_eq(_switch_val, 1)):
+        if ml.ml_switch_match(_switch_val, 1):
             testclass = chebtech1()
             method = 'householder'
-        elif ml.ml_bool(ml.ml_eq(_switch_val, 2)):
+        elif ml.ml_switch_match(_switch_val, 2):
             testclass = chebtech1()
             method = 'built-in'
-        elif ml.ml_bool(ml.ml_eq(_switch_val, 3)):
+        elif ml.ml_switch_match(_switch_val, 3):
             testclass = chebtech2()
             method = 'householder'
-        elif ml.ml_bool(ml.ml_eq(_switch_val, 4)):
+        elif ml.ml_switch_match(_switch_val, 4):
             testclass = chebtech2()
             method = 'built-in'
         f = testclass.make((lambda x: ml.sin(x)), ml.ml_empty(), pref)

@@ -16,6 +16,7 @@ def extrapolate(f: Any = _UNSET, values: Any = _UNSET) -> Any:
             values = ml.ml_copy(values)
         maskNaN = ml.ml_empty()
         maskInf = ml.ml_empty()
+        newvals = ml.ml_empty()
         maskNaN = ml.any(ml.isnan(values), 2)
         maskInf = ml.any(ml.isinf(values), 2)
         mask = ml.ml_or(maskNaN, maskInf)

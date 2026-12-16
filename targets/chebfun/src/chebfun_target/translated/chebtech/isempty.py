@@ -11,5 +11,5 @@ _PERSIST: dict[str, Any] = {}
 
 def isempty(f: Any = _UNSET) -> Any:
     out = ml.ml_empty()
-    out = (ml.ml_bool(ml.ml_le(ml.numel(f), 1)) and ml.ml_bool(ml.isempty(f.coeffs)))
+    out = (ml.ml_bool(ml.ml_le(ml.numel(f), 1)) and ml.ml_bool(ml.isempty(ml.ml_getfield(f, 'coeffs'))))
     return out

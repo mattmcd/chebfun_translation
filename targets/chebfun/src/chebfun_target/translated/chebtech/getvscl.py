@@ -11,9 +11,9 @@ _PERSIST: dict[str, Any] = {}
 
 def getvscl(f: Any = _UNSET) -> Any:
     vscale = ml.ml_empty()
-    if ml.ml_bool(ml.isempty(f.coeffs)):
+    if ml.ml_bool(ml.isempty(ml.ml_getfield(f, 'coeffs'))):
         vscale = 0
     else:
-        values = f.coeffs2vals(f.coeffs)
+        values = f.coeffs2vals(ml.ml_getfield(f, 'coeffs'))
         vscale = ml.max(ml.abs(values), ml.ml_empty(), 1)
     return vscale

@@ -15,15 +15,16 @@ def linopV4Check(f: Any = _UNSET, values: Any = _UNSET, pref: Any = _UNSET) -> A
         _nargin = len([_a for _a in (f, values, pref) if _a is not _UNSET])
         ishappy = ml.ml_empty()
         cutoff = ml.ml_empty()
+        epslevel = ml.ml_empty()
         if ml.ml_bool(ml.ml_eq(_nargin, 1)):
             pref = f.techPref()
-            epslevel = pref.chebfuneps
+            epslevel = ml.ml_getfield(pref, 'chebfuneps')
         elif ml.ml_bool(ml.isnumeric(pref)):
             epslevel = pref
             pref = f.techPref()
         else:
-            epslevel = pref.chebfuneps
-        coeff = f.coeffs
+            epslevel = ml.ml_getfield(pref, 'chebfuneps')
+        coeff = ml.ml_getfield(f, 'coeffs')
         n = ml.length(coeff)
         if ml.ml_bool(ml.any(ml.isnan(coeff))):
             ml.error('CHEBFUN:FUN:plateauCheck:NaNeval', 'Function returned NaN when evaluated.')
@@ -45,7 +46,7 @@ def linopV4Check(f: Any = _UNSET, values: Any = _UNSET, pref: Any = _UNSET) -> A
         epslevel = ml.zeros(1, numCol)
         cutoff = ml.zeros(1, numCol)
         for m in ml.ml_iter(ml.ml_colon(1, numCol)):
-            _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, checkColumn, ml.ml_get(absCoeff, ml.ML_COLON, m), pref.chebfuneps)
+            _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, checkColumn, ml.ml_get(absCoeff, ml.ML_COLON, m), ml.ml_getfield(pref, 'chebfuneps'))
             ishappy = ml.ml_set(ishappy, _out_0, m)
             epslevel = ml.ml_set(epslevel, _out_1, m)
             cutoff = ml.ml_set(cutoff, _out_2, m)

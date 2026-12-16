@@ -1,0 +1,81 @@
+"""Auto-translated from /Users/mattmcd/Work/Projects/chebfun-translation/vendor/chebfun/tests/bndfun/test_cumsum.m via matlab-backends (NumPy)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import matlab_runtime_numpy as ml
+from chebfun_target.translated._lazy import LazySymbol
+bndfun = LazySymbol('chebfun_target.translated.bndfun._class', 'bndfun')
+chebfunpref = LazySymbol('chebfun_target.prefs', 'chebfunpref')
+seedRNG = LazySymbol('chebfun_target.translated.seedRNG', 'seedRNG')
+
+_UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
+
+def test_cumsum(pref: Any = _UNSET) -> Any:
+    _nargin = len([_a for _a in (pref,) if _a is not _UNSET])
+    if pref is not _UNSET:
+        pref = ml.ml_copy(pref)
+    pass_ = ml.ml_empty()
+    data = ml.ml_empty()
+    if ml.ml_bool(ml.ml_lt(_nargin, 1)):
+        pref = chebfunpref()
+    dom = ml.ml_horzcat(ml.ml_neg(2), 7)
+    a = ml.ml_get(dom, 1)
+    seedRNG(6178)
+    x = ml.ml_add(ml.ml_mtimes(ml.diff(dom), ml.rand(100, 1)), ml.ml_get(dom, 1))
+    f = bndfun((lambda x: ml.ml_sub(ml.exp(ml.ml_mrdivide(x, 10)), 1)), ml.struct('domain', dom), pref)
+    F = ml.cumsum(f)
+    F_ex = (lambda x: ml.ml_sub(ml.ml_mtimes(10, ml.exp(ml.ml_mrdivide(x, 10))), x))
+    err = ml.ml_sub(ml.feval(F, x), F_ex(x))
+    pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.ml_lt(ml.norm(ml.diff(err), ml.inf), ml.ml_mtimes(ml.ml_mtimes(100, ml.get(f, 'vscale')), ml.eps))) and ml.ml_bool(ml.ml_le(ml.abs(ml.feval(F, a)), ml.ml_mtimes(ml.get(f, 'vscale'), ml.eps)))), 1)
+    f = bndfun((lambda x: ml.ml_rdivide(1, ml.ml_add(1, ml.ml_power(x, 2)))), ml.struct('domain', dom), pref)
+    F = ml.cumsum(f)
+    F_ex = (lambda x: ml.atan(x))
+    err = ml.ml_sub(ml.feval(F, x), F_ex(x))
+    pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.ml_lt(ml.norm(ml.diff(err), ml.inf), ml.ml_mtimes(ml.ml_mtimes(1e3, ml.get(f, 'vscale')), ml.eps))) and ml.ml_bool(ml.ml_le(ml.abs(ml.feval(F, a)), ml.ml_mtimes(ml.ml_mtimes(1e1, ml.get(f, 'vscale')), ml.eps)))), 2)
+    f = bndfun((lambda x: ml.cos(ml.ml_mtimes(1e4, x))), ml.struct('domain', dom), pref)
+    F = ml.cumsum(f)
+    F_ex = (lambda x: ml.ml_mrdivide(ml.sin(ml.ml_mtimes(1e4, x)), 1e4))
+    err = ml.ml_sub(ml.feval(F, x), F_ex(x))
+    pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.ml_lt(ml.norm(ml.diff(err), ml.inf), ml.ml_mtimes(ml.ml_mtimes(1e3, ml.get(f, 'vscale')), ml.eps))) and ml.ml_bool(ml.ml_le(ml.abs(ml.feval(F, a)), ml.ml_mtimes(ml.ml_mtimes(1e1, ml.get(f, 'vscale')), ml.eps)))), 3)
+    z = ml.exp(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_mtimes(2, ml.pi), 1j), 6))
+    f = bndfun((lambda z=z: (lambda t: ml.sinh(ml.ml_mtimes(t, z))))(), ml.struct('domain', dom), pref)
+    F = ml.cumsum(f)
+    F_ex = (lambda z=z: (lambda t: ml.ml_mrdivide(ml.cosh(ml.ml_mtimes(t, z)), z)))()
+    err = ml.ml_sub(ml.feval(F, x), F_ex(x))
+    pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.ml_lt(ml.norm(ml.diff(err), ml.inf), ml.ml_mtimes(ml.ml_mtimes(100, ml.get(f, 'vscale')), ml.eps))) and ml.ml_bool(ml.ml_le(ml.abs(ml.feval(F, a)), ml.ml_mtimes(ml.get(f, 'vscale'), ml.eps)))), 4)
+    f = bndfun((lambda x: ml.ml_power(ml.sin(ml.ml_mtimes(4, x)), 2)), ml.struct('domain', dom), pref)
+    F = bndfun((lambda x: ml.ml_sub(ml.ml_mtimes(0.5, x), ml.ml_mtimes(0.0625, ml.sin(ml.ml_mtimes(8, x))))), ml.struct('domain', dom), pref)
+    G = ml.cumsum(f)
+    err = ml.feval(ml.ml_sub(G, F), x)
+    pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.ml_lt(ml.norm(ml.diff(err), ml.inf), ml.ml_mtimes(ml.ml_mtimes(1e2, ml.get(f, 'vscale')), ml.eps))) and ml.ml_bool(ml.ml_lt(ml.abs(ml.feval(G, a)), ml.ml_mtimes(ml.ml_mtimes(1e2, ml.get(f, 'vscale')), ml.eps)))), 5)
+    f = bndfun((lambda x: ml.ml_times(ml.ml_times(x, ml.ml_sub(x, 1)), ml.sin(x))), ml.struct('domain', dom), pref)
+    g = ml.diff(ml.cumsum(f))
+    tol_f = ml.ml_mtimes(ml.ml_mtimes(10, ml.get(f, 'vscale')), ml.eps)
+    tol_g = ml.ml_mtimes(ml.ml_mtimes(10, ml.get(g, 'vscale')), ml.eps)
+    err = ml.ml_sub(ml.feval(f, x), ml.feval(g, x))
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.diff(err), ml.inf), ml.ml_mtimes(1e2, ml.max(tol_f, tol_g))), 6)
+    h = ml.cumsum(ml.diff(f))
+    err = ml.ml_sub(ml.feval(f, x), ml.feval(h, x))
+    pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.ml_lt(ml.norm(ml.diff(err), ml.inf), ml.ml_mtimes(10, ml.max(tol_f, tol_g)))) and ml.ml_bool(ml.ml_lt(ml.abs(ml.feval(h, a)), ml.ml_mtimes(10, ml.max(tol_f, tol_g))))), 7)
+    f = bndfun((lambda x: ml.ml_horzcat(ml.sin(x), ml.ml_power(x, 2), ml.exp(ml.ml_mtimes(1j, x)))), ml.struct('domain', dom), pref)
+    F_exact = bndfun((lambda x: ml.ml_horzcat(ml.ml_neg(ml.cos(x)), ml.ml_mrdivide(ml.ml_power(x, 3), 3), ml.ml_mrdivide(ml.exp(ml.ml_mtimes(1j, x)), 1j))), ml.struct('domain', dom), pref)
+    F = ml.cumsum(f)
+    err = ml.ml_sub(ml.feval(F, x), ml.feval(F_exact, x))
+    pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.ml_lt(ml.norm(ml.diff(err), ml.inf), ml.ml_mtimes(10, ml.max(ml.ml_mtimes(ml.get(f, 'vscale'), ml.eps))))) and ml.ml_bool(ml.all(ml.ml_lt(ml.abs(ml.feval(F, a)), ml.max(ml.ml_mtimes(ml.get(f, 'vscale'), ml.eps)))))), 8)
+    pref = ml.ml_setfield(pref, 'blowup', ml.true)
+    dom = ml.ml_horzcat(ml.ml_neg(2), 7)
+    pow = ml.ml_neg(0.64)
+    op = (lambda dom=dom, pow=pow: (lambda x: ml.ml_power(ml.ml_sub(x, ml.ml_get(dom, 1)), pow)))()
+    data = ml.ml_setfield(data, 'domain', dom)
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(pow, 0))
+    f = bndfun(op, data, pref)
+    g = ml.cumsum(f)
+    vals_g = ml.feval(g, x)
+    g_exact = (lambda a=a, pow=pow: (lambda x: ml.ml_rdivide(ml.ml_power(ml.ml_sub(x, a), ml.ml_add(pow, 1)), ml.ml_add(pow, 1))))()
+    vals_exact = ml.feval(g_exact, x)
+    err = ml.ml_sub(vals_g, vals_exact)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(err, ml.inf), ml.ml_mtimes(ml.ml_mtimes(1e2, ml.eps), ml.norm(vals_exact, ml.inf))), 9)
+    return pass_
