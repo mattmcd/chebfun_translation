@@ -24,7 +24,9 @@ Pro, the output of which was used as the [IMPLEMENTATION_PLAN](IMPLEMENTATION_PL
 JetBrains PyCharm using JetBrains Air. 
 
 See [SUMMARY](SUMMARY.md) for an AI-generated overview of the project and links to the process summaries generated
-as we went along.
+as we went along, or try the live browser playground directly on GitHub Pages at
+[mattmcd.github.io/chebfun_translation](https://mattmcd.github.io/chebfun_translation/) (powered by Pyodide WebAssembly;
+no MATLAB install required).
 
 Hopefully this will be useful to others in a couple of ways.  Firstly, as a way to [Explore ODEs](https://people.maths.ox.ac.uk/trefethen/Exploring.pdf) (pdf) within a browser without requiring a full 
 MATLAB install.  Secondly, as an example of a general approach in using AI to translate a set of mathematical tools

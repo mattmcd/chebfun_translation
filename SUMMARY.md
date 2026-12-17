@@ -1,6 +1,8 @@
 # Project Summary — Chebfun MATLAB-to-Python Translation Toolchain
 
 > An AI-assisted overview of the architecture, deliverables, parity results, and chronological engineering logs for this repository. For the motivation and original prompt, see [README.md](README.md).
+>
+> **Live Browser Playground (Pyodide WASM):** [https://mattmcd.github.io/chebfun_translation/](https://mattmcd.github.io/chebfun_translation/)
 
 ---
 
@@ -72,6 +74,8 @@ This monorepo implements an end-to-end **MATLAB → ANTLR4 → Typed IR → Pyth
 ---
 
 ## 4. Quickstart
+
+Try it immediately in the browser at [https://mattmcd.github.io/chebfun_translation/](https://mattmcd.github.io/chebfun_translation/) (deployed via [`.github/workflows/pages.yml`](.github/workflows/pages.yml)), or run locally:
 
 ```bash
 # 1. Serve and open the browser playground locally (supports lazy-loading chebfun_full1d.zip)
