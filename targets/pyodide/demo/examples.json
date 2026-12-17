@@ -2,6 +2,7 @@
   {
     "id": "guide_ch1_started",
     "group": "Chebfun Guide",
+    "profile": "lite",
     "title": "Ch. 1 — Getting Started",
     "description": "Construct a smooth chebfun on [0, 10], inspect its degree, integral, and L2 norm.",
     "sliders": [],
@@ -11,6 +12,7 @@
   {
     "id": "guide_ch2_calculus",
     "group": "Chebfun Guide",
+    "profile": "lite",
     "title": "Ch. 2 — Calculus (diff & cumsum)",
     "description": "Compute derivatives and indefinite integrals using translated Chebyshev recurrences.",
     "sliders": [],
@@ -20,6 +22,7 @@
   {
     "id": "guide_ch3_roots_extrema",
     "group": "Chebfun Guide",
+    "profile": "lite",
     "title": "Ch. 3 — Roots & Extrema",
     "description": "Find all zeros via Chebyshev colleague matrices and locate global min & max.",
     "sliders": [],
@@ -29,6 +32,7 @@
   {
     "id": "guide_ch4_runge_coeffs",
     "group": "Chebfun Guide",
+    "profile": "lite",
     "title": "Ch. 4 — Runge & Coefficient Decay",
     "description": "Inspect geometric decay of Chebyshev coefficients for the Runge function 1/(1 + a*x^2).",
     "sliders": [
@@ -47,6 +51,7 @@
   {
     "id": "guide_ch4_aliasing",
     "group": "Chebfun Guide",
+    "profile": "lite",
     "title": "Ch. 4 — Chebyshev Nodes & Aliasing",
     "description": "Compare exact function against its N-point Chebyshev interpolant via translated alias().",
     "sliders": [
@@ -63,8 +68,39 @@
     "yaml": null
   },
   {
+    "id": "guide_ch5_aaa_rational",
+    "group": "Chebfun Guide",
+    "profile": "lite",
+    "title": "Ch. 5 — AAA Rational Approximation",
+    "description": "Build a near-best rational approximant of tan(x) via translated aaa.m and recover its poles at +-pi/2.",
+    "sliders": [],
+    "matlab": "% Chebfun Guide: AAA Rational Approximation (Nakatsukasa-Sete-Trefethen)\nZ = linspace(-1.4, 1.4, 400).';\nF = tan(Z);\n[r, pol, res, zer] = aaa(F, Z);\nerr = max(abs(F - r(Z)));\n\nplot(Z, F), hold on\nplot(Z, real(r(Z)), 'r--')\nlegend('tan(x)', 'AAA rational r(x)')\ntitle('AAA Rational Approximation of tan(x) on [-1.4, 1.4]')\nxlabel('x'), ylabel('y'), grid on\n\nfprintf('AAA degree   = %d\\n', length(pol))\nfprintf('Max error    = %.3e\\n', err)\nfprintf('Nearest pole = %.10f (pi/2 = %.10f)\\n', min(abs(real(pol))), pi/2)\n",
+    "yaml": null
+  },
+  {
+    "id": "guide_ch9_splitting",
+    "group": "Chebfun Guide",
+    "profile": "full1d",
+    "title": "Ch. 9 — Piecewise Splitting & Edge Detection",
+    "description": "Automatically locate corners and jump discontinuities via Chebfun v5 splitting mode.",
+    "sliders": [],
+    "matlab": "% Chebfun Guide Ch. 9: Piecewise Splitting & Edge Detection\nf = chebfun(@(x) abs(x - 0.2) + 0.35*sign(sin(4*x)), [-1, 1], 'splitting', 'on');\n\nplot(f)\ntitle('Piecewise Splitting: |x - 0.2| + 0.35*sign(sin(4x))')\nxlabel('x'), ylabel('f(x)'), grid on\n\nfprintf('length(f) = %d\\n', length(f))\nfprintf('sum(f)    = %.10f\\n', sum(f))\n",
+    "yaml": null
+  },
+  {
+    "id": "guide_ch11_periodic_trig",
+    "group": "Chebfun Guide",
+    "profile": "full1d",
+    "title": "Ch. 11 — Periodic Fourier Chebfun (trig)",
+    "description": "Represent smooth periodic functions via translated @trigtech FFT series.",
+    "sliders": [],
+    "matlab": "% Chebfun Guide Ch. 11: Periodic Fourier Chebfun ('trig')\nf = chebfun(@(x) exp(sin(pi*x)) + 0.3*cos(3*pi*x), [-1, 1], 'trig');\ndf = diff(f);\n\nplot(f), hold on\nplot(df, 'r--')\nlegend('f(x)', 'f''(x)')\ntitle('Periodic Fourier Chebfun on [-1, 1]')\nxlabel('x'), grid on\n\nfprintf('length(f) = %d\\n', length(f))\nfprintf('sum(f)    = %.10f\\n', sum(f))\n",
+    "yaml": null
+  },
+  {
     "id": "ode_boundary_layer",
     "group": "Exploring ODEs",
+    "profile": "lite",
     "title": "Boundary Layer (Advection-Diffusion)",
     "description": "Classic Exploring ODEs BVP: eps*u'' + u' = 1 on [0, 1] with sharp layer near x = 0.",
     "sliders": [
@@ -83,6 +119,7 @@
   {
     "id": "ode_oscillator",
     "group": "Exploring ODEs",
+    "profile": "lite",
     "title": "Driven Harmonic Oscillator",
     "description": "Explore near-resonance behavior of u'' + w^2*u = sin(3*x) as frequency w approaches 3.",
     "sliders": [
@@ -101,6 +138,7 @@
   {
     "id": "ode_airy",
     "group": "Exploring ODEs",
+    "profile": "lite",
     "title": "Airy Equation (Turning Point)",
     "description": "Variable-coefficient ODE eps*u'' - x*u = 0 transitioning from oscillatory (x<0) to exponential (x>0).",
     "sliders": [
@@ -119,10 +157,69 @@
   {
     "id": "ode_heat_neumann",
     "group": "Exploring ODEs",
+    "profile": "lite",
     "title": "Neumann / Steady-State Heat BVP",
     "description": "Solve u'' - u = -x on [0, 1] with insulated left boundary u'(0) = 0 and fixed u(1) = 1.",
     "sliders": [],
     "matlab": "% Exploring ODEs: Neumann Boundary Condition\nL = chebop(0, 1);\nL.op = @(x, u) diff(u, 2) - u;\nL.lbc = @(u) diff(u);\nL.rbc = 1;\nx = chebfun('x', [0, 1]);\nu = L \\ (-x);\n\nplot(u), hold on\nplot(diff(u), 'r--')\nlegend('u(x)', 'u''(x)')\ntitle('Neumann BVP: u'''' - u = -x, u''(0)=0, u(1)=1')\nxlabel('x'), grid on\n\nfprintf('u(0)  = %.10f\\n', u(0))\nfprintf('u''(0) = %.3e\\n', feval(diff(u), 0))\nfprintf('u(1)  = %.10f\\n', u(1))\n",
     "yaml": "name: exploring_odes_neumann_heat\ndomain: [0.0, 1.0]\noperator:\n  - order: 2\n    coeff: 1.0\n  - order: 0\n    coeff: -1.0\nrhs: -x\nbcs:\n  - at: left\n    kind: neumann\n    value: 0.0\n  - at: right\n    kind: dirichlet\n    value: 1.0\n"
+  },
+  {
+    "id": "ode_bratu_nonlinear",
+    "group": "Exploring ODEs",
+    "profile": "lite",
+    "title": "Nonlinear BVP — Bratu Equation",
+    "description": "Solve the nonlinear Bratu BVP u'' + lam*exp(u) = 0 via damped Newton iteration (MATLAB & YAML DSL).",
+    "sliders": [
+      {
+        "name": "lam",
+        "label": "Parameter lam",
+        "min": 0.2,
+        "max": 3.0,
+        "step": 0.1,
+        "value": 1.5
+      }
+    ],
+    "matlab": "% Exploring ODEs Appendix B: Nonlinear Bratu Equation\nlam = {{lam}};\nN = chebop(0, 1);\nN.op = @(x, u) diff(u, 2) + lam*exp(u);\nN.lbc = 0;\nN.rbc = 0;\nu = N \\ 0;\n\nplot(u)\ntitle('Nonlinear Bratu BVP: u'''' + lam*exp(u) = 0')\nxlabel('x'), ylabel('u(x)'), grid on\n\nfprintf('lam    = %.2f\\n', lam)\nfprintf('u(0.5) = %.10f\\n', u(0.5))\nfprintf('sum(u) = %.10f\\n', sum(u))\n",
+    "yaml": "name: bratu_nonlinear_bvp\nkind: nonlinear_bvp\ndomain: [0.0, 1.0]\nparams:\n  lam: {{lam}}\nresidual: d2u + lam * exp(u)\ninit: 0.0\nbcs:\n  - at: left\n    kind: dirichlet\n    value: 0.0\n  - at: right\n    kind: dirichlet\n    value: 0.0\n"
+  },
+  {
+    "id": "ode_qho_eigs",
+    "group": "Exploring ODEs",
+    "profile": "lite",
+    "title": "Differential Eigenvalues — Quantum Harmonic Oscillator",
+    "description": "Compute lowest eigenvalues & eigenmodes of -u'' + alpha*x^2*u = lambda*u via eigs().",
+    "sliders": [
+      {
+        "name": "alpha",
+        "label": "Potential alpha",
+        "min": 0.5,
+        "max": 4.0,
+        "step": 0.25,
+        "value": 1.0
+      }
+    ],
+    "matlab": "% Exploring ODEs Appendix B: Quantum Harmonic Oscillator Eigenvalues\nalpha = {{alpha}};\nL = chebop(-6, 6);\nL.op = @(x, u) -diff(u, 2) + alpha*(x.^2).*u;\nL.lbc = 0;\nL.rbc = 0;\n[V, D] = eigs(L, 4);\nd = diag(D);\n\nplot(V)\ntitle('Quantum Harmonic Oscillator: -u'''' + alpha*x^2*u = lambda*u')\nxlabel('x'), ylabel('u_k(x)'), grid on\n\nfprintf('alpha = %.2f (exact: (2k+1)*sqrt(alpha))\\n', alpha)\nfprintf('lambda_1 = %.8f\\n', d(1))\nfprintf('lambda_2 = %.8f\\n', d(2))\nfprintf('lambda_3 = %.8f\\n', d(3))\nfprintf('lambda_4 = %.8f\\n', d(4))\n",
+    "yaml": "name: quantum_harmonic_oscillator\nkind: eigenvalue\ndomain: [-6.0, 6.0]\nparams:\n  alpha: {{alpha}}\noperator:\n  - order: 2\n    coeff: -1.0\n  - order: 0\n    coeff: alpha * x**2\nbcs:\n  - at: left\n    kind: dirichlet\n    value: 0.0\n  - at: right\n    kind: dirichlet\n    value: 0.0\nk: 4\nwhich: SM\n"
+  },
+  {
+    "id": "ode_periodic_mathieu",
+    "group": "Exploring ODEs",
+    "profile": "full1d",
+    "title": "Periodic BVP — Variable-Coeff Mathieu ODE",
+    "description": "Solve a periodic BVP on [-pi, pi] using translated @trigcolloc/@trigtech Fourier discretization.",
+    "sliders": [],
+    "matlab": "% Exploring ODEs Appendix B: Periodic BVP on [-pi, pi]\nL = chebop(-pi, pi);\nL.op = @(x, u) diff(u, 2) + (2 + cos(2*x)).*u;\nL.bc = 'periodic';\nx = chebfun('x', [-pi, pi]);\nu = L \\ sin(3*x);\n\nplot(u)\ntitle('Periodic BVP: u'''' + (2 + cos(2x))u = sin(3x)')\nxlabel('x'), ylabel('u(x)'), grid on\n\nfprintf('u(0)      = %.10f\\n', u(0))\nfprintf('u(pi/2)   = %.10f\\n', u(pi/2))\nfprintf('norm(u)   = %.10f\\n', norm(u))\n",
+    "yaml": null
+  },
+  {
+    "id": "ode_ultras_boundary_layer",
+    "group": "Exploring ODEs",
+    "profile": "full1d",
+    "title": "Ultraspherical (@ultraS) Steep Boundary Layer",
+    "description": "Solve a steep eps=0.002 boundary layer using the banded Olver-Townsend @ultraS spectral method.",
+    "sliders": [],
+    "matlab": "% Exploring ODEs Appendix B: Banded Ultraspherical (@ultraS) Solver\np = cheboppref();\np.discretization = @ultraS;\nL = chebop(0, 1);\nL.op = @(x, u) 0.002*diff(u, 2) + diff(u);\nL.lbc = 0;\nL.rbc = 0;\nu = solvebvp(L, 1, p);\n\nplot(u)\ntitle('Ultraspherical @ultraS: 0.002*u'''' + u'' = 1')\nxlabel('x'), ylabel('u(x)'), grid on\n\nfprintf('length(u) = %d\\n', length(u))\nfprintf('u(0.01)   = %.10f\\n', u(0.01))\nfprintf('sum(u)    = %.10f\\n', sum(u))\n",
+    "yaml": null
   }
 ]

@@ -7,9 +7,11 @@ from chebfun_dsl.ast_nodes import (
     DiffOp,
     DiffTerm,
     Domain,
+    EigenvalueProblem,
+    NonlinearODEProblem,
     ODEProblem,
 )
-from chebfun_dsl.solver import SpectralSolution, SpectralSolve
+from chebfun_dsl.solver import EigenvalueSolution, SpectralSolution, SpectralSolve
 from chebfun_dsl.yaml_loader import load_ode_yaml
 
 __all__ = [
@@ -19,6 +21,9 @@ __all__ = [
     "DiffOp",
     "DiffTerm",
     "Domain",
+    "EigenvalueProblem",
+    "EigenvalueSolution",
+    "NonlinearODEProblem",
     "ODEProblem",
     "SpectralSolution",
     "SpectralSolve",

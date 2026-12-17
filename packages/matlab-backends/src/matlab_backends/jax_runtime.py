@@ -10,6 +10,25 @@ from typing import Any, cast
 import jax
 import jax.numpy as jnp
 
+from matlab_runtime_numpy.array_api_compat import chebpts_xp as _chebpts_xp
+from matlab_runtime_numpy.array_api_compat import clenshaw_xp as _clenshaw_xp
+from matlab_runtime_numpy.array_api_compat import coeffs2vals_xp as _coeffs2vals_xp
+from matlab_runtime_numpy.array_api_compat import diffmat_xp as _diffmat_xp
+from matlab_runtime_numpy.array_api_compat import quadwts_xp as _quadwts_xp
+from matlab_runtime_numpy.array_api_compat import (
+    ultraspherical_bvp_solve_xp as _ultraspherical_bvp_solve_xp,
+)
+from matlab_runtime_numpy.array_api_compat import (
+    ultraspherical_convert_xp as _ultraspherical_convert_xp,
+)
+from matlab_runtime_numpy.array_api_compat import (
+    ultraspherical_diff_xp as _ultraspherical_diff_xp,
+)
+from matlab_runtime_numpy.array_api_compat import (
+    ultraspherical_mult_xp as _ultraspherical_mult_xp,
+)
+from matlab_runtime_numpy.array_api_compat import vals2coeffs_xp as _vals2coeffs_xp
+
 # Spectral methods require IEEE 754 float64 precision.
 jax.config.update("jax_enable_x64", True)  # type: ignore[no-untyped-call]
 
@@ -475,107 +494,66 @@ def warning(*args: Any) -> None:
     return None
 
 
-# Fixed-degree differentiable Chebyshev spectral kernels (pure JAX)
+# Fixed-degree differentiable Chebyshev & ultraspherical spectral kernels
+# Delegated to the shared Python Array-API kernel specifications in matlab_runtime_numpy.
+
+
 def chebpts_jax(n: int, domain: tuple[float, float] = (-1.0, 1.0)) -> jax.Array:
     """2nd-kind Chebyshev nodes on *domain* (ascending order, shape ``(n, 1)``)."""
-    a, b = domain
-    if n == 1:
-        return jnp.asarray([[0.5 * (a + b)]], dtype=jnp.float64)
-    m = n - 1
-    k = jnp.arange(-m, m + 1, 2, dtype=jnp.float64)
-    x_unit = jnp.sin(jnp.pi * k / (2.0 * m)).reshape((n, 1))
-    return 0.5 * (b - a) * x_unit + 0.5 * (a + b)
+    return cast(jax.Array, _chebpts_xp(n, domain, xp=jnp))
 
 
 def quadwts_jax(n: int, domain: tuple[float, float] = (-1.0, 1.0)) -> jax.Array:
     """Clenshaw-Curtis quadrature weights on *domain* (shape ``(1, n)``)."""
-    a, b = domain
-    if n == 1:
-        return jnp.asarray([[b - a]], dtype=jnp.float64)
-    even_k = jnp.arange(2, n, 2, dtype=jnp.float64)
-    c = jnp.concatenate([jnp.array([2.0]), 2.0 / (1.0 - even_k**2)])
-    mirror = c[n // 2 - 1 : 0 : -1]
-    c_full = jnp.concatenate([c, mirror])
-    w = jnp.real(jnp.fft.ifft(c_full))
-    w_end = (w[0] / 2.0).reshape((1,))
-    w_full = jnp.concatenate([w_end, w[1:], w_end])
-    return (0.5 * (b - a)) * w_full.reshape((1, n))
+    return cast(jax.Array, _quadwts_xp(n, domain, xp=jnp))
 
 
 def vals2coeffs_jax(values: Any) -> jax.Array:
     """Differentiable fixed-degree DCT-I Chebyshev transform (values -> coefficients)."""
-    v = jl_array(values)
-    n = v.shape[0]
-    if n <= 1:
-        return v
-    tmp = jnp.concatenate([v[n - 1 : 0 : -1, :], v[0 : n - 1, :]], axis=0)
-    coeffs = jnp.fft.ifft(tmp, axis=0)[:n, :]
-    if not jnp.iscomplexobj(v):
-        coeffs = jnp.real(coeffs)
-    if n > 2:
-        coeffs = coeffs.at[1 : n - 1, :].multiply(2.0)
-    return coeffs
+    return cast(jax.Array, _vals2coeffs_xp(jl_array(values), xp=jnp))
 
 
 def coeffs2vals_jax(coeffs: Any) -> jax.Array:
     """Differentiable fixed-degree inverse Chebyshev transform (coefficients -> values)."""
-    c = jl_array(coeffs)
-    n = c.shape[0]
-    if n <= 1:
-        return c
-    scaled = c.at[1 : n - 1, :].multiply(0.5) if n > 2 else c
-    tmp = jnp.concatenate([scaled, scaled[n - 2 : 0 : -1, :]], axis=0)
-    vals = jnp.fft.fft(tmp, axis=0)
-    if not jnp.iscomplexobj(c):
-        vals = jnp.real(vals)
-    return vals[n - 1 :: -1, :]
+    return cast(jax.Array, _coeffs2vals_xp(jl_array(coeffs), xp=jnp))
 
 
 def clenshaw_jax(x: Any, coeffs: Any) -> jax.Array:
     """Differentiable Clenshaw evaluation via ``jax.lax.fori_loop``."""
-    x_arr = jl_array(x)
-    c = jl_array(coeffs)
-    n = c.shape[0]
-    if n == 1:
-        return jnp.broadcast_to(c[0:1, :], (x_arr.shape[0], c.shape[1]))
-    x2 = 2.0 * x_arr
-    bk1 = jnp.zeros((x_arr.shape[0], c.shape[1]), dtype=jnp.result_type(x_arr.dtype, c.dtype))
-    bk2 = jnp.zeros_like(bk1)
-
-    def body(i: int, carry: tuple[jax.Array, jax.Array]) -> tuple[jax.Array, jax.Array]:
-        b1, b2 = carry
-        k = n - 1 - i
-        bk = c[k, :][None, :] + x2 * b1 - b2
-        return (bk, b1)
-
-    bk1, bk2 = jax.lax.fori_loop(0, n - 1, body, (bk1, bk2))
-    return cast(jax.Array, c[0:1, :] + 0.5 * x2 * bk1 - bk2)
+    return cast(jax.Array, _clenshaw_xp(jl_array(x), jl_array(coeffs), xp=jnp))
 
 
 def diffmat_jax(n: int, order: int = 1, domain: tuple[float, float] = (-1.0, 1.0)) -> jax.Array:
     """Chebyshev collocation differentiation matrix of size ``(n, n)`` on *domain* (ascending)."""
-    if order == 0:
-        return jnp.eye(n, dtype=jnp.float64)
-    if n <= 1:
-        return jnp.zeros((n, n), dtype=jnp.float64)
+    return cast(jax.Array, _diffmat_xp(n, order, domain, xp=jnp))
 
-    # Ascending 2nd-kind Chebyshev nodes on [-1, 1]
-    x = chebpts_jax(n, (-1.0, 1.0)).reshape(-1)
-    c = jnp.ones(n, dtype=jnp.float64)
-    c = c.at[0].set(2.0)
-    c = c.at[-1].set(2.0)
-    c = c * ((-1.0) ** jnp.arange(n, dtype=jnp.float64))
 
-    dx = x[:, None] - x[None, :]
-    d1 = (c[:, None] / c[None, :]) / (dx + jnp.eye(n, dtype=jnp.float64))
-    d1 = d1 - jnp.diag(jnp.sum(d1, axis=1))
+def ultraspherical_diff_jax(
+    n: int, order: int = 1, domain: tuple[float, float] = (-1.0, 1.0)
+) -> jax.Array:
+    """Differentiable ultraspherical differentiation matrix ``D^(order)`` on *domain*."""
+    return cast(jax.Array, _ultraspherical_diff_xp(n, order, domain, xp=jnp))
 
-    a, b = domain
-    scale = 2.0 / (b - a)
-    d1 = d1 * scale
-    if order == 1:
-        return d1
-    out = d1
-    for _ in range(order - 1):
-        out = out @ d1
-    return out
+
+def ultraspherical_convert_jax(n: int, lam_from: int = 0, lam_to: int = 1) -> jax.Array:
+    """Differentiable ultraspherical conversion matrix ``S_{lam_from -> lam_to}``."""
+    return cast(jax.Array, _ultraspherical_convert_xp(n, lam_from, lam_to, xp=jnp))
+
+
+def ultraspherical_mult_jax(coeffs_t: Any, n: int, lam: int = 0) -> jax.Array:
+    """Differentiable ultraspherical multiplication matrix ``M_lam[a]``."""
+    return cast(jax.Array, _ultraspherical_mult_xp(coeffs_t, n, lam=lam, xp=jnp))
+
+
+def ultraspherical_bvp_solve_jax(
+    terms: Any,
+    rhs_coeffs_t: Any,
+    bcs: Any,
+    n: int,
+    domain: tuple[float, float] = (-1.0, 1.0),
+) -> jax.Array:
+    """Differentiable ultraspherical BVP solver returning Chebyshev-T coefficients."""
+    return cast(
+        jax.Array,
+        _ultraspherical_bvp_solve_xp(terms, rhs_coeffs_t, bcs, n, domain, xp=jnp),
+    )

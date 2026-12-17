@@ -9,7 +9,6 @@ import signal
 import time
 import traceback
 from collections import Counter
-from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -61,7 +60,6 @@ class AppendixBResult:
 def _build_symbol_context() -> tuple[Any, dict[str, Any]]:
     """Build symbol table & execution namespace wired to translated Chebfun v5 classes."""
     import chebfun_target.prefs as prefs
-    import chebfun_target.translated as tr
     import matlab_runtime_numpy as ml
     from matlab_backends.manifest import _build_symbol_registry, load_manifest
     from matlab_ir import MatlabSymbolTable
@@ -85,7 +83,8 @@ def _build_symbol_context() -> tuple[Any, dict[str, Any]]:
         "cheboppref": prefs.cheboppref,
     }
     for cls_name in manifest.classes:
-        ns[cls_name] = getattr(tr, cls_name)
+        cls_mod = __import__(f"chebfun_target.translated.{cls_name}", fromlist=[cls_name])
+        ns[cls_name] = getattr(cls_mod, cls_name)
     for fn_rel in manifest.root_functions:
         stem = Path(fn_rel).stem
         mod = __import__(f"chebfun_target.translated.{stem}", fromlist=[stem])
@@ -392,6 +391,8 @@ def main() -> None:
     if workers == 1:
         results = [_run_py_task(t) for t in tasks]
     else:
+        from concurrent.futures import ProcessPoolExecutor, as_completed
+
         with ProcessPoolExecutor(max_workers=workers) as pool:
             futs = [pool.submit(_run_py_task, t) for t in tasks]
             for fut in as_completed(futs):

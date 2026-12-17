@@ -1150,7 +1150,13 @@ def _unescape_matlab_fmt(fmt: str) -> str:
 
 def sprintf(fmt: str, *args: Any) -> str:
     decoded = _unescape_matlab_fmt(fmt)
-    py_args = tuple(ml_scalar(a) if isinstance(a, np.ndarray) and a.size == 1 else a for a in args)
+    py_args_list: list[Any] = []
+    for a in args:
+        v: Any = ml_scalar(a) if isinstance(a, np.ndarray) and a.size == 1 else a
+        if isinstance(v, (complex, np.complexfloating)):
+            v = float(complex(v).real)
+        py_args_list.append(v)
+    py_args = tuple(py_args_list)
     return decoded % py_args if py_args else decoded
 
 

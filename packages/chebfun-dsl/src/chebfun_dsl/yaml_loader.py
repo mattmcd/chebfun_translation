@@ -6,12 +6,24 @@ import ast
 import math
 from collections.abc import Callable, Mapping
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, cast
 
 import numpy as np
 import yaml
 
-from chebfun_dsl.ast_nodes import BoundaryCondition, DiffOp, DiffTerm, Domain, ODEProblem
+from chebfun_dsl.ast_nodes import (
+    BoundaryCondition,
+    DiffOp,
+    DiffTerm,
+    Domain,
+    EigenvalueProblem,
+    NonlinearODEProblem,
+    ODEProblem,
+)
+
+_ALLOWED_FUNCS: frozenset[str] = frozenset(
+    {"sin", "cos", "tan", "exp", "log", "sqrt", "abs", "sinh", "cosh", "tanh"}
+)
 
 
 def _eval_math_ast(node: ast.AST, env: Mapping[str, Any], xp: Any) -> Any:
@@ -51,8 +63,7 @@ def _eval_math_ast(node: ast.AST, env: Mapping[str, Any], xp: Any) -> Any:
         raise ValueError(msg)
     if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
         fn_name = node.func.id
-        allowed = {"sin", "cos", "tan", "exp", "log", "sqrt", "abs"}
-        if fn_name not in allowed:
+        if fn_name not in _ALLOWED_FUNCS:
             msg = f"Disallowed function in YAML math expression: {fn_name!r}"
             raise ValueError(msg)
         args = [_eval_math_ast(a, env, xp) for a in node.args]
@@ -87,64 +98,28 @@ def _compile_expr(expr: Any, params: Mapping[str, Any]) -> Any:
     return _fn
 
 
-def load_ode_yaml(
-    source: str | Path,
-    *,
-    params: Mapping[str, Any] | None = None,
-) -> ODEProblem:
-    """Load an ``ODEProblem`` from a YAML string or ``.yaml`` file path.
+def _compile_nonlinear_residual(
+    expr: str, params: Mapping[str, Any]
+) -> Callable[[Any, Any, Any, Any, Any], Any]:
+    """Compile a YAML nonlinear ODE residual expression in ``(x, u, du, d2u)``."""
+    tree = ast.parse(expr.strip(), mode="eval")
 
-    Example YAML schema::
+    def _res_fn(x: Any, u: Any, du: Any, d2u: Any, xp: Any = np) -> Any:
+        env: dict[str, Any] = dict(params)
+        env["x"] = x
+        env["u"] = u
+        env["du"] = du
+        env["d2u"] = d2u
+        return _eval_math_ast(tree, env, xp)
 
-        name: advection_diffusion
-        domain: [0.0, 1.0]
-        params:
-          eps: 0.05
-        operator:
-          - order: 2
-            coeff: eps
-          - order: 1
-            coeff: 1.0
-        rhs: 1.0
-        bcs:
-          - at: left
-            kind: dirichlet
-            value: 0.0
-          - at: right
-            kind: dirichlet
-            value: 0.0
-    """
-    raw_text = (
-        source.read_text(encoding="utf-8")
-        if isinstance(source, Path)
-        else source
-    )
-    doc = yaml.safe_load(raw_text)
-    if not isinstance(doc, Mapping):
-        msg = "Expected YAML mapping at root of ODE specification"
-        raise ValueError(msg)
+    return _res_fn
 
-    merged_params: dict[str, Any] = {}
-    for k, v in dict(doc.get("params", {}) or {}).items():
-        merged_params[str(k)] = v
-    if params:
-        merged_params.update(params)
 
-    dom_vals = doc["domain"]
-    domain = Domain(float(dom_vals[0]), float(dom_vals[1]))
-
-    terms = tuple(
-        DiffTerm(
-            order=int(t["order"]),
-            coeff=_compile_expr(t.get("coeff", 1.0), merged_params),
-        )
-        for t in doc["operator"]
-    )
-    operator = DiffOp(domain=domain, terms=terms)
-    rhs = _compile_expr(doc.get("rhs", 0.0), merged_params)
-
+def _parse_bcs(
+    raw_bcs: Any, merged_params: Mapping[str, Any]
+) -> tuple[BoundaryCondition, ...]:
     bcs: list[BoundaryCondition] = []
-    for bc in doc.get("bcs", []):
+    for bc in raw_bcs or []:
         at_raw = bc["at"]
         at: Literal["left", "right"] | float = (
             at_raw if at_raw in ("left", "right") else float(at_raw)
@@ -162,13 +137,95 @@ def load_ode_yaml(
         else:
             msg = f"Unsupported boundary condition kind: {kind!r}"
             raise ValueError(msg)
+    return tuple(bcs)
 
+
+def load_ode_yaml(
+    source: str | Path,
+    *,
+    params: Mapping[str, Any] | None = None,
+) -> ODEProblem | NonlinearODEProblem | EigenvalueProblem:
+    """Load an ``ODEProblem``, ``NonlinearODEProblem``, or ``EigenvalueProblem`` from YAML.
+
+    Supported ``kind`` values:
+      - ``linear`` (default): linear BVP ``L[u] = rhs`` with ``operator`` + ``rhs`` + ``bcs``.
+      - ``nonlinear_bvp``: nonlinear BVP ``residual(x, u, du, d2u) = 0`` with ``residual``
+        and ``bcs``.
+      - ``eigenvalue``: differential eigenproblem ``L[u] = lambda * B[u]`` with ``operator``,
+        optional ``rhs_operator``, ``bcs``, ``k``, and ``which``.
+    """
+    raw_text = source.read_text(encoding="utf-8") if isinstance(source, Path) else source
+    doc = yaml.safe_load(raw_text)
+    if not isinstance(doc, Mapping):
+        msg = "Expected YAML mapping at root of ODE specification"
+        raise ValueError(msg)
+
+    merged_params: dict[str, Any] = {}
+    for k_name, v_val in dict(doc.get("params", {}) or {}).items():
+        merged_params[str(k_name)] = v_val
+    if params:
+        merged_params.update(params)
+
+    dom_vals = doc["domain"]
+    domain = Domain(float(dom_vals[0]), float(dom_vals[1]))
+    bcs = _parse_bcs(doc.get("bcs", []), merged_params)
+    name = str(doc.get("name", "ode"))
+    kind = str(doc.get("kind", "linear")).lower()
+
+    if kind in ("nonlinear", "nonlinear_bvp"):
+        res_expr = str(doc["residual"])
+        init_spec = _compile_expr(doc.get("init", 0.0), merged_params)
+        return NonlinearODEProblem(
+            domain=domain,
+            residual=_compile_nonlinear_residual(res_expr, merged_params),
+            bcs=bcs,
+            init=init_spec,
+            max_order=int(doc.get("max_order", 2)),
+            name=name,
+        )
+
+    terms = tuple(
+        DiffTerm(
+            order=int(t["order"]),
+            coeff=_compile_expr(t.get("coeff", 1.0), merged_params),
+        )
+        for t in doc["operator"]
+    )
+    operator = DiffOp(domain=domain, terms=terms)
+
+    if kind in ("eigenvalue", "eigs"):
+        rhs_op: DiffOp | None = None
+        if doc.get("rhs_operator"):
+            rhs_terms = tuple(
+                DiffTerm(
+                    order=int(t["order"]),
+                    coeff=_compile_expr(t.get("coeff", 1.0), merged_params),
+                )
+                for t in doc["rhs_operator"]
+            )
+            rhs_op = DiffOp(domain=domain, terms=rhs_terms)
+        which_raw = str(doc.get("which", "SM")).upper()
+        if which_raw not in ("SM", "SR", "LR"):
+            msg = f"Unsupported eigenvalue 'which' selector: {which_raw!r}"
+            raise ValueError(msg)
+        which = cast(Literal["SM", "SR", "LR"], which_raw)
+        return EigenvalueProblem(
+            domain=domain,
+            operator=operator,
+            bcs=bcs,
+            rhs_operator=rhs_op,
+            k=int(doc.get("k", 6)),
+            which=which,
+            name=name,
+        )
+
+    rhs = _compile_expr(doc.get("rhs", 0.0), merged_params)
     return ODEProblem(
         domain=domain,
         operator=operator,
         rhs=rhs,
-        bcs=tuple(bcs),
-        name=str(doc.get("name", "ode")),
+        bcs=bcs,
+        name=name,
     )
 
 

@@ -1,37 +1,68 @@
 """Auto-translated Chebfun packages from manifest 'chebfun_m8'."""
 
-from .domain import domain
-from .mapping import mapping
-from .onefun import onefun
-from .smoothfun import smoothfun
-from .chebtech import chebtech
-from .chebtech1 import chebtech1
-from .chebtech2 import chebtech2
-from .trigtech import trigtech
-from .singfun import singfun
-from .fun import fun
-from .classicfun import classicfun
-from .bndfun import bndfun
-from .unbndfun import unbndfun
-from .deltafun import deltafun
-from .chebfun import chebfun
-from .linBlock import linBlock
-from .operatorBlock import operatorBlock
-from .functionalBlock import functionalBlock
-from .blockFunction import blockFunction
-from .blockCoeff import blockCoeff
-from .chebmatrix import chebmatrix
-from .linopConstraint import linopConstraint
-from .linop import linop
-from .opDiscretization import opDiscretization
-from .valsDiscretization import valsDiscretization
-from .chebcolloc import chebcolloc
-from .chebcolloc1 import chebcolloc1
-from .chebcolloc2 import chebcolloc2
-from .trigcolloc import trigcolloc
-from .coeffsDiscretization import coeffsDiscretization
-from .ultraS import ultraS
-from .trigspec import trigspec
-from .adchebfun import adchebfun
-from .treeVar import treeVar
-from .chebop import chebop
+from __future__ import annotations
+
+import importlib
+from pathlib import Path
+from typing import Any
+
+_PKG_DIR: Path = Path(__file__).resolve().parent
+
+_CLASSES: tuple[str, ...] = (
+    "domain",
+    "mapping",
+    "onefun",
+    "smoothfun",
+    "chebtech",
+    "chebtech1",
+    "chebtech2",
+    "trigtech",
+    "singfun",
+    "fun",
+    "classicfun",
+    "bndfun",
+    "unbndfun",
+    "deltafun",
+    "chebfun",
+    "linBlock",
+    "operatorBlock",
+    "functionalBlock",
+    "blockFunction",
+    "blockCoeff",
+    "chebmatrix",
+    "linopConstraint",
+    "linop",
+    "opDiscretization",
+    "valsDiscretization",
+    "chebcolloc",
+    "chebcolloc1",
+    "chebcolloc2",
+    "trigcolloc",
+    "coeffsDiscretization",
+    "ultraS",
+    "trigspec",
+    "adchebfun",
+    "treeVar",
+    "chebop",
+)
+
+
+def refresh_exports() -> None:
+    """Bind all translated MATLAB classes currently installed on disk onto this package."""
+    for cls_name in _CLASSES:
+        if (_PKG_DIR / cls_name).is_dir():
+            mod = importlib.import_module(f"{__name__}.{cls_name}")
+            globals()[cls_name] = getattr(mod, cls_name)
+
+
+def __getattr__(name: str) -> Any:
+    if name in _CLASSES and (_PKG_DIR / name).is_dir():
+        mod = importlib.import_module(f"{__name__}.{name}")
+        val = getattr(mod, name)
+        globals()[name] = val
+        return val
+    msg = f"module {__name__!r} has no attribute {name!r}"
+    raise AttributeError(msg)
+
+
+refresh_exports()
