@@ -14,7 +14,7 @@ import numpy as np
 
 import matlab_runtime_numpy as ml
 from chebfun_dsl import SpectralSolve, load_ode_yaml
-from chebfun_target import Chebfun, chebfun, chebop, chebtech, chebtech2, standardChop
+from chebfun_target import Chebfun, chebfun, chebfun_v5, chebop, chebtech, chebtech2, standardChop
 from matlab_backends import emit_module
 from matlab_ir import (
     Call,
@@ -225,8 +225,9 @@ class PlotSession:
                     self.layout["showlegend"] = True
         self.traces.append(trace)
 
-    def _sample_chebfun(self, f: Chebfun, n_pts: int = 400) -> tuple[list[float], list[float]]:
-        a, b = f.domain
+    def _sample_chebfun(self, f: Any, n_pts: int = 400) -> tuple[list[float], list[float]]:
+        dom = np.asarray(f.domain, dtype=np.float64).ravel()
+        a, b = float(dom[0]), float(dom[-1])
         xx = np.linspace(a, b, n_pts).reshape((-1, 1))
         yy = np.asarray(f(xx), dtype=np.float64).ravel()
         return [float(v) for v in xx.ravel()], [float(v) for v in yy]
@@ -251,7 +252,7 @@ class PlotSession:
 
         while idx < len(items):
             cur = items[idx]
-            if isinstance(cur, Chebfun):
+            if isinstance(cur, (Chebfun, chebfun_v5)):
                 xs, ys = self._sample_chebfun(cur)
                 fmt = None
                 if idx + 1 < len(items) and isinstance(items[idx + 1], str):

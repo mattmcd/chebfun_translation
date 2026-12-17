@@ -66,7 +66,8 @@ class domain(ml.MatlabObject):
             varargin = [list(_varargin)] if _varargin else []
             varargout = ml.ml_cell()
             varargin = domain2double(*(varargin[0] if varargin else ()))
-            varargout = ml.ml_cell_set(varargout, ml.sprintf(*(varargin[0] if varargin else ())), ml.ml_colon(1, _nargout))
+            _cell_idx = ml.ml_colon(1, _nargout)
+            varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), ml.sprintf, *(varargin[0] if varargin else ())), _cell_idx)
             return ml.ml_unpack_varargout(varargout, _nargout)
 
     @staticmethod

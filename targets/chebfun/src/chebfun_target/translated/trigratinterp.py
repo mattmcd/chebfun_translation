@@ -64,7 +64,8 @@ def trigratinterp(fk: Any = _UNSET, m: Any = _UNSET, n: Any = _UNSET, *_varargin
         if ml.ml_bool(ml.ml_le(_nargout, 1)):
             varargout = ml.ml_cell_set(varargout, r, 1)
         elif ml.ml_bool(ml.ml_le(_nargout, 7)):
-            varargout = ml.ml_cell_set(varargout, ml.ml_cell_get(outArgs, ml.ml_colon(1, _nargout)), ml.ml_colon(1, _nargout))
+            _cell_idx = ml.ml_colon(1, _nargout)
+            varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), ml.ml_cell_get, outArgs, ml.ml_colon(1, _nargout)), _cell_idx)
         else:
             ml.error('CHEBFUN:CHEBFUN:ratinterp:nargout', 'Incorrect number of output arguments.')
         return ml.ml_unpack_varargout(varargout, _nargout)

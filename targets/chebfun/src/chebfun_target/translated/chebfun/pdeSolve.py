@@ -8,9 +8,11 @@ import matlab_runtime_numpy as ml
 from chebfun_target.translated._lazy import LazySymbol
 barymat = LazySymbol('chebfun_target.translated.barymat', 'barymat')
 chebfun = LazySymbol('chebfun_target.translated.chebfun._class', 'chebfun')
+chebmatrix = LazySymbol('chebfun_target.translated.chebmatrix._class', 'chebmatrix')
 chebpts = LazySymbol('chebfun_target.translated.chebpts', 'chebpts')
 chebtech2 = LazySymbol('chebfun_target.translated.chebtech2._class', 'chebtech2')
 domain = LazySymbol('chebfun_target.translated.domain._class', 'domain')
+pdeset = LazySymbol('chebfun_target.translated.pdeset', 'pdeset')
 trigpts = LazySymbol('chebfun_target.translated.trigpts', 'trigpts')
 trigtech = LazySymbol('chebfun_target.translated.trigtech._class', 'trigtech')
 
@@ -261,10 +263,10 @@ def pdeSolve(pdeFun: Any = _UNSET, tIn: Any = _UNSET, u0: Any = _UNSET, bc: Any 
             if ml.ml_bool(ml.isstruct(ml.ml_cell_get(varargin, 1))):
                 opt = ml.ml_cell_get(varargin, 1)
             else:
-                opt = pdeset
+                opt = pdeset()
                 opt = ml.ml_setfield(opt, 'N', ml.ml_cell_get(varargin, 1))
         else:
-            opt = pdeset
+            opt = pdeset()
         optN = ml.ml_getfield(opt, 'N')
         if ml.ml_bool(ml.isempty(optN)):
             optN = ml.NaN

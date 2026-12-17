@@ -37,7 +37,8 @@ def points(*_varargin: Any) -> Any:
         t = ml.cell(numInt, 1)
         for k in ml.ml_iter(ml.ml_colon(1, numInt)):
             if ml.ml_bool((ml.ml_bool(ml.ml_eq(k, 1)) or ml.ml_bool(ml.ml_ne(ml.ml_get(n, k), ml.ml_get(n, ml.ml_sub(k, 1)))))):
-                varargout = ml.ml_cell_set(varargout, ml.ml_get(pointsFun, ml.ml_get(n, k)), ml.ml_colon(1, _nargout))
+                _cell_idx = ml.ml_colon(1, _nargout)
+                varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), ml.ml_get, pointsFun, ml.ml_get(n, k)), _cell_idx)
                 x0 = ml.ml_cell_get(varargout, 1)
             x = ml.ml_cell_set(x, ml.ml_add(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_get(d, ml.ml_add(k, 1)), ml.ml_add(x0, 1)), 2), ml.ml_mrdivide(ml.ml_mtimes(ml.ml_get(d, k), ml.ml_sub(1, x0)), 2)), k)
             if ml.ml_bool(ml.ml_gt(_nargout, 1)):

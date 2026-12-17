@@ -1,0 +1,133 @@
+"""Auto-translated from /Users/mattmcd/Work/Projects/chebfun-translation/vendor/chebfun/tests/linop/test_linopAdjoint.m via matlab-backends (NumPy)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import matlab_runtime_numpy as ml
+from chebfun_target.translated._lazy import LazySymbol
+chebfun = LazySymbol('chebfun_target.translated.chebfun._class', 'chebfun')
+cheboppref = LazySymbol('chebfun_target.prefs', 'cheboppref')
+functionalBlock = LazySymbol('chebfun_target.translated.functionalBlock._class', 'functionalBlock')
+linop = LazySymbol('chebfun_target.translated.linop._class', 'linop')
+operatorBlock = LazySymbol('chebfun_target.translated.operatorBlock._class', 'operatorBlock')
+
+_UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
+
+def test_linopAdjoint(pref: Any = _UNSET) -> Any:
+    _nargin = len([_a for _a in (pref,) if _a is not _UNSET])
+    pass_ = ml.ml_empty()
+    if ml.ml_bool(ml.ml_lt(_nargin, 1)):
+        pref = cheboppref()
+    tol = ml.ml_getfield(pref, 'bvpTol')
+    dom = ml.ml_horzcat(ml.ml_neg(1), 1)
+    I = operatorBlock.eye(dom)
+    D = operatorBlock.diff(dom)
+    Z = operatorBlock.zeros(dom)
+    x = chebfun('x', dom)
+    c = ml.sin(ml.ml_mtimes(ml.pi, ml.ml_power(x, 2)))
+    C = operatorBlock.mult(c)
+    z = functionalBlock.zero(dom)
+    E = functionalBlock.eval(dom)
+    El = ml.ml_get(E, ml.ml_get(dom, 1))
+    Er = ml.ml_get(E, ml.ml_get(dom, ml.ml_end(dom, 0, 1)))
+    u = ml.ml_times(ml.ml_times(ml.ml_sub(x, ml.ml_get(dom, 1)), ml.ml_sub(x, ml.ml_get(dom, ml.ml_end(dom, 0, 1)))), ml.exp(x))
+    nrm = ml.norm(u)
+    L = linop(ml.ml_add(ml.ml_neg(ml.ml_mpower(D, 2)), C))
+    L = ml.ml_dispatch('addbc', L, El, 0)
+    L = ml.ml_dispatch('addbc', L, Er, 0)
+    _out_0, _out_1, _out_2, _out_3, _out_4 = ml.ml_call_nargout(5, ml.ml_dispatch, 'linopAdjoint', L, 'bvp')
+    Ls = _out_0
+    op = _out_1
+    bcOpL = _out_2
+    bcOpR = _out_3
+    bcOpM = _out_4
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_add(ml.ml_neg(ml.diff(u, 2)), ml.ml_times(c, u)), ml.ml_mtimes(Ls, u))), ml.ml_mtimes(nrm, tol)), 1)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_add(ml.ml_neg(ml.diff(u, 2)), ml.ml_times(c, u)), ml.ml_get(op, x, u))), ml.ml_mtimes(nrm, tol)), 2)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_mtimes(ml.ml_getfield(ml.ml_getfield(Ls, 'constraint'), 'functional'), u)), ml.ml_mtimes(nrm, tol)), 3)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.feval(ml.ml_get(bcOpL, u), ml.ml_get(dom, 1)), ml.ml_mtimes(nrm, tol)), 4)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.feval(ml.ml_get(bcOpR, u), ml.ml_get(dom, ml.ml_end(dom, 0, 1))), ml.ml_mtimes(nrm, tol)), 5)
+    pass_ = ml.ml_set(pass_, ml.isempty(bcOpM), 6)
+    pass_ = ml.ml_set(pass_, ml.ml_eq(ml.norm(ml.ml_getfield(ml.ml_getfield(Ls, 'constraint'), 'values')), 0), 7)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.abs(ml.ml_sub(ml.ml_mtimes(ml.ml_ctranspose(u), ml.ml_mtimes(L, u)), ml.ml_mtimes(ml.ml_ctranspose(ml.ml_mtimes(Ls, u)), u))), ml.ml_mtimes(nrm, tol)), 8)
+    u = ml.ml_times(ml.ml_times(ml.ml_sub(x, ml.ml_get(dom, 1)), ml.ml_sub(x, ml.ml_get(dom, ml.ml_end(dom, 0, 1)))), ml.exp(x))
+    nrm = ml.norm(u)
+    L = linop(ml.ml_add(ml.ml_neg(ml.ml_mpower(D, 2)), C))
+    _out_0, _out_1, _out_2, _out_3, _out_4 = ml.ml_call_nargout(5, ml.ml_dispatch, 'linopAdjoint', L, 'periodic')
+    Ls = _out_0
+    op = _out_1
+    bcOpL = _out_2
+    bcOpR = _out_3
+    bcOpM = _out_4
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_add(ml.ml_neg(ml.diff(u, 2)), ml.ml_times(c, u)), ml.ml_mtimes(Ls, u))), ml.ml_mtimes(nrm, tol)), 9)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_add(ml.ml_neg(ml.diff(u, 2)), ml.ml_times(c, u)), ml.ml_get(op, x, u))), ml.ml_mtimes(nrm, tol)), 10)
+    pass_ = ml.ml_set(pass_, ml.isempty(ml.ml_getfield(ml.ml_getfield(Ls, 'constraint'), 'functional')), 11)
+    pass_ = ml.ml_set(pass_, ml.isempty(bcOpL), 12)
+    pass_ = ml.ml_set(pass_, ml.isempty(bcOpR), 13)
+    pass_ = ml.ml_set(pass_, ml.strcmp(bcOpM, 'periodic'), 14)
+    pass_ = ml.ml_set(pass_, ml.isempty(ml.ml_getfield(ml.ml_getfield(Ls, 'constraint'), 'values')), 15)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.abs(ml.ml_sub(ml.ml_mtimes(ml.ml_ctranspose(u), ml.ml_mtimes(L, u)), ml.ml_mtimes(ml.ml_ctranspose(ml.ml_mtimes(Ls, u)), u))), ml.ml_mtimes(nrm, tol)), 16)
+    u = ml.exp(x)
+    v = ml.ml_times(ml.ml_times(ml.ml_sub(x, ml.ml_get(dom, 1)), ml.ml_sub(x, ml.ml_get(dom, ml.ml_end(dom, 0, 1)))), ml.exp(x))
+    nrm = ml.ml_add(ml.norm(u), ml.norm(v))
+    L = linop(D)
+    _out_0, _out_1, _out_2, _out_3, _out_4 = ml.ml_call_nargout(5, ml.ml_dispatch, 'linopAdjoint', L, 'bvp')
+    Ls = _out_0
+    op = _out_1
+    bcOpL = _out_2
+    bcOpR = _out_3
+    bcOpM = _out_4
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_neg(ml.diff(v)), ml.ml_mtimes(Ls, v))), ml.ml_mtimes(nrm, tol)), 17)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_neg(ml.diff(v)), ml.ml_get(op, x, v))), ml.ml_mtimes(nrm, tol)), 18)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_mtimes(ml.ml_getfield(ml.ml_getfield(Ls, 'constraint'), 'functional'), v)), ml.ml_mtimes(nrm, tol)), 19)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.feval(ml.ml_get(bcOpL, v), ml.ml_get(dom, 1))), ml.ml_mtimes(nrm, tol)), 20)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.feval(ml.ml_get(bcOpR, v), ml.ml_get(dom, ml.ml_end(dom, 0, 1)))), ml.ml_mtimes(nrm, tol)), 21)
+    pass_ = ml.ml_set(pass_, ml.isempty(bcOpM), 22)
+    pass_ = ml.ml_set(pass_, ml.ml_eq(ml.norm(ml.ml_getfield(ml.ml_getfield(Ls, 'constraint'), 'values')), 0), 23)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.abs(ml.ml_sub(ml.ml_mtimes(ml.ml_ctranspose(v), ml.ml_mtimes(L, u)), ml.ml_mtimes(ml.ml_ctranspose(ml.ml_mtimes(Ls, v)), u))), ml.ml_mtimes(nrm, tol)), 24)
+    u1 = ml.ml_times(ml.ml_sub(x, ml.ml_get(dom, 1)), ml.exp(x))
+    u2 = ml.ml_times(ml.ml_sub(x, ml.ml_get(dom, 1)), ml.sin(x))
+    v1 = ml.ml_times(ml.ml_sub(x, ml.ml_get(dom, ml.ml_end(dom, 0, 1))), ml.exp(x))
+    v2 = ml.ml_times(ml.ml_sub(x, ml.ml_get(dom, ml.ml_end(dom, 0, 1))), ml.sin(x))
+    nrm = ml.ml_add(ml.ml_add(ml.ml_add(ml.norm(u1), ml.norm(u2)), ml.norm(v1)), ml.norm(v2))
+    L = linop(ml.ml_vertcat(ml.ml_horzcat(D, I), ml.ml_horzcat(I, D)))
+    L = ml.ml_dispatch('addbc', L, ml.ml_horzcat(El, z), 0)
+    L = ml.ml_dispatch('addbc', L, ml.ml_horzcat(z, El), 0)
+    _out_0, _out_1, _out_2, _out_3, _out_4 = ml.ml_call_nargout(5, ml.ml_dispatch, 'linopAdjoint', L, 'bvp')
+    Ls = _out_0
+    op = _out_1
+    bcOpL = _out_2
+    bcOpR = _out_3
+    bcOpM = _out_4
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_vertcat(ml.ml_add(ml.ml_neg(ml.diff(v1)), v2), ml.ml_sub(v1, ml.diff(v2))), ml.ml_mtimes(Ls, ml.ml_vertcat(v1, v2)))), ml.ml_mtimes(nrm, tol)), 25)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_vertcat(ml.ml_add(ml.ml_neg(ml.diff(v1)), v2), ml.ml_sub(v1, ml.diff(v2))), ml.ml_get(op, x, v1, v2))), ml.ml_mtimes(nrm, tol)), 26)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_mtimes(ml.ml_getfield(ml.ml_getfield(Ls, 'constraint'), 'functional'), ml.ml_vertcat(v1, v2))), ml.ml_mtimes(nrm, tol)), 27)
+    pass_ = ml.ml_set(pass_, ml.isempty(bcOpL), 28)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.feval(ml.ml_get(bcOpR, v1, v2), ml.ml_get(dom, ml.ml_end(dom, 0, 1)))), ml.ml_mtimes(nrm, tol)), 29)
+    pass_ = ml.ml_set(pass_, ml.isempty(bcOpM), 30)
+    pass_ = ml.ml_set(pass_, ml.ml_eq(ml.norm(ml.ml_getfield(ml.ml_getfield(Ls, 'constraint'), 'values')), 0), 31)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.abs(ml.ml_sub(ml.ml_mtimes(ml.ml_ctranspose(ml.ml_vertcat(v1, v2)), ml.ml_mtimes(L, ml.ml_vertcat(u1, u2))), ml.ml_mtimes(ml.ml_ctranspose(ml.ml_mtimes(Ls, ml.ml_vertcat(v1, v2))), ml.ml_vertcat(u1, u2)))), ml.ml_mtimes(nrm, tol)), 32)
+    u1 = ml.ml_times(ml.ml_sub(x, ml.ml_get(dom, ml.ml_end(dom, 0, 1))), ml.exp(x))
+    u2 = ml.ml_times(ml.ml_sub(x, ml.ml_get(dom, ml.ml_end(dom, 0, 1))), ml.sin(x))
+    v1 = ml.ml_times(ml.ml_sub(x, ml.ml_get(dom, 1)), ml.exp(x))
+    v2 = ml.ml_times(ml.ml_sub(x, ml.ml_get(dom, 1)), ml.sin(x))
+    nrm = ml.ml_add(ml.ml_add(ml.ml_add(ml.norm(u1), ml.norm(u2)), ml.norm(v1)), ml.norm(v2))
+    L = linop(ml.ml_vertcat(ml.ml_horzcat(D, ml.ml_neg(D)), ml.ml_horzcat(I, D)))
+    L = ml.ml_dispatch('addbc', L, ml.ml_horzcat(Er, z), 0)
+    L = ml.ml_dispatch('addbc', L, ml.ml_horzcat(z, Er), 0)
+    _out_0, _out_1, _out_2, _out_3, _out_4 = ml.ml_call_nargout(5, ml.ml_dispatch, 'linopAdjoint', L, 'bvp')
+    Ls = _out_0
+    op = _out_1
+    bcOpL = _out_2
+    bcOpR = _out_3
+    bcOpM = _out_4
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_vertcat(ml.ml_add(ml.ml_neg(ml.diff(v1)), v2), ml.ml_sub(ml.diff(v1), ml.diff(v2))), ml.ml_mtimes(Ls, ml.ml_vertcat(v1, v2)))), ml.ml_mtimes(nrm, tol)), 33)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_vertcat(ml.ml_add(ml.ml_neg(ml.diff(v1)), v2), ml.ml_sub(ml.diff(v1), ml.diff(v2))), ml.ml_get(op, x, v1, v2))), ml.ml_mtimes(nrm, tol)), 34)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_mtimes(ml.ml_getfield(ml.ml_getfield(Ls, 'constraint'), 'functional'), ml.ml_vertcat(v1, v2))), ml.ml_mtimes(nrm, tol)), 35)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.feval(ml.ml_get(bcOpL, v1, v2), ml.ml_get(dom, 1))), ml.ml_mtimes(nrm, tol)), 36)
+    pass_ = ml.ml_set(pass_, ml.isempty(bcOpR), 37)
+    pass_ = ml.ml_set(pass_, ml.isempty(bcOpM), 38)
+    pass_ = ml.ml_set(pass_, ml.ml_eq(ml.norm(ml.ml_getfield(ml.ml_getfield(Ls, 'constraint'), 'values')), 0), 39)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.abs(ml.ml_sub(ml.ml_mtimes(ml.ml_ctranspose(ml.ml_vertcat(v1, v2)), ml.ml_mtimes(L, ml.ml_vertcat(u1, u2))), ml.ml_mtimes(ml.ml_ctranspose(ml.ml_mtimes(Ls, ml.ml_vertcat(v1, v2))), ml.ml_vertcat(u1, u2)))), ml.ml_mtimes(nrm, tol)), 40)
+    return pass_

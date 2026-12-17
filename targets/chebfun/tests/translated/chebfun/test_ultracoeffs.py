@@ -9,6 +9,7 @@ from chebfun_target.translated._lazy import LazySymbol
 chebfun = LazySymbol('chebfun_target.translated.chebfun._class', 'chebfun')
 legpoly = LazySymbol('chebfun_target.translated.legpoly', 'legpoly')
 seedRNG = LazySymbol('chebfun_target.translated.seedRNG', 'seedRNG')
+ultracoeffs = LazySymbol('chebfun_target.translated.ultracoeffs', 'ultracoeffs')
 ultrapoly = LazySymbol('chebfun_target.translated.ultrapoly', 'ultrapoly')
 
 _UNSET: Any = object()

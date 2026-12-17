@@ -89,8 +89,11 @@ def ifft(x: Any, *args: Any) -> NDArray[Any]:
     return res
 
 
-def linsolve(a: Any, b: Any, opts: Any = None) -> Any:
-    """MATLAB ``linsolve(A, B)`` mapped to ``scipy.linalg.solve``."""
+def linsolve(a: Any, b: Any, *args: Any) -> Any:
+    """MATLAB ``linsolve(A, B)`` mapped to ``scipy.linalg.solve`` (or object method)."""
+    cls = ml_object_class(a)
+    if cls is not None and hasattr(cls, "linsolve"):
+        return cls.linsolve(a, b, *args)
     aa, bb = ml_array(a), ml_array(b)
     sol = ml_array(sp_linalg.solve(aa, bb))
     if nargout() > 1:
@@ -320,15 +323,27 @@ def _parse_shape_args(args: tuple[Any, ...]) -> tuple[int, ...]:
     return tuple(_py_builtins.max(0, ml_int(arg)) for arg in filtered)
 
 
-def zeros(*args: Any) -> NDArray[np.float64]:
+def zeros(*args: Any) -> Any:
+    if args:
+        cls = ml_object_class(args[0])
+        if cls is not None and hasattr(cls, "zeros"):
+            return cls.zeros(*args)
     return np.zeros(_parse_shape_args(args), dtype=np.float64)
 
 
-def ones(*args: Any) -> NDArray[np.float64]:
+def ones(*args: Any) -> Any:
+    if args:
+        cls = ml_object_class(args[0])
+        if cls is not None and hasattr(cls, "ones"):
+            return cls.ones(*args)
     return np.ones(_parse_shape_args(args), dtype=np.float64)
 
 
-def eye(*args: Any) -> NDArray[np.float64]:
+def eye(*args: Any) -> Any:
+    if args:
+        cls = ml_object_class(args[0])
+        if cls is not None and hasattr(cls, "eye"):
+            return cls.eye(*args)
     shape = _parse_shape_args(args)
     return np.eye(shape[0], shape[1], dtype=np.float64)
 
@@ -350,7 +365,30 @@ def repmat(a: Any, *reps: Any) -> Any:
     return np.tile(arr, shape)
 
 
-def reshape(a: Any, *dims: Any) -> NDArray[Any]:
+def reshape(a: Any, *dims: Any) -> Any:
+    if isinstance(a, list):
+        rows = a if (a and isinstance(a[0], list)) else ([a] if a else [])
+        flat = [rows[r][c] for c in range(len(rows[0])) for r in range(len(rows))] if rows else []
+        parsed_c: list[int] = []
+        for d in dims:
+            da = ml_array(d)
+            if da.size == 0:
+                parsed_c.append(-1)
+            elif da.size > 1 and len(dims) == 1:
+                parsed_c.extend(ml_int(v) for v in da.ravel(order="F"))
+            else:
+                parsed_c.append(ml_int(da))
+        if len(parsed_c) == 1:
+            parsed_c = [parsed_c[0], 1]
+        r_dim, c_dim = parsed_c[0], parsed_c[1]
+        total = len(flat)
+        if r_dim < 0:
+            r_dim = total // max(1, c_dim)
+        elif c_dim < 0:
+            c_dim = total // max(1, r_dim)
+        if r_dim == 0 or c_dim == 0:
+            return []
+        return [[flat[c * r_dim + r] for c in range(c_dim)] for r in range(r_dim)]
     arr = ml_array(a)
     parsed: list[int] = []
     for d in dims:
@@ -366,6 +404,13 @@ def flipud(x: Any) -> Any:
     cls = ml_object_class(x)
     if cls is not None and hasattr(cls, "flipud"):
         return cls.flipud(x)
+    if callable(x) and not isinstance(x, np.ndarray):
+        return x
+    if isinstance(x, list):
+        if not x:
+            return []
+        rows = x if isinstance(x[0], list) else [x]
+        return [list(r) for r in reversed(rows)]
     return np.flip(ml_array(x), axis=0).copy()
 
 
@@ -373,6 +418,13 @@ def fliplr(x: Any) -> Any:
     cls = ml_object_class(x)
     if cls is not None and hasattr(cls, "fliplr"):
         return cls.fliplr(x)
+    if callable(x) and not isinstance(x, np.ndarray):
+        return x
+    if isinstance(x, list):
+        if not x:
+            return []
+        rows = x if isinstance(x[0], list) else [x]
+        return [list(reversed(r)) for r in rows]
     return np.flip(ml_array(x), axis=1).copy()
 
 
@@ -380,6 +432,14 @@ def flip(x: Any, dim: Any = None) -> Any:
     cls = ml_object_class(x)
     if cls is not None and hasattr(cls, "flip"):
         return cls.flip(x) if dim is None else cls.flip(x, dim)
+    if callable(x) and not isinstance(x, np.ndarray):
+        return x
+    if isinstance(x, list):
+        if not x:
+            return []
+        rows = x if isinstance(x[0], list) else [x]
+        d = ml_int(dim) if dim is not None else (1 if len(rows) > 1 else 2)
+        return flipud(rows) if d == 1 else fliplr(rows)
     a = ml_array(x)
     axis = ml_int(dim) - 1 if dim is not None else _first_nonsingleton_axis(a)
     return np.flip(a, axis=axis).copy()
@@ -930,10 +990,13 @@ def cell(*args: Any) -> list[list[Any]]:
 
 
 def feval(fn: Any, *args: Any) -> Any:
+    from matlab_runtime_numpy.context import _flatten_csl
+
+    flat_args = _flatten_csl(args)
     cls = ml_object_class(fn)
     if cls is not None and hasattr(cls, "feval"):
-        return cls.feval(fn, *args)
-    return fn(*args)
+        return cls.feval(fn, *flat_args)
+    return fn(*flat_args)
 
 
 def compose(*args: Any) -> Any:

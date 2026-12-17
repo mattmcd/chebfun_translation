@@ -1,0 +1,117 @@
+"""Auto-translated from /Users/mattmcd/Work/Projects/chebfun-translation/vendor/chebfun/tests/singfun/test_rdivide.m via matlab-backends (NumPy)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import matlab_runtime_numpy as ml
+from chebfun_target.translated._lazy import LazySymbol
+chebfun = LazySymbol('chebfun_target.translated.chebfun._class', 'chebfun')
+chebfunpref = LazySymbol('chebfun_target.prefs', 'chebfunpref')
+seedRNG = LazySymbol('chebfun_target.translated.seedRNG', 'seedRNG')
+singfun = LazySymbol('chebfun_target.translated.singfun._class', 'singfun')
+smoothfun = LazySymbol('chebfun_target.translated.smoothfun._class', 'smoothfun')
+
+_UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
+
+def test_rdivide(pref: Any = _UNSET) -> Any:
+    _nargin = len([_a for _a in (pref,) if _a is not _UNSET])
+    pass_ = ml.ml_empty()
+    data = ml.ml_empty()
+    if ml.ml_bool(ml.ml_lt(_nargin, 1)):
+        pref = chebfunpref()
+    seedRNG(666)
+    x = ml.ml_sub(ml.ml_mtimes(2, ml.rand(100, 1)), 1)
+    x = ml.sort(x)
+    f = singfun()
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(ml.ml_neg(1), 0))
+    g = singfun((lambda x: ml.ml_rdivide(1, ml.ml_add(1, x))), data)
+    pass_ = ml.ml_set(pass_, (ml.ml_bool((ml.ml_bool(ml.isempty(ml.ml_rdivide(f, g))) and ml.ml_bool(ml.isempty(ml.ml_rdivide(g, f))))) and ml.ml_bool(ml.isempty(ml.ml_rdivide(f, f)))), 1)
+    f = smoothfun.constructor((lambda x: ml.ml_add(2, ml.sin(x))))
+    g = singfun((lambda x: ml.cos(x)))
+    pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.isa(ml.ml_rdivide(f, g), 'smoothfun')) and ml.ml_bool(ml.isa(ml.ml_rdivide(g, f), 'smoothfun'))), 2)
+    f = singfun((lambda x: ml.sin(x)))
+    g = singfun((lambda x: ml.cos(x)))
+    pass_ = ml.ml_set(pass_, ml.ml_not(ml.isa(ml.ml_rdivide(f, g), 'singfun')), 3)
+    fh = (lambda x: ml.ml_rdivide(1, ml.ml_times(ml.ml_add(1, x), ml.ml_sub(1, x))))
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(ml.ml_neg(1), ml.ml_neg(1)))
+    f = singfun(fh, data)
+    g = ml.rand()
+    pass_ = ml.ml_set(pass_, test_division_by_scalar(f, fh, g, x), 4)
+    fh = (lambda x: ml.ml_add(ml.ml_mtimes(0, x), 1))
+    data = ml.ml_setfield(data, 'exponents', ml.ml_empty())
+    data = ml.ml_setfield(data, 'singType', ml.ml_cell(('none', 'none')))
+    f = singfun(fh, data, pref)
+    gh = (lambda x: ml.cos(x))
+    data = ml.ml_setfield(data, 'exponents', ml.ml_empty())
+    data = ml.ml_setfield(data, 'singType', ml.ml_cell(('none', 'none')))
+    g = singfun(gh, data, pref)
+    pass_ = ml.ml_set(pass_, test_divide_function_by_function(f, fh, g, gh, x), 5)
+    fh = (lambda x: ml.cos(x))
+    data = ml.ml_setfield(data, 'exponents', ml.ml_empty())
+    data = ml.ml_setfield(data, 'singType', ml.ml_cell(('none', 'none')))
+    f = singfun(fh, data, pref)
+    pass_ = ml.ml_set(pass_, test_divide_function_by_function(f, fh, f, fh, x), 6)
+    fh = (lambda x: ml.sin(x))
+    f = singfun(fh, ml.ml_empty(), pref)
+    gh = (lambda x: ml.ml_times(ml.ml_add(1, x), ml.ml_sub(1, x)))
+    g = singfun(gh, ml.ml_empty(), pref)
+    pass_ = ml.ml_set(pass_, test_divide_function_by_function(f, fh, g, gh, ml.ml_get(x, ml.ml_colon(5, ml.ml_sub(ml.ml_end(x, 0, 1), 4)))), 7)
+    fh = (lambda x: ml.sin(ml.ml_mtimes(1e2, x)))
+    f = singfun(fh, ml.ml_empty(), pref)
+    pass_ = ml.ml_set(pass_, test_divide_function_by_function(f, fh, g, gh, ml.ml_get(x, ml.ml_colon(5, ml.ml_sub(ml.ml_end(x, 0, 1), 4)))), 8)
+    f = singfun((lambda x: ml.sin(x)), ml.ml_empty(), pref)
+    g = singfun((lambda x: ml.ml_times(ml.ml_add(1, x), ml.ml_sub(1, x))), ml.ml_empty(), pref)
+    h1 = ml.ml_rdivide(f, g)
+    h2 = singfun((lambda x: ml.ml_rdivide(ml.sin(x), ml.ml_times(ml.ml_add(1, x), ml.ml_sub(1, x)))), ml.ml_empty(), pref)
+    x = ml.ml_get(x, ml.ml_colon(5, ml.ml_sub(ml.ml_end(x, 0, 1), 4)))
+    tol = ml.ml_mtimes(1e2, ml.max(ml.ml_mtimes(ml.get(h1, 'vscale'), ml.eps), ml.ml_mtimes(ml.get(h2, 'vscale'), ml.eps)))
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.feval(h1, x), ml.feval(h2, x)), ml.inf), tol), 9)
+    a = ml.randi(20)
+    b = ml.randi(20)
+    gh = (lambda a=a, b=b: (lambda x: ml.ml_times(ml.ml_power(ml.ml_add(1, x), a), ml.ml_power(ml.ml_sub(1, x), b))))()
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(a, b))
+    data = ml.ml_setfield(data, 'singType', ml.ml_cell(('pole', 'pole')))
+    g = singfun(gh, data, pref)
+    h = ml.ml_rdivide(1, g)
+    pass_ = ml.ml_set(pass_, ml.all(ml.ml_eq(ml.ml_getfield(h, 'exponents'), ml.ml_horzcat(ml.ml_neg(a), ml.ml_neg(b)))), 10)
+    gh = (lambda a=a, b=b: (lambda x: ml.ml_times(ml.ml_power(ml.ml_add(1, x), ml.ml_neg(a)), ml.ml_power(ml.ml_sub(1, x), ml.ml_neg(b)))))()
+    data = ml.ml_setfield(data, 'exponents', ml.ml_empty())
+    data = ml.ml_setfield(data, 'singType', ml.ml_cell(('pole', 'pole')))
+    g = singfun(gh, data, pref)
+    h = ml.ml_rdivide(1, g)
+    if ml.ml_bool(ml.isa(h, 'singfun')):
+        pass_ = ml.ml_set(pass_, ml.all(ml.ml_lt(ml.get(h, 'exponents'), 1)), 11)
+    else:
+        pass_ = ml.ml_set(pass_, ml.true, 11)
+    dom = ml.ml_horzcat(1, ml.Inf)
+    r = chebfun((lambda x: x), dom)
+    f = ml.ml_rdivide(1, r)
+    err = ml.ml_add(ml.diff(f), ml.ml_rdivide(f, r))
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(err, ml.Inf), ml.ml_mtimes(ml.ml_mtimes(1e3, ml.get(r, 'vscale')), ml.eps)), 12)
+    f = ml.ml_sub(ml.ml_rdivide(1, r), ml.ml_power(r, ml.ml_neg(1)))
+    g = ml.ml_sub(ml.ml_rdivide(ml.ml_rdivide(1, r), r), ml.ml_power(r, ml.ml_neg(2)))
+    h = ml.ml_sub(ml.ml_rdivide(1, ml.ml_power(r, 2)), ml.ml_power(ml.ml_rdivide(1, r), 2))
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(f, ml.Inf), ml.ml_mtimes(ml.get(r, 'vscale'), ml.eps)), 13)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(g, ml.Inf), ml.ml_mtimes(ml.get(r, 'vscale'), ml.eps)), 14)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(h, ml.Inf), ml.ml_mtimes(ml.ml_mtimes(1e2, ml.get(r, 'vscale')), ml.eps)), 15)
+    f = singfun((lambda x: ml.ml_add(1, x)))
+    g = singfun((lambda x: ml.sqrt(ml.ml_add(1, x))), ml.struct('exponents', ml.ml_horzcat(0.5, 0)))
+    h = ml.ml_rdivide(f, g)
+    pass_ = ml.ml_set(pass_, ml.all(ml.ml_eq(ml.ml_getfield(h, 'exponents'), ml.ml_horzcat(0.5, 0))), 16)
+    return pass_
+
+def test_division_by_scalar(f: Any = _UNSET, fh: Any = _UNSET, c: Any = _UNSET, x: Any = _UNSET) -> Any:
+    result = ml.ml_empty()
+    g = ml.ml_rdivide(f, c)
+    g_exact = (lambda c=c, fh=fh: (lambda x: ml.ml_rdivide(ml.ml_get(fh, x), c)))()
+    result = ml.ml_le(ml.norm(ml.ml_sub(ml.feval(g, x), ml.ml_get(g_exact, x)), ml.inf), ml.ml_mtimes(ml.ml_mtimes(2e3, ml.get(g, 'vscale')), ml.eps))
+    return result
+
+def test_divide_function_by_function(f: Any = _UNSET, fh: Any = _UNSET, g: Any = _UNSET, gh: Any = _UNSET, x: Any = _UNSET) -> Any:
+    result = ml.ml_empty()
+    h = ml.ml_rdivide(f, g)
+    h_exact = (lambda fh=fh, gh=gh: (lambda x: ml.ml_rdivide(ml.ml_get(fh, x), ml.ml_get(gh, x))))()
+    result = ml.ml_le(ml.norm(ml.ml_sub(ml.feval(h, x), ml.ml_get(h_exact, x)), ml.inf), ml.ml_mtimes(ml.ml_mtimes(1e3, ml.get(h, 'vscale')), ml.eps))
+    return result

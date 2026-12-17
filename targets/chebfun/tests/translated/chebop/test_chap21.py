@@ -1,0 +1,78 @@
+"""Auto-translated from /Users/mattmcd/Work/Projects/chebfun-translation/vendor/chebfun/tests/chebop/test_chap21.m via matlab-backends (NumPy)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import matlab_runtime_numpy as ml
+from chebfun_target.translated._lazy import LazySymbol
+chebfun = LazySymbol('chebfun_target.translated.chebfun._class', 'chebfun')
+chebop = LazySymbol('chebfun_target.translated.chebop._class', 'chebop')
+chebpts = LazySymbol('chebfun_target.translated.chebpts', 'chebpts')
+
+_UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
+
+def test_chap21(pref: Any = _UNSET) -> Any:
+    pass_ = ml.ml_empty()
+    L = ml.ml_empty()
+    N = ml.ml_empty()
+    x12 = ml.ml_empty()
+    x5 = ml.ml_empty()
+    warnState = ml.warning('off', 'CHEBFUN:CHEBOP:feval:deprecated')
+    x = chebfun('x')
+    p = ml.sin(x)
+    ml.length(p)
+    pp = ml.diff(p)
+    x14 = chebpts(14)
+    pp14 = ml.ml_get(pp, x14)
+    D = chebop((lambda u: ml.diff(u)))
+    D14 = ml.ml_get(D, 14)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(pp14, ml.ml_mtimes(D14, ml.ml_get(p, x14)))), 1e-10), 1)
+    ml.ml_get(D, 3)
+    ml.ml_get(D, 5)
+    D2 = chebop((lambda u: ml.diff(u, 2)))
+    ml.ml_get(D2, 5)
+    ml.norm(ml.ml_sub(ml.ml_get(D2, 5), ml.ml_mpower(ml.ml_get(D, 5), 2)))
+    p3 = chebfun(ml.ml_ctranspose(ml.ml_horzcat(0, 0, 0, 1, 0)))
+    FS = 'fontsize'
+    p3pp = ml.diff(p3, 2)
+    x5 = chebpts(5)
+    ml.ml_get(p3pp, x5)
+    pass_ = ml.ml_set(pass_, ml.all(ml.ml_eq(ml.size(ml.ml_get(D, 33)), 33)), 2)
+    f = ml.ml_times(ml.ml_times(ml.sin(ml.ml_mtimes(7, x)), ml.exp(x)), ml.tan(x))
+    ml.norm(ml.ml_sub(ml.diff(f), ml.ml_mtimes(D, f)))
+    L = chebop((lambda u: ml.ml_add(ml.ml_add(ml.diff(u, 2), ml.diff(u)), ml.ml_mtimes(100, u))))
+    ml.ml_get(L, 5)
+    f = ml.exp(x)
+    Lf = ml.ml_mtimes(L, f)
+    Lfexact = ml.ml_times(102, ml.exp(x))
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(Lf, Lfexact)), 1e-10), 3)
+    L = ml.ml_setfield(L, 'bc', 'dirichlet')
+    ml.feval(L, 5, 'oldschool')
+    x5 = chebpts(5)
+    x5 = ml.ml_set(x5, 0, ml.ml_horzcat(1, ml.ml_end(x5, 0, 1)))
+    u5 = ml.ml_mldivide(ml.feval(L, 5, 'oldschool'), x5)
+    x12 = chebpts(12)
+    x12 = ml.ml_set(x12, 0, ml.ml_horzcat(1, ml.ml_end(x12, 0, 1)))
+    u12 = ml.ml_mldivide(ml.feval(L, 12, 'oldschool'), x12)
+    u = ml.ml_mldivide(L, x)
+    ml.length(u)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_mtimes(L, u), x)), 1e-10), 4)
+    L = ml.ml_setfield(L, 'bc', 'neumann')
+    ml.feval(L, 5, 'oldschool')
+    u = ml.ml_mldivide(L, x)
+    L = chebop((lambda x, u: ml.ml_sub(ml.diff(u, 2), ml.ml_times(x, u))), ml.ml_horzcat(ml.ml_neg(30), 30))
+    L = ml.ml_setfield(L, 'lbc', 1)
+    L = ml.ml_setfield(L, 'rbc', 0)
+    u = ml.ml_mldivide(L, 0)
+    N = chebop(0, 6)
+    N = ml.ml_setfield(N, 'op', (lambda theta: ml.ml_add(ml.diff(theta, 2), ml.sin(theta))))
+    N = ml.ml_setfield(N, 'lbc', ml.ml_mrdivide(ml.ml_neg(ml.pi), 2))
+    N = ml.ml_setfield(N, 'rbc', ml.ml_mrdivide(ml.pi, 2))
+    theta = ml.ml_mldivide(N, 0)
+    N = ml.ml_setfield(N, 'lbc', ml.ml_mrdivide(ml.ml_neg(ml.pi), 2))
+    N = ml.ml_setfield(N, 'rbc', ml.ml_mrdivide(ml.ml_mtimes(5, ml.pi), 2))
+    theta = ml.ml_mldivide(N, 0)
+    ml.warning(warnState)
+    return pass_

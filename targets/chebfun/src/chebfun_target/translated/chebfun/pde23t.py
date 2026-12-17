@@ -5,6 +5,8 @@ from __future__ import annotations
 from typing import Any
 
 import matlab_runtime_numpy as ml
+from chebfun_target.translated._lazy import LazySymbol
+pdeset = LazySymbol('chebfun_target.translated.pdeset', 'pdeset')
 
 _UNSET: Any = object()
 _PERSIST: dict[str, Any] = {}
@@ -27,5 +29,6 @@ def pde23t(*_varargin: Any) -> Any:
         if ml.ml_bool(ml.ml_not(optsPassed)):
             opts = pdeset('ODESolver', ode23t)
             varargin = ml.ml_cell_set(varargin, opts, ml.ml_add(ml.ml_end(varargin, 0, 1), 1))
-        varargout = ml.ml_cell_set(varargout, ml.ml_dispatch('pdeSolve', *(varargin[0] if varargin else ())), ml.ml_colon(1, _nargout))
+        _cell_idx = ml.ml_colon(1, _nargout)
+        varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), ml.ml_dispatch, 'pdeSolve', *(varargin[0] if varargin else ())), _cell_idx)
         return ml.ml_unpack_varargout(varargout, _nargout)

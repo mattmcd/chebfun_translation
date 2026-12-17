@@ -213,14 +213,10 @@ class _SymbolResolver:
         )
 
     def _resolve_class(self, cls: ClassDef) -> ClassDef:
-        class_methods = frozenset(
-            {fn.name for mb in cls.method_blocks for fn in mb.functions}
-            | {sig.name for mb in cls.method_blocks for sig in mb.signatures}
-        )
         cls_scope = _ResolutionScope(
             local_vars=frozenset(),
             callable_vars=frozenset(),
-            local_functions=self._top_level_funcs | class_methods,
+            local_functions=self._top_level_funcs,
             nested_functions=frozenset(),
             enclosing_class=cls.name,
             source_path=self._module.source_path,
@@ -568,7 +564,12 @@ class _SymbolResolver:
             return Call(target=target, args=args, resolution="class_constructor", span=typed_span)
 
         if scope.enclosing_class and self._table.is_static_method(scope.enclosing_class, name):
-            return Call(target=target, args=args, resolution="static_method", span=typed_span)
+            if self._table.is_workspace_function(name):
+                return Call(
+                    target=target, args=args, resolution="workspace_function", span=typed_span
+                )
+            if not args:
+                return Call(target=target, args=args, resolution="static_method", span=typed_span)
 
         if scope.enclosing_class and self._table.is_class_method(scope.enclosing_class, name):
             return Call(target=target, args=args, resolution="class_method", span=typed_span)

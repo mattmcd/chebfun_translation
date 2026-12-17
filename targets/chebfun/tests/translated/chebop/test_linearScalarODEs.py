@@ -1,0 +1,80 @@
+"""Auto-translated from /Users/mattmcd/Work/Projects/chebfun-translation/vendor/chebfun/tests/chebop/test_linearScalarODEs.m via matlab-backends (NumPy)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import matlab_runtime_numpy as ml
+from chebfun_target.translated._lazy import LazySymbol
+chebcolloc1 = LazySymbol('chebfun_target.translated.chebcolloc1._class', 'chebcolloc1')
+chebcolloc2 = LazySymbol('chebfun_target.translated.chebcolloc2._class', 'chebcolloc2')
+chebfun = LazySymbol('chebfun_target.translated.chebfun._class', 'chebfun')
+chebop = LazySymbol('chebfun_target.translated.chebop._class', 'chebop')
+cheboppref = LazySymbol('chebfun_target.prefs', 'cheboppref')
+ultraS = LazySymbol('chebfun_target.translated.ultraS._class', 'ultraS')
+
+_UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
+
+def test_linearScalarODEs(pref: Any = _UNSET) -> Any:
+    _nargin = len([_a for _a in (pref,) if _a is not _UNSET])
+    if pref is not _UNSET:
+        pref = ml.ml_copy(pref)
+    pass_ = ml.ml_empty()
+    N = ml.ml_empty()
+    dom = ml.ml_horzcat(0, ml.pi)
+    if ml.ml_bool(ml.ml_eq(_nargin, 0)):
+        pref = cheboppref()
+    N = chebop((lambda x, u: ml.ml_add(ml.diff(u, 2), ml.ml_times(x, u))), dom)
+    N = ml.ml_setfield(N, 'lbc', 2)
+    N = ml.ml_setfield(N, 'rbc', 3)
+    x = chebfun((lambda x: x), dom)
+    rhs = ml.sin(x)
+    pref = ml.ml_setfield(pref, 'discretization', chebcolloc2)
+    u1 = ml.ml_dispatch('solvebvp', N, rhs, pref)
+    pref = ml.ml_setfield(pref, 'discretization', ultraS)
+    u2 = ml.ml_dispatch('solvebvp', N, rhs, pref)
+    pref = ml.ml_setfield(pref, 'discretization', chebcolloc1)
+    u3 = ml.ml_dispatch('solvebvp', N, rhs, pref)
+    tol = ml.ml_mtimes(1e3, ml.ml_getfield(pref, 'bvpTol'))
+    pass_ = ml.ml_set(pass_, (ml.ml_bool((ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(N, u1), rhs)), tol)) and ml.ml_bool(ml.ml_lt(ml.ml_sub(ml.ml_get(u1, 0), 2), tol)))) and ml.ml_bool(ml.ml_lt(ml.ml_sub(ml.ml_get(u1, ml.pi), 3), tol))), 1)
+    pass_ = ml.ml_set(pass_, (ml.ml_bool((ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(N, u2), rhs)), tol)) and ml.ml_bool(ml.ml_lt(ml.ml_sub(ml.ml_get(u2, 0), 2), tol)))) and ml.ml_bool(ml.ml_lt(ml.ml_sub(ml.ml_get(u2, ml.pi), 3), tol))), 2)
+    pass_ = ml.ml_set(pass_, (ml.ml_bool((ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(N, u3), rhs)), tol)) and ml.ml_bool(ml.ml_lt(ml.ml_sub(ml.ml_get(u3, 0), 2), tol)))) and ml.ml_bool(ml.ml_lt(ml.ml_sub(ml.ml_get(u3, ml.pi), 3), tol))), 3)
+    pass_ = ml.ml_set(pass_, (ml.ml_bool((ml.ml_bool(ml.ml_ne(ml.norm(ml.ml_sub(u1, u2)), 0)) and ml.ml_bool(ml.ml_ne(ml.norm(ml.ml_sub(u2, u3)), 0)))) and ml.ml_bool(ml.ml_ne(ml.norm(ml.ml_sub(u1, u3)), 0))), 4)
+    dom = ml.ml_horzcat(ml.ml_neg(1), 0, ml.pi)
+    N = chebop((lambda x, u: ml.ml_add(ml.diff(u, 2), ml.ml_times(ml.cos(x), u))), dom)
+    N = ml.ml_setfield(N, 'lbc', 2)
+    N = ml.ml_setfield(N, 'rbc', ml.ml_neg(1))
+    x = chebfun((lambda x: x), dom)
+    rhs = ml.sin(x)
+    pref = ml.ml_setfield(pref, 'discretization', chebcolloc2)
+    u4 = ml.ml_dispatch('solvebvp', N, rhs, pref)
+    pref = ml.ml_setfield(pref, 'discretization', ultraS)
+    u5 = ml.ml_dispatch('solvebvp', N, rhs, pref)
+    pref = ml.ml_setfield(pref, 'discretization', chebcolloc1)
+    u6 = ml.ml_dispatch('solvebvp', N, rhs, pref)
+    tol = ml.ml_mtimes(1e3, ml.ml_getfield(pref, 'bvpTol'))
+    pass_ = ml.ml_set(pass_, (ml.ml_bool((ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(N, u4), rhs)), tol)) and ml.ml_bool(ml.ml_lt(ml.ml_sub(ml.ml_get(u4, ml.ml_neg(1)), 2), tol)))) and ml.ml_bool(ml.ml_lt(ml.ml_add(ml.ml_get(u4, ml.pi), 1), tol))), 5)
+    pass_ = ml.ml_set(pass_, (ml.ml_bool((ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(N, u5), rhs)), tol)) and ml.ml_bool(ml.ml_lt(ml.ml_sub(ml.ml_get(u5, ml.ml_neg(1)), 2), tol)))) and ml.ml_bool(ml.ml_lt(ml.ml_add(ml.ml_get(u5, ml.pi), 1), tol))), 6)
+    pass_ = ml.ml_set(pass_, (ml.ml_bool((ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(N, u6), rhs)), tol)) and ml.ml_bool(ml.ml_lt(ml.ml_sub(ml.ml_get(u6, ml.ml_neg(1)), 2), tol)))) and ml.ml_bool(ml.ml_lt(ml.ml_add(ml.ml_get(u6, ml.pi), 1), tol))), 7)
+    pass_ = ml.ml_set(pass_, (ml.ml_bool((ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_dispatch('jump', u4, 0)), tol)) and ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_dispatch('jump', u5, 0)), tol)))) and ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_dispatch('jump', u6, 0)), tol))), 8)
+    pass_ = ml.ml_set(pass_, (ml.ml_bool((ml.ml_bool(ml.ml_ne(ml.norm(ml.ml_sub(u4, u5)), 0)) and ml.ml_bool(ml.ml_ne(ml.norm(ml.ml_sub(u4, u6)), 0)))) and ml.ml_bool(ml.ml_ne(ml.norm(ml.ml_sub(u5, u6)), 0))), 9)
+    dom = ml.ml_horzcat(ml.ml_neg(1), 0, ml.pi)
+    N = chebop((lambda x, u: ml.ml_add(ml.diff(u, 2), ml.ml_times(ml.abs(ml.ml_sub(x, 1)), u))), dom)
+    N = ml.ml_setfield(N, 'lbc', 2)
+    N = ml.ml_setfield(N, 'rbc', ml.ml_neg(1))
+    x = chebfun((lambda x: x), dom)
+    rhs = ml.sin(x)
+    pref = ml.ml_setfield(pref, 'discretization', chebcolloc2)
+    u7 = ml.ml_dispatch('solvebvp', N, rhs, pref)
+    pref = ml.ml_setfield(pref, 'discretization', ultraS)
+    u8 = ml.ml_dispatch('solvebvp', N, rhs, pref)
+    pref = ml.ml_setfield(pref, 'discretization', chebcolloc1)
+    u9 = ml.ml_dispatch('solvebvp', N, rhs, pref)
+    tol = ml.ml_mtimes(1e1, ml.ml_getfield(pref, 'bvpTol'))
+    pass_ = ml.ml_set(pass_, (ml.ml_bool((ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(N, u7), rhs)), ml.ml_mtimes(50, tol))) and ml.ml_bool(ml.ml_lt(ml.ml_sub(ml.ml_get(u7, ml.ml_neg(1)), 2), tol)))) and ml.ml_bool(ml.ml_lt(ml.ml_add(ml.ml_get(u7, ml.pi), 1), tol))), 10)
+    pass_ = ml.ml_set(pass_, (ml.ml_bool((ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(N, u8), rhs)), ml.ml_mtimes(10, tol))) and ml.ml_bool(ml.ml_lt(ml.ml_sub(ml.ml_get(u8, ml.ml_neg(1)), 2), tol)))) and ml.ml_bool(ml.ml_lt(ml.ml_add(ml.ml_get(u8, ml.pi), 1), tol))), 11)
+    pass_ = ml.ml_set(pass_, (ml.ml_bool((ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(N, u9), rhs)), ml.ml_mtimes(10, tol))) and ml.ml_bool(ml.ml_lt(ml.ml_sub(ml.ml_get(u9, ml.ml_neg(1)), 2), tol)))) and ml.ml_bool(ml.ml_lt(ml.ml_add(ml.ml_get(u9, ml.pi), 1), tol))), 12)
+    pass_ = ml.ml_set(pass_, (ml.ml_bool((ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_dispatch('jump', u7, 0)), tol)) and ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_dispatch('jump', u8, 0)), tol)))) and ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_dispatch('jump', u9, 0)), tol))), 13)
+    pass_ = ml.ml_set(pass_, ml.ml_ne(ml.norm(ml.ml_sub(u5, u6)), 0), 14)
+    return pass_

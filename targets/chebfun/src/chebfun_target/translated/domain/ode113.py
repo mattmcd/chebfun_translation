@@ -19,5 +19,6 @@ def ode113(*_varargin: Any) -> Any:
         varargout = ml.ml_cell()
         ml.warning('CHEBFUN:DOMAIN:ode113:deprecated', ml.ml_horzcat('Usage of ODE113 via the @DOMAIN class is deprecated and may be ', 'removed from future releases. Please use chebfun.ode113(...) instead.'))
         varargin = domain.toDouble(*(varargin[0] if varargin else ()))
-        varargout = ml.ml_cell_set(varargout, chebfun.ode113(*(varargin[0] if varargin else ())), ml.ml_colon(1, _nargout))
+        _cell_idx = ml.ml_colon(1, _nargout)
+        varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), chebfun.ode113, *(varargin[0] if varargin else ())), _cell_idx)
         return ml.ml_unpack_varargout(varargout, _nargout)

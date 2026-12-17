@@ -7,6 +7,7 @@ from typing import Any
 import matlab_runtime_numpy as ml
 from chebfun_target.translated._lazy import LazySymbol
 chebfunpref = LazySymbol('chebfun_target.prefs', 'chebfunpref')
+chebpolyvalm = LazySymbol('chebfun_target.translated.chebpolyvalm', 'chebpolyvalm')
 chebtech2 = LazySymbol('chebfun_target.translated.chebtech2._class', 'chebtech2')
 seedRNG = LazySymbol('chebfun_target.translated.seedRNG', 'seedRNG')
 

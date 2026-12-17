@@ -31,23 +31,35 @@ from chebfun_target.chebfun import Chebfun
 from chebfun_target.chebop import Chebop, chebop
 from chebfun_target.translated.aaa import aaa as _aaa
 from chebfun_target.translated.aaatrig import aaatrig as _aaatrig
+from chebfun_target.translated.adchebfun import adchebfun
 from chebfun_target.translated.bary import bary
 from chebfun_target.translated.barymat import barymat
 from chebfun_target.translated.baryWeights import baryWeights
+from chebfun_target.translated.chebcolloc2 import chebcolloc2
 from chebfun_target.translated.chebfun import chebfun as chebfun_v5
+from chebfun_target.translated.chebmatrix import chebmatrix
+from chebfun_target.translated.chebop import chebop as chebop_v5
 from chebfun_target.translated.cumsummat import cumsummat
+from chebfun_target.translated.deltafun import deltafun
 from chebfun_target.translated.diffmat import diffmat
+from chebfun_target.translated.functionalBlock import functionalBlock
 from chebfun_target.translated.hermpts import hermpts
 from chebfun_target.translated.intmat import intmat
 from chebfun_target.translated.jacpts import jacpts
 from chebfun_target.translated.lagpts import lagpts
 from chebfun_target.translated.lebesgue import lebesgue
 from chebfun_target.translated.legpts import legpts
+from chebfun_target.translated.linop import linop
 from chebfun_target.translated.minimax import minimax
+from chebfun_target.translated.operatorBlock import operatorBlock
 from chebfun_target.translated.padeapprox import padeapprox
+from chebfun_target.translated.treeVar import treeVar
 from chebfun_target.translated.trigBary import trigBary
+from chebfun_target.translated.trigcolloc import trigcolloc
 from chebfun_target.translated.trigpts import trigpts
+from chebfun_target.translated.trigspec import trigspec
 from chebfun_target.translated.trigtech import trigtech
+from chebfun_target.translated.ultraS import ultraS
 
 
 def chebfun(
@@ -145,6 +157,18 @@ def conv(f: Any, g: Any, *args: Any) -> Any:
     return ml.conv(f, g, *args)
 
 
+def eigs(op: Any, *args: Any) -> Any:
+    if isinstance(op, Chebop):
+        return op.eigs(*args)
+    return ml.eigs(op, *args)
+
+
+def expm(op: Any, *args: Any) -> Any:
+    if isinstance(op, Chebop):
+        return op.expm(*args)
+    return ml.expm(op, *args)
+
+
 def sin(x: Any) -> Any:
     return ml.sin(x)
 
@@ -195,30 +219,40 @@ __all__ = [
     "aaa",
     "aaatrig",
     "abs",
+    "adchebfun",
     "bary",
     "baryWeights",
     "barymat",
+    "chebcolloc2",
     "chebfun",
     "chebfun_v5",
+    "chebmatrix",
     "chebop",
+    "chebop_v5",
     "conv",
     "cos",
     "cosh",
     "cumsum",
     "cumsummat",
+    "deltafun",
     "diff",
     "diffmat",
+    "eigs",
     "exp",
+    "expm",
+    "functionalBlock",
     "hermpts",
     "intmat",
     "jacpts",
     "lagpts",
     "lebesgue",
     "legpts",
+    "linop",
     "log",
     "minandmax",
     "minimax",
     "norm",
+    "operatorBlock",
     "padeapprox",
     "qr",
     "roots",
@@ -230,8 +264,12 @@ __all__ = [
     "svd",
     "tan",
     "tanh",
+    "treeVar",
     "trigBary",
+    "trigcolloc",
     "trigpts",
+    "trigspec",
     "trigtech",
+    "ultraS",
     "var",
 ]

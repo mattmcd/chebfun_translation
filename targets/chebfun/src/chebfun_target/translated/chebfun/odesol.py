@@ -34,9 +34,9 @@ def odesol(sol: Any = _UNSET, dom: Any = _UNSET, opt: Any = _UNSET) -> Any:
         vscale = ml.max(ml.abs(ml.ml_array(ml.ml_getfield(ml.ml_get(sol, ml.ML_COLON), 'y'))), ml.ml_empty(), 2)
         numCols = ml.size(ml.ml_getfield(ml.ml_get(sol, 1), 'y'), 1)
         if ml.ml_bool(ml.ml_eq(ml.length(sol), 1)):
-            devalFun = (lambda sol=sol: (lambda x: ml.ml_transpose(deval(sol, x))))()
+            devalFun = (lambda sol=sol: (lambda x: ml.ml_transpose(ml.deval(sol, x))))()
         else:
-            dfun = (lambda sol: (lambda sol=sol: (lambda x: ml.ml_transpose(deval(sol, x))))())
+            dfun = (lambda sol: (lambda sol=sol: (lambda x: ml.ml_transpose(ml.deval(sol, x))))())
             devalFun = ml.arrayfun(dfun, sol, 'uniformOutput', ml.false)
         relTol = ml.ml_mtimes(1e-6, ml.ones(numCols, 1))
         absTol = ml.ml_mtimes(1e-6, ml.ones(numCols, 1))

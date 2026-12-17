@@ -16,13 +16,13 @@ def tensorGrid(N: Any = _UNSET, dom: Any = _UNSET) -> Any:
     dim = ml.numel(N)
     if ml.ml_bool(ml.ml_eq(dim, 1)):
         m = ml.ml_get(N, 1)
-        out = chebtech2.chebpts(m, ml.ml_get(dom, ml.ml_colon(1, 2)))
+        out = chebpts(m, ml.ml_get(dom, ml.ml_colon(1, 2)))
     elif ml.ml_bool(ml.ml_eq(dim, 2)):
         m = ml.ml_get(N, 1)
         n = ml.ml_get(N, 2)
         out = ml.cell(dim, 1)
-        xx = chebtech2.chebpts(m, ml.ml_get(dom, ml.ml_colon(1, 2)))
-        yy = chebtech2.chebpts(n, ml.ml_get(dom, ml.ml_colon(3, 4)))
+        xx = chebpts(m, ml.ml_get(dom, ml.ml_colon(1, 2)))
+        yy = chebpts(n, ml.ml_get(dom, ml.ml_colon(3, 4)))
         _out_0, _out_1 = ml.ml_call_nargout(2, ml.ndgrid, xx, yy)
         xx = _out_0
         yy = _out_1
@@ -33,9 +33,9 @@ def tensorGrid(N: Any = _UNSET, dom: Any = _UNSET) -> Any:
         n = ml.ml_get(N, 2)
         p = ml.ml_get(N, 3)
         out = ml.cell(dim, 1)
-        xx = chebtech2.chebpts(m, ml.ml_get(dom, ml.ml_colon(1, 2)))
-        yy = chebtech2.chebpts(n, ml.ml_get(dom, ml.ml_colon(3, 4)))
-        zz = chebtech2.chebpts(p, ml.ml_get(dom, ml.ml_colon(5, 6)))
+        xx = chebpts(m, ml.ml_get(dom, ml.ml_colon(1, 2)))
+        yy = chebpts(n, ml.ml_get(dom, ml.ml_colon(3, 4)))
+        zz = chebpts(p, ml.ml_get(dom, ml.ml_colon(5, 6)))
         _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.ndgrid, xx, yy, zz)
         xx = _out_0
         yy = _out_1

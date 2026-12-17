@@ -39,7 +39,8 @@ def constructODEsol(solver: Any = _UNSET, odefun: Any = _UNSET, tspan: Any = _UN
                     varargout = ml.ml_cell_set(varargout, timeFun, 1)
                     varargout = ml.ml_cell_set(varargout, joinedFun, 2)
             else:
-                varargout = ml.ml_cell_set(varargout, chebfun.odesol(sol, tspan, *(varargin[0] if varargin else ())), ml.ml_colon(1, _nargout))
+                _cell_idx = ml.ml_colon(1, _nargout)
+                varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), chebfun.odesol, sol, tspan, *(varargin[0] if varargin else ())), _cell_idx)
         else:
             numPieces = ml.ml_sub(ml.length(tspan), 1)
             if ml.ml_bool((ml.ml_bool(ml.ml_not(ml.isempty(varargin))) and ml.ml_bool(ml.ml_not(ml.isempty(ml.ml_getfield(ml.ml_cell_get(varargin, 1), 'Events')))))):
@@ -57,7 +58,8 @@ def constructODEsol(solver: Any = _UNSET, odefun: Any = _UNSET, tspan: Any = _UN
                 else:
                     uinit = ml.ml_get(ml.ml_getfield(ml.ml_get(sol, k), 'y', False), ml.ML_COLON, ml.ml_end(ml.ml_getfield(ml.ml_get(sol, k), 'y', False), 1, 2))
             if ml.ml_bool(ml.ml_not(solverStopped)):
-                varargout = ml.ml_cell_set(varargout, chebfun.odesol(sol, tspan, *(varargin[0] if varargin else ())), ml.ml_colon(1, _nargout))
+                _cell_idx = ml.ml_colon(1, _nargout)
+                varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), chebfun.odesol, sol, tspan, *(varargin[0] if varargin else ())), _cell_idx)
             else:
                 oldEnd = ml.ml_get(tspan, ml.ml_end(tspan, 0, 1))
                 tspan = ml.ml_get(tspan, ml.ml_colon(1, ml.ml_add(k, 1)))

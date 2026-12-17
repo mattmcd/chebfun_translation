@@ -35,31 +35,31 @@ def ellipj(u: Any = _UNSET, m: Any = _UNSET, pref: Any = _UNSET) -> Any:
             tol = ml.ml_getfield(ml.ml_getfield(pref, 'techPrefs'), 'chebfuneps')
         if ml.ml_bool(ml.isreal(u)):
             if ml.ml_bool(ml.isnumeric(m)):
-                sn = ml.compose(u, (lambda m=m, tol=tol: (lambda u: ml.ml_dispatch('ellipj', u, m, tol)))(), pref)
+                sn = ml.compose(u, (lambda m=m, tol=tol: (lambda u: ml.ellipj(u, m, tol)))(), pref)
                 if ml.ml_bool(ml.ml_ge(_nargout, 2)):
                     cn = ml.compose(u, (lambda m=m, tol=tol: (lambda u: cnFun(u, m, tol)))(), pref)
                 if ml.ml_bool(ml.ml_eq(_nargout, 3)):
                     dn = ml.compose(u, (lambda m=m, tol=tol: (lambda u: dnFun(u, m, tol)))(), pref)
             elif ml.ml_bool(ml.isnumeric(u)):
                 mTol = ml.max(ml.ml_mtimes(ml.eps, ml.ml_dispatch('vscale', m)), tol)
-                sn = ml.compose(m, (lambda mTol=mTol, tol=tol, u=u: (lambda m: ml.ml_dispatch('ellipj', u, fudge(m, mTol), tol)))(), pref)
+                sn = ml.compose(m, (lambda mTol=mTol, tol=tol, u=u: (lambda m: ml.ellipj(u, fudge(m, mTol), tol)))(), pref)
                 if ml.ml_bool(ml.ml_ge(_nargout, 2)):
                     cn = ml.compose(m, (lambda mTol=mTol, tol=tol, u=u: (lambda m: cnFun(u, fudge(m, mTol), tol)))(), pref)
                 if ml.ml_bool(ml.ml_eq(_nargout, 3)):
                     dn = ml.compose(m, (lambda mTol=mTol, tol=tol, u=u: (lambda m: dnFun(u, fudge(m, mTol), tol)))(), pref)
             else:
                 mTol = ml.max(ml.ml_mtimes(ml.eps, ml.ml_dispatch('vscale', m)), tol)
-                sn = ml.compose(u, (lambda mTol=mTol, tol=tol: (lambda u, m: ml.ml_dispatch('ellipj', u, fudge(m, mTol), tol)))(), m, pref)
+                sn = ml.compose(u, (lambda mTol=mTol, tol=tol: (lambda u, m: ml.ellipj(u, fudge(m, mTol), tol)))(), m, pref)
                 if ml.ml_bool(ml.ml_ge(_nargout, 2)):
                     cn = ml.compose(u, (lambda mTol=mTol, tol=tol: (lambda u, m: cnFun(u, fudge(m, mTol), tol)))(), m, pref)
                 if ml.ml_bool(ml.ml_eq(_nargout, 3)):
                     dn = ml.compose(u, (lambda mTol=mTol, tol=tol: (lambda u, m: dnFun(u, fudge(m, mTol), tol)))(), m, pref)
         else:
-            _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.ml_dispatch, 'ellipj', ml.real(u), m, tol)
+            _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.ellipj, ml.real(u), m, tol)
             s = _out_0
             c = _out_1
             d = _out_2
-            _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.ml_dispatch, 'ellipj', ml.imag(u), ml.ml_sub(1, m), tol)
+            _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.ellipj, ml.imag(u), ml.ml_sub(1, m), tol)
             s1 = _out_0
             c1 = _out_1
             d1 = _out_2
@@ -74,7 +74,7 @@ def ellipj(u: Any = _UNSET, m: Any = _UNSET, pref: Any = _UNSET) -> Any:
 def cnFun(u: Any = _UNSET, *_varargin: Any) -> Any:
     varargin = [list(_varargin)] if _varargin else []
     cnOut = ml.ml_empty()
-    _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.ml_dispatch, 'ellipj', u, *(varargin[0] if varargin else ()))
+    _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.ellipj, u, *(varargin[0] if varargin else ()))
     ignored = _out_0
     cnOut = _out_1
     ignored = _out_2
@@ -83,7 +83,7 @@ def cnFun(u: Any = _UNSET, *_varargin: Any) -> Any:
 def dnFun(u: Any = _UNSET, *_varargin: Any) -> Any:
     varargin = [list(_varargin)] if _varargin else []
     dnOut = ml.ml_empty()
-    _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.ml_dispatch, 'ellipj', u, *(varargin[0] if varargin else ()))
+    _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.ellipj, u, *(varargin[0] if varargin else ()))
     ignored = _out_0
     ignored = _out_1
     dnOut = _out_2
