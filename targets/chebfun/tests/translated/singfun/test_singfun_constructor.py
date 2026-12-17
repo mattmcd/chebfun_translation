@@ -1,0 +1,97 @@
+"""Auto-translated from /Users/mattmcd/Work/Projects/chebfun-translation/vendor/chebfun/tests/singfun/test_singfun_constructor.m via matlab-backends (NumPy)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import matlab_runtime_numpy as ml
+from chebfun_target.translated._lazy import LazySymbol
+chebfunpref = LazySymbol('chebfun_target.prefs', 'chebfunpref')
+seedRNG = LazySymbol('chebfun_target.translated.seedRNG', 'seedRNG')
+singfun = LazySymbol('chebfun_target.translated.singfun._class', 'singfun')
+smoothfun = LazySymbol('chebfun_target.translated.smoothfun._class', 'smoothfun')
+
+_UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
+
+def test_singfun_constructor(pref: Any = _UNSET) -> Any:
+    _nargin = len([_a for _a in (pref,) if _a is not _UNSET])
+    pass_ = ml.ml_empty()
+    data = ml.ml_empty()
+    g = ml.ml_empty()
+    if ml.ml_bool(ml.ml_lt(_nargin, 1)):
+        pref = chebfunpref()
+    seedRNG(7890)
+    x = ml.ml_add(ml.ml_neg(1), ml.ml_mtimes(2, ml.rand(1, 100)))
+    x = ml.sort(x)
+    a = 0.338745372057174
+    b = 0.561224728136042
+    a_int = 2
+    b_int = 5
+    fh = (lambda a=a, b=b: (lambda x: ml.ml_rdivide(ml.sin(x), ml.ml_times(ml.ml_power(ml.ml_add(1, x), a), ml.ml_power(ml.ml_sub(1, x), b)))))()
+    data = ml.struct()
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(ml.ml_neg(a), ml.ml_neg(b)))
+    f = singfun(fh, data, pref)
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(ml.ml_neg(a), ml.ml_neg(b)))
+    data = ml.ml_setfield(data, 'singType', ml.ml_cell(('sing', 'sing')))
+    g = singfun(fh, data, pref)
+    pass_ = ml.ml_set(pass_, ml.isequal(f, g), 1)
+    pass_ = ml.ml_set(pass_, ml.ml_not(ml.any(ml.ml_add(ml.ml_getfield(f, 'exponents'), ml.ml_horzcat(a, b)))), 2)
+    pass_ = ml.ml_set(pass_, ml.ml_not(ml.any(ml.ml_add(ml.ml_getfield(g, 'exponents'), ml.ml_horzcat(a, b)))), 3)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.feval(fh, x), ml.feval(f, x)), ml.inf), ml.ml_mtimes(1e2, ml.eps)), 4)
+    fh = (lambda a=a, b=b: (lambda x: ml.ml_times(ml.ml_times(ml.sin(x), ml.ml_power(ml.ml_add(1, x), a)), ml.ml_power(ml.ml_sub(1, x), b))))()
+    data = ml.struct()
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(a, b))
+    f = singfun(fh, data, pref)
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(a, b))
+    data = ml.ml_setfield(data, 'singType', ml.ml_cell(('root', 'root')))
+    g = singfun(fh, data, pref)
+    pass_ = ml.ml_set(pass_, ml.isequal(f, g), 5)
+    pass_ = ml.ml_set(pass_, ml.ml_not(ml.any(ml.ml_sub(ml.ml_getfield(f, 'exponents'), ml.ml_horzcat(a, b)))), 6)
+    pass_ = ml.ml_set(pass_, ml.ml_not(ml.any(ml.ml_sub(ml.ml_getfield(g, 'exponents'), ml.ml_horzcat(a, b)))), 7)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.feval(fh, x), ml.feval(f, x)), ml.inf), ml.ml_mtimes(1e1, ml.eps)), 8)
+    fh = (lambda a_int=a_int, b_int=b_int: (lambda x: ml.ml_rdivide(ml.exp(x), ml.ml_times(ml.ml_power(ml.ml_add(1, x), a_int), ml.ml_power(ml.ml_sub(1, x), b_int)))))()
+    data = ml.struct()
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(ml.ml_neg(a_int), ml.ml_neg(b_int)))
+    f = singfun(fh, data, pref)
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(ml.ml_neg(a_int), ml.ml_neg(b_int)))
+    data = ml.ml_setfield(data, 'singType', ml.ml_cell(('pole', 'pole')))
+    g = singfun(fh, data, pref)
+    pass_ = ml.ml_set(pass_, ml.isequal(f, g), 9)
+    pass_ = ml.ml_set(pass_, ml.ml_not(ml.any(ml.ml_add(ml.ml_getfield(f, 'exponents'), ml.ml_horzcat(a_int, b_int)))), 10)
+    pass_ = ml.ml_set(pass_, ml.ml_not(ml.any(ml.ml_add(ml.ml_getfield(g, 'exponents'), ml.ml_horzcat(a_int, b_int)))), 11)
+    xx = ml.ml_get(x, ml.ml_colon(20, 80))
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.feval(fh, xx), ml.feval(f, xx)), ml.inf), ml.ml_mtimes(1e2, ml.eps)), 12)
+    fh = (lambda a=a, b=b: (lambda x: ml.ml_rdivide(ml.exp(ml.sin(x)), ml.ml_times(ml.ml_power(ml.ml_add(1, x), a), ml.ml_power(ml.ml_sub(1, x), b)))))()
+    f = singfun(fh)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_add(ml.ml_getfield(f, 'exponents'), ml.ml_horzcat(a, b)), ml.inf), ml.ml_getfield(ml.ml_getfield(pref, 'blowupPrefs'), 'exponentTol')), 13)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.feval(fh, x), ml.feval(f, x)), ml.inf), ml.ml_mtimes(1e5, ml.eps)), 14)
+    fh = (lambda a=a, b=b: (lambda x: ml.ml_times(ml.ml_times(ml.sin(ml.exp(ml.cos(x))), ml.ml_power(ml.ml_add(1, x), a)), ml.ml_power(ml.ml_sub(1, x), b))))()
+    f = singfun(fh)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_getfield(f, 'exponents'), ml.ml_horzcat(a, b)), ml.inf), ml.ml_getfield(ml.ml_getfield(pref, 'blowupPrefs'), 'exponentTol')), 15)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.feval(fh, x), ml.feval(f, x)), ml.inf), ml.ml_mtimes(1e4, ml.eps)), 16)
+    fh = (lambda a_int=a_int, b_int=b_int: (lambda x: ml.ml_rdivide(ml.exp(ml.sin(ml.ml_power(x, 2))), ml.ml_times(ml.ml_power(ml.ml_add(1, x), a_int), ml.ml_power(ml.ml_sub(1, x), b_int)))))()
+    f = singfun(fh)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_add(ml.ml_getfield(f, 'exponents'), ml.ml_horzcat(a_int, b_int)), ml.inf), ml.ml_getfield(ml.ml_getfield(pref, 'blowupPrefs'), 'exponentTol')), 17)
+    xx = ml.ml_get(x, ml.ml_colon(20, 80))
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.feval(fh, xx), ml.feval(f, xx)), ml.inf), ml.ml_mtimes(1e3, ml.eps)), 18)
+    f = smoothfun.constructor((lambda x: ml.sin(x)))
+    s = singfun(f)
+    pass_ = ml.ml_set(pass_, ml.ml_dispatch('iszero', ml.ml_sub(f, ml.ml_getfield(s, 'smoothPart'))), 19)
+    data = ml.struct()
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(ml.ml_neg(1.5), ml.ml_neg(1)))
+    data = ml.ml_setfield(data, 'singType', ml.ml_cell(('sing', 'sing')))
+    s = singfun(f, data, pref)
+    pass_ = ml.ml_set(pass_, ml.ml_dispatch('iszero', ml.ml_sub(f, ml.ml_getfield(s, 'smoothPart'))), 20)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_getfield(s, 'exponents'), ml.ml_horzcat(ml.ml_neg(1.5), ml.ml_neg(1))), ml.inf), ml.ml_getfield(ml.ml_getfield(pref, 'blowupPrefs'), 'exponentTol')), 21)
+    f = singfun(42)
+    pass_ = ml.ml_set(pass_, ml.ml_dispatch('iszero', ml.ml_sub(f, 42)), 22)
+    data = ml.struct()
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(1.5, 1))
+    data = ml.ml_setfield(data, 'singType', ml.ml_cell(('sing', 'sing')))
+    f = singfun(42, data, pref)
+    g = singfun((lambda x: ml.ml_add(42, ml.ml_mtimes(0, x))))
+    g = ml.ml_setfield(g, 'exponents', ml.ml_horzcat(1.5, 1))
+    pass_ = ml.ml_set(pass_, ml.ml_dispatch('iszero', ml.ml_sub(f, g)), 23)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_getfield(s, 'exponents'), ml.ml_horzcat(ml.ml_neg(1.5), ml.ml_neg(1))), ml.inf), ml.ml_getfield(ml.ml_getfield(pref, 'blowupPrefs'), 'exponentTol')), 24)
+    return pass_

@@ -158,5 +158,8 @@ def test_preferences_layer_defaults_and_reset() -> None:
     assert bool(p3.splitting) is False
 
     op_p = cb.cheboppref()
-    assert op_p.discretization == "ultraS"
-    assert op_p.ivpSolver == "ode113"
+    assert op_p.discretization == "values"
+    assert float(op_p.bvpTol) == pytest.approx(5e-13)
+    op_p.discretization = "ultraS"
+    assert op_p.discretization is cb.ultraS
+    assert ml.func2str(op_p.ivpSolver) == "chebfun.ode113"

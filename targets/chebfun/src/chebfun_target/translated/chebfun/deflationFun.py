@@ -5,6 +5,8 @@ from __future__ import annotations
 from typing import Any
 
 import matlab_runtime_numpy as ml
+from chebfun_target.translated._lazy import LazySymbol
+chebmatrix = LazySymbol('chebfun_target.translated.chebmatrix._class', 'chebmatrix')
 
 _UNSET: Any = object()
 _PERSIST: dict[str, Any] = {}

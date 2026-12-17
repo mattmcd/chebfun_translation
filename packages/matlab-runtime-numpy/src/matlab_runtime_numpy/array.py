@@ -393,7 +393,7 @@ def ml_get(arr: Any, *indices: Any) -> Any:
     if obj_cls is not None and not _caller_inside_class(arr) and hasattr(obj_cls, "subsref"):
         return ml_subsref(arr, *indices)
     if callable(arr) and not isinstance(arr, np.ndarray):
-        return arr(*indices)
+        return arr(*_flatten_csl(indices))
     if isinstance(arr, str):
         if len(indices) == 1:
             idx = indices[0]
@@ -567,6 +567,18 @@ def ml_set(arr: Any, value: Any, *indices: Any) -> Any:
         return ml_subsasgn(arr, value, *indices)
     if sp_sparse.issparse(arr):
         val_arr = ml_array(value)
+        if len(indices) == 2 and val_arr.size == 0:
+            r_idx, c_idx = indices
+            if isinstance(c_idx, slice) and c_idx == ML_COLON:
+                rows, _ = _normalize_1d_index(r_idx, arr.shape[0])
+                keep = np.ones(arr.shape[0], dtype=bool)
+                keep[rows] = False
+                return arr.tocsr()[keep, :].tocsc()
+            if isinstance(r_idx, slice) and r_idx == ML_COLON:
+                cols, _ = _normalize_1d_index(c_idx, arr.shape[1])
+                keep = np.ones(arr.shape[1], dtype=bool)
+                keep[cols] = False
+                return arr.tocsc()[:, keep]
         lil = arr.tolil()
         if len(indices) == 1:
             pos = ml_int(indices[0]) - 1
@@ -857,7 +869,11 @@ def ml_cell_set(cell: Any, value: Any, *indices: Any) -> Any:
         nrows = len(out)
         ncols = len(out[0]) if nrows else 0
         positions, req = _extract_1d_write_positions(indices[0], nrows * ncols)
-        vals_seq = list(value) if isinstance(value, _CellList) else None
+        vals_seq = (
+            list(value)
+            if (isinstance(value, _CellList) or (isinstance(value, tuple) and len(positions) > 1))
+            else None
+        )
         if nrows == 1:
             while len(out[0]) < req:
                 out[0].append(ml_empty())
@@ -882,7 +898,14 @@ def ml_cell_set(cell: Any, value: Any, *indices: Any) -> Any:
     for r_list in out:
         while len(r_list) < req_c:
             r_list.append(ml_empty())
-    vals_seq = list(value) if isinstance(value, _CellList) else None
+    vals_seq = (
+        list(value)
+        if (
+            isinstance(value, _CellList)
+            or (isinstance(value, tuple) and len(r_pos) * len(c_pos) > 1)
+        )
+        else None
+    )
     i_pos = 0
     for c in c_pos:
         for r in r_pos:
@@ -1144,6 +1167,10 @@ def ml_transpose(a: Any) -> Any:
         ok, res = _dispatch_unop("transpose", a)
         if ok:
             return res
+        if isinstance(a, MatlabObject):
+            return a
+        if isinstance(a, np.ndarray) and a.dtype == object:
+            return a.T
     if sp_sparse.issparse(a):
         return a.transpose().tocsc()
     if isinstance(a, list):
@@ -1160,6 +1187,10 @@ def ml_ctranspose(a: Any) -> Any:
         ok, res = _dispatch_unop("ctranspose", a)
         if ok:
             return res
+        if isinstance(a, MatlabObject):
+            return a
+        if isinstance(a, np.ndarray) and a.dtype == object:
+            return a.T
     if sp_sparse.issparse(a):
         return a.conj().transpose().tocsc()
     if isinstance(a, list):

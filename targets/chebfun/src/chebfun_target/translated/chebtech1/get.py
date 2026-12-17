@@ -15,7 +15,7 @@ def get(f: Any = _UNSET, prop: Any = _UNSET) -> Any:
     out = ml.ml_empty()
     _switch_val = prop
     if ml.ml_switch_match(_switch_val, ml.fieldnames(f)):
-        out = getattr(f, str(prop))
+        out = ml.ml_getfield(f, str(prop))
     elif ml.ml_switch_match(_switch_val, 'points'):
         out = f.points()
     elif ml.ml_switch_match(_switch_val, 'lval'):

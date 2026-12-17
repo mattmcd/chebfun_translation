@@ -10,6 +10,7 @@ chebcolloc1 = LazySymbol('chebfun_target.translated.chebcolloc1._class', 'chebco
 chebcolloc2 = LazySymbol('chebfun_target.translated.chebcolloc2._class', 'chebcolloc2')
 chebfun = LazySymbol('chebfun_target.translated.chebfun._class', 'chebfun')
 chebfunpref = LazySymbol('chebfun_target.prefs', 'chebfunpref')
+chebmatrix = LazySymbol('chebfun_target.translated.chebmatrix._class', 'chebmatrix')
 cheboppref = LazySymbol('chebfun_target.prefs', 'cheboppref')
 chebpts = LazySymbol('chebfun_target.translated.chebpts', 'chebpts')
 quasimatrix = LazySymbol('chebfun_target.translated.quasimatrix', 'quasimatrix')

@@ -6,6 +6,7 @@ from typing import Any
 
 import matlab_runtime_numpy as ml
 from chebfun_target.translated._lazy import LazySymbol
+deltafun = LazySymbol('chebfun_target.translated.deltafun._class', 'deltafun')
 domain = LazySymbol('chebfun_target.translated.domain._class', 'domain')
 
 _UNSET: Any = object()
@@ -29,7 +30,7 @@ def get(f: Any = _UNSET, prop: Any = _UNSET, simpLevel: Any = _UNSET) -> Any:
     elif ml.ml_switch_match(_switch_val, ml.fieldnames(f)):
         out = ml.cell(1, ml.numel(f))
         for k in ml.ml_iter(ml.ml_colon(1, ml.numel(f), 1)):
-            out = ml.ml_cell_set(out, getattr(ml.ml_get(f, k), str(prop)), k)
+            out = ml.ml_cell_set(out, ml.ml_getfield(ml.ml_get(f, k), str(prop)), k)
         if ml.ml_bool(ml.ml_eq(ml.numel(out), 1)):
             out = ml.ml_cell_get(out, 1)
     elif ml.ml_switch_match(_switch_val, 'lval'):

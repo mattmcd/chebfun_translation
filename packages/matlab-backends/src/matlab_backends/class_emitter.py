@@ -92,6 +92,8 @@ def _collect_referenced_names(module: Module) -> set[str]:
             names.add(expr.name)
         elif isinstance(expr, FuncHandle):
             names.add(expr.target)
+            if "." in expr.target:
+                names.add(expr.target.split(".", 1)[0])
         elif isinstance(expr, UnaryOp):
             _walk_expr(expr.operand)
         elif isinstance(expr, BinaryOp):

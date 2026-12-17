@@ -7,6 +7,7 @@ from typing import Any
 import matlab_runtime_numpy as ml
 from chebfun_target.translated._lazy import LazySymbol
 chebfunpref = LazySymbol('chebfun_target.prefs', 'chebfunpref')
+fov = LazySymbol('chebfun_target.translated.fov', 'fov')
 
 _UNSET: Any = object()
 _PERSIST: dict[str, Any] = {}

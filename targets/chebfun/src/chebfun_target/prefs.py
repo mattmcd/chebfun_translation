@@ -61,6 +61,92 @@ def _default_tech_cls() -> Any:
     return chebtech2
 
 
+def _default_happiness_check() -> Any:
+    from chebfun_target.translated.chebtech._class import chebtech
+
+    cls: Any = chebtech
+    return cls.standardCheck
+
+
+def _default_ivp_solver() -> Any:
+    from chebfun_target.translated.chebfun._class import chebfun
+
+    cls: Any = chebfun
+    return cls.ode113
+
+
+def _resolve_discretization(val: Any) -> Any:
+    if isinstance(val, str):
+        low = val.lower()
+        if low in ("ultraspherical", "ultras"):
+            from chebfun_target.translated.ultraS._class import ultraS
+
+            return ultraS
+        if low in ("chebcolloc2", "collocation", "colloc2"):
+            from chebfun_target.translated.chebcolloc2._class import chebcolloc2
+
+            return chebcolloc2
+        if low in ("chebcolloc1", "colloc1"):
+            from chebfun_target.translated.chebcolloc1._class import chebcolloc1
+
+            return chebcolloc1
+        if low in ("trigcolloc", "periodic"):
+            from chebfun_target.translated.trigcolloc._class import trigcolloc
+
+            return trigcolloc
+        if low == "trigspec":
+            from chebfun_target.translated.trigspec._class import trigspec
+
+            return trigspec
+    return val
+
+
+def _resolve_ivp_solver(val: Any) -> Any:
+    name: str | None = None
+    if isinstance(val, str):
+        low = val.lower()
+        if low in ("ode113", "ode15s", "ode45", "ode78", "ode89"):
+            name = low
+    elif callable(val):
+        fn_name = getattr(val, "__name__", "")
+        if fn_name in ("ode113", "ode15s", "ode45", "ode78", "ode89"):
+            # Only remap bare runtime ode* handles (not already chebfun.ode*)
+            mod = getattr(val, "__module__", "")
+            if "chebfun_target.translated.chebfun" not in mod:
+                name = fn_name
+    if name is not None:
+        from chebfun_target.translated.chebfun._class import chebfun
+
+        return getattr(chebfun, name)
+    return val
+
+
+def _resolve_happiness_check(val: Any) -> Any:
+    if isinstance(val, str):
+        low = val.lower()
+        mapping = {
+            "standard": "standardCheck",
+            "standardcheck": "standardCheck",
+            "classic": "classicCheck",
+            "classiccheck": "classicCheck",
+            "plateau": "plateauCheck",
+            "plateaucheck": "plateauCheck",
+            "strict": "strictCheck",
+            "strictcheck": "strictCheck",
+            "loose": "looseCheck",
+            "loosecheck": "looseCheck",
+            "happiness": "happinessCheck",
+            "happinesscheck": "happinessCheck",
+            "linopv4": "linopV4Check",
+            "linopv4check": "linopV4Check",
+        }
+        if low in mapping:
+            from chebfun_target.translated.chebtech._class import chebtech
+
+            return getattr(chebtech, mapping[low])
+    return val
+
+
 class chebpref(ml.MatlabObject):
     """Base preferences container matching MATLAB ``@chebpref`` semantics."""
 
@@ -221,16 +307,58 @@ class cheboppref(chebpref):
 
     @classmethod
     def _factory_dict(cls) -> dict[str, Any]:
+        eps = float(2.0**-52)
         return {
+            "bvpTol": 5e-13,
             "domain": np.array([[-1.0, 1.0]], dtype=np.float64),
-            "bvpTol": 1e-10,
-            "ivpTol": 1e-10,
-            "maxIter": 25,
-            "damping": True,
-            "discretization": "ultraS",
-            "minDimension": 9,
-            "maxDimension": 4096,
-            "ivpSolver": "ode113",
-            "plotting": "off",
+            "discretization": "values",
+            "scale": float("nan"),
+            "damping": 1,
             "display": "off",
+            "happinessCheck": _default_happiness_check(),
+            "ivpAbsTol": 1e5 * eps,
+            "ivpRelTol": 100.0 * eps,
+            "ivpRestartSolver": True,
+            "ivpSolver": _default_ivp_solver(),
+            "lambdaMin": 1e-6,
+            "maxDimension": 4096,
+            "maxIter": 25,
+            "minDimension": 32,
+            "plotting": "off",
+            "vectorize": True,
         }
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        if name == "discretization":
+            value = _resolve_discretization(value)
+        elif name == "ivpSolver":
+            value = _resolve_ivp_solver(value)
+        elif name == "happinessCheck":
+            value = _resolve_happiness_check(value)
+        super().__setattr__(name, value)
+
+    def _apply_args(
+        self,
+        data: dict[str, Any],
+        args: tuple[Any, ...],
+        kwargs: dict[str, Any],
+    ) -> None:
+        super()._apply_args(data, args, kwargs)
+        if "discretization" in data:
+            data["discretization"] = _resolve_discretization(data["discretization"])
+        if "ivpSolver" in data:
+            data["ivpSolver"] = _resolve_ivp_solver(data["ivpSolver"])
+        if "happinessCheck" in data:
+            data["happinessCheck"] = _resolve_happiness_check(data["happinessCheck"])
+
+    @staticmethod
+    def parseDiscretization(val: Any) -> Any:
+        return _resolve_discretization(val)
+
+    @staticmethod
+    def parseIVPsolver(val: Any) -> Any:
+        return _resolve_ivp_solver(val)
+
+    @staticmethod
+    def parseHappinessCheck(val: Any) -> Any:
+        return _resolve_happiness_check(val)

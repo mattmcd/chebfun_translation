@@ -1,0 +1,92 @@
+"""Auto-translated from /Users/mattmcd/Work/Projects/chebfun-translation/vendor/chebfun/tests/singfun/test_flipud.m via matlab-backends (NumPy)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import matlab_runtime_numpy as ml
+from chebfun_target.translated._lazy import LazySymbol
+chebfunpref = LazySymbol('chebfun_target.prefs', 'chebfunpref')
+seedRNG = LazySymbol('chebfun_target.translated.seedRNG', 'seedRNG')
+singfun = LazySymbol('chebfun_target.translated.singfun._class', 'singfun')
+
+_UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
+
+def test_flipud(pref: Any = _UNSET) -> Any:
+    _nargin = len([_a for _a in (pref,) if _a is not _UNSET])
+    pass_ = ml.ml_empty()
+    data = ml.ml_empty()
+    if ml.ml_bool(ml.ml_lt(_nargin, 1)):
+        pref = chebfunpref()
+    seedRNG(6178)
+    d = 10
+    x = ml.ml_sub(ml.ml_mtimes(ml.ml_mtimes(2, ml.ml_sub(1, ml.ml_mpower(10, ml.ml_neg(d)))), ml.rand(100, 1)), ml.ml_sub(1, ml.ml_mpower(10, ml.ml_neg(d))))
+    a = 0.64
+    b = ml.ml_neg(0.64)
+    c = 1.28
+    d = ml.ml_neg(1.28)
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(a, 0))
+    data = ml.ml_setfield(data, 'singType', ml.ml_cell(('root', 'none')))
+    f = singfun((lambda a=a: (lambda x: ml.ml_times(ml.ml_power(ml.ml_add(1, x), a), ml.exp(x))))(), data, pref)
+    g = ml.flipud(f)
+    vals_df = ml.feval(g, x)
+    flip_exact = (lambda a=a: (lambda x: ml.ml_times(ml.ml_power(ml.ml_sub(1, x), a), ml.exp(ml.ml_neg(x)))))()
+    vals_exact = ml.feval(flip_exact, x)
+    err = ml.ml_sub(vals_df, vals_exact)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(err, ml.inf), ml.ml_mtimes(ml.ml_mtimes(1e1, ml.eps), ml.norm(vals_exact, ml.inf))), 1)
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(d, 0))
+    data = ml.ml_setfield(data, 'singType', ml.ml_cell(('sing', 'none')))
+    f = singfun((lambda d=d: (lambda x: ml.ml_times(ml.ml_power(ml.ml_add(1, x), d), ml.sin(x))))(), data, pref)
+    g = ml.flipud(f)
+    vals_df = ml.feval(g, x)
+    flip_exact = (lambda d=d: (lambda x: ml.ml_times(ml.ml_neg(ml.ml_power(ml.ml_sub(1, x), d)), ml.sin(x))))()
+    vals_exact = ml.feval(flip_exact, x)
+    err = ml.ml_sub(vals_df, vals_exact)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(err, ml.inf), ml.ml_mtimes(ml.ml_mtimes(10, ml.eps), ml.norm(vals_exact, ml.inf))), 2)
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(0, c))
+    data = ml.ml_setfield(data, 'singType', ml.ml_cell(('none', 'root')))
+    f = singfun((lambda c=c: (lambda x: ml.ml_times(ml.ml_power(ml.ml_sub(1, x), c), ml.cos(x))))(), data, pref)
+    g = ml.flipud(f)
+    vals_df = ml.feval(g, x)
+    flip_exact = (lambda c=c: (lambda x: ml.ml_times(ml.ml_power(ml.ml_add(1, x), c), ml.cos(x))))()
+    vals_exact = ml.feval(flip_exact, x)
+    err = ml.ml_sub(vals_df, vals_exact)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(err, ml.inf), ml.ml_mtimes(ml.ml_mtimes(1e1, ml.eps), ml.norm(vals_exact, ml.inf))), 3)
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(0, b))
+    data = ml.ml_setfield(data, 'singType', ml.ml_cell(('none', 'sing')))
+    f = singfun((lambda b=b: (lambda x: ml.ml_times(ml.ml_power(ml.ml_sub(1, x), b), ml.ml_power(x, 5))))(), data, pref)
+    g = ml.flipud(f)
+    vals_df = ml.feval(g, x)
+    flip_exact = (lambda b=b: (lambda x: ml.ml_times(ml.ml_neg(ml.ml_power(ml.ml_add(1, x), b)), ml.ml_power(x, 5))))()
+    vals_exact = ml.feval(flip_exact, x)
+    err = ml.ml_sub(vals_df, vals_exact)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(err, ml.inf), ml.ml_mtimes(ml.ml_mtimes(1e1, ml.eps), ml.norm(vals_exact, ml.inf))), 4)
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(b, c))
+    data = ml.ml_setfield(data, 'singType', ml.ml_cell(('sing', 'root')))
+    f = singfun((lambda b=b, c=c: (lambda x: ml.ml_times(ml.ml_times(ml.ml_power(ml.ml_add(1, x), b), ml.sin(x)), ml.ml_power(ml.ml_sub(1, x), c))))(), data, pref)
+    g = ml.flipud(f)
+    vals_df = ml.feval(g, x)
+    flip_exact = (lambda b=b, c=c: (lambda x: ml.ml_times(ml.ml_times(ml.ml_neg(ml.ml_power(ml.ml_sub(1, x), b)), ml.sin(x)), ml.ml_power(ml.ml_add(1, x), c))))()
+    vals_exact = ml.feval(flip_exact, x)
+    err = ml.ml_sub(vals_df, vals_exact)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(err, ml.inf), ml.ml_mtimes(ml.ml_mtimes(1e1, ml.eps), ml.norm(vals_exact, ml.inf))), 5)
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(b, b))
+    data = ml.ml_setfield(data, 'singType', ml.ml_cell(('sing', 'sing')))
+    f = singfun((lambda b=b: (lambda x: ml.ml_times(ml.ml_times(ml.ml_power(ml.ml_add(1, x), b), ml.sin(ml.ml_mtimes(2, x))), ml.ml_power(ml.ml_sub(1, x), b))))(), data, pref)
+    g = ml.flipud(f)
+    vals_df = ml.feval(g, x)
+    flip_exact = (lambda b=b: (lambda x: ml.ml_times(ml.ml_times(ml.ml_neg(ml.ml_power(ml.ml_sub(1, x), b)), ml.sin(ml.ml_mtimes(2, x))), ml.ml_power(ml.ml_add(1, x), b))))()
+    vals_exact = ml.feval(flip_exact, x)
+    err = ml.ml_sub(vals_df, vals_exact)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(err, ml.inf), ml.ml_mtimes(ml.ml_mtimes(1e1, ml.eps), ml.norm(vals_exact, ml.inf))), 6)
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(a, b))
+    data = ml.ml_setfield(data, 'singType', ml.ml_cell(('root', 'sing')))
+    f = singfun((lambda a=a, b=b: (lambda x: ml.ml_times(ml.ml_times(ml.ml_power(ml.ml_add(1, x), a), ml.sin(x)), ml.ml_power(ml.ml_sub(1, x), b))))(), data, pref)
+    df2 = ml.flipud(f)
+    vals_df2 = ml.feval(df2, x)
+    df2_exact = (lambda a=a, b=b: (lambda x: ml.ml_times(ml.ml_times(ml.ml_neg(ml.ml_power(ml.ml_sub(1, x), a)), ml.sin(x)), ml.ml_power(ml.ml_add(1, x), b))))()
+    vals_exact = ml.feval(df2_exact, x)
+    err = ml.ml_sub(vals_df2, vals_exact)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.norm(err, ml.inf), ml.ml_mtimes(ml.ml_mtimes(5, ml.eps), ml.norm(vals_exact, ml.inf))), 7)
+    return pass_

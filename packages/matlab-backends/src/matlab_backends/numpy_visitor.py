@@ -67,8 +67,11 @@ _BUILTIN_CONSTANTS: frozenset[str] = frozenset(
 
 _ZERO_ARG_CALLABLE_BUILTINS: frozenset[str] = frozenset(
     {
+        "inputParser",
         "rand",
         "randn",
+        "tic",
+        "toc",
     }
 )
 
@@ -88,40 +91,44 @@ _CALLABLE_CONSTANTS: dict[str, str] = {
 _RUNTIME_BUILTINS: frozenset[str] = frozenset(
     {
         "abs", "accumarray", "acos", "acosd", "acosh", "acot", "acotd", "acoth", "acsc", "acscd",
-        "acsch", "airy", "all", "angle", "any", "arrayfun", "asec", "asecd", "asech", "asin",
-        "asind", "asinh", "assert", "atan", "atan2", "atand", "atanh", "balance", "besselh",
-        "besseli", "besselj", "besselk", "bessely", "beta", "betaln", "blkdiag", "bsxfun", "cat",
-        "ceil", "cell", "cell2mat", "cellfun", "char", "chebcoeffs", "chol", "circshift",
-        "complex", "compose", "cond", "conj", "conv", "cos", "cosd", "cosh", "cot", "cotd",
-        "coth", "cross", "csc", "cscd", "csch", "cumprod", "cumsum", "dct", "deal", "deconv",
-        "det", "diag", "diff", "disp", "dot", "double", "eig", "eigs", "eps", "erf", "erfc",
-        "erfcinv", "erfcx", "erfinv", "error", "eval",
-        "exist", "exp", "expm", "expm1", "eye", "factorial", "feval", "fft", "fftshift",
-        "fieldnames", "filter", "find", "fix", "flip", "fliplr", "flipud", "floor", "fprintf",
-        "full", "func2str", "gamma", "gammaln", "get", "getfield", "hankel", "hess", "hypot",
-        "idct", "ifft", "ifftshift", "imag", "ind2sub", "inline", "int16", "int2str", "int32",
-        "int64", "int8", "intersect", "intmax", "intmin", "inv", "ipermute", "isa", "iscell",
-        "iscellstr", "ischar", "isclass", "iscolumn", "isempty", "isequal", "isequaln", "isfield",
-        "isfinite", "isfloat", "isinf", "isinteger", "islogical", "ismatrix", "ismember",
-        "ismethod", "isnan", "isnumeric", "isobject", "isprop", "isreal", "isrow", "isscalar",
-        "issparse", "isstring", "isstruct", "isvector", "kron", "lastwarn", "length", "linsolve",
-        "linspace", "log", "log10", "log1p", "log2", "logical", "logspace", "lower", "lu",
-        "mat2cell", "max", "mean", "median", "meshgrid", "mfilename", "min", "minandmax", "mod",
-        "narginchk", "nargoutchk", "ndgrid", "ndims", "nextpow2", "nnz", "nonzeros", "norm",
-        "nthroot", "null", "num2cell", "num2str", "numel", "ode113", "ode15s", "ode23", "ode45",
-        "odeset", "onCleanup", "ones", "orth", "pascal", "permute", "pinv", "polyder", "polyfit",
-        "polyint", "polyval", "pow2", "prod", "psi", "qr", "rand", "randi", "randn", "randperm",
-        "rank", "rcond", "real", "reallog", "realpow", "realsqrt", "rem",
-        "repmat", "reshape", "rethrow", "rmfield", "rng", "roots", "rot90", "round", "schur",
-        "sec", "secd", "sech", "setdiff", "setfield", "shiftdim", "sign", "sin", "sind", "single",
-        "sinh",
-        "size", "sort", "sortrows", "sparse", "spdiags", "speye", "spones", "sprintf", "sqrt",
-        "squeeze", "std", "str2func", "str2num", "strcat", "strcmp", "strcmpi", "strfind",
-        "string", "strjoin", "strncmp", "strncmpi", "strrep", "strsplit", "strtrim", "struct",
-        "sub2ind",
-        "sum", "svd", "sylvester", "symvar", "tan", "tand", "tanh", "toeplitz", "trace", "tril",
-        "triu", "uint16", "uint32", "uint64", "uint8", "union", "unique", "unwrap", "upper",
-        "var", "vecnorm", "vectorize", "verLessThan", "warning", "xor", "zeros",
+        "acsch", "addOptional", "addParamValue", "addParameter", "addRequired", "airy", "all",
+        "angle", "any", "arrayfun", "asec", "asecd", "asech", "asin", "asind", "asinh", "assert",
+        "assignin", "atan", "atan2", "atand", "atanh", "balance", "besselh", "besseli", "besselj",
+        "besselk", "bessely", "beta", "betaln", "blkdiag", "bsxfun", "cat", "ceil", "cell",
+        "cell2mat", "cellfun", "char", "chebcoeffs", "chol", "circshift", "complex", "compose",
+        "cond", "conj", "conv", "cos", "cosd", "cosh", "cot", "cotd", "coth", "cross", "csc",
+        "cscd", "csch", "cumprod", "cumsum", "dct", "deal", "deconv", "det", "deval", "diag",
+        "diff", "disp", "dot",
+        "double", "eig", "eigs", "ellipj", "ellipke", "eps", "erf", "erfc", "erfcinv", "erfcx",
+        "erfinv", "error", "eval", "exist", "exp", "expm", "expm1", "eye", "factorial", "feval",
+        "fft", "fftshift", "fieldnames", "filter", "find", "fix", "flip", "fliplr", "flipud",
+        "floor", "fprintf", "full", "func2str", "functions", "gamma", "gammaln", "get", "getfield",
+        "gmres", "hankel", "hess", "hypot", "idct", "ifft", "ifftshift", "imag", "ind2sub",
+        "inline", "inputParser", "int16", "int2str", "int32", "int64", "int8", "intersect",
+        "intmax", "intmin", "inv", "ipermute", "isa", "iscell", "iscellstr", "ischar", "isclass",
+        "iscolumn", "isempty", "isequal", "isequaln", "isfield", "isfinite", "isfloat", "isinf",
+        "isinteger", "islogical", "ismatrix", "ismember", "ismethod", "isnan", "isnumeric",
+        "isobject", "isprop", "isreal", "isrow", "isscalar", "issparse", "isstring", "isstruct",
+        "isvector", "kron", "lastwarn", "length", "linsolve", "linspace", "log", "log10", "log1p",
+        "log2", "logical", "logspace", "lower", "lu", "mat2cell", "max", "mean", "median",
+        "meshgrid", "mfilename", "min", "minandmax", "minres", "mod", "nargin", "narginchk",
+        "nargout", "nargoutchk", "nchoosek", "ndgrid", "ndims", "nextpow2", "nnz", "nonzeros",
+        "norm", "nthroot", "null", "num2cell", "num2str", "numel", "ode113", "ode15s", "ode23",
+        "ode45", "ode78", "ode89", "odeset", "onCleanup", "ones", "orth", "parse", "pascal",
+        "pcg", "permute",
+        "pinv", "polyder", "polyfit", "polyint", "polyval", "pow2", "prod", "psi", "qr", "rand",
+        "randi", "randn", "randperm", "rank", "rcond", "real", "reallog", "realpow", "realsqrt",
+        "regexp", "regexprep", "rem", "repmat", "reshape", "rethrow", "rmfield", "rng", "roots",
+        "rot90", "round", "rref",
+        "schur", "sec", "secd", "sech", "setdiff", "setfield", "shiftdim", "sign", "sin", "sind",
+        "single", "sinh", "size", "sort", "sortrows", "sparse", "spdiags", "speye", "spones",
+        "sprintf", "sqrt", "squeeze", "std", "str2double", "str2func", "str2num", "strcat",
+        "strcmp", "strcmpi",
+        "strfind", "string", "strjoin", "strncmp", "strncmpi", "strrep", "strsplit", "strtrim",
+        "struct", "sub2ind", "sum", "svd", "svds", "sylvester", "symvar", "tan", "tand", "tanh",
+        "tic", "toc", "toeplitz", "trace", "tril", "triu", "uint16", "uint32", "uint64", "uint8",
+        "union", "unique", "unwrap", "upper", "validateattributes", "var", "vecnorm", "vectorize",
+        "verLessThan", "warning", "xor", "zeros",
     }
 )
 
@@ -155,6 +162,7 @@ _BUILTIN_CALL_OVERRIDES: dict[str, str] = {
 }
 
 _OP_FUNC_HANDLES: dict[str, str] = {
+    "class": "ml.class_",
     "plus": "ml.ml_add",
     "minus": "ml.ml_sub",
     "uminus": "ml.ml_neg",
@@ -816,6 +824,28 @@ class NumpyBackendVisitor:
             return
 
         target = stmt.targets[0]
+        # Handle `[varargout{1:nargout}] = f(...)` and `[c{1:k}] = f(...)` multi-output cell capture
+        if (
+            isinstance(target, IndexAccess)
+            and target.is_cell
+            and len(target.indices) == 1
+            and isinstance(target.indices[0], ColonExpr)
+            and target.indices[0].start is not None
+            and isinstance(stmt.value, (Call, IndexAccess))
+        ):
+            idx_expr = self._expr(target.indices[0])
+            self._emit(f"_cell_idx = {idx_expr}")
+            rhs = self._expr_with_nargout(stmt.value, "max(1, ml.ml_int(ml.numel(_cell_idx)))")
+            if isinstance(target.target, Identifier):
+                base = self._expr(target.target)
+                if target.target.name not in self._local_vars:
+                    self._local_vars.add(target.target.name)
+                    self._emit(f"{base} = ml.ml_cell()")
+                self._emit(f"{base} = ml.ml_cell_set({base}, {rhs}, _cell_idx)")
+            else:
+                self._emit_single_assign(target, rhs)
+            return
+
         rhs = self._expr(stmt.value)
         if isinstance(target, IgnoredOutput):
             self._emit(f"_ = {rhs}")
@@ -825,7 +855,7 @@ class NumpyBackendVisitor:
     def _emit_single_assign(self, target: Expr, rhs_code: str) -> None:
         if isinstance(target, Identifier):
             self._local_vars.add(target.name)
-            safe_t = _safe_ident(target.name)
+            safe_t = "_nargin" if target.name == "nargin" else _safe_ident(target.name)
             self._emit(f"{safe_t} = {rhs_code}")
             if target.name in self._persist_vars_stack[-1]:
                 pkey = self._persist_vars_stack[-1][target.name]
@@ -882,7 +912,13 @@ class NumpyBackendVisitor:
                     pkey = self._persist_vars_stack[-1][target.target.name]
                     self._emit(f"_PERSIST[{pkey!r}] = {base}")
             elif isinstance(target.target, (IndexAccess, FieldAccess)):
-                inner_val = self._expr(target.target)
+                if isinstance(target.target, FieldAccess):
+                    inner_val = (
+                        f"ml.ml_getfield_or_empty({self._expr(target.target.target)}, "
+                        f"{_safe_ident(target.target.field)!r})"
+                    )
+                else:
+                    inner_val = self._expr(target.target)
                 self._end_target_stack.append(inner_val)
                 try:
                     idx_code = ", ".join(self._expr(i) for i in target.indices)
@@ -924,7 +960,7 @@ class NumpyBackendVisitor:
                 args_parts.append(self._expr(a))
         return args_parts
 
-    def _emit_call_expr(self, call: Call, *, n_out: int | None = None) -> str:
+    def _emit_call_expr(self, call: Call, *, n_out: int | str | None = None) -> str:
         target = call.target
 
         # Local variable call `v(args...)`: in MATLAB a local variable may hold a
@@ -1051,9 +1087,14 @@ class NumpyBackendVisitor:
             )
         return self._expr(target)
 
-    def _expr_with_nargout(self, expr: Expr, n_out: int) -> str:
+    def _expr_with_nargout(self, expr: Expr, n_out: int | str) -> str:
         if isinstance(expr, Call):
             return self._emit_call_expr(expr, n_out=n_out)
+        if isinstance(expr, BinaryOp) and expr.op in _BINARY_OP_MAP:
+            return (
+                f"ml.ml_call_nargout({n_out}, {_BINARY_OP_MAP[expr.op]}, "
+                f"{self._expr(expr.left)}, {self._expr(expr.right)})"
+            )
         if isinstance(expr, IndexAccess):
             target_code = self._emit_index_target(expr.target)
             self._end_target_stack.append(target_code)
@@ -1419,8 +1460,11 @@ class NumpyBackendVisitor:
 
         if isinstance(expr, AnonymousFunc):
             params_set = {p for p in expr.params if p != "~"}
+            has_varargin = bool(expr.params and expr.params[-1] == "varargin")
             params = ", ".join(
-                f"_u{i}" if p == "~" else _safe_ident(p)
+                "*_varargin"
+                if p == "varargin"
+                else (f"_u{i}" if p == "~" else _safe_ident(p))
                 for i, p in enumerate(expr.params)
             )
             free_locals = sorted(
@@ -1431,7 +1475,13 @@ class NumpyBackendVisitor:
                 body_code = self._expr(expr.body)
             finally:
                 self._local_vars_stack.pop()
-            inner = f"(lambda {params}: {body_code})"
+            if has_varargin:
+                inner = (
+                    f"(lambda {params}: (lambda varargin: {body_code})"
+                    "([list(_varargin)] if _varargin else []))"
+                )
+            else:
+                inner = f"(lambda {params}: {body_code})"
             if free_locals:
                 binds = ", ".join(f"{_safe_ident(v)}={_safe_ident(v)}" for v in free_locals)
                 return f"(lambda {binds}: {inner})()"
@@ -1473,7 +1523,7 @@ class NumpyBackendVisitor:
             return f"ml.ml_getfield({self._expr(expr.target)}, {safe_field!r})"
 
         if isinstance(expr, DynamicFieldAccess):
-            return f"getattr({self._expr(expr.target)}, str({self._expr(expr.field_expr)}))"
+            return f"ml.ml_getfield({self._expr(expr.target)}, str({self._expr(expr.field_expr)}))"
 
         if isinstance(expr, SuperclassAccess):
             return f"super({_safe_ident(expr.superclass)}, {self._expr(expr.target)})"

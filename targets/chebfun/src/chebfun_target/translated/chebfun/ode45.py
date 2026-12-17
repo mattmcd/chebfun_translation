@@ -16,5 +16,6 @@ def ode45(*_varargin: Any) -> Any:
     with ml.nargout_context(1):
         varargin = [list(_varargin)] if _varargin else []
         varargout = ml.ml_cell()
-        varargout = ml.ml_cell_set(varargout, chebfun.constructODEsol(ml.ode45, *(varargin[0] if varargin else ())), ml.ml_colon(1, _nargout))
+        _cell_idx = ml.ml_colon(1, _nargout)
+        varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), chebfun.constructODEsol, ml.ode45, *(varargin[0] if varargin else ())), _cell_idx)
         return ml.ml_unpack_varargout(varargout, _nargout)

@@ -41,7 +41,7 @@ def ellipke(m: Any = _UNSET, pref: Any = _UNSET) -> Any:
         for j in ml.ml_iter(ml.ml_colon(ml.numel(m), 1, ml.ml_neg(1))):
             mTol = ml.max(ml.ml_mtimes(ml.eps, ml.ml_dispatch('vscale', ml.ml_get(m, j))), tol)
             try:
-                k = ml.ml_set(k, ml.compose(ml.ml_get(m, j), (lambda mTol=mTol, tol=tol: (lambda m: ml.ml_dispatch('ellipke', fudge(m, mTol), ml.ml_mtimes(0.1, tol))))(), pref), j)
+                k = ml.ml_set(k, ml.compose(ml.ml_get(m, j), (lambda mTol=mTol, tol=tol: (lambda m: ml.ellipke(fudge(m, mTol), ml.ml_mtimes(0.1, tol))))(), pref), j)
             except Exception as _raw_exc:
                 ME = ml.ml_wrap_exception(_raw_exc)
                 if ml.ml_bool(ml.strcmp(ml.ml_getfield(ME, 'identifier'), 'MATLAB:ellipke:MOutOfRange')):
@@ -57,7 +57,7 @@ def ellipke(m: Any = _UNSET, pref: Any = _UNSET) -> Any:
 
 def eFun(m: Any = _UNSET, tol: Any = _UNSET) -> Any:
     e = ml.ml_empty()
-    _out_0, _out_1 = ml.ml_call_nargout(2, ml.ml_dispatch, 'ellipke', m, tol)
+    _out_0, _out_1 = ml.ml_call_nargout(2, ml.ellipke, m, tol)
     ignored = _out_0
     e = _out_1
     return e

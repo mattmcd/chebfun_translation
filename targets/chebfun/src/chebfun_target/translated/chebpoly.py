@@ -8,6 +8,7 @@ import matlab_runtime_numpy as ml
 from chebfun_target.translated._lazy import LazySymbol
 chebfun = LazySymbol('chebfun_target.translated.chebfun._class', 'chebfun')
 chebfunpref = LazySymbol('chebfun_target.prefs', 'chebfunpref')
+ultraS = LazySymbol('chebfun_target.translated.ultraS._class', 'ultraS')
 
 _UNSET: Any = object()
 _PERSIST: dict[str, Any] = {}

@@ -11,6 +11,7 @@ chebfunpref = LazySymbol('chebfun_target.prefs', 'chebfunpref')
 chebtech1 = LazySymbol('chebfun_target.translated.chebtech1._class', 'chebtech1')
 chebtech2 = LazySymbol('chebfun_target.translated.chebtech2._class', 'chebtech2')
 domain = LazySymbol('chebfun_target.translated.domain._class', 'domain')
+pdeset = LazySymbol('chebfun_target.translated.pdeset', 'pdeset')
 
 _UNSET: Any = object()
 _PERSIST: dict[str, Any] = {}

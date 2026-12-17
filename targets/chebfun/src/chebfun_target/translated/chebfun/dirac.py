@@ -7,6 +7,7 @@ from typing import Any
 import matlab_runtime_numpy as ml
 from chebfun_target.translated._lazy import LazySymbol
 chebfun = LazySymbol('chebfun_target.translated.chebfun._class', 'chebfun')
+deltafun = LazySymbol('chebfun_target.translated.deltafun._class', 'deltafun')
 
 _UNSET: Any = object()
 _PERSIST: dict[str, Any] = {}

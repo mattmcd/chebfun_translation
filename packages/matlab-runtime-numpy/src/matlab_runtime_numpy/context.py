@@ -81,9 +81,24 @@ def ml_wrap_exception(exc: BaseException) -> MatlabError:
     return MatlabError(str(exc), identifier=f"MATLAB:{type(exc).__name__}")
 
 
-def nargout() -> int:
-    """Return the active MATLAB ``nargout`` requested by the caller (defaults to 1)."""
-    return _NARGOUT_VAR.get()
+_NARGOUT_SENTINEL: Any = object()
+
+
+def nargout(fn: Any = _NARGOUT_SENTINEL) -> Any:
+    """Return active caller ``nargout`` (0 args) or function handle's output count (1 arg)."""
+    if fn is _NARGOUT_SENTINEL:
+        return _NARGOUT_VAR.get()
+    cls = ml_object_class(fn)
+    if cls is not None and hasattr(cls, "nargout"):
+        return cls.nargout(fn)
+    if isinstance(fn, str):
+        from matlab_runtime_numpy.stdlib import str2func
+
+        fn = str2func(fn)
+    if hasattr(fn, "_get") and callable(fn._get):
+        fn = fn._get()
+    # Most Python callables/lambdas return 1 output unless tagged
+    return np.array([[1.0]], dtype=np.float64)
 
 
 @contextmanager
@@ -279,6 +294,84 @@ def ml_find_method_owner(method_name: str, args: tuple[Any, ...]) -> tuple[type[
     return best
 
 
+def _unpack_subs_list(subs_field: Any) -> list[Any]:
+    """Convert MATLAB ``s.subs`` (cell list ``[[i1, i2]]``) into Python index args."""
+    from matlab_runtime_numpy.array import ML_COLON
+
+    if isinstance(subs_field, list):
+        items = subs_field[0] if (subs_field and isinstance(subs_field[0], list)) else subs_field
+    else:
+        items = [subs_field]
+    return [ML_COLON if (isinstance(x, str) and x == ":") else x for x in items]
+
+
+def _subs_chain(s: Any) -> list[MatlabStruct]:
+    """Normalize a single ``MatlabStruct`` or struct array into a list of steps."""
+    if isinstance(s, MatlabStruct):
+        return [s]
+    if isinstance(s, np.ndarray) and s.dtype == object:
+        return [el for el in s.ravel(order="F") if isinstance(el, MatlabStruct)]
+    if isinstance(s, list):
+        flat = [el for row in (s if s and isinstance(s[0], list) else [s]) for el in row]
+        return [el for el in flat if isinstance(el, MatlabStruct)]
+    return [s]
+
+
+def ml_builtin_subsref(obj: Any, s: Any) -> Any:
+    """MATLAB builtin ``subsref(A, S)`` for cells, arrays, structs, and objects."""
+    from matlab_runtime_numpy.array import ml_cell_get, ml_get
+
+    steps = _subs_chain(s)
+    cur = obj
+    for idx_step, step in enumerate(steps):
+        is_last = idx_step == len(steps) - 1
+        stype = str(step.type)
+        if stype == "()":
+            args = _unpack_subs_list(step.subs)
+            cur = ml_get(cur, *args)
+        elif stype == "{}":
+            args = _unpack_subs_list(step.subs)
+            cur = ml_cell_get(cur, *args)
+            if is_last and isinstance(cur, _CellList):
+                nout = nargout()
+                if nout > 1:
+                    return ml_return(*cur[:nout])
+                return cur[0] if len(cur) == 1 else cur
+        elif stype == ".":
+            cur = ml_getfield(cur, str(step.subs))
+        else:
+            msg = f"Unsupported subsref type: {stype!r}"
+            raise ValueError(msg)
+    return cur
+
+
+def ml_builtin_subsasgn(obj: Any, s: Any, val: Any) -> Any:
+    """MATLAB builtin ``subsasgn(A, S, B)`` for cells, arrays, structs, and objects."""
+    from matlab_runtime_numpy.array import ml_cell_set, ml_set
+
+    steps = _subs_chain(s)
+    if not steps:
+        return val
+    first = steps[0]
+    stype = str(first.type)
+    if len(steps) == 1:
+        if stype == "()":
+            args = _unpack_subs_list(first.subs)
+            return ml_set(obj, val, *args)
+        if stype == "{}":
+            args = _unpack_subs_list(first.subs)
+            return ml_cell_set(obj, val, *args)
+        if stype == ".":
+            return ml_setfield(obj, str(first.subs), val)
+        msg = f"Unsupported subsasgn type: {stype!r}"
+        raise ValueError(msg)
+
+    # Recursive chained assignment (e.g. A(1).b = val)
+    inner = ml_builtin_subsref(obj, first)
+    updated = ml_builtin_subsasgn(inner, steps[1:], val)
+    return ml_builtin_subsasgn(obj, first, updated)
+
+
 def ml_dispatch(
     method_name: str,
     *args: Any,
@@ -289,6 +382,17 @@ def ml_dispatch(
     Respects MATLAB's rule that an object may appear in any argument position
     (e.g., ``sampleTest(op, values, f, data, pref)`` or ``2 + f``).
     """
+    if method_name == "subsref" and len(args) >= 2:
+        cls0 = ml_object_class(args[0])
+        if cls0 is not None and hasattr(cls0, "subsref"):
+            return cls0.subsref(*args)
+        return ml_builtin_subsref(args[0], args[1])
+    if method_name == "subsasgn" and len(args) >= 3:
+        cls0 = ml_object_class(args[0])
+        if cls0 is not None and hasattr(cls0, "subsasgn"):
+            return cls0.subsasgn(*args)
+        return ml_builtin_subsasgn(args[0], args[1], args[2])
+
     owner = ml_find_method_owner(method_name, args)
     if owner is not None:
         cls, attr_name = owner
@@ -349,6 +453,10 @@ def ml_subsasgn_cell(obj: Any, value: Any, *indices: Any) -> Any:
     raise TypeError(msg)
 
 
+_ACTIVE_PROP_SETTERS: set[tuple[type[Any], str]] = set()
+_ACTIVE_PROP_GETTERS: set[tuple[type[Any], str]] = set()
+
+
 def ml_setfield(obj: Any, field: str, value: Any) -> Any:
     """MATLAB ``obj.field = value`` promoting empty ``[]`` to struct (CoW for value types)."""
     if (
@@ -362,11 +470,21 @@ def ml_setfield(obj: Any, field: str, value: Any) -> Any:
         obj = MatlabStruct()
     elif isinstance(obj, MatlabStruct):
         obj = copy.copy(obj)
-    elif isinstance(obj, MatlabObject) and not isinstance(obj, MatlabHandleObject):
-        if hasattr(obj, "_pref_dict"):
-            obj = obj.copy()
-        else:
-            obj = copy.copy(obj)
+    elif isinstance(obj, MatlabObject):
+        if not isinstance(obj, MatlabHandleObject):
+            if hasattr(obj, "_pref_dict"):
+                obj = obj.copy()
+            else:
+                obj = copy.copy(obj)
+        cls = type(obj)
+        setter_name = f"set_{field}"
+        setter = getattr(cls, setter_name, None)
+        if callable(setter) and (cls, field) not in _ACTIVE_PROP_SETTERS:
+            _ACTIVE_PROP_SETTERS.add((cls, field))
+            try:
+                return setter(obj, value)
+            finally:
+                _ACTIVE_PROP_SETTERS.discard((cls, field))
     setattr(obj, field, value)
     return obj
 
@@ -394,9 +512,17 @@ def ml_getfield(obj: Any, field: str, invoke_methods: bool = True) -> Any:
             )
 
     if isinstance(obj, MatlabObject):
+        cls = type(obj)
+        getter = getattr(cls, f"get_{field}", None)
+        if callable(getter) and (cls, field) not in _ACTIVE_PROP_GETTERS:
+            _ACTIVE_PROP_GETTERS.add((cls, field))
+            try:
+                return getter(obj)
+            finally:
+                _ACTIVE_PROP_GETTERS.discard((cls, field))
         if field in obj.__dict__:
             return obj.__dict__[field]
-        static_attr = inspect.getattr_static(type(obj), field, None)
+        static_attr = inspect.getattr_static(cls, field, None)
         if isinstance(static_attr, property):
             return getattr(obj, field)
         if isinstance(static_attr, (types.FunctionType, classmethod, staticmethod)):

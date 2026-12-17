@@ -9,6 +9,7 @@ from chebfun_target.translated._lazy import LazySymbol
 chebfun = LazySymbol('chebfun_target.translated.chebfun._class', 'chebfun')
 chebfunpref = LazySymbol('chebfun_target.prefs', 'chebfunpref')
 ultra2ultra = LazySymbol('chebfun_target.translated.ultra2ultra', 'ultra2ultra')
+ultracoeffs = LazySymbol('chebfun_target.translated.ultracoeffs', 'ultracoeffs')
 
 _UNSET: Any = object()
 _PERSIST: dict[str, Any] = {}

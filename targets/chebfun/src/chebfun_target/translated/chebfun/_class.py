@@ -833,6 +833,8 @@ from . import qr as _m_qr
 chebfun.qr = _m_qr.qr
 from . import quad as _m_quad
 chebfun.quad = _m_quad.quad
+from . import quantumstates as _m_quantumstates
+chebfun.quantumstates = _m_quantumstates.quantumstates
 from . import quasi2cheb as _m_quasi2cheb
 chebfun.quasi2cheb = _m_quasi2cheb.quasi2cheb
 from . import range as _m_range

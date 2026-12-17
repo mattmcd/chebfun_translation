@@ -1,0 +1,2458 @@
+{
+  "total": 100,
+  "passed": 100,
+  "pass_rate_pct": 100.0,
+  "with_matlab": true,
+  "results": [
+    {
+      "ex_id": "ex001",
+      "title": "Constant-coeff Helmholtz BVP: u'' - u = 0",
+      "category": "1. Linear BVPs & Boundary Layers",
+      "python_status": "pass",
+      "python_values": [
+        0.6997242143587254,
+        0.44340944198504856,
+        0.21495239978861064,
+        0.462117157260018
+      ],
+      "python_duration_sec": 0.2002,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.6997242143587283,
+        0.44340944198504695,
+        0.2149523997886087,
+        0.4621171572600182
+      ],
+      "matlab_duration_sec": 0.6805,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 2.886579864025407e-15,
+      "max_rel_err": 9.038700172711385e-15
+    },
+    {
+      "ex_id": "ex002",
+      "title": "Advection-diffusion boundary layer (eps=0.02)",
+      "category": "1. Linear BVPs & Boundary Layers",
+      "python_status": "pass",
+      "python_values": [
+        -0.867915001376101,
+        -0.4999999999861101,
+        -0.47999999999999843,
+        0.5514828495368929
+      ],
+      "python_duration_sec": 0.2326,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        -0.8679150013760979,
+        -0.4999999999861092,
+        -0.47999999999999826,
+        0.5514828495368927
+      ],
+      "matlab_duration_sec": 0.1415,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 3.1086244689504383e-15,
+      "max_rel_err": 3.581715333899803e-15
+    },
+    {
+      "ex_id": "ex003",
+      "title": "Steep boundary layer via ultraS (eps=0.002)",
+      "category": "1. Linear BVPs & Boundary Layers",
+      "python_status": "pass",
+      "python_values": [
+        -0.9832620530009174,
+        -0.49999999999999883,
+        -0.4979999999999999
+      ],
+      "python_duration_sec": 0.4388,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        -0.9832620530009173,
+        -0.49999999999999895,
+        -0.498
+      ],
+      "matlab_duration_sec": 0.3278,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.1102230246251565e-16,
+      "max_rel_err": 2.2293635032633667e-16
+    },
+    {
+      "ex_id": "ex004",
+      "title": "Airy turning-point BVP (eps=0.01)",
+      "category": "1. Linear BVPs & Boundary Layers",
+      "python_status": "pass",
+      "python_values": [
+        0.03449429476365973,
+        1.0088490992603114,
+        0.05997886962544405,
+        1.0819874709518453
+      ],
+      "python_duration_sec": 0.2428,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.03449429476366883,
+        1.0088490992603276,
+        0.059978869625448045,
+        1.0819874709518622
+      ],
+      "matlab_duration_sec": 0.1176,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.687538997430238e-14,
+      "max_rel_err": 2.639227403922722e-13
+    },
+    {
+      "ex_id": "ex005",
+      "title": "Driven harmonic oscillator: u'' + 10u = sin(2x)",
+      "category": "1. Linear BVPs & Boundary Layers",
+      "python_status": "pass",
+      "python_values": [
+        0.15154957113761203,
+        -0.12613374921798717,
+        0.20888568955258216
+      ],
+      "python_duration_sec": 0.2272,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.1515495711376123,
+        -0.12613374921798712,
+        0.20888568955258222
+      ],
+      "matlab_duration_sec": 0.142,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 2.7755575615628914e-16,
+      "max_rel_err": 1.831451940594796e-15
+    },
+    {
+      "ex_id": "ex006",
+      "title": "Neumann-Dirichlet steady heat equation",
+      "category": "1. Linear BVPs & Boundary Layers",
+      "python_status": "pass",
+      "python_values": [
+        0.7615941559551304,
+        0.8376980397111459,
+        0.9999999999999997
+      ],
+      "python_duration_sec": 0.2046,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.7615941559551885,
+        0.8376980397111751,
+        1.0
+      ],
+      "matlab_duration_sec": 0.0824,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 5.81756864903582e-14,
+      "max_rel_err": 7.638672912004488e-14
+    },
+    {
+      "ex_id": "ex007",
+      "title": "Robin boundary conditions on [0, 1]",
+      "category": "1. Linear BVPs & Boundary Layers",
+      "python_status": "pass",
+      "python_values": [
+        -0.3333333333332345,
+        -0.1226264803904488,
+        -0.04511176107886422
+      ],
+      "python_duration_sec": 0.1171,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        -0.3333333333332225,
+        -0.12262648039044355,
+        -0.045111761078862604
+      ],
+      "matlab_duration_sec": 0.0811,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.199040866595169e-14,
+      "max_rel_err": 4.277871936510931e-14
+    },
+    {
+      "ex_id": "ex008",
+      "title": "Fourth-order clamped Euler-Bernoulli beam",
+      "category": "1. Linear BVPs & Boundary Layers",
+      "python_status": "pass",
+      "python_values": [
+        0.0026041666666435865,
+        0.0013888888888767762,
+        0.0016600397351720683
+      ],
+      "python_duration_sec": 0.1185,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.0026041666666641837,
+        0.00138888888888776,
+        0.0016600397351851984
+      ],
+      "matlab_duration_sec": 0.103,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 2.059723919201062e-14,
+      "max_rel_err": 7.909522712842547e-12
+    },
+    {
+      "ex_id": "ex009",
+      "title": "Fourth-order simply-supported beam on [0, pi]",
+      "category": "1. Linear BVPs & Boundary Layers",
+      "python_status": "pass",
+      "python_values": [
+        0.49999999999462996,
+        0.9999999999890359
+      ],
+      "python_duration_sec": 0.1584,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.4999999999902305,
+        0.9999999999802653
+      ],
+      "matlab_duration_sec": 0.1343,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 8.770539849933812e-12,
+      "max_rel_err": 8.798961559536138e-12
+    },
+    {
+      "ex_id": "ex010",
+      "title": "Linear interior layer: eps*u'' + x*u' = 0",
+      "category": "1. Linear BVPs & Boundary Layers",
+      "python_status": "pass",
+      "python_values": [
+        -0.9544997361036751,
+        -1.8746698158329685e-14,
+        0.9544997361036434,
+        1.3320375995372358
+      ],
+      "python_duration_sec": 0.2292,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        -0.9544997361036508,
+        2.2639944473708504e-15,
+        0.9544997361036603,
+        1.3320375995372418
+      ],
+      "matlab_duration_sec": 0.1396,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 2.4313884239290928e-14,
+      "max_rel_err": 9.28036401772098
+    },
+    {
+      "ex_id": "ex011",
+      "title": "Two-layer turning point: eps*u'' - x*u' - u = 0",
+      "category": "1. Linear BVPs & Boundary Layers",
+      "python_status": "pass",
+      "python_values": [
+        7.1956114122695425e-09,
+        2.082578554052361e-11,
+        1.4386792701603923e-08
+      ],
+      "python_duration_sec": 0.2342,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        7.195597673259613e-09,
+        2.0832918723456828e-11,
+        1.4386838831370596e-08
+      ],
+      "matlab_duration_sec": 0.1551,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 4.6129766673175254e-14,
+      "max_rel_err": 0.00034239959498258025
+    },
+    {
+      "ex_id": "ex012",
+      "title": "Euler-Cauchy equidimensional BVP on [1, 3]",
+      "category": "1. Linear BVPs & Boundary Layers",
+      "python_status": "pass",
+      "python_values": [
+        1.4999999999999982,
+        2.0,
+        2.5000000000000018
+      ],
+      "python_duration_sec": 0.1476,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        1.500000000000024,
+        2.000000000000015,
+        2.500000000000006
+      ],
+      "matlab_duration_sec": 0.0911,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 2.5757174171303632e-14,
+      "max_rel_err": 1.717144944753548e-14
+    },
+    {
+      "ex_id": "ex013",
+      "title": "Bessel-type variable-coeff BVP on [1, 5]",
+      "category": "1. Linear BVPs & Boundary Layers",
+      "python_status": "pass",
+      "python_values": [
+        -0.2631224501462326,
+        -0.8200033994213056,
+        -0.6318679275240158
+      ],
+      "python_duration_sec": 0.2592,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        -0.26312245014617175,
+        -0.8200033994212805,
+        -0.6318679275240213
+      ],
+      "matlab_duration_sec": 0.1116,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 6.084022174945858e-14,
+      "max_rel_err": 2.312239860781935e-13
+    },
+    {
+      "ex_id": "ex014",
+      "title": "Third-order linear BVP with mixed BCs",
+      "category": "1. Linear BVPs & Boundary Layers",
+      "python_status": "pass",
+      "python_values": [
+        0.9011827716560469,
+        0.4825079767196167,
+        0.6520593189683842
+      ],
+      "python_duration_sec": 0.1281,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.9011827716568757,
+        0.4825079767213154,
+        0.6520593189693733
+      ],
+      "matlab_duration_sec": 0.0634,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.6986967388277208e-12,
+      "max_rel_err": 3.5205568006782314e-12
+    },
+    {
+      "ex_id": "ex015",
+      "title": "Self-adjoint Sturm-Liouville BVP: ((1+x^2)u')' - u = exp(x)",
+      "category": "1. Linear BVPs & Boundary Layers",
+      "python_status": "pass",
+      "python_values": [
+        -0.16168402506349222,
+        -0.28930228753963494,
+        -0.2507252375467351
+      ],
+      "python_duration_sec": 0.1962,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        -0.16168402506349297,
+        -0.2893022875396334,
+        -0.2507252375467357
+      ],
+      "matlab_duration_sec": 0.0857,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.5543122344752192e-15,
+      "max_rel_err": 5.372623381909083e-15
+    },
+    {
+      "ex_id": "ex016",
+      "title": "High-frequency oscillatory Helmholtz (k=20) via ultraS",
+      "category": "1. Linear BVPs & Boundary Layers",
+      "python_status": "pass",
+      "python_values": [
+        0.7122966460900365,
+        -0.5958967533439471,
+        -1.050363396818006
+      ],
+      "python_duration_sec": 0.1912,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.7122966460900377,
+        -0.5958967533439471,
+        -1.050363396818007
+      ],
+      "matlab_duration_sec": 0.117,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.2212453270876722e-15,
+      "max_rel_err": 1.714517868069957e-15
+    },
+    {
+      "ex_id": "ex017",
+      "title": "Complex-valued Schr\u00f6dinger scattering BVP",
+      "category": "1. Linear BVPs & Boundary Layers",
+      "python_status": "pass",
+      "python_values": [
+        -0.5480896641710444,
+        -1.8290858800000118,
+        23.270898759688045
+      ],
+      "python_duration_sec": 0.1272,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        -0.5480896641711724,
+        -1.8290858799994596,
+        23.270898759681042
+      ],
+      "matlab_duration_sec": 0.0828,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 7.002398660915787e-12,
+      "max_rel_err": 3.019130695212168e-13
+    },
+    {
+      "ex_id": "ex018",
+      "title": "First-kind collocation (chebcolloc1) BVP",
+      "category": "1. Linear BVPs & Boundary Layers",
+      "python_status": "pass",
+      "python_values": [
+        1.3129969662725627,
+        1.6047115171530697,
+        1.8457077047941695
+      ],
+      "python_duration_sec": 0.1285,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        1.3129969662725516,
+        1.6047115171530555,
+        1.8457077047941564
+      ],
+      "matlab_duration_sec": 0.1252,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.4210854715202004e-14,
+      "max_rel_err": 8.855706812906602e-15
+    },
+    {
+      "ex_id": "ex019",
+      "title": "Piecewise constant forcing with breakpoint at 0",
+      "category": "2. Piecewise, Jumps & Impulses",
+      "python_status": "pass",
+      "python_values": [
+        0.11318111602992703,
+        5.73226229613533e-16,
+        -0.1131811160299255
+      ],
+      "python_duration_sec": 21.4849,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.11318111602992681,
+        -8.775024617728703e-16,
+        -0.1131811160299254
+      ],
+      "matlab_duration_sec": 1.2273,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.4507286913864034e-15,
+      "max_rel_err": 1.4507286913864033
+    },
+    {
+      "ex_id": "ex020",
+      "title": "Discontinuous reaction coefficient on [-1, 0, 1]",
+      "category": "2. Piecewise, Jumps & Impulses",
+      "python_status": "pass",
+      "python_values": [
+        0.5275042205442078,
+        0.18965491168316984,
+        0.037435127187160896
+      ],
+      "python_duration_sec": 0.1512,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.5275042205442033,
+        0.1896549116831604,
+        0.0374351271871588
+      ],
+      "matlab_duration_sec": 0.1192,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 9.43689570931383e-15,
+      "max_rel_err": 5.597806435926331e-14
+    },
+    {
+      "ex_id": "ex021",
+      "title": "Absolute-value forcing via splitting='on'",
+      "category": "2. Piecewise, Jumps & Impulses",
+      "python_status": "pass",
+      "python_values": [
+        -0.10693521386502494,
+        -0.11353988229181507,
+        -0.10693521386502414,
+        -0.18070314076064134
+      ],
+      "python_duration_sec": 0.1923,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        -0.1069352138650309,
+        -0.11353988229182846,
+        -0.10693521386502884,
+        -0.18070314076065352
+      ],
+      "matlab_duration_sec": 0.1397,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.339206523454095e-14,
+      "max_rel_err": 1.1795031811042124e-13
+    },
+    {
+      "ex_id": "ex022",
+      "title": "Piecewise diffusion coefficient jump via ultraS",
+      "category": "2. Piecewise, Jumps & Impulses",
+      "python_status": "pass",
+      "python_values": [
+        0.16230463657919858,
+        0.3976324564371022,
+        0.6856300871137355
+      ],
+      "python_duration_sec": 0.2299,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.16230463657920605,
+        0.39763245643711775,
+        0.6856300871137432
+      ],
+      "matlab_duration_sec": 0.1682,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.554312234475219e-14,
+      "max_rel_err": 4.600145749354846e-14
+    },
+    {
+      "ex_id": "ex023",
+      "title": "Jump condition in solution at interior point x=0",
+      "category": "2. Piecewise, Jumps & Impulses",
+      "python_status": "pass",
+      "python_values": [
+        -0.5000000000001011,
+        0.4999999999998977,
+        0.22170472099247743
+      ],
+      "python_duration_sec": 0.1743,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        -0.5000000000000331,
+        0.4999999999999665,
+        0.2217047209925039
+      ],
+      "matlab_duration_sec": 0.1497,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 6.88338275267597e-14,
+      "max_rel_err": 1.3766765505352862e-13
+    },
+    {
+      "ex_id": "ex024",
+      "title": "Derivative jump (Green's function) at x=0",
+      "category": "2. Piecewise, Jumps & Impulses",
+      "python_status": "pass",
+      "python_values": [
+        -0.1688490198556141,
+        -0.380797077977668,
+        -0.16884901985561393
+      ],
+      "python_duration_sec": 0.1483,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        -0.1688490198556285,
+        -0.38079707797770235,
+        -0.16884901985562686
+      ],
+      "matlab_duration_sec": 0.1198,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 3.4361402612148595e-14,
+      "max_rel_err": 9.023546817804267e-14
+    },
+    {
+      "ex_id": "ex025",
+      "title": "Multi-breakpoint domain [-2, -1, 0, 1, 2] BVP",
+      "category": "2. Piecewise, Jumps & Impulses",
+      "python_status": "pass",
+      "python_values": [
+        0.45321783959038203,
+        0.3987033432502456,
+        0.7772449764219027,
+        2.892082740225308
+      ],
+      "python_duration_sec": 0.2152,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.4532178395905233,
+        0.39870334325055734,
+        0.7772449764224445,
+        2.892082740226213
+      ],
+      "matlab_duration_sec": 0.0822,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 9.050538096744276e-13,
+      "max_rel_err": 7.819112395022741e-13
+    },
+    {
+      "ex_id": "ex026",
+      "title": "Sawtooth piecewise-linear forcing BVP",
+      "category": "2. Piecewise, Jumps & Impulses",
+      "python_status": "pass",
+      "python_values": [
+        -0.1720212702718234,
+        -0.28745198252866644,
+        -0.1720212702718017
+      ],
+      "python_duration_sec": 0.2301,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        -0.1720212702718335,
+        -0.28745198252868503,
+        -0.17202127027181363
+      ],
+      "matlab_duration_sec": 0.1042,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.8596235662471372e-14,
+      "max_rel_err": 6.938035916059627e-14
+    },
+    {
+      "ex_id": "ex027",
+      "title": "Piecewise step-function potential eigenvalue problem",
+      "category": "2. Piecewise, Jumps & Impulses",
+      "python_status": "pass",
+      "python_values": [
+        3.2706869670396084,
+        3.322551162644716,
+        12.524250521327597,
+        13.024758300760006
+      ],
+      "python_duration_sec": 1.0967,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        3.27068696682551,
+        3.3225511631914495,
+        12.524250520844657,
+        13.024758301518535
+      ],
+      "matlab_duration_sec": 0.2783,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 7.585292394196586e-10,
+      "max_rel_err": 1.645522667450474e-10
+    },
+    {
+      "ex_id": "ex028",
+      "title": "Dirac delta impulse via deltafun derivative of heaviside",
+      "category": "2. Piecewise, Jumps & Impulses",
+      "python_status": "pass",
+      "python_values": [
+        1.0000000001346052,
+        1.000000000181899,
+        3.000000000669389
+      ],
+      "python_duration_sec": 11.8842,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        1.0000000001346052,
+        1.0000000002510205,
+        3.0000000001018634
+      ],
+      "matlab_duration_sec": 0.1017,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 5.675255820847269e-10,
+      "max_rel_err": 1.8917519402181897e-10
+    },
+    {
+      "ex_id": "ex029",
+      "title": "Convolution with shifted Dirac delta",
+      "category": "2. Piecewise, Jumps & Impulses",
+      "python_status": "pass",
+      "python_values": [
+        0.9999999999618012,
+        1.3498588073609425,
+        0.5646424731592561
+      ],
+      "python_duration_sec": 11.7784,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.9999999999618012,
+        1.3498588074744475,
+        0.564642473062304
+      ],
+      "matlab_duration_sec": 0.0936,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.1350498319018243e-10,
+      "max_rel_err": 1.7170531376911798e-10
+    },
+    {
+      "ex_id": "ex030",
+      "title": "Piecewise nonlinear BVP with discontinuous forcing",
+      "category": "2. Piecewise, Jumps & Impulses",
+      "python_status": "pass",
+      "python_values": [
+        -0.12483842673534215,
+        9.06987612044424e-15,
+        0.12483842673535109
+      ],
+      "python_duration_sec": 0.5692,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        -0.12483842673534663,
+        4.049495910688841e-16,
+        0.12483842673534692
+      ],
+      "matlab_duration_sec": 0.3059,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 8.664926529375357e-15,
+      "max_rel_err": 8.664926529375357
+    },
+    {
+      "ex_id": "ex031",
+      "title": "Periodic Helmholtz BVP: u'' - u = cos(3x)",
+      "category": "3. Periodic BVPs & Mathieu",
+      "python_status": "pass",
+      "python_values": [
+        -0.09999999999999974,
+        0.09899924966004388,
+        0.1772453850905506
+      ],
+      "python_duration_sec": 0.2969,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        -0.0999999999999995,
+        0.09899924966004384,
+        0.1772453850905506
+      ],
+      "matlab_duration_sec": 0.2288,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 2.3592239273284576e-16,
+      "max_rel_err": 2.3592239273284695e-15
+    },
+    {
+      "ex_id": "ex032",
+      "title": "Periodic advection-diffusion: 0.1*u'' + u' - u = exp(sin(x))",
+      "category": "3. Periodic BVPs & Mathieu",
+      "python_status": "pass",
+      "python_values": [
+        -1.7038943409153766,
+        -2.1349872832438046,
+        -7.954926521012843
+      ],
+      "python_duration_sec": 0.2891,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        -1.7038943409153848,
+        -2.1349872832438086,
+        -7.954926521012888
+      ],
+      "matlab_duration_sec": 0.2242,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 4.529709940470639e-14,
+      "max_rel_err": 5.694219712156282e-15
+    },
+    {
+      "ex_id": "ex033",
+      "title": "Periodic variable-coeff BVP: u'' - (2+cos(x))u = sin(2x)",
+      "category": "3. Periodic BVPs & Mathieu",
+      "python_status": "pass",
+      "python_values": [
+        -9.209001721701236e-16,
+        -0.14421380126964267,
+        0.02055987280377012
+      ],
+      "python_duration_sec": 0.2892,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        1.5085264845139874e-16,
+        -0.14421380126964356,
+        0.02055987280377416
+      ],
+      "matlab_duration_sec": 0.1436,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 4.0419056990259605e-15,
+      "max_rel_err": 1.0717528206215223
+    },
+    {
+      "ex_id": "ex034",
+      "title": "Periodic BVP via trigspec Fourier spectral method",
+      "category": "3. Periodic BVPs & Mathieu",
+      "python_status": "pass",
+      "python_values": [
+        -0.17646814565188645,
+        0.08675410470781628,
+        -0.04222218038940421
+      ],
+      "python_duration_sec": 0.3309,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        -0.1764681456518867,
+        0.08675410470781646,
+        -0.0422221803894045
+      ],
+      "matlab_duration_sec": 0.1519,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 2.914335439641036e-16,
+      "max_rel_err": 6.90238024839754e-15
+    },
+    {
+      "ex_id": "ex035",
+      "title": "Mathieu eigenvalues (q = 2) on [-pi, pi]",
+      "category": "3. Periodic BVPs & Mathieu",
+      "python_status": "pass",
+      "python_values": [
+        -1.5139568850567742,
+        -1.3906765012250024,
+        2.37919988048867,
+        3.6722327064974762,
+        5.172665133358556
+      ],
+      "python_duration_sec": 5.3088,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        -1.5139568850566547,
+        -1.3906765012251987,
+        2.3791998804886267,
+        3.6722327064972604,
+        5.172665133358509
+      ],
+      "matlab_duration_sec": 0.6917,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 2.1582735598713043e-13,
+      "max_rel_err": 1.411452847450839e-13
+    },
+    {
+      "ex_id": "ex036",
+      "title": "Periodic fourth-order Swift-Hohenberg linear operator",
+      "category": "3. Periodic BVPs & Mathieu",
+      "python_status": "pass",
+      "python_values": [
+        1.7912079874489932,
+        1.2317574714900097,
+        2.5561575915467167
+      ],
+      "python_duration_sec": 0.4275,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        1.791207987557065,
+        1.2317574715462059,
+        2.5561575916978674
+      ],
+      "matlab_duration_sec": 0.0946,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.5115064755377716e-10,
+      "max_rel_err": 6.033457560652422e-11
+    },
+    {
+      "ex_id": "ex037",
+      "title": "Nonlinear periodic BVP: u'' - u - u^3 = cos(x)",
+      "category": "3. Periodic BVPs & Mathieu",
+      "python_status": "pass",
+      "python_values": [
+        -0.460587596659655,
+        -1.9655581629997552e-16,
+        0.4605875966596545
+      ],
+      "python_duration_sec": 0.8504,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        -0.4605875966596698,
+        -3.458113781723585e-17,
+        0.4605875966596696
+      ],
+      "matlab_duration_sec": 0.2583,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.509903313490213e-14,
+      "max_rel_err": 0.16197467848273964
+    },
+    {
+      "ex_id": "ex038",
+      "title": "Nonlinear periodic pendulum forcing: u'' + sin(u) - 2u = cos(x)",
+      "category": "3. Periodic BVPs & Mathieu",
+      "python_status": "pass",
+      "python_values": [
+        -0.49212458221833866,
+        -0.2666420248639345,
+        0.8731309025345957
+      ],
+      "python_duration_sec": 0.8891,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        -0.49212458221855054,
+        -0.26664202486375865,
+        0.8731309025345948
+      ],
+      "matlab_duration_sec": 0.1973,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 2.1188606424971113e-13,
+      "max_rel_err": 6.595334219745763e-13
+    },
+    {
+      "ex_id": "ex039",
+      "title": "Periodic first-order operator: u' + 2u = sin(3x)",
+      "category": "3. Periodic BVPs & Mathieu",
+      "python_status": "pass",
+      "python_values": [
+        -0.23076923076923198,
+        0.2501705773785453,
+        0.20674903643704648
+      ],
+      "python_duration_sec": 0.1659,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        -0.23076923076923173,
+        0.25017057737854503,
+        0.20674903643704645
+      ],
+      "matlab_duration_sec": 0.0696,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 2.7755575615628914e-16,
+      "max_rel_err": 1.1094660254003662e-15
+    },
+    {
+      "ex_id": "ex040",
+      "title": "Periodic Hill equation eigenvalues: -u'' + (2cos(2x)+cos(4x))u",
+      "category": "3. Periodic BVPs & Mathieu",
+      "python_status": "pass",
+      "python_values": [
+        -0.41827237113130405,
+        -0.03564231385489443,
+        1.6882475201948877,
+        3.415053985501607
+      ],
+      "python_duration_sec": 5.2475,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        -0.41827237113121546,
+        -0.035642313854534174,
+        1.6882475201947387,
+        3.4150539855017996
+      ],
+      "matlab_duration_sec": 0.501,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 3.602534937030555e-13,
+      "max_rel_err": 1.0107466512228876e-11
+    },
+    {
+      "ex_id": "ex041",
+      "title": "Bratu / Frank-Kamenetskii BVP (lambda=1)",
+      "category": "4. Nonlinear BVPs",
+      "python_status": "pass",
+      "python_values": [
+        0.10478731053636567,
+        0.14053921440046774,
+        0.09325687715919803
+      ],
+      "python_duration_sec": 0.4145,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.10478731053636567,
+        0.14053921440046774,
+        0.09325687715919805
+      ],
+      "matlab_duration_sec": 0.1827,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.3877787807814457e-17,
+      "max_rel_err": 1.4881248687025837e-16
+    },
+    {
+      "ex_id": "ex042",
+      "title": "Bratu BVP (lambda=2, near fold)",
+      "category": "4. Nonlinear BVPs",
+      "python_status": "pass",
+      "python_values": [
+        0.32895242134109914,
+        0.21693600634518562
+      ],
+      "python_duration_sec": 0.4099,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.3289524213410992,
+        0.21693600634518573
+      ],
+      "matlab_duration_sec": 0.0961,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.1102230246251565e-16,
+      "max_rel_err": 5.117744367703461e-16
+    },
+    {
+      "ex_id": "ex043",
+      "title": "Bratu upper branch via non-zero initial guess",
+      "category": "4. Nonlinear BVPs",
+      "python_status": "pass",
+      "python_values": [
+        4.091467246189684,
+        2.4438703611948833
+      ],
+      "python_duration_sec": 0.6792,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        4.0914672461896835,
+        2.4438703611948833
+      ],
+      "matlab_duration_sec": 0.1471,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 8.881784197001252e-16,
+      "max_rel_err": 2.1708066232896554e-16
+    },
+    {
+      "ex_id": "ex044",
+      "title": "Carrier nonlinear BVP (eps=0.05)",
+      "category": "4. Nonlinear BVPs",
+      "python_status": "pass",
+      "python_values": [
+        1.0265459329675755,
+        -0.31604811534067123,
+        1.0265459329675715
+      ],
+      "python_duration_sec": 1.9949,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        1.0265459329675748,
+        -0.3160481153406716,
+        1.0265459329675726
+      ],
+      "matlab_duration_sec": 0.2716,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.1102230246251565e-15,
+      "max_rel_err": 1.2294901939217462e-15
+    },
+    {
+      "ex_id": "ex045",
+      "title": "Carrier BVP via ultraS spectral method (eps=0.05)",
+      "category": "4. Nonlinear BVPs",
+      "python_status": "pass",
+      "python_values": [
+        1.0265459329686872,
+        -0.31604811533939764,
+        1.0265459329686866
+      ],
+      "python_duration_sec": 2.0007,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        1.0265459329686868,
+        -0.3160481153393976,
+        1.0265459329686872
+      ],
+      "matlab_duration_sec": 0.7456,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 6.661338147750939e-16,
+      "max_rel_err": 6.489079478876207e-16
+    },
+    {
+      "ex_id": "ex046",
+      "title": "Troesch nonlinear BVP (lambda=2)",
+      "category": "4. Nonlinear BVPs",
+      "python_status": "pass",
+      "python_values": [
+        0.1351449681100141,
+        0.30550472596558925,
+        0.5603829490343705
+      ],
+      "python_duration_sec": 0.548,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.13514496811001422,
+        0.3055047259655893,
+        0.5603829490343706
+      ],
+      "matlab_duration_sec": 0.1639,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.1102230246251565e-16,
+      "max_rel_err": 8.215052622021295e-16
+    },
+    {
+      "ex_id": "ex047",
+      "title": "Nonlinear pendulum BVP on [0, 2]",
+      "category": "4. Nonlinear BVPs",
+      "python_status": "pass",
+      "python_values": [
+        1.3667687376222042,
+        1.4911012819968832,
+        1.3667687376222042
+      ],
+      "python_duration_sec": 0.4289,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        1.366768737622204,
+        1.491101281996883,
+        1.366768737622204
+      ],
+      "matlab_duration_sec": 0.1302,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 2.220446049250313e-16,
+      "max_rel_err": 1.624595286773437e-16
+    },
+    {
+      "ex_id": "ex048",
+      "title": "Steady Allen-Cahn BVP: 0.02*u'' + u - u^3 = 0",
+      "category": "4. Nonlinear BVPs",
+      "python_status": "pass",
+      "python_values": [
+        -0.9051483652902854,
+        4.898695565987845e-13,
+        0.9051483652904746
+      ],
+      "python_duration_sec": 0.5955,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        -0.9051483652902903,
+        4.949009325767697e-13,
+        0.9051483652904809
+      ],
+      "matlab_duration_sec": 0.1319,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 6.328271240363392e-15,
+      "max_rel_err": 0.010166430585993515
+    },
+    {
+      "ex_id": "ex049",
+      "title": "Nonlinear interior layer: 0.02*u'' + u*u' - u = 0",
+      "category": "4. Nonlinear BVPs",
+      "python_status": "pass",
+      "python_values": [
+        -0.5,
+        0.0,
+        0.5
+      ],
+      "python_duration_sec": 0.11,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        -0.5,
+        0.0,
+        0.5
+      ],
+      "matlab_duration_sec": 0.0425,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 0.0,
+      "max_rel_err": 0.0
+    },
+    {
+      "ex_id": "ex050",
+      "title": "Steady Burgers equation: 0.05*u'' - u*u' = 0",
+      "category": "4. Nonlinear BVPs",
+      "python_status": "pass",
+      "python_values": [
+        0.9640275836683246,
+        -1.3640820874100003e-08,
+        -0.9640275855956104
+      ],
+      "python_duration_sec": 1.9149,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.9640275841405828,
+        -6.955880391705613e-09,
+        -0.964027585123352
+      ],
+      "matlab_duration_sec": 0.304,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 6.68494048239439e-09,
+      "max_rel_err": 0.9610487969812851
+    },
+    {
+      "ex_id": "ex051",
+      "title": "Blasius boundary-layer 3rd-order nonlinear BVP",
+      "category": "4. Nonlinear BVPs",
+      "python_status": "pass",
+      "python_values": [
+        0.3320573379312776,
+        3.283273673334077,
+        8.279212361073183
+      ],
+      "python_duration_sec": 2.2332,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.33205733793129383,
+        3.283273673334076,
+        8.279212361073178
+      ],
+      "matlab_duration_sec": 0.2665,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.6209256159527285e-14,
+      "max_rel_err": 4.8814630209681294e-14
+    },
+    {
+      "ex_id": "ex052",
+      "title": "Falkner-Skan wedge flow (beta = 0.5)",
+      "category": "4. Nonlinear BVPs",
+      "python_status": "pass",
+      "python_values": [
+        0.9276800369974251,
+        3.195500276366944
+      ],
+      "python_duration_sec": 2.6561,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.9276800369978387,
+        3.19550027636694
+      ],
+      "matlab_duration_sec": 0.305,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 4.1366909897533333e-13,
+      "max_rel_err": 4.459178622772251e-13
+    },
+    {
+      "ex_id": "ex053",
+      "title": "Steady Fisher-KPP nonlinear reaction-diffusion BVP",
+      "category": "4. Nonlinear BVPs",
+      "python_status": "pass",
+      "python_values": [
+        0.556805957115514,
+        0.8401826854709877,
+        0.9512840077367215
+      ],
+      "python_duration_sec": 0.722,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.556805957115514,
+        0.8401826854709877,
+        0.9512840077367215
+      ],
+      "matlab_duration_sec": 0.1112,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 0.0,
+      "max_rel_err": 0.0
+    },
+    {
+      "ex_id": "ex054",
+      "title": "Painleve II BVP: u'' - x*u - 2*u^3 = 0",
+      "category": "4. Nonlinear BVPs",
+      "python_status": "pass",
+      "python_values": [
+        0.528370843269066,
+        0.2990114279641088,
+        0.10315706086105948
+      ],
+      "python_duration_sec": 0.6621,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.5283708432690661,
+        0.2990114279641089,
+        0.10315706086105951
+      ],
+      "matlab_duration_sec": 0.0903,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.1102230246251565e-16,
+      "max_rel_err": 3.712978571368916e-16
+    },
+    {
+      "ex_id": "ex055",
+      "title": "Emden-Fowler nonlinear BVP on [0.1, 1]",
+      "category": "4. Nonlinear BVPs",
+      "python_status": "pass",
+      "python_values": [
+        0.2602648511372985,
+        0.11160070269444272,
+        0.027902711291398263
+      ],
+      "python_duration_sec": 0.779,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.2602648511372972,
+        0.11160070269444117,
+        0.027902711291397375
+      ],
+      "matlab_duration_sec": 0.1449,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.5543122344752192e-15,
+      "max_rel_err": 3.1831258633778635e-14
+    },
+    {
+      "ex_id": "ex056",
+      "title": "Nonlinear diffusion: ((1 + u^2)*u')' = 0",
+      "category": "4. Nonlinear BVPs",
+      "python_status": "pass",
+      "python_values": [
+        0.3221853546261839,
+        0.5960716380036368,
+        0.8177316738899464
+      ],
+      "python_duration_sec": 0.5016,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.322185354626184,
+        0.5960716380036368,
+        0.8177316738899463
+      ],
+      "matlab_duration_sec": 0.0816,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.1102230246251565e-16,
+      "max_rel_err": 1.722957000812924e-16
+    },
+    {
+      "ex_id": "ex057",
+      "title": "Minimal surface catenoid BVP: (u'/sqrt(1+u'^2))' = 0",
+      "category": "4. Nonlinear BVPs",
+      "python_status": "pass",
+      "python_values": [
+        0.8483379380949847,
+        0.8854420351740104,
+        0.8983137595832461
+      ],
+      "python_duration_sec": 0.4596,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.8483379380949847,
+        0.8854420351740105,
+        0.8983137595832461
+      ],
+      "matlab_duration_sec": 0.0611,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.1102230246251565e-16,
+      "max_rel_err": 1.2538630204143982e-16
+    },
+    {
+      "ex_id": "ex058",
+      "title": "Nonlinear Robin boundary condition: u(1)^2 + u'(1) = 1",
+      "category": "4. Nonlinear BVPs",
+      "python_status": "pass",
+      "python_values": [
+        0.2790020192105824,
+        0.5811299766166934
+      ],
+      "python_duration_sec": 3.6315,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.2790020192105822,
+        0.5811299766166934
+      ],
+      "matlab_duration_sec": 0.418,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.6653345369377348e-16,
+      "max_rel_err": 5.96889779382131e-16
+    },
+    {
+      "ex_id": "ex059",
+      "title": "Duffing nonlinear BVP: u'' + u + 0.5*u^3 = cos(x)",
+      "category": "4. Nonlinear BVPs",
+      "python_status": "pass",
+      "python_values": [
+        -0.2427287573192083,
+        0.19719692683197942,
+        0.3594734289179831
+      ],
+      "python_duration_sec": 0.8552,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        -0.2427287573191787,
+        0.19719692683201823,
+        0.3594734289179831
+      ],
+      "matlab_duration_sec": 0.1044,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 3.880229471064922e-14,
+      "max_rel_err": 1.967692668136906e-13
+    },
+    {
+      "ex_id": "ex060",
+      "title": "Nonlinear 4th-order beam on nonlinear foundation",
+      "category": "4. Nonlinear BVPs",
+      "python_status": "pass",
+      "python_values": [
+        0.014619836269903971,
+        0.025989106353876898,
+        0.013861372834346493
+      ],
+      "python_duration_sec": 0.4712,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.014619836269904008,
+        0.02598910635387694,
+        0.013861372834346535
+      ],
+      "matlab_duration_sec": 0.0707,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 4.163336342344337e-17,
+      "max_rel_err": 3.0035526726675832e-15
+    },
+    {
+      "ex_id": "ex061",
+      "title": "Linear exponential decay IVP: u' + 2u = 0",
+      "category": "5. IVPs & FVPs (treeVar)",
+      "python_status": "pass",
+      "python_values": [
+        0.3678794411688334,
+        0.13533528324125174,
+        0.01831563888935655
+      ],
+      "python_duration_sec": 0.0714,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.3678794411844635,
+        0.13533528325081223,
+        0.018315638892260854
+      ],
+      "matlab_duration_sec": 0.2174,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.563005280758034e-11,
+      "max_rel_err": 1.585696947612421e-10
+    },
+    {
+      "ex_id": "ex062",
+      "title": "Harmonic oscillator 2nd-order IVP: u'' + 4u = 0",
+      "category": "5. IVPs & FVPs (treeVar)",
+      "python_status": "pass",
+      "python_values": [
+        -0.4161468365440485,
+        -0.6536436208709412,
+        -0.14550003379730353
+      ],
+      "python_duration_sec": 0.0838,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        -0.41614683654766593,
+        -0.6536436208401686,
+        -0.1455000338194829
+      ],
+      "matlab_duration_sec": 0.1432,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 3.0772606685047776e-11,
+      "max_rel_err": 1.5243549344918926e-10
+    },
+    {
+      "ex_id": "ex063",
+      "title": "Damped driven oscillator IVP",
+      "category": "5. IVPs & FVPs (treeVar)",
+      "python_status": "pass",
+      "python_values": [
+        0.23280885348776367,
+        0.034538149829834774,
+        0.008837725987385733
+      ],
+      "python_duration_sec": 0.4753,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.2328088534707903,
+        0.03453814983416853,
+        0.008837725966410729
+      ],
+      "matlab_duration_sec": 0.12,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 2.097500471920366e-11,
+      "max_rel_err": 2.3733486191948823e-09
+    },
+    {
+      "ex_id": "ex064",
+      "title": "Nonlinear logistic growth IVP: u' - u*(1-u) = 0",
+      "category": "5. IVPs & FVPs (treeVar)",
+      "python_status": "pass",
+      "python_values": [
+        0.2319693166956391,
+        0.45085306038337175,
+        0.8584864497570938
+      ],
+      "python_duration_sec": 0.0609,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.23196931667351073,
+        0.4508530603512555,
+        0.8584864497431112
+      ],
+      "matlab_duration_sec": 0.0679,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 3.211625410060037e-11,
+      "max_rel_err": 9.53935752239408e-11
+    },
+    {
+      "ex_id": "ex065",
+      "title": "Nonlinear Riccati IVP: u' + u^2 = t",
+      "category": "5. IVPs & FVPs (treeVar)",
+      "python_status": "pass",
+      "python_values": [
+        0.7652805914300467,
+        0.8333833914644114,
+        1.251315556153905
+      ],
+      "python_duration_sec": 0.1525,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.7652805914293555,
+        0.8333833914645452,
+        1.2513155561559037
+      ],
+      "matlab_duration_sec": 0.0484,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.998623488930207e-12,
+      "max_rel_err": 1.5972178073691225e-12
+    },
+    {
+      "ex_id": "ex066",
+      "title": "Van der Pol oscillator IVP (mu = 2)",
+      "category": "5. IVPs & FVPs (treeVar)",
+      "python_status": "pass",
+      "python_values": [
+        1.167929403254913,
+        -1.6196015128076915,
+        0.8415536521786857
+      ],
+      "python_duration_sec": 0.4277,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        1.1679294032491772,
+        -1.6196015127954044,
+        0.8415536520903536
+      ],
+      "matlab_duration_sec": 0.0764,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 8.833211939673902e-11,
+      "max_rel_err": 1.0496314664826054e-10
+    },
+    {
+      "ex_id": "ex067",
+      "title": "Stiff Van der Pol oscillator via ode15s (mu = 15)",
+      "category": "5. IVPs & FVPs (treeVar)",
+      "python_status": "pass",
+      "python_values": [
+        1.753209633089598,
+        1.4004063060833234,
+        -1.9283636763209129
+      ],
+      "python_duration_sec": 3.1413,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        1.753209632647839,
+        1.4004063044768946,
+        -1.9283636752120044
+      ],
+      "matlab_duration_sec": 0.2535,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.6064287677863831e-09,
+      "max_rel_err": 1.1471162066686394e-09
+    },
+    {
+      "ex_id": "ex068",
+      "title": "Nonlinear pendulum IVP on [0, 6]",
+      "category": "5. IVPs & FVPs (treeVar)",
+      "python_status": "pass",
+      "python_values": [
+        -0.3062009575910316,
+        -0.8257675705629174,
+        0.7986384193815053
+      ],
+      "python_duration_sec": 0.0859,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        -0.3062009575961845,
+        -0.8257675705711032,
+        0.7986384193934395
+      ],
+      "matlab_duration_sec": 0.0654,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.1934231380905658e-11,
+      "max_rel_err": 1.682841936434541e-11
+    },
+    {
+      "ex_id": "ex069",
+      "title": "Lorenz chaotic system IVP on [0, 5]",
+      "category": "5. IVPs & FVPs (treeVar)",
+      "python_status": "pass",
+      "python_values": [
+        1.1644034047204834,
+        1.2457143355120466,
+        17.368950015219706,
+        4.7944215511527055
+      ],
+      "python_duration_sec": 1.2855,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        1.1644034048201968,
+        1.245714335680708,
+        17.368950015185064,
+        4.794421558329247
+      ],
+      "matlab_duration_sec": 0.1098,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 7.176541139131132e-09,
+      "max_rel_err": 1.4968523422108095e-09
+    },
+    {
+      "ex_id": "ex070",
+      "title": "Lotka-Volterra predator-prey IVP system",
+      "category": "5. IVPs & FVPs (treeVar)",
+      "python_status": "pass",
+      "python_values": [
+        2.79665455923543,
+        3.745924932034278,
+        2.4526348256006223,
+        0.926048236897472
+      ],
+      "python_duration_sec": 0.2158,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        2.796654559328985,
+        3.74592493208206,
+        2.4526348255150925,
+        0.9260482368909169
+      ],
+      "matlab_duration_sec": 0.0813,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 9.355494157148314e-11,
+      "max_rel_err": 3.487262130118373e-11
+    },
+    {
+      "ex_id": "ex071",
+      "title": "SIR epidemic model IVP system",
+      "category": "5. IVPs & FVPs (treeVar)",
+      "python_status": "pass",
+      "python_values": [
+        0.9361550292487132,
+        0.04147543042080245,
+        0.022369540330484255,
+        1.0
+      ],
+      "python_duration_sec": 0.1406,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.9361550293340595,
+        0.04147543037384471,
+        0.02236954029209577,
+        0.9999999999999998
+      ],
+      "matlab_duration_sec": 0.0565,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 8.534628559431212e-11,
+      "max_rel_err": 1.7161051529482412e-09
+    },
+    {
+      "ex_id": "ex072",
+      "title": "Rossler attractor 3-variable IVP system",
+      "category": "5. IVPs & FVPs (treeVar)",
+      "python_status": "pass",
+      "python_values": [
+        0.48295697707523305,
+        -2.1034337392255926,
+        0.03595283580233473,
+        -2.6792497008831493
+      ],
+      "python_duration_sec": 0.2184,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.4829569770269736,
+        -2.103433739221812,
+        0.03595283559672946,
+        -2.6792497008896206
+      ],
+      "matlab_duration_sec": 0.0625,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 2.0560526892143827e-10,
+      "max_rel_err": 5.718749731666274e-09
+    },
+    {
+      "ex_id": "ex073",
+      "title": "Third-order scalar IVP: u''' + u = cos(t)",
+      "category": "5. IVPs & FVPs (treeVar)",
+      "python_status": "pass",
+      "python_values": [
+        0.9918868517396673,
+        0.7633947941421901,
+        -0.49775248299731234
+      ],
+      "python_duration_sec": 0.2324,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.991886851740615,
+        0.7633947941266308,
+        -0.497752483034769
+      ],
+      "matlab_duration_sec": 0.0801,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 3.74566488936523e-11,
+      "max_rel_err": 7.525155608522777e-11
+    },
+    {
+      "ex_id": "ex074",
+      "title": "Airy IVP on [0, 4]: u'' - t*u = 0",
+      "category": "5. IVPs & FVPs (treeVar)",
+      "python_status": "pass",
+      "python_values": [
+        1.1722999700601981,
+        2.730883017898707,
+        11.423106859400441
+      ],
+      "python_duration_sec": 0.2582,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        1.1722999700704335,
+        2.730883017847182,
+        11.423106859019747
+      ],
+      "matlab_duration_sec": 0.0504,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 3.806945869655465e-10,
+      "max_rel_err": 3.332671152112597e-11
+    },
+    {
+      "ex_id": "ex075",
+      "title": "Final-value problem (FVP via rbc): u' - u = 0, u(2)=1",
+      "category": "5. IVPs & FVPs (treeVar)",
+      "python_status": "pass",
+      "python_values": [
+        0.13533528323737928,
+        0.3678794411705384,
+        1.0
+      ],
+      "python_duration_sec": 0.0538,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.13533528324854394,
+        0.3678794411846839,
+        1.0
+      ],
+      "matlab_duration_sec": 0.046,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.4145518090202813e-11,
+      "max_rel_err": 8.249624390490375e-11
+    },
+    {
+      "ex_id": "ex076",
+      "title": "Global spectral IVP solve via chebcolloc2",
+      "category": "5. IVPs & FVPs (treeVar)",
+      "python_status": "pass",
+      "python_values": [
+        0.841470984807894,
+        0.9092974268256673,
+        0.1411200080598889
+      ],
+      "python_duration_sec": 0.0965,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.8414709848079012,
+        0.909297426825669,
+        0.1411200080598774
+      ],
+      "matlab_duration_sec": 0.0898,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.149080830487037e-14,
+      "max_rel_err": 8.142579116063262e-14
+    },
+    {
+      "ex_id": "ex077",
+      "title": "Sturm-Liouville eigenvalues: -u'' = lam*u on [0, pi]",
+      "category": "6. Eigenvalues & ODE Systems",
+      "python_status": "pass",
+      "python_values": [
+        1.0000000000005684,
+        3.999999999998376,
+        9.000000000000664,
+        16.000000000021004,
+        24.999999999999
+      ],
+      "python_duration_sec": 0.4443,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        1.000000000000264,
+        3.9999999999985474,
+        8.999999999998598,
+        16.000000000018776,
+        24.99999999999722
+      ],
+      "matlab_duration_sec": 0.1109,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 2.227551476607914e-12,
+      "max_rel_err": 3.0442315335213755e-13
+    },
+    {
+      "ex_id": "ex078",
+      "title": "Quantum harmonic oscillator eigenvalues on [-5, 5]",
+      "category": "6. Eigenvalues & ODE Systems",
+      "python_status": "pass",
+      "python_values": [
+        1.0000000001534581,
+        3.0000000073431723,
+        5.000000168037355,
+        7.000002442912356,
+        9.000025274501185
+      ],
+      "python_duration_sec": 0.6604,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        1.000000000153305,
+        3.000000007342929,
+        5.000000168037556,
+        7.000002442912054,
+        9.00002527450135
+      ],
+      "matlab_duration_sec": 0.1033,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 3.019806626980426e-13,
+      "max_rel_err": 1.5321077737478364e-13
+    },
+    {
+      "ex_id": "ex079",
+      "title": "Double-well Schrodinger tunneling eigenvalues",
+      "category": "6. Eigenvalues & ODE Systems",
+      "python_status": "pass",
+      "python_values": [
+        0.5331823117610223,
+        0.6074057241732005,
+        1.329571104532378,
+        1.8617097902877378
+      ],
+      "python_duration_sec": 0.72,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.5331823117609901,
+        0.6074057241731613,
+        1.3295711045322267,
+        1.8617097902875142
+      ],
+      "matlab_duration_sec": 0.0799,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 2.2359891715950653e-13,
+      "max_rel_err": 1.2010406687767104e-13
+    },
+    {
+      "ex_id": "ex080",
+      "title": "Advection-diffusion eigenvalues on [0, pi]",
+      "category": "6. Eigenvalues & ODE Systems",
+      "python_status": "pass",
+      "python_values": [
+        1.9999999999939255,
+        5.000000000000611,
+        9.999999999995191,
+        17.000000000003645
+      ],
+      "python_duration_sec": 0.436,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        1.9999999999965188,
+        4.999999999992809,
+        10.000000000005148,
+        16.999999999996824
+      ],
+      "matlab_duration_sec": 0.0636,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 9.956480084838404e-12,
+      "max_rel_err": 1.560351847731424e-12
+    },
+    {
+      "ex_id": "ex081",
+      "title": "Fourth-order vibrating clamped beam eigenvalues",
+      "category": "6. Eigenvalues & ODE Systems",
+      "python_status": "pass",
+      "python_values": [
+        500.5692623587719,
+        3803.571456309327,
+        14617.74452927008
+      ],
+      "python_duration_sec": 0.4201,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        500.55368293079545,
+        3803.45650222131,
+        14615.388686140037
+      ],
+      "matlab_duration_sec": 0.0694,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 2.355843130042558,
+      "max_rel_err": 0.00016118922189709773
+    },
+    {
+      "ex_id": "ex082",
+      "title": "Davies complex harmonic oscillator eigenvalues",
+      "category": "6. Eigenvalues & ODE Systems",
+      "python_status": "pass",
+      "python_values": [
+        0.7071066143103919,
+        2.1213089793767006,
+        3.5353647199318914,
+        0.7071069450859503,
+        2.121319879660832,
+        3.5353248690763386
+      ],
+      "python_duration_sec": 0.3392,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.7071066143103691,
+        2.1213089793768884,
+        3.5353647199317297,
+        0.7071069450859823,
+        2.121319879661027,
+        3.5353248690758083
+      ],
+      "matlab_duration_sec": 0.137,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 5.302425165609748e-13,
+      "max_rel_err": 1.4998409939610128e-13
+    },
+    {
+      "ex_id": "ex083",
+      "title": "Generalized eigenvalue problem: -u'' = lam*(1+x^2)*u",
+      "category": "6. Eigenvalues & ODE Systems",
+      "python_status": "pass",
+      "python_values": [
+        2.1771279735943536,
+        7.642880457388589,
+        17.04236195574387,
+        30.145767455706313
+      ],
+      "python_duration_sec": 0.5159,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        2.177127973592928,
+        7.642880457386255,
+        17.04236195574027,
+        30.14576745570652
+      ],
+      "matlab_duration_sec": 0.0797,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 3.602451670303708e-12,
+      "max_rel_err": 6.54773803336028e-13
+    },
+    {
+      "ex_id": "ex084",
+      "title": "Orr-Sommerfeld hydrodynamic stability leading eigenvalue (Re=100)",
+      "category": "6. Eigenvalues & ODE Systems",
+      "python_status": "pass",
+      "python_values": [
+        -0.1629444980203496,
+        -0.47849391262644686
+      ],
+      "python_duration_sec": 0.3659,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        -0.16294449485532372,
+        -0.47849391972898425
+      ],
+      "matlab_duration_sec": 0.0885,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 7.102537391556751e-09,
+      "max_rel_err": 1.9423950978397596e-08
+    },
+    {
+      "ex_id": "ex085",
+      "title": "Quantumstates Schrodinger helper on harmonic potential",
+      "category": "6. Eigenvalues & ODE Systems",
+      "python_status": "pass",
+      "python_values": [
+        0.20000000000001078,
+        0.6000000000000042,
+        0.9999999999999923,
+        1.400000000000024
+      ],
+      "python_duration_sec": 0.356,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.19999999999998416,
+        0.60000000000001,
+        1.000000000000012,
+        1.3999999999999884
+      ],
+      "matlab_duration_sec": 0.0985,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 3.552713678800501e-14,
+      "max_rel_err": 1.3308798507695117e-13
+    },
+    {
+      "ex_id": "ex086",
+      "title": "Coupled 2-variable linear BVP system",
+      "category": "6. Eigenvalues & ODE Systems",
+      "python_status": "pass",
+      "python_values": [
+        0.4317111552571215,
+        0.5554008283077592,
+        0.4546262896845672,
+        0.5371249365989457
+      ],
+      "python_duration_sec": 0.1908,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.43171115525710857,
+        0.5554008283077633,
+        0.4546262896845594,
+        0.5371249365989497
+      ],
+      "matlab_duration_sec": 0.1504,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.2934098236883074e-14,
+      "max_rel_err": 2.9960074182424316e-14
+    },
+    {
+      "ex_id": "ex087",
+      "title": "Coupled 2-variable system with coupled BCs",
+      "category": "6. Eigenvalues & ODE Systems",
+      "python_status": "pass",
+      "python_values": [
+        0.49999999999999895,
+        0.3684576384015461,
+        0.14670399651301183,
+        0.3684576384015461
+      ],
+      "python_duration_sec": 0.19,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.49999999999999944,
+        0.3684576384015465,
+        0.1467039965130116,
+        0.36845763840154633
+      ],
+      "matlab_duration_sec": 0.1137,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 4.996003610813204e-16,
+      "max_rel_err": 1.513555255499379e-15
+    },
+    {
+      "ex_id": "ex088",
+      "title": "Coupled nonlinear 2-variable BVP system",
+      "category": "6. Eigenvalues & ODE Systems",
+      "python_status": "pass",
+      "python_values": [
+        0.46981252665265744,
+        0.4135052893666446,
+        0.557176531095301,
+        0.5230944997672231
+      ],
+      "python_duration_sec": 0.8121,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.46981252665265744,
+        0.4135052893666446,
+        0.5571765310953009,
+        0.5230944997672231
+      ],
+      "matlab_duration_sec": 0.2065,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.1102230246251565e-16,
+      "max_rel_err": 1.9925875600730592e-16
+    },
+    {
+      "ex_id": "ex089",
+      "title": "Coupled 2-variable linear BVP via ultraS",
+      "category": "6. Eigenvalues & ODE Systems",
+      "python_status": "pass",
+      "python_values": [
+        0.5455503746593323,
+        0.2287825481957115,
+        1.0725891552017,
+        0.6389672876185333
+      ],
+      "python_duration_sec": 0.4389,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.5455503746593324,
+        0.22878254819571142,
+        1.0725891552017002,
+        0.6389672876185333
+      ],
+      "matlab_duration_sec": 0.162,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 2.220446049250313e-16,
+      "max_rel_err": 3.6395576281306406e-16
+    },
+    {
+      "ex_id": "ex090",
+      "title": "Parameter-dependent nonlinear BVP (unknown scalar parameter)",
+      "category": "6. Eigenvalues & ODE Systems",
+      "python_status": "pass",
+      "python_values": [
+        1.5707963267948917,
+        9.869604401089372
+      ],
+      "python_duration_sec": 0.4927,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        1.5707963267948921,
+        9.86960440108937
+      ],
+      "matlab_duration_sec": 0.2463,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.7763568394002505e-15,
+      "max_rel_err": 2.8271597168564673e-16
+    },
+    {
+      "ex_id": "ex091",
+      "title": "Integral constraint BVP: u'' - u = 0, u(0)=1, sum(u)=2",
+      "category": "7. Singularities, Constraints & Unbounded",
+      "python_status": "pass",
+      "python_values": [
+        0.9999999999999979,
+        1.9190347513349575,
+        3.327906827477233,
+        1.9999999999999991
+      ],
+      "python_duration_sec": 0.0931,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.9999999999999973,
+        1.91903475133494,
+        3.327906827477248,
+        1.9999999999999996
+      ],
+      "matlab_duration_sec": 0.0362,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.7541523789077473e-14,
+      "max_rel_err": 9.140805697695181e-15
+    },
+    {
+      "ex_id": "ex092",
+      "title": "Interior point condition: u'' + u = 0, u(0)=1, u(0.5)=2",
+      "category": "7. Singularities, Constraints & Unbounded",
+      "python_status": "pass",
+      "python_values": [
+        0.9999999999999996,
+        1.999999999999999,
+        2.5103302475613574
+      ],
+      "python_duration_sec": 0.0903,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.9999999999999806,
+        1.9999999999999978,
+        2.51033024756144
+      ],
+      "matlab_duration_sec": 0.0264,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 8.260059303211165e-14,
+      "max_rel_err": 3.29042734964257e-14
+    },
+    {
+      "ex_id": "ex093",
+      "title": "Integral boundary condition + nonlinear ODE",
+      "category": "7. Singularities, Constraints & Unbounded",
+      "python_status": "pass",
+      "python_values": [
+        0.9564191164183447,
+        2.1973800724348935,
+        1.0000000000000004
+      ],
+      "python_duration_sec": 0.337,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.9564191164183449,
+        2.197380072434893,
+        1.0000000000000007
+      ],
+      "matlab_duration_sec": 0.0717,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 4.440892098500626e-16,
+      "max_rel_err": 2.3216244961367683e-16
+    },
+    {
+      "ex_id": "ex094",
+      "title": "Volterra integro-differential equation: u' + cumsum(u) = 1",
+      "category": "7. Singularities, Constraints & Unbounded",
+      "python_status": "pass",
+      "python_values": [
+        0.47942553860420223,
+        0.8414709848078947,
+        0.9092974268256819
+      ],
+      "python_duration_sec": 0.0944,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.47942553860420234,
+        0.841470984807894,
+        0.909297426825682
+      ],
+      "matlab_duration_sec": 0.0467,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 7.771561172376096e-16,
+      "max_rel_err": 9.235685261507059e-16
+    },
+    {
+      "ex_id": "ex095",
+      "title": "Fredholm integral equation of 2nd kind: u + fred(K, u) = f",
+      "category": "7. Singularities, Constraints & Unbounded",
+      "python_status": "pass",
+      "python_values": [
+        0.3650863753253382,
+        0.6504622050681566,
+        0.8420415488569866,
+        0.6349136246746603
+      ],
+      "python_duration_sec": 0.6468,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.365086375325338,
+        0.6504622050681567,
+        0.8420415488569866,
+        0.6349136246746602
+      ],
+      "matlab_duration_sec": 0.2761,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 2.220446049250313e-16,
+      "max_rel_err": 6.08197456635191e-16
+    },
+    {
+      "ex_id": "ex096",
+      "title": "Fredholm integro-differential BVP: u'' - u + sum(u) = 1",
+      "category": "7. Singularities, Constraints & Unbounded",
+      "python_status": "pass",
+      "python_values": [
+        -0.0923179160438293,
+        -0.12245933120185787,
+        -0.08197670686932865
+      ],
+      "python_duration_sec": 0.0883,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        -0.09231791604383041,
+        -0.12245933120185916,
+        -0.0819767068693294
+      ],
+      "matlab_duration_sec": 0.0316,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 1.2906342661267445e-15,
+      "max_rel_err": 1.202608412540474e-14
+    },
+    {
+      "ex_id": "ex097",
+      "title": "Heat equation semigroup evolution via expm(L, t, u0)",
+      "category": "7. Singularities, Constraints & Unbounded",
+      "python_status": "pass",
+      "python_values": [
+        0.496549584098697,
+        0.6065306597128816,
+        0.7648896714350809
+      ],
+      "python_duration_sec": 0.1122,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        0.49654958409866695,
+        0.6065306597128732,
+        0.7648896714350583
+      ],
+      "matlab_duration_sec": 0.0771,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 3.0031532816110484e-14,
+      "max_rel_err": 6.048043091330646e-14
+    },
+    {
+      "ex_id": "ex098",
+      "title": "Singularity (blowup='on'): tan(x) poles on [0, 2]",
+      "category": "7. Singularities, Constraints & Unbounded",
+      "python_status": "pass",
+      "python_values": [
+        -2.0,
+        1.9999999999999996,
+        -4.0
+      ],
+      "python_duration_sec": 0.0647,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        -2.0,
+        1.9999999999999996,
+        -4.0
+      ],
+      "matlab_duration_sec": 0.1336,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 0.0,
+      "max_rel_err": 0.0
+    },
+    {
+      "ex_id": "ex099",
+      "title": "Fractional endpoint singularity (singfun): 1/sqrt(1-x^2)",
+      "category": "7. Singularities, Constraints & Unbounded",
+      "python_status": "pass",
+      "python_values": [
+        1.0000000000000002,
+        1.154700538379252,
+        3.1415926535897936
+      ],
+      "python_duration_sec": 0.0308,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        1.0,
+        1.1547005383792515,
+        3.141592653589793
+      ],
+      "matlab_duration_sec": 0.0675,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 4.440892098500626e-16,
+      "max_rel_err": 3.845925372767128e-16
+    },
+    {
+      "ex_id": "ex100",
+      "title": "Unbounded domain [0, inf] integration & calculus (unbndfun)",
+      "category": "7. Singularities, Constraints & Unbounded",
+      "python_status": "pass",
+      "python_values": [
+        1.0,
+        0.19876611034641245,
+        0.5000000000000046,
+        -0.9999999999999948
+      ],
+      "python_duration_sec": 0.0675,
+      "python_error": "",
+      "matlab_status": "pass",
+      "matlab_values": [
+        1.0,
+        0.19876611034641245,
+        0.5000000000000018,
+        -0.9999999999999633
+      ],
+      "matlab_duration_sec": 0.0986,
+      "matlab_error": "",
+      "parity_status": "pass",
+      "max_abs_err": 3.1530333899354446e-14,
+      "max_rel_err": 3.153033389935561e-14
+    }
+  ]
+}

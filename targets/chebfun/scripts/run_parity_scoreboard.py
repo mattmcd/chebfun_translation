@@ -6,16 +6,17 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import os
 import signal
 import time
 import traceback
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import asdict, dataclass
+from fnmatch import fnmatch
 from pathlib import Path
 from typing import Any
 
-import matlab_runtime_numpy as ml
-from chebfun_target.prefs import chebfunpref
 from matlab_backends import load_manifest, run_manifest
 
 
@@ -59,8 +60,12 @@ def _classify_exception(exc: BaseException) -> str:
 def _run_python_test(
     py_path: Path, suite: str, test_name: str, timeout_sec: int = 30
 ) -> TestParityRecord:
+    import matlab_runtime_numpy as ml
+    from chebfun_target.prefs import chebfunpref, cheboppref
+
     test_id = f"{suite}/{test_name}"
     chebfunpref.setDefaults("factory")
+    cheboppref.setDefaults("factory")
     t0 = time.perf_counter()
     has_alarm = hasattr(signal, "SIGALRM") and timeout_sec > 0
     if has_alarm:
@@ -139,7 +144,14 @@ def _attach_matlab_results(
             rec.matlab_duration_sec = round(res.duration_sec, 4)
 
 
-def _render_markdown(records: list[TestParityRecord], with_matlab: bool) -> str:
+def _run_python_test_task(task: tuple[str, str, str, int]) -> TestParityRecord:
+    py_path_str, suite, test_name, timeout_sec = task
+    return _run_python_test(Path(py_path_str), suite, test_name, timeout_sec=timeout_sec)
+
+
+def _render_markdown(
+    records: list[TestParityRecord], with_matlab: bool, manifest_name: str = "chebfun"
+) -> str:
     suites_order = sorted({r.suite for r in records})
     total_files = len(records)
     passed_files = sum(1 for r in records if r.python_status == "pass")
@@ -157,7 +169,7 @@ def _render_markdown(records: list[TestParityRecord], with_matlab: bool) -> str:
         + (" MATLAB R2026a Pass |" if with_matlab else "")
     )
     lines: list[str] = [
-        "# Chebfun Python-vs-MATLAB Parity Scoreboard (Milestone 7)",
+        f"# Chebfun Python-vs-MATLAB Parity Scoreboard ({manifest_name})",
         "",
         overall_line,
         f"**Subtests Passing (across completed files):** **{passed_sub} / {total_sub}**",
@@ -241,7 +253,9 @@ def main() -> None:
     parser.add_argument("--skip-translate", action="store_true")
     parser.add_argument("--with-matlab", action="store_true")
     parser.add_argument("--timeout", type=int, default=30)
+    parser.add_argument("--workers", "-j", type=int, default=1)
     parser.add_argument("--suites", nargs="*", default=None)
+    parser.add_argument("--filter", type=str, default=None, help="fnmatch pattern on test_name")
     parser.add_argument(
         "--out-md",
         type=Path,
@@ -261,12 +275,27 @@ def main() -> None:
 
     assert manifest.output_tests_root is not None
     suites = args.suites if args.suites else [Path(s).name for s in manifest.test_suites]
-    records: list[TestParityRecord] = []
+    tasks: list[tuple[str, str, str, int]] = []
     for suite in suites:
         suite_dir = manifest.output_tests_root / suite
+        if not suite_dir.exists():
+            continue
         for py_path in sorted(suite_dir.glob("test_*.py")):
-            rec = _run_python_test(py_path, suite, py_path.stem, timeout_sec=args.timeout)
-            records.append(rec)
+            if args.filter and not fnmatch(py_path.stem, args.filter):
+                continue
+            tasks.append((str(py_path), suite, py_path.stem, args.timeout))
+
+    records: list[TestParityRecord] = []
+    workers = max(1, args.workers if args.workers > 0 else (os.cpu_count() or 1))
+    if workers == 1:
+        for task in tasks:
+            records.append(_run_python_test_task(task))
+    else:
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            futs = [pool.submit(_run_python_test_task, task) for task in tasks]
+            for fut in as_completed(futs):
+                records.append(fut.result())
+        records.sort(key=lambda r: (r.suite, r.test_name))
 
     if args.with_matlab:
         print("Running MATLAB R2026a oracle across suites ...")
@@ -285,7 +314,7 @@ def main() -> None:
         "records": [asdict(r) for r in records],
     }
     args.out_json.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
-    md = _render_markdown(records, with_matlab=args.with_matlab)
+    md = _render_markdown(records, with_matlab=args.with_matlab, manifest_name=manifest.name)
     args.out_md.write_text(md, encoding="utf-8")
 
     print(

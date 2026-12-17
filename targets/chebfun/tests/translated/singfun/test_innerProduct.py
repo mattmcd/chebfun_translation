@@ -1,0 +1,100 @@
+"""Auto-translated from /Users/mattmcd/Work/Projects/chebfun-translation/vendor/chebfun/tests/singfun/test_innerProduct.m via matlab-backends (NumPy)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import matlab_runtime_numpy as ml
+from chebfun_target.translated._lazy import LazySymbol
+chebfunpref = LazySymbol('chebfun_target.prefs', 'chebfunpref')
+singfun = LazySymbol('chebfun_target.translated.singfun._class', 'singfun')
+
+_UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
+
+def test_innerProduct(pref: Any = _UNSET) -> Any:
+    _nargin = len([_a for _a in (pref,) if _a is not _UNSET])
+    pass_ = ml.ml_empty()
+    data = ml.ml_empty()
+    if ml.ml_bool(ml.ml_lt(_nargin, 1)):
+        pref = chebfunpref()
+    a = 0.64
+    b = ml.ml_neg(0.64)
+    c = 1.28
+    d = ml.ml_neg(1.28)
+    p = ml.ml_neg(0.2)
+    q = ml.ml_neg(0.3)
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(p, 0))
+    data = ml.ml_setfield(data, 'singType', ml.ml_cell(('sing', 'none')))
+    f = singfun((lambda p=p: (lambda x: ml.ml_power(ml.ml_add(1, x), p)))(), data, pref)
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(q, 0))
+    data = ml.ml_setfield(data, 'singType', ml.ml_cell(('sing', 'none')))
+    g = singfun((lambda q=q: (lambda x: ml.ml_power(ml.ml_add(1, x), q)))(), data, pref)
+    I = ml.ml_dispatch('innerProduct', f, g)
+    I_exact = ml.ml_mtimes(2, ml.sqrt(2))
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.abs(ml.ml_sub(I, I_exact)), ml.ml_mtimes(ml.ml_mtimes(10, ml.eps), ml.abs(I_exact))), 1)
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(d, 0))
+    data = ml.ml_setfield(data, 'singType', ml.ml_cell(('sing', 'none')))
+    f = singfun((lambda d=d: (lambda x: ml.ml_times(ml.ml_power(ml.ml_add(1, x), d), ml.sin(x))))(), data, pref)
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(ml.ml_mtimes(2, d), 0))
+    data = ml.ml_setfield(data, 'singType', ml.ml_cell(('sing', 'none')))
+    g = singfun((lambda d=d: (lambda x: ml.ml_power(ml.ml_add(1, x), ml.ml_mtimes(2, d))))(), data, pref)
+    I = ml.ml_dispatch('innerProduct', f, g)
+    pass_ = ml.ml_set(pass_, (ml.ml_bool(ml.isinf(I)) and ml.ml_bool(ml.ml_eq(ml.sign(I), ml.sign(ml.sin(ml.ml_neg(1)))))), 2)
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(0, c))
+    data = ml.ml_setfield(data, 'singType', ml.ml_cell(('none', 'root')))
+    f = singfun((lambda c=c: (lambda x: ml.ml_times(ml.ml_power(ml.ml_sub(1, x), c), ml.cos(x))))(), data, pref)
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(0, a))
+    data = ml.ml_setfield(data, 'singType', ml.ml_cell(('none', 'root')))
+    g = singfun((lambda a=a: (lambda x: ml.ml_times(ml.ml_power(ml.ml_sub(1, x), a), ml.cos(x))))(), data, pref)
+    I = ml.ml_dispatch('innerProduct', f, g)
+    I_exact = 1.76743783779682186471
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.abs(ml.ml_sub(I, I_exact)), ml.ml_mtimes(ml.ml_mtimes(1e1, ml.eps), ml.abs(I_exact))), 3)
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(0, b))
+    data = ml.ml_setfield(data, 'singType', ml.ml_cell(('none', 'sing')))
+    f = singfun((lambda b=b: (lambda x: ml.ml_times(ml.ml_power(ml.ml_sub(1, x), b), ml.ml_power(x, 5))))(), data, pref)
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(0, 0))
+    data = ml.ml_setfield(data, 'singType', ml.ml_cell(('none', 'none')))
+    g = singfun((lambda x: ml.ml_times(ml.exp(x), ml.sin(ml.ml_mtimes(5, x)))), data, pref)
+    I = ml.ml_dispatch('innerProduct', f, g)
+    I_exact = ml.ml_neg(3.2185857544263774863)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.abs(ml.ml_sub(I, I_exact)), ml.ml_mtimes(ml.ml_mtimes(1e1, ml.eps), ml.abs(I_exact))), 4)
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(b, 0))
+    data = ml.ml_setfield(data, 'singType', ml.ml_cell(('sing', 'none')))
+    f = singfun((lambda b=b: (lambda x: ml.ml_times(ml.ml_power(ml.ml_add(1, x), b), ml.sin(x))))(), data, pref)
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(0, c))
+    data = ml.ml_setfield(data, 'singType', ml.ml_cell(('none', 'root')))
+    g = singfun((lambda c=c: (lambda x: ml.ml_times(ml.sin(ml.ml_mtimes(2, x)), ml.ml_power(ml.ml_sub(1, x), c))))(), data, pref)
+    I = ml.ml_dispatch('innerProduct', f, g)
+    I_exact = 3.703689983503164674
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.abs(ml.ml_sub(I, I_exact)), ml.ml_mtimes(ml.ml_mtimes(1e1, ml.eps), ml.abs(I_exact))), 5)
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(b, b))
+    data = ml.ml_setfield(data, 'singType', ml.ml_cell(('sing', 'sing')))
+    f = singfun((lambda b=b: (lambda x: ml.ml_times(ml.sin(x), ml.ml_power(ml.ml_sub(1, ml.ml_power(x, 2)), b))))(), data, pref)
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(p, 0))
+    data = ml.ml_setfield(data, 'singType', ml.ml_cell(('sing', 'none')))
+    g = singfun((lambda p=p: (lambda x: ml.ml_times(ml.ml_power(ml.cos(x), 3), ml.ml_power(ml.ml_add(1, x), p))))(), data, pref)
+    I = ml.ml_dispatch('innerProduct', f, g)
+    I_exact = ml.ml_neg(0.378959054771939734525)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.abs(ml.ml_sub(I, I_exact)), ml.ml_mtimes(1e1, ml.eps)), 6)
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(0, 0))
+    data = ml.ml_setfield(data, 'singType', ml.ml_cell(('none', 'none')))
+    f = singfun((lambda x: ml.ml_times(ml.ml_times(ml.exp(x), ml.ml_power(x, 3)), ml.sin(ml.ml_mtimes(2, x)))), data, pref)
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(0, 0))
+    data = ml.ml_setfield(data, 'singType', ml.ml_cell(('none', 'none')))
+    g = singfun((lambda x: ml.ml_power(ml.exp(ml.ml_sub(1, x)), ml.ml_mrdivide(3, 2))), data, pref)
+    I = ml.ml_dispatch('innerProduct', f, g)
+    I_exact = 2.30589565644897950113
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.abs(ml.ml_sub(I, I_exact)), ml.ml_mtimes(ml.ml_mtimes(1e1, ml.eps), ml.abs(I_exact))), 7)
+    f_op = (lambda x: ml.ml_rdivide(ml.ml_add(ml.sin(x), ml.ml_mtimes(1j, ml.cos(x))), ml.ml_times(ml.ml_power(ml.ml_add(1, x), 0.4), ml.ml_power(ml.ml_sub(1, x), 0.3))))
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(ml.ml_neg(0.4), ml.ml_neg(0.3)))
+    data = ml.ml_setfield(data, 'singType', ml.ml_cell(('sing', 'sing')))
+    f = singfun(f_op, data, pref)
+    g_op = (lambda x: ml.ml_rdivide(ml.ml_sub(ml.sin(x), ml.ml_mtimes(1j, ml.cos(x))), ml.ml_power(ml.ml_add(1, x), 0.2)))
+    data = ml.ml_setfield(data, 'exponents', ml.ml_horzcat(ml.ml_neg(0.2), 0))
+    data = ml.ml_setfield(data, 'singType', ml.ml_cell(('sing', 'none')))
+    g = singfun(g_op, data, pref)
+    I = ml.ml_dispatch('innerProduct', f, g)
+    I_exact = ml.ml_add(ml.ml_neg(0.66255618280005499086), 0.95157967059305931745j)
+    pass_ = ml.ml_set(pass_, ml.ml_lt(ml.abs(ml.ml_sub(I, I_exact)), ml.ml_mtimes(ml.ml_mtimes(1e1, ml.eps), ml.abs(I_exact))), 8)
+    return pass_

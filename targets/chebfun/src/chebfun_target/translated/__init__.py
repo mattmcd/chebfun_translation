@@ -1,4 +1,4 @@
-"""Auto-translated Chebfun packages from manifest 'chebfun_m7'."""
+"""Auto-translated Chebfun packages from manifest 'chebfun_m8'."""
 
 from .domain import domain
 from .mapping import mapping
@@ -13,10 +13,25 @@ from .fun import fun
 from .classicfun import classicfun
 from .bndfun import bndfun
 from .unbndfun import unbndfun
+from .deltafun import deltafun
 from .chebfun import chebfun
+from .linBlock import linBlock
+from .operatorBlock import operatorBlock
+from .functionalBlock import functionalBlock
+from .blockFunction import blockFunction
+from .blockCoeff import blockCoeff
+from .chebmatrix import chebmatrix
+from .linopConstraint import linopConstraint
+from .linop import linop
 from .opDiscretization import opDiscretization
 from .valsDiscretization import valsDiscretization
 from .chebcolloc import chebcolloc
 from .chebcolloc1 import chebcolloc1
 from .chebcolloc2 import chebcolloc2
 from .trigcolloc import trigcolloc
+from .coeffsDiscretization import coeffsDiscretization
+from .ultraS import ultraS
+from .trigspec import trigspec
+from .adchebfun import adchebfun
+from .treeVar import treeVar
+from .chebop import chebop
