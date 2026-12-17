@@ -397,15 +397,55 @@
     .metric-label { color: var(--muted); font-family: var(--font-mono); }
     .metric-value { font-weight: 700; font-family: var(--font-mono); color: var(--text); }
 
-    .python-area {
+    .python-area,
+    .about-area {
       flex: 1;
       display: none;
       flex-direction: column;
       min-height: 0;
       padding: 10px;
     }
-    .python-area.active { display: flex; }
+    .python-area.active,
+    .about-area.active { display: flex; }
     .plot-area.hidden { display: none; }
+    .about-card {
+      flex: 1;
+      overflow: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      color: var(--text);
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+    .about-card h2 {
+      margin: 0 0 8px 0;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+    .about-card h3 {
+      margin: 16px 0 6px 0;
+      font-size: 0.92rem;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+    }
+    .about-card p { margin: 0 0 10px 0; color: var(--muted); }
+    .about-card ul { margin: 0 0 10px 0; padding-left: 18px; color: var(--muted); }
+    .about-card li { margin-bottom: 5px; }
+    .about-card a { color: var(--accent); text-decoration: none; font-weight: 500; }
+    .about-card a:hover { text-decoration: underline; }
+    .about-notice {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      font-size: 0.84rem;
+      color: #78350f;
+    }
+    .about-notice strong { color: #451a03; }
     pre.generated-code {
       flex: 1;
       margin: 0;
@@ -446,6 +486,7 @@
       .app[data-mobile-view="plot"] .right-pane .pane-header { display: none; }
       .app[data-mobile-view="plot"] .plot-area { display: flex; }
       .app[data-mobile-view="plot"] .python-area { display: none; }
+      .app[data-mobile-view="plot"] .about-area { display: none; }
 
       .app[data-mobile-view="code"] .right-pane { display: none; }
       .app[data-mobile-view="code"] .left-pane { display: flex; }
@@ -462,6 +503,14 @@
       .app[data-mobile-view="python"] .right-pane .pane-header { display: none; }
       .app[data-mobile-view="python"] .plot-area { display: none; }
       .app[data-mobile-view="python"] .python-area { display: flex; }
+      .app[data-mobile-view="python"] .about-area { display: none; }
+
+      .app[data-mobile-view="about"] .left-pane { display: none; }
+      .app[data-mobile-view="about"] .right-pane { display: flex; }
+      .app[data-mobile-view="about"] .right-pane .pane-header { display: none; }
+      .app[data-mobile-view="about"] .plot-area { display: none; }
+      .app[data-mobile-view="about"] .python-area { display: none; }
+      .app[data-mobile-view="about"] .about-area { display: flex; }
     }
   </style>
 </head>
@@ -495,6 +544,7 @@
       <button class="tab-btn" data-tab="code">Code</button>
       <button class="tab-btn" data-tab="console">Console</button>
       <button class="tab-btn" data-tab="python">Python</button>
+      <button class="tab-btn" data-tab="about">About</button>
     </nav>
 
     <main>
@@ -540,6 +590,7 @@
           <div class="pill-group">
             <button class="pill-btn active" id="right-tab-plot">Plot</button>
             <button class="pill-btn" id="right-tab-python">Generated Python &amp; IR</button>
+            <button class="pill-btn" id="right-tab-about">About</button>
           </div>
           <span id="ir-badge" style="font-family:var(--font-mono);font-weight:400;"></span>
         </div>
@@ -558,6 +609,54 @@
 
         <div class="python-area" id="python-area">
           <pre id="generated-code" class="generated-code"># Run any MATLAB snippet to inspect the live IR-lowered Python/NumPy code.</pre>
+        </div>
+
+        <div class="about-area" id="about-area">
+          <div class="about-card">
+            <h2>About Chebfun &amp; Exploring ODEs Playground</h2>
+            <p>
+              This browser playground compiles MATLAB&reg;/Chebfun snippets live in your browser via a
+              custom <strong>ANTLR4 &rarr; Typed IR &rarr; Python/NumPy/SciPy</strong> toolchain running
+              locally inside <a href="https://pyodide.org" target="_blank" rel="noopener noreferrer">Pyodide WebAssembly</a>
+              (no server execution required). The compact <code>lite</code> bundle includes core 1D Chebyshev
+              approximation, <code>aaa</code> rational approximation, linear/nonlinear <code>chebop</code> BVPs,
+              and <code>eigs</code>; selecting a <code>[full1d]</code> example lazy-loads the full translated
+              1D stack (<code>@trigtech</code>, piecewise <code>splitting</code>, <code>@ultraS</code>,
+              <code>@singfun</code>, <code>@treeVar</code>).
+            </p>
+
+            <div class="about-notice">
+              <strong>Trademarks &amp; Non-Affiliation:</strong> MATLAB&reg; is a registered trademark of
+              <strong>The MathWorks, Inc.</strong> Chebfun is copyright
+              <strong>The Chancellor, Masters and Scholars of the University of Oxford, and the Chebfun Developers</strong>
+              and is distributed under the 3-Clause BSD License. This project has no current association with
+              The MathWorks, Inc. or the University of Oxford and is not endorsed by or affiliated with either entity.
+            </div>
+
+            <h3>Resources &amp; References</h3>
+            <ul>
+              <li><a href="https://github.com/mattmcd/chebfun_translation" target="_blank" rel="noopener noreferrer">Project Repository (chebfun_translation)</a> &mdash; source toolchain, parity scoreboards, JAX/Array-API kernels, and <code>SUMMARY.md</code></li>
+              <li><a href="https://www.chebfun.org" target="_blank" rel="noopener noreferrer">Chebfun Project</a> &mdash; official website, <a href="https://www.chebfun.org/docs/guide/" target="_blank" rel="noopener noreferrer">Chebfun Guide</a>, and <a href="https://github.com/chebfun/chebfun" target="_blank" rel="noopener noreferrer">Chebfun MATLAB GitHub repository</a></li>
+              <li><a href="https://people.maths.ox.ac.uk/trefethen/Exploring.pdf" target="_blank" rel="noopener noreferrer">Exploring ODEs (PDF)</a> &mdash; Trefethen, Birkisson &amp; Driscoll (with Chebfun history in Appendix A and 100 examples in Appendix B)</li>
+              <li><a href="https://medium.com/@mathcube7/spectral-interpolation-in-python-edaca312acbe" target="_blank" rel="noopener noreferrer">Spectral Interpolation in Python</a> &mdash; background article on Chebyshev spectral methods</li>
+              <li><a href="https://www.antlr.org" target="_blank" rel="noopener noreferrer">ANTLR4</a> &amp; <a href="https://github.com/antlr/grammars-v4/tree/master/matlab" target="_blank" rel="noopener noreferrer">grammars-v4/matlab</a> &mdash; our custom SLL-friendly MATLAB grammar was initially inspired by <code>grammars-v4/matlab</code> and extended with full modern <code>classdef</code> OOP, attributes, superclass dispatch, anonymous handles, cell arrays, and command syntax</li>
+              <li><a href="https://dcp.stanford.edu/rules" target="_blank" rel="noopener noreferrer">Disciplined Convex Programming (DCP)</a> &mdash; inspiration for the declarative YAML/Python <code>chebfun-dsl</code> mode</li>
+              <li><a href="https://pyodide.org" target="_blank" rel="noopener noreferrer">Pyodide</a> (MPL-2.0) &amp; <a href="https://plotly.com/javascript/" target="_blank" rel="noopener noreferrer">Plotly.js</a> (MIT) &mdash; browser WebAssembly runtime and interactive plotting</li>
+            </ul>
+
+            <h3>Licenses &amp; Attribution</h3>
+            <p>
+              <strong>This project:</strong> Copyright &copy; 2026, Matt McDonnell. Released under the
+              <a href="https://github.com/mattmcd/chebfun_translation/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">3-Clause BSD License</a>.
+            </p>
+            <p>
+              <strong>Translated Chebfun Core:</strong> Derived mechanically from Chebfun MATLAB source code
+              (<code>vendor/chebfun/LICENSE.txt</code>), Copyright &copy; 2017, The Chancellor, Masters and Scholars
+              of the University of Oxford, and the Chebfun Developers, under the 3-Clause BSD License. See
+              <a href="https://github.com/mattmcd/chebfun_translation/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener noreferrer">THIRD_PARTY_NOTICES.md</a>
+              for the full license text and notices.
+            </p>
+          </div>
         </div>
       </section>
     </main>
@@ -592,8 +691,10 @@
     const quickKeysEl = document.getElementById("quick-keys");
     const rightTabPlotBtn = document.getElementById("right-tab-plot");
     const rightTabPythonBtn = document.getElementById("right-tab-python");
+    const rightTabAboutBtn = document.getElementById("right-tab-about");
     const plotAreaEl = document.getElementById("plot-area");
     const pythonAreaEl = document.getElementById("python-area");
+    const aboutAreaEl = document.getElementById("about-area");
 
     let currentExample = EXAMPLES[0];
     let currentMode = "matlab"; // "matlab" | "yaml"
@@ -773,21 +874,20 @@
     });
 
     // Desktop right-pane tab switching
-    rightTabPlotBtn.addEventListener("click", () => {
-      rightTabPlotBtn.classList.add("active");
-      rightTabPythonBtn.classList.remove("active");
-      plotAreaEl.classList.remove("hidden");
-      pythonAreaEl.classList.remove("active");
-      if (window.Plotly && plotContainer.data) {
+    function setRightTab(tab) {
+      rightTabPlotBtn.classList.toggle("active", tab === "plot");
+      rightTabPythonBtn.classList.toggle("active", tab === "python");
+      rightTabAboutBtn.classList.toggle("active", tab === "about");
+      plotAreaEl.classList.toggle("hidden", tab !== "plot");
+      pythonAreaEl.classList.toggle("active", tab === "python");
+      aboutAreaEl.classList.toggle("active", tab === "about");
+      if (tab === "plot" && window.Plotly && plotContainer.data) {
         setTimeout(() => window.Plotly.Plots.resize(plotContainer), 40);
       }
-    });
-    rightTabPythonBtn.addEventListener("click", () => {
-      rightTabPythonBtn.classList.add("active");
-      rightTabPlotBtn.classList.remove("active");
-      plotAreaEl.classList.add("hidden");
-      pythonAreaEl.classList.add("active");
-    });
+    }
+    rightTabPlotBtn.addEventListener("click", () => setRightTab("plot"));
+    rightTabPythonBtn.addEventListener("click", () => setRightTab("python"));
+    rightTabAboutBtn.addEventListener("click", () => setRightTab("about"));
 
     modeMatlabBtn.addEventListener("click", () => setCodeMode("matlab"));
     modeYamlBtn.addEventListener("click", () => {

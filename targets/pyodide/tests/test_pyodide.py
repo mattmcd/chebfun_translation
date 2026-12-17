@@ -114,6 +114,9 @@ def test_build_and_verify_modular_demo_html_in_pyodide() -> None:
         "__FULL1D_ASSET__",
     ):
         assert placeholder not in html_text
+    assert 'id="about-area"' in html_text
+    assert "The MathWorks, Inc." in html_text
+    assert "University of Oxford" in html_text
 
     proc = subprocess.run(
         [node_bin, str(pyodide_dir / "run_demo_examples_pyodide.mjs")],
