@@ -1,5 +1,8 @@
 """Thin SymPy/MATLAB-like Python facade on top of translated Chebfun classes.
 
+Supports both the full 1D bundle (``full1d``) and the compact ``lite`` Pyodide bundle
+via lazy imports of optional translated classes and approximation functions.
+
 Example::
 
     import chebfun_target as cb
@@ -21,7 +24,8 @@ Example::
 
 from __future__ import annotations
 
-from typing import Any
+import importlib
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from numpy.typing import NDArray
@@ -29,37 +33,92 @@ from numpy.typing import NDArray
 import matlab_runtime_numpy as ml
 from chebfun_target.chebfun import Chebfun
 from chebfun_target.chebop import Chebop, chebop
-from chebfun_target.translated.aaa import aaa as _aaa
-from chebfun_target.translated.aaatrig import aaatrig as _aaatrig
-from chebfun_target.translated.adchebfun import adchebfun
-from chebfun_target.translated.bary import bary
-from chebfun_target.translated.barymat import barymat
-from chebfun_target.translated.baryWeights import baryWeights
-from chebfun_target.translated.chebcolloc2 import chebcolloc2
-from chebfun_target.translated.chebfun import chebfun as chebfun_v5
-from chebfun_target.translated.chebmatrix import chebmatrix
-from chebfun_target.translated.chebop import chebop as chebop_v5
-from chebfun_target.translated.cumsummat import cumsummat
-from chebfun_target.translated.deltafun import deltafun
-from chebfun_target.translated.diffmat import diffmat
-from chebfun_target.translated.functionalBlock import functionalBlock
-from chebfun_target.translated.hermpts import hermpts
-from chebfun_target.translated.intmat import intmat
-from chebfun_target.translated.jacpts import jacpts
-from chebfun_target.translated.lagpts import lagpts
-from chebfun_target.translated.lebesgue import lebesgue
-from chebfun_target.translated.legpts import legpts
-from chebfun_target.translated.linop import linop
-from chebfun_target.translated.minimax import minimax
-from chebfun_target.translated.operatorBlock import operatorBlock
-from chebfun_target.translated.padeapprox import padeapprox
-from chebfun_target.translated.treeVar import treeVar
-from chebfun_target.translated.trigBary import trigBary
-from chebfun_target.translated.trigcolloc import trigcolloc
-from chebfun_target.translated.trigpts import trigpts
-from chebfun_target.translated.trigspec import trigspec
-from chebfun_target.translated.trigtech import trigtech
-from chebfun_target.translated.ultraS import ultraS
+
+if TYPE_CHECKING:
+    from chebfun_target.translated.adchebfun import adchebfun
+    from chebfun_target.translated.bary import bary
+    from chebfun_target.translated.barymat import barymat
+    from chebfun_target.translated.baryWeights import baryWeights
+    from chebfun_target.translated.chebcolloc2 import chebcolloc2
+    from chebfun_target.translated.chebfun import chebfun as chebfun_v5
+    from chebfun_target.translated.chebmatrix import chebmatrix
+    from chebfun_target.translated.chebop import chebop as chebop_v5
+    from chebfun_target.translated.cumsummat import cumsummat
+    from chebfun_target.translated.deltafun import deltafun
+    from chebfun_target.translated.diffmat import diffmat
+    from chebfun_target.translated.functionalBlock import functionalBlock
+    from chebfun_target.translated.hermpts import hermpts
+    from chebfun_target.translated.intmat import intmat
+    from chebfun_target.translated.jacpts import jacpts
+    from chebfun_target.translated.lagpts import lagpts
+    from chebfun_target.translated.lebesgue import lebesgue
+    from chebfun_target.translated.legpts import legpts
+    from chebfun_target.translated.linop import linop
+    from chebfun_target.translated.minimax import minimax
+    from chebfun_target.translated.operatorBlock import operatorBlock
+    from chebfun_target.translated.padeapprox import padeapprox
+    from chebfun_target.translated.treeVar import treeVar
+    from chebfun_target.translated.trigBary import trigBary
+    from chebfun_target.translated.trigcolloc import trigcolloc
+    from chebfun_target.translated.trigpts import trigpts
+    from chebfun_target.translated.trigspec import trigspec
+    from chebfun_target.translated.trigtech import trigtech
+    from chebfun_target.translated.ultraS import ultraS
+
+
+_LAZY_EXPORTS: dict[str, tuple[str, str]] = {
+    "adchebfun": ("chebfun_target.translated.adchebfun", "adchebfun"),
+    "bary": ("chebfun_target.translated.bary", "bary"),
+    "baryWeights": ("chebfun_target.translated.baryWeights", "baryWeights"),
+    "barymat": ("chebfun_target.translated.barymat", "barymat"),
+    "chebcolloc2": ("chebfun_target.translated.chebcolloc2", "chebcolloc2"),
+    "chebfun_v5": ("chebfun_target.translated.chebfun", "chebfun"),
+    "chebmatrix": ("chebfun_target.translated.chebmatrix", "chebmatrix"),
+    "chebop_v5": ("chebfun_target.translated.chebop", "chebop"),
+    "cumsummat": ("chebfun_target.translated.cumsummat", "cumsummat"),
+    "deltafun": ("chebfun_target.translated.deltafun", "deltafun"),
+    "diffmat": ("chebfun_target.translated.diffmat", "diffmat"),
+    "functionalBlock": ("chebfun_target.translated.functionalBlock", "functionalBlock"),
+    "hermpts": ("chebfun_target.translated.hermpts", "hermpts"),
+    "intmat": ("chebfun_target.translated.intmat", "intmat"),
+    "jacpts": ("chebfun_target.translated.jacpts", "jacpts"),
+    "lagpts": ("chebfun_target.translated.lagpts", "lagpts"),
+    "lebesgue": ("chebfun_target.translated.lebesgue", "lebesgue"),
+    "legpts": ("chebfun_target.translated.legpts", "legpts"),
+    "linop": ("chebfun_target.translated.linop", "linop"),
+    "minimax": ("chebfun_target.translated.minimax", "minimax"),
+    "operatorBlock": ("chebfun_target.translated.operatorBlock", "operatorBlock"),
+    "padeapprox": ("chebfun_target.translated.padeapprox", "padeapprox"),
+    "treeVar": ("chebfun_target.translated.treeVar", "treeVar"),
+    "trigBary": ("chebfun_target.translated.trigBary", "trigBary"),
+    "trigcolloc": ("chebfun_target.translated.trigcolloc", "trigcolloc"),
+    "trigpts": ("chebfun_target.translated.trigpts", "trigpts"),
+    "trigspec": ("chebfun_target.translated.trigspec", "trigspec"),
+    "trigtech": ("chebfun_target.translated.trigtech", "trigtech"),
+    "ultraS": ("chebfun_target.translated.ultraS", "ultraS"),
+}
+
+
+def _resolve_lazy(name: str) -> Any:
+    mod_name, attr_name = _LAZY_EXPORTS[name]
+    try:
+        mod = importlib.import_module(mod_name)
+    except ModuleNotFoundError as exc:
+        msg = (
+            f"'{name}' is not available in the compact 'lite' bundle. "
+            "Load the 'full1d' bundle (chebfun_full1d.zip) to enable it."
+        )
+        raise RuntimeError(msg) from exc
+    return getattr(mod, attr_name)
+
+
+def __getattr__(name: str) -> Any:
+    if name in _LAZY_EXPORTS:
+        val = _resolve_lazy(name)
+        globals()[name] = val
+        return val
+    msg = f"module {__name__!r} has no attribute {name!r}"
+    raise AttributeError(msg)
 
 
 def chebfun(
@@ -85,6 +144,7 @@ def chebfun(
             use_v5 = True
 
     if use_v5:
+        v5_cls = _resolve_lazy("chebfun_v5")
         call_args: list[Any] = [op]
         if isinstance(domain, str):
             call_args.append(domain)
@@ -97,7 +157,7 @@ def chebfun(
             call_args.append("trig")
         if tol is not None:
             call_args.extend(["eps", float(tol)])
-        return chebfun_v5(*call_args)
+        return v5_cls(*call_args)
 
     return Chebfun(op, domain, tol=tol)
 
@@ -113,11 +173,15 @@ def var(
 
 def aaa(*args: Any) -> Any:
     """AAA rational approximation (delegates to translated ``aaa.m``)."""
+    from chebfun_target.translated.aaa import aaa as _aaa
+
     return _aaa(*args)
 
 
 def aaatrig(*args: Any) -> Any:
     """Trigonometric AAA rational approximation (delegates to translated ``aaatrig.m``)."""
+    from chebfun_target.translated.aaatrig import aaatrig as _aaatrig
+
     return _aaatrig(*args)
 
 

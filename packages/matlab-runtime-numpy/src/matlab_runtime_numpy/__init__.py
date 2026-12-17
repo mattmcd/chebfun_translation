@@ -44,7 +44,21 @@ from matlab_runtime_numpy.array import (
     ml_transpose,
     ml_vertcat,
 )
-from matlab_runtime_numpy.array_api_compat import get_xp, is_array_api_object
+from matlab_runtime_numpy.array_api_compat import (
+    ARRAY_API_KERNEL_AUDIT,
+    chebpts_xp,
+    clenshaw_xp,
+    coeffs2vals_xp,
+    diffmat_xp,
+    get_xp,
+    is_array_api_object,
+    quadwts_xp,
+    ultraspherical_bvp_solve_xp,
+    ultraspherical_convert_xp,
+    ultraspherical_diff_xp,
+    ultraspherical_mult_xp,
+    vals2coeffs_xp,
+)
 from matlab_runtime_numpy.builtins import (
     Inf,
     NaN,
@@ -811,4 +825,15 @@ __all__ = [
     "ode78",
     "ode89",
     "rref",
+    "ARRAY_API_KERNEL_AUDIT",
+    "chebpts_xp",
+    "clenshaw_xp",
+    "coeffs2vals_xp",
+    "diffmat_xp",
+    "quadwts_xp",
+    "ultraspherical_bvp_solve_xp",
+    "ultraspherical_convert_xp",
+    "ultraspherical_diff_xp",
+    "ultraspherical_mult_xp",
+    "vals2coeffs_xp",
 ]

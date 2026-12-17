@@ -180,3 +180,32 @@ class ODEProblem:
     rhs: CoeffSpec
     bcs: tuple[BoundaryCondition, ...]
     name: str = "ode"
+
+
+@dataclass(frozen=True, slots=True)
+class NonlinearODEProblem:
+    """Declarative 1D nonlinear BVP ``residual(x, u, du, d2u, xp) = 0`` subject to ``bcs``.
+
+    ``residual`` receives 1D nodal vectors ``(x, u, du, d2u, xp)`` (or 4-arg ``(x, u, du, d2u)``)
+    where ``xp`` is the active Array-API module (``numpy`` or ``jax.numpy``).
+    """
+
+    domain: Domain
+    residual: Callable[..., Any]
+    bcs: tuple[BoundaryCondition, ...]
+    init: CoeffSpec = 0.0
+    max_order: int = 2
+    name: str = "nonlinear_ode"
+
+
+@dataclass(frozen=True, slots=True)
+class EigenvalueProblem:
+    """Declarative 1D differential eigenvalue problem ``L[u] = lambda * B[u]`` with ``bcs``."""
+
+    domain: Domain
+    operator: DiffOp
+    bcs: tuple[BoundaryCondition, ...]
+    rhs_operator: DiffOp | None = None
+    k: int = 6
+    which: Literal["SM", "SR", "LR"] = "SM"
+    name: str = "eigenvalue_ode"

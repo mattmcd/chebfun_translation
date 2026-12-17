@@ -163,16 +163,44 @@ def run_manifest(
         if verbose:
             print(f"  Root {fn_rel} -> {dst_path}")
 
-    # Ensure translated/__init__.py exists
+    # Ensure translated/__init__.py binds installed classes cleanly for both lite & full1d bundles
     pkg_init = out_root / "__init__.py"
+    safe_classes = tuple(_safe_ident(c) for c in manifest.classes)
     init_lines = [
         f'"""Auto-translated Chebfun packages from manifest {manifest.name!r}."""',
         "",
+        "from __future__ import annotations",
+        "",
+        "import importlib",
+        "from pathlib import Path",
+        "from typing import Any",
+        "",
+        "_PKG_DIR: Path = Path(__file__).resolve().parent",
+        "",
+        f"_CLASSES: tuple[str, ...] = {safe_classes!r}",
+        "",
+        "",
+        "def refresh_exports() -> None:",
+        '    """Bind all translated MATLAB classes currently installed on disk."""',
+        "    for cls_name in _CLASSES:",
+        "        if (_PKG_DIR / cls_name).is_dir():",
+        '            mod = importlib.import_module(f"{__name__}.{cls_name}")',
+        "            globals()[cls_name] = getattr(mod, cls_name)",
+        "",
+        "",
+        "def __getattr__(name: str) -> Any:",
+        "    if name in _CLASSES and (_PKG_DIR / name).is_dir():",
+        '        mod = importlib.import_module(f"{__name__}.{name}")',
+        "        val = getattr(mod, name)",
+        "        globals()[name] = val",
+        "        return val",
+        '    msg = f"module {__name__!r} has no attribute {name!r}"',
+        "    raise AttributeError(msg)",
+        "",
+        "",
+        "refresh_exports()",
+        "",
     ]
-    for cls_name in manifest.classes:
-        safe_cls = _safe_ident(cls_name)
-        init_lines.append(f"from .{safe_cls} import {safe_cls}")
-    init_lines.append("")
     pkg_init.write_text("\n".join(init_lines), encoding="utf-8")
     files_written += 1
 
