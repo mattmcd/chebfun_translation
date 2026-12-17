@@ -1,6 +1,6 @@
 # Compiler, Parser & Codegen Change Timeline
 
-Extracted across **3** Antigravity session(s) (scopes: `codegen, ir, parser, runtime`; **348** edit events).
+Extracted across **3** Antigravity session(s) (scopes: `codegen, ir, parser, runtime`; **366** edit events).
 
 ## 1. Scanned Sessions & Token Usage
 
@@ -8,7 +8,7 @@ Extracted across **3** Antigravity session(s) (scopes: `codegen, ir, parser, run
 |---|---|---|---:|---:|---:|---:|---:|---|
 | `b649dfb9` | 2026-12-15T09:39 → 12:40 | `gemini-4-neon-high` | 285 | 1,572,397 | 55,242,249 | 383,271 | 97 | The @IMPLEMENTATION_PLAN describes what we want to achieve, please implement phase 1 context: renderer=paths title=Files source=manualPaths  |
 | `de5faa03` | 2026-12-16T09:58 → 16:01 | `gemini-4-neon-high` | 540 | 2,667,144 | 129,840,646 | 547,001 | 196 | /plan /grill-me Yesterday's work summary @doc/llm/20261215_work_summary.md covers work done to achieve the first @IMPLEMENTATION_PLAN.mdcont |
-| `6c48a37f` | 2026-12-17T08:02 → 09:31 | `gemini-4-neon-high` | 220 | 811,871 | 54,649,030 | 209,167 | 55 | Good morning, over the last two days we have been working on a translation of the MATLAB chebfun codebase into Python. Please review @doc/ll |
+| `6c48a37f` | 2026-12-17T08:02 → 13:02 | `gemini-4-neon-high` | 356 | 1,373,214 | 88,129,001 | 392,557 | 73 | Good morning, over the last two days we have been working on a translation of the MATLAB chebfun codebase into Python. Please review @doc/ll |
 
 ## 2. Repository Git Commits Touching Compiler Packages
 
@@ -24,6 +24,7 @@ Extracted across **3** Antigravity session(s) (scopes: `codegen, ir, parser, run
 | `468cc45` | 2026-12-16 | 10 | feat(m7): translate 1D Chebfun core, trigtech, approx algorithms & fix M6 runtime errors |
 | `2f67b46` | 2026-12-16 | 9 | feat(m7.5): harden 1D chebfun/misc runtime & compiler dispatch (280/375 passing) and add Day 2 summary |
 | `cf0a3b1` | 2026-12-17 | 10 | feat(m8): translate chebop/linop/ultraS/adchebfun/treeVar/deltafun stack & 100/100 Exploring ODEs Appendix B parity |
+| `1adf552` | 2026-12-17 | 7 | Milestone 9: modular lite/full1d Pyodide bundles, Array-API kernels, and nonlinear/eigs JAX DSL |
 
 ## 3. Triggering MATLAB Subsystems, Files & Chebfun Authors
 
@@ -32,7 +33,7 @@ Extracted across **3** Antigravity session(s) (scopes: `codegen, ir, parser, run
 | Chebfun Subsystem | Linked Compiler Edits |
 |---|---:|
 | `@chebfun` | 267 |
-| `@chebtech` | 210 |
+| `@chebtech` | 212 |
 | `tests` | 180 |
 | `+cheb` | 113 |
 | `@chebop` | 102 |
@@ -68,6 +69,7 @@ Extracted across **3** Antigravity session(s) (scopes: `codegen, ir, parser, run
 | `tests/classicfun/test_isequal.m` | 17 | Anthony P. Austin (7), Kuan Xu (6), Mohsin Javed (2), Hadrien Montanelli (1) |
 | `@chebtech/times.m` | 16 | nickhale (13), Anthony P. Austin (13), Nick Hale (12), Townsend (4) |
 | `@chebtech/minus.m` | 16 | Anthony P. Austin (3), nickhale (3), Hrothgar (2), Mohsin Javed (1) |
+| `@chebtech/clenshaw.m` | 16 | nickhale (10), Mohsin Javed (4), Anthony P. Austin (3), Nick Hale (2) |
 | `@singfun/singfun.m` | 16 | Mohsin Javed (50), Kuan Xu (35), Anthony P. Austin (12), Nick Hale (12) |
 | `@chebop/chebop.m` | 16 | Asgeir Birkisson (58), Nick Hale (24), Hadrien Montanelli (8), Mohsin Javed (4) |
 | `@chebtech2/chebpts.m` | 15 | Anthony P. Austin (5), nickhale (4), Mohsin Javed (2), Hrothgar (2) |
@@ -75,7 +77,6 @@ Extracted across **3** Antigravity session(s) (scopes: `codegen, ir, parser, run
 | `@unbndfun/sum.m` | 15 | Kuan Xu (18), Anthony P. Austin (11), Nick Hale (8), Asgeir Birkisson (2) |
 | `tests/chebtech2/test_chebpts.m` | 14 | Anthony P. Austin (4), nickhale (3), Behnam Hashemi (1), Toby Driscoll (1) |
 | `tests/chebtech2/test_vals2coeffs.m` | 14 | Anthony P. Austin (5), Nick Hale (2), nickhale (2), Jared (1) |
-| `tests/chebtech2/test_alias.m` | 14 | Anthony P. Austin (4), nickhale (4), Mohsin Javed (2), Nick Hale (2) |
 
 ### Chebfun Authors Associated With Triggering Files / Line Ranges
 
@@ -85,8 +86,8 @@ Extracted across **3** Antigravity session(s) (scopes: `codegen, ir, parser, run
 |---|---:|
 | Anthony P. Austin | 224 |
 | Nick Hale | 203 |
-| Mohsin Javed | 126 |
-| nickhale | 110 |
+| Mohsin Javed | 128 |
+| nickhale | 112 |
 | Asgeir Birkisson | 89 |
 | Kuan Xu | 89 |
 | Hrothgar | 56 |
@@ -8254,4 +8255,263 @@ Extracted across **3** Antigravity session(s) (scopes: `codegen, ir, parser, run
                           f"ml.ml_getfield_or_empty({self._expr(target.target.target)}, "
                           f"{_safe_ident(target.target.field)!r})"
     ...
+  ```
+
+### 349. [CODEGEN] `packages/matlab-backends/src/matlab_backends/manifest.py` (2026-12-17 10:29:29 UTC — conv `6c48a37f`, step 723)
+
+- **Agent rationale:** Manifest logic requires updating to emit a lazy PEP 562 attribute accessor within package initializers. Several target modules need corresponding updates to align with this dynamic import pattern.
+- **Preceding error(s):**
+  - `139: MatlabError,`
+  - `415: "MatlabError",`
+  - `17: except Exception:`
+- **Triggering MATLAB source(s):**
+  - `vendor/chebfun/@chebtech/clenshaw.m` (text_mention; authors: nickhale (10), Mohsin Javed (4), Anthony P. Austin (3); created 2013-02-18 by nickhale)
+- **Edit summary (1 hunk(s)):**
+  ```python
+      # 2b. Write lazy translated/__init__.py so lite/partial bundles import cleanly
+      pkg_init = manifest.output_root / "__init__.py"
+      safe_classes = [_safe_ident(c) for c in manifest.classes]
+      init_lines = [
+          f'"""Auto-translated Chebfun packages from manifest {manifest.name!r}."""',
+          "",
+  ... (20 ...
+  ```
+
+### 350. [CODEGEN] `packages/matlab-backends/src/matlab_backends/manifest.py` (2026-12-17 10:29:51 UTC — conv `6c48a37f`, step 729)
+
+- **Agent rationale:** Dynamic inspection of `_has_v5_chebop()` relies on finding the translated module spec and caching imported classes accordingly. Need to ensure `reset_v5_cache()` handles fallback states correctly when modularizing the target files.
+- **Preceding error(s):**
+  - `139: MatlabError,`
+  - `415: "MatlabError",`
+  - `17: except Exception:`
+- **Triggering MATLAB source(s):**
+  - `vendor/chebfun/@chebtech/clenshaw.m` (text_mention; authors: nickhale (10), Mohsin Javed (4), Anthony P. Austin (3); created 2013-02-18 by nickhale)
+- **Edit summary (1 hunk(s)):**
+  ```python
+      # Ensure lazy translated/__init__.py exists so lite/partial bundles import cleanly
+      pkg_init = out_root / "__init__.py"
+      safe_classes = [_safe_ident(c) for c in manifest.classes]
+      init_lines = [
+          f'"""Auto-translated Chebfun packages from manifest {manifest.name!r}."""',
+          "",
+  ... (20 more lin...
+  ```
+
+### 351. [RUNTIME] `packages/matlab-runtime-numpy/src/matlab_runtime_numpy/array_api_compat.py` (2026-12-17 10:33:28 UTC — conv `6c48a37f`, step 742)
+
+- **Agent rationale:** Target configurations updated for modular loading modes using lazy imports and lightweight fallbacks. Array API-portable spectral kernels require implementation within the NumPy runtime bridge to properly interface with the execution backends.
+- **Edit summary (1 hunk(s)):**
+  ```python
+  """Python Array-API-portable hot-path spectral kernels (NumPy / JAX / MLX compatible).
+  
+  Every kernel in this module is purely functional (zero in-place array mutation, zero
+  SciPy-only escapes) and parameterized over an Array-API namespace ``xp`` (defaulting
+  to NumPy or inferred via ``__array_namespa...
+  ```
+
+### 352. [RUNTIME] `packages/matlab-runtime-numpy/src/matlab_runtime_numpy/__init__.py` (2026-12-17 10:34:13 UTC — conv `6c48a37f`, step 744)
+
+- **Agent rationale:** Exporting portable Array-API kernels directly requires wiring the JAX backend implementations to delegate the core mathematical transformations straight to these shared routines.
+- **Edit summary (1 hunk(s)):**
+  ```python
+  from matlab_runtime_numpy.array_api_compat import (
+      ARRAY_API_KERNEL_AUDIT,
+      chebpts_xp,
+      clenshaw_xp,
+      coeffs2vals_xp,
+      diffmat_xp,
+  ... (9 more lines)
+  ```
+
+### 353. [CODEGEN] `packages/matlab-backends/src/matlab_backends/jax_runtime.py` (2026-12-17 10:34:13 UTC — conv `6c48a37f`, step 744)
+
+- **Agent rationale:** Exporting portable Array-API kernels directly requires wiring the JAX backend implementations to delegate the core mathematical transformations straight to these shared routines.
+- **Edit summary (1 hunk(s)):**
+  ```python
+  # Fixed-degree differentiable Chebyshev & ultraspherical spectral kernels
+  # Delegated to the shared Python Array-API kernel specifications in matlab_runtime_numpy.
+  from matlab_runtime_numpy.array_api_compat import (
+      chebpts_xp as _chebpts_xp,
+      clenshaw_xp as _clenshaw_xp,
+      coeffs2vals_xp as _coeffs2vals_xp,
+  ....
+  ```
+
+### 354. [RUNTIME] `packages/matlab-runtime-numpy/tests/test_array_api_kernels.py` (2026-12-17 10:34:13 UTC — conv `6c48a37f`, step 744)
+
+- **Agent rationale:** Exporting portable Array-API kernels directly requires wiring the JAX backend implementations to delegate the core mathematical transformations straight to these shared routines.
+- **Edit summary (1 hunk(s)):**
+  ```python
+  """Tests verifying Python Array API portability across NumPy, JAX, and a strict Array API shim."""
+  
+  from __future__ import annotations
+  
+  from types import SimpleNamespace
+  from typing import Any
+  ... (6 more lines)
+  ```
+
+### 355. [RUNTIME] `packages/matlab-runtime-numpy/src/matlab_runtime_numpy/array_api_compat.py` (2026-12-17 10:35:07 UTC — conv `6c48a37f`, step 751)
+
+- **Agent rationale:** Test suite immediately catches a subtle indexing discrepancy in `ultraspherical_mult_xp` for Chebyshev basis at zero parameter. Multiplication by $x$ maps $T_0$ to the subdiagonal at row 1, column 0 rather than the superdiagonal, while shifting $T_1$ to both z...
+- **Preceding error(s):**
+  - `packages/matlab-runtime-numpy/tests/test_array_api_kernels.py::test_ultraspherical_bvp_solve_portable_and_jax_differentiable FAILED [ 12%]`
+  - `E AssertionError:`
+  - `packages/matlab-runtime-numpy/tests/test_array_api_kernels.py:160: AssertionError`
+- **Edit summary (1 hunk(s)):**
+  ```python
+      # Build tridiagonal multiplication-by-x operator X_lam on C^(lam)
+      if lam == 0:
+          if n > 1:
+              sub_idx = ns.arange(n - 1, dtype=ns.int64)
+              sub = ns.where(sub_idx == 0, 1.0, 0.5)
+              sup = ns.full((n - 1,), 0.5, dtype=ns.float64)
+  ... (3 more lines)
+  ```
+
+### 356. [CODEGEN] `packages/matlab-backends/src/matlab_backends/__init__.py` (2026-12-17 10:41:38 UTC — conv `6c48a37f`, step 805)
+
+- **Agent rationale:** Module import failures stem from eager loading bottlenecks in the backend package initialization. Deferring non-essential module loads via dynamic attribute resolution should isolate the execution path.
+- **Preceding error(s):**
+  - `FAILED`
+  - `20: class _TimeoutError(TimeoutError):`
+  - `25: raise _TimeoutError("Example exceeded per-example timeout")`
+- **Edit summary (1 hunk(s)):**
+  ```python
+  """Target code-generation backends for ``matlab-ir``."""
+  
+  from __future__ import annotations
+  
+  import importlib
+  from typing import TYPE_CHECKING, Any
+  ... (10 more lines)
+  ```
+
+### 357. [RUNTIME] `packages/matlab-runtime-numpy/src/matlab_runtime_numpy/array_api_compat.py` (2026-12-17 10:42:56 UTC — conv `6c48a37f`, step 821)
+
+- **Agent rationale:** Initial hypothesis suggested WebAssembly environment constraints would limit complex numerical routines like rational approximation and boundary layer solvers.
+- **Edit summary (6 hunk(s)):**
+  ```python
+  def _diag_from_1d(vec: Any, k: int, xp: Any) -> Any:
+      """Build a 2D square matrix with *vec* on diagonal *k* using pure Array API ops."""
+      m = vec.shape[0]
+      n = m + abs(k)
+      idx = xp.arange(n, dtype=xp.int32)
+  ```
+  ```python
+      even_k = ns.arange(2, n, 2, dtype=ns.float64)
+      c = _concat([ns.asarray([2.0], dtype=ns.float64), 2.0 / (1.0 - even_k * even_k)], 0, ns)
+      mirror_idx = ns.arange(n // 2 - 1, 0, -1, dtype=ns.int32)
+  ```
+
+### 358. [RUNTIME] `packages/matlab-runtime-numpy/tests/test_array_api_kernels.py` (2026-12-17 10:42:56 UTC — conv `6c48a37f`, step 821)
+
+- **Agent rationale:** Initial hypothesis suggested WebAssembly environment constraints would limit complex numerical routines like rational approximation and boundary layer solvers.
+- **Edit summary (1 hunk(s)):**
+  ```python
+          __name__="strict_array_api",
+          float64=np.float64,
+          int32=np.int32,
+          int64=np.int64,
+  ```
+
+### 359. [RUNTIME] `packages/matlab-runtime-numpy/src/matlab_runtime_numpy/builtins.py` (2026-12-17 10:45:00 UTC — conv `6c48a37f`, step 842)
+
+- **Edit summary (1 hunk(s)):**
+  ```python
+  def sprintf(fmt: str, *args: Any) -> str:
+      decoded = _unescape_matlab_fmt(fmt)
+      py_args_list: list[Any] = []
+      for a in args:
+          v: Any = ml_scalar(a) if isinstance(a, np.ndarray) and a.size == 1 else a
+          if isinstance(v, (complex, np.complexfloating)):
+  ... (4 more lines)
+  ```
+
+### 360. [CODEGEN] `packages/matlab-backends/src/matlab_backends/jax_runtime.py` (2026-12-17 10:45:53 UTC — conv `6c48a37f`, step 853)
+
+- **Edit summary (3 hunk(s)):**
+  ```python
+  import jax
+  import jax.numpy as jnp
+  
+  from matlab_runtime_numpy.array_api_compat import chebpts_xp as _chebpts_xp
+  from matlab_runtime_numpy.array_api_compat import clenshaw_xp as _clenshaw_xp
+  from matlab_runtime_numpy.array_api_compat import coeffs2vals_xp as _coeffs2vals_xp
+  ... (15 more lines)
+  ```
+  ```python
+  # Fixed-degree differentiable Chebyshev & ultraspherical spectral kernels
+  # Delegated to the shared Python Array-API kernel specifications in matlab_runtime_numpy.
+  
+  
+  def chebpts_jax(n: int, domain: tuple[float, float] = (-1.0, 1.0)) -> jax.Array:
+  ```
+
+### 361. [RUNTIME] `packages/matlab-runtime-numpy/src/matlab_runtime_numpy/__init__.py` (2026-12-17 10:45:53 UTC — conv `6c48a37f`, step 853)
+
+- **Edit summary (1 hunk(s)):**
+  ```python
+  __all__ = [
+      "ARRAY_API_KERNEL_AUDIT",
+      "Inf",
+      "ML_COLON",
+      "MatlabError",
+      "MatlabHandleObject",
+  ... (386 more lines)
+  ```
+
+### 362. [RUNTIME] `packages/matlab-runtime-numpy/src/matlab_runtime_numpy/array_api_compat.py` (2026-12-17 10:45:53 UTC — conv `6c48a37f`, step 853)
+
+- **Edit summary (1 hunk(s)):**
+  ```python
+      "ultraspherical_bvp_solve_xp": {
+          "ops": (
+              "eye",
+              "zeros",
+              "ones",
+              "full",
+  ... (6 more lines)
+  ```
+
+### 363. [RUNTIME] `packages/matlab-runtime-numpy/src/matlab_runtime_numpy/builtins.py` (2026-12-17 10:45:53 UTC — conv `6c48a37f`, step 853)
+
+- **Edit summary (1 hunk(s)):**
+  ```python
+          if isinstance(v, (complex, np.complexfloating)):
+              v = float(complex(v).real)
+  ```
+
+### 364. [RUNTIME] `packages/matlab-runtime-numpy/src/matlab_runtime_numpy/__init__.py` (2026-12-17 10:46:46 UTC — conv `6c48a37f`, step 865)
+
+- **Edit summary (1 hunk(s)):**
+  ```python
+      "deval",
+      "ode78",
+      "ode89",
+      "rref",
+      "ARRAY_API_KERNEL_AUDIT",
+      "chebpts_xp",
+  ... (10 more lines)
+  ```
+
+### 365. [CODEGEN] `packages/matlab-backends/src/matlab_backends/manifest.py` (2026-12-17 10:48:09 UTC — conv `6c48a37f`, step 880)
+
+- **Agent rationale:** The test suite execution exposes a duplicate submodule-shadowing failure identical to the issue found in the runner module. Dynamic attribute lookup on the translated namespace fetches the imported submodule instead of the target class because earlier test fil...
+- **Edit summary (1 hunk(s)):**
+  ```python
+      # Ensure translated/__init__.py binds installed classes cleanly for both lite & full1d bundles
+      pkg_init = out_root / "__init__.py"
+      safe_classes = tuple(_safe_ident(c) for c in manifest.classes)
+      init_lines = [
+          f'"""Auto-translated Chebfun packages from manifest {manifest.name!r}."""',
+          "",...
+  ```
+
+### 366. [CODEGEN] `packages/matlab-backends/src/matlab_backends/manifest.py` (2026-12-17 10:48:44 UTC — conv `6c48a37f`, step 890)
+
+- **Edit summary (1 hunk(s)):**
+  ```python
+          "def refresh_exports() -> None:",
+          '    """Bind all translated MATLAB classes currently installed on disk."""',
   ```
