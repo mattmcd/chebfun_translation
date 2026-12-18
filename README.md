@@ -32,7 +32,7 @@ Hopefully this will be useful to others in a couple of ways.  Firstly, as a way 
 MATLAB install.  Secondly, as an example of a general approach in using AI to translate a set of mathematical tools
 between a source and target language.  In the author's humble opinion, and indeed large parts of career path, finding
 the core math underlying a tool gives you a clearer understanding of what the tool does, and enables you to use it more
-effectively as well as identify opportunities for to make use of the tool in more general contexts.
+effectively as well as identify opportunities to make use of the tool in more general contexts.
 
 ## Tools Created
 
