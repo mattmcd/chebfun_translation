@@ -1,6 +1,6 @@
 # Project Summary — Chebfun MATLAB-to-Python Translation Toolchain
 
-> An AI-assisted overview of the architecture, deliverables, parity results, and chronological engineering logs for this repository. For the motivation and original prompt, see [README.md](README.md).
+> An AI-assisted overview of the architecture, deliverables, parity results, and chronological engineering logs for this repository. For the motivation and tools overview, see [README.md](README.md); for the original project prompt, see [doc/INITIAL_PROMPT.md](doc/INITIAL_PROMPT.md).
 >
 > **Live Browser Playground (Pyodide WASM):** [https://mattmcd.github.io/chebfun_translation/](https://mattmcd.github.io/chebfun_translation/)
 

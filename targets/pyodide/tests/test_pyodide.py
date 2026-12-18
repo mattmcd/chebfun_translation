@@ -115,6 +115,12 @@ def test_build_and_verify_modular_demo_html_in_pyodide() -> None:
     ):
         assert placeholder not in html_text
     assert 'id="about-area"' in html_text
+    assert 'data-mobile-view="about"' in html_text
+    assert 'id="about-open-plot"' in html_text
+    assert 'id="about-open-python"' in html_text
+    assert 'id="about-try-yaml"' in html_text
+    assert 'id="pipeline-cue"' in html_text
+    assert "Intermediate DSL" in html_text
     assert "The MathWorks, Inc." in html_text
     assert "University of Oxford" in html_text
 

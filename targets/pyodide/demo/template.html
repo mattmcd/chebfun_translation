@@ -68,6 +68,21 @@
       background: #dbeafe;
       color: #1e40af;
     }
+    .pipeline-cue {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-size: 0.74rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pipeline-cue:hover { background: #dbeafe; }
     .header-controls {
       display: flex;
       align-items: center;
@@ -109,6 +124,11 @@
     }
     .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
     .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-ready {
+      background: var(--ok);
+      color: #fff;
+    }
+    .btn-ready:hover:not(:disabled) { background: #15803d; }
     .btn-ghost {
       background: var(--surface-alt);
       color: var(--text);
@@ -446,6 +466,71 @@
       color: #78350f;
     }
     .about-notice strong { color: #451a03; }
+    .about-hero {
+      background: #f8fafc;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .about-hero h2 { margin-bottom: 6px; font-size: 1.04rem; }
+    .pipe-flow {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 10px 0;
+    }
+    .pipe-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.76rem;
+    }
+    .pipe-node {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      color: var(--text);
+    }
+    .pipe-node.dsl {
+      background: #dbeafe;
+      border-color: #93c5fd;
+      color: #1e3a8a;
+    }
+    .pipe-arrow { color: var(--muted); font-weight: 700; }
+    .stat-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 12px 0;
+    }
+    .stat-pill {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .about-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .about-actions .btn { height: 36px; font-size: 0.84rem; padding: 0 12px; }
+    .python-banner {
+      padding: 7px 12px;
+      margin-bottom: 8px;
+      border-radius: 8px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      font-size: 0.8rem;
+    }
     pre.generated-code {
       flex: 1;
       margin: 0;
@@ -463,6 +548,7 @@
     @media (max-width: 899px) {
       header { padding: 8px 10px; gap: 6px; }
       .brand { font-size: 0.94rem; }
+      .pipeline-cue { display: none; }
       .status-pill { display: none; }
       .header-controls { width: 100%; }
       select.example-select { max-width: none; height: 42px; font-size: 0.92rem; }
@@ -515,12 +601,13 @@
   </style>
 </head>
 <body>
-  <div class="app" id="app" data-mobile-view="plot">
+  <div class="app" id="app" data-mobile-view="about">
     <header>
       <div class="brand">
         <span>Chebfun Playground</span>
         <span class="brand-badge">Pyodide WASM</span>
         <span class="brand-badge" id="profile-badge">__BUNDLE_PROFILE__</span>
+        <button id="pipeline-cue" class="pipeline-cue" type="button" title="About the intermediate-DSL translation toolchain">ANTLR4 &rarr; Typed IR &rarr; Python/WASM &middot; <strong>Why?</strong></button>
       </div>
       <div class="header-controls">
         <select id="example-select" class="example-select" aria-label="Select Chebfun example"></select>
@@ -540,11 +627,11 @@
     </div>
 
     <nav class="mobile-tabs" aria-label="Workspace view">
-      <button class="tab-btn active" data-tab="plot">Plot</button>
+      <button class="tab-btn active" data-tab="about">About</button>
+      <button class="tab-btn" data-tab="plot">Plot</button>
       <button class="tab-btn" data-tab="code">Code</button>
-      <button class="tab-btn" data-tab="console">Console</button>
       <button class="tab-btn" data-tab="python">Python</button>
-      <button class="tab-btn" data-tab="about">About</button>
+      <button class="tab-btn" data-tab="console">Console</button>
     </nav>
 
     <main>
@@ -608,21 +695,67 @@
         </div>
 
         <div class="python-area" id="python-area">
+          <div class="python-banner">
+            Live compiler output from <strong>ANTLR4 &rarr; Typed IR &rarr; Python/NumPy</strong> (or declarative <code>chebfun-dsl</code> YAML) running inside Pyodide WebAssembly.
+          </div>
           <pre id="generated-code" class="generated-code"># Run any MATLAB snippet to inspect the live IR-lowered Python/NumPy code.</pre>
         </div>
 
         <div class="about-area" id="about-area">
           <div class="about-card">
-            <h2>About Chebfun &amp; Exploring ODEs Playground</h2>
+            <div class="about-hero">
+              <h2>Compiling MATLAB to Python via an Intermediate DSL</h2>
+              <p>
+                This demo is about more than Chebfun&rsquo;s spectral math: it tests the feasibility of putting
+                <strong>intermediate DSL tools</strong> at the heart of an AI-assisted code translation toolchain.
+                Every MATLAB snippet you run here is parsed live in your browser by a custom <strong>ANTLR4</strong>
+                grammar, lowered into a <strong>Typed IR</strong> (internal compiler DSL), and emitted as
+                <strong>Python/NumPy</strong> &mdash; while ODE examples also expose a declarative
+                <strong>YAML Math DSL</strong> (<code>chebfun-dsl</code>, supporting <code>jax.jit</code> / <code>jax.grad</code> in the repo).
+              </p>
+
+              <div class="pipe-flow" aria-label="Intermediate DSL compilation pipeline">
+                <div class="pipe-row">
+                  <span class="pipe-node">MATLAB .m</span>
+                  <span class="pipe-arrow">&rarr;</span>
+                  <span class="pipe-node">ANTLR4</span>
+                  <span class="pipe-arrow">&rarr;</span>
+                  <span class="pipe-node dsl">Typed IR (Internal DSL)</span>
+                  <span class="pipe-arrow">&rarr;</span>
+                  <span class="pipe-node">Python / NumPy / JAX</span>
+                  <span class="pipe-arrow">&rarr;</span>
+                  <span class="pipe-node">Pyodide WASM</span>
+                </div>
+                <div class="pipe-row">
+                  <span class="pipe-node dsl">YAML Math DSL (chebfun-dsl)</span>
+                  <span class="pipe-arrow">&rarr;</span>
+                  <span class="pipe-node">Spectral BVP &amp; Eigenvalue Solver</span>
+                  <span class="pipe-arrow">&rarr;</span>
+                  <span class="pipe-node">Plotly / jax.grad</span>
+                </div>
+              </div>
+
+              <div class="stat-strip">
+                <span class="stat-pill">100% parse (3,435 .m files)</span>
+                <span class="stat-pill">100/100 Exploring ODEs parity</span>
+                <span class="stat-pill">77.7% mechanically generated</span>
+              </div>
+
+              <div class="about-actions">
+                <button id="about-open-plot" class="btn btn-primary" type="button" disabled>Initializing Pyodide...</button>
+                <button id="about-open-python" class="btn btn-ghost" type="button">Inspect Generated Python &amp; IR</button>
+                <button id="about-try-yaml" class="btn btn-ghost" type="button">Try YAML Math DSL</button>
+              </div>
+            </div>
+
+            <h3>How This Browser Playground Works</h3>
             <p>
-              This browser playground compiles MATLAB&reg;/Chebfun snippets live in your browser via a
-              custom <strong>ANTLR4 &rarr; Typed IR &rarr; Python/NumPy/SciPy</strong> toolchain running
-              locally inside <a href="https://pyodide.org" target="_blank" rel="noopener noreferrer">Pyodide WebAssembly</a>
-              (no server execution required). The compact <code>lite</code> bundle includes core 1D Chebyshev
-              approximation, <code>aaa</code> rational approximation, linear/nonlinear <code>chebop</code> BVPs,
-              and <code>eigs</code>; selecting a <code>[full1d]</code> example lazy-loads the full translated
-              1D stack (<code>@trigtech</code>, piecewise <code>splitting</code>, <code>@ultraS</code>,
-              <code>@singfun</code>, <code>@treeVar</code>).
+              Everything executes locally inside <a href="https://pyodide.org" target="_blank" rel="noopener noreferrer">Pyodide WebAssembly</a>
+              (no server execution or MATLAB install required). The compact <code>lite</code> bundle (&lt; 600 KB) includes
+              the live compiler plus core 1D Chebyshev approximation, <code>aaa</code> rational approximation,
+              linear/nonlinear <code>chebop</code> BVPs, and <code>eigs</code>; selecting a <code>[full1d]</code>
+              example lazy-loads the full translated 1D stack (<code>@trigtech</code>, piecewise <code>splitting</code>,
+              <code>@ultraS</code>, <code>@singfun</code>, <code>@treeVar</code>).
             </p>
 
             <div class="about-notice">
@@ -695,6 +828,10 @@
     const plotAreaEl = document.getElementById("plot-area");
     const pythonAreaEl = document.getElementById("python-area");
     const aboutAreaEl = document.getElementById("about-area");
+    const pipelineCueBtn = document.getElementById("pipeline-cue");
+    const aboutOpenPlotBtn = document.getElementById("about-open-plot");
+    const aboutOpenPythonBtn = document.getElementById("about-open-python");
+    const aboutTryYamlBtn = document.getElementById("about-try-yaml");
 
     let currentExample = EXAMPLES[0];
     let currentMode = "matlab"; // "matlab" | "yaml"
@@ -705,6 +842,7 @@
     let isRunning = false;
     let queuedRun = null;
     let plotRevision = 0;
+    let plotNeedsResize = false;
     let sliderTimer = null;
 
     // Runtime abstraction: uses Web Worker over HTTP(S), falls back to main thread on file://
@@ -712,9 +850,23 @@
     let mainPyodide = null;
     let pendingResolve = null;
 
+    function updateAboutCta(text, ready) {
+      if (!aboutOpenPlotBtn) return;
+      aboutOpenPlotBtn.textContent = text;
+      aboutOpenPlotBtn.disabled = !ready;
+      aboutOpenPlotBtn.classList.toggle("btn-ready", Boolean(ready));
+      aboutOpenPlotBtn.classList.toggle("btn-primary", !ready);
+    }
+
     function setStatus(text, state, pct) {
       statusText.textContent = text;
       statusDot.className = "status-dot" + (state ? " " + state : "");
+      if (!engineReady && state !== "error") {
+        const suffix = typeof pct === "number" ? " (" + pct + "%)" : "";
+        updateAboutCta(text + suffix, false);
+      } else if (state === "error" && !engineReady) {
+        updateAboutCta("Engine init failed — see Console", false);
+      }
       if (typeof pct === "number") {
         progressFill.style.width = pct + "%";
         if (pct >= 100) {
@@ -858,14 +1010,31 @@
       editorEl.value = renderTemplate(tpl, sliderState);
     }
 
+    function resizePlotIfNeeded() {
+      if (window.Plotly && plotContainer.data) {
+        requestAnimationFrame(() => {
+          window.Plotly.Plots.resize(plotContainer);
+          plotNeedsResize = false;
+        });
+        if (plotNeedsResize) {
+          setTimeout(() => {
+            if (window.Plotly && plotContainer.data) {
+              window.Plotly.Plots.resize(plotContainer);
+              plotNeedsResize = false;
+            }
+          }, 80);
+        }
+      }
+    }
+
     // Mobile tab switching
     function setMobileView(view) {
       appEl.dataset.mobileView = view;
       document.querySelectorAll(".mobile-tabs .tab-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.tab === view);
       });
-      if (view === "plot" && window.Plotly && plotContainer.data) {
-        setTimeout(() => window.Plotly.Plots.resize(plotContainer), 40);
+      if (view === "plot") {
+        resizePlotIfNeeded();
       }
     }
 
@@ -881,13 +1050,52 @@
       plotAreaEl.classList.toggle("hidden", tab !== "plot");
       pythonAreaEl.classList.toggle("active", tab === "python");
       aboutAreaEl.classList.toggle("active", tab === "about");
-      if (tab === "plot" && window.Plotly && plotContainer.data) {
-        setTimeout(() => window.Plotly.Plots.resize(plotContainer), 40);
+      if (tab === "plot") {
+        resizePlotIfNeeded();
       }
     }
     rightTabPlotBtn.addEventListener("click", () => setRightTab("plot"));
     rightTabPythonBtn.addEventListener("click", () => setRightTab("python"));
     rightTabAboutBtn.addEventListener("click", () => setRightTab("about"));
+
+    if (pipelineCueBtn) {
+      pipelineCueBtn.addEventListener("click", () => setRightTab("about"));
+    }
+    if (aboutOpenPlotBtn) {
+      aboutOpenPlotBtn.addEventListener("click", () => {
+        if (window.innerWidth < 900) {
+          setMobileView("plot");
+        } else {
+          setRightTab("plot");
+        }
+      });
+    }
+    if (aboutOpenPythonBtn) {
+      aboutOpenPythonBtn.addEventListener("click", () => {
+        if (window.innerWidth < 900) {
+          setMobileView("python");
+        } else {
+          setRightTab("python");
+        }
+      });
+    }
+    if (aboutTryYamlBtn) {
+      aboutTryYamlBtn.addEventListener("click", () => {
+        const yamlEx = EXAMPLES.find((e) => e.id === "ode_boundary_layer") || EXAMPLES.find((e) => e.yaml);
+        if (yamlEx) {
+          selectExample(yamlEx.id, false);
+          setCodeMode("yaml");
+          if (window.innerWidth < 900) {
+            setMobileView("code");
+          } else {
+            setRightTab("plot");
+          }
+          if (engineReady) {
+            runCode(false);
+          }
+        }
+      });
+    }
 
     modeMatlabBtn.addEventListener("click", () => setCodeMode("matlab"));
     modeYamlBtn.addEventListener("click", () => {
@@ -955,6 +1163,9 @@
           displaylogo: false,
           modeBarButtonsToRemove: ["lasso2d", "select2d"],
         });
+        if (plotContainer.offsetParent === null) {
+          plotNeedsResize = true;
+        }
       } else {
         if (window.Plotly && plotContainer.data) {
           window.Plotly.purge(plotContainer);
@@ -1119,6 +1330,7 @@ import chebfun_playground_runtime
       engineReady = true;
       runBtn.disabled = false;
       setStatus("Ready", "ready", 100);
+      updateAboutCta("View Live Plot \u25B6", true);
       runCode(false);
     }
 

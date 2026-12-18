@@ -19,11 +19,11 @@ NB: MATLAB is a registered trademark of MathWorks, Inc. Chebfun is copyright the
 distributed under the 3 clause BSD license.  This project is not associated with either entity, although the author
 has worked for the first one and has a DPhil in Physics from the other.
 
-The sections below are a slightly modified version of the original prompt given to Gemini 4 Neon within Google AI 
-Pro, the output of which was used as the [IMPLEMENTATION_PLAN](IMPLEMENTATION_PLAN.md) to start work within 
-JetBrains PyCharm using JetBrains Air. 
+The original prompt given to Gemini 4 Neon within Google AI Pro — whose output became
+[IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) to start work within JetBrains PyCharm using JetBrains Air —
+is preserved in [doc/INITIAL_PROMPT.md](doc/INITIAL_PROMPT.md).
 
-See [SUMMARY](SUMMARY.md) for an AI-generated overview of the project and links to the process summaries generated
+See [SUMMARY.md](SUMMARY.md) for an AI-generated overview of the project and links to the process summaries generated
 as we went along, or try the live browser playground directly on GitHub Pages at
 [mattmcd.github.io/chebfun_translation](https://mattmcd.github.io/chebfun_translation/) (powered by Pyodide WebAssembly;
 no MATLAB install required).
@@ -34,47 +34,72 @@ between a source and target language.  In the author's humble opinion, and indee
 the core math underlying a tool gives you a clearer understanding of what the tool does, and enables you to use it more
 effectively as well as identify opportunities for to make use of the tool in more general contexts.
 
-# MATLAB and Chebfun
-There is an extensive body of 3rd party MATLAB code for scientific and numerical computation. It would be useful
-to create a tool chain for translating this into other languages such as Python using NumPy, JAX,
-PyTorch etc to enable use online in Pyodide or as part of an AI model. 
+## Tools Created
 
-Taking as a concrete example Nick Trefethen's group Chebfun www.chebfun.org we have:
+Rather than translating MATLAB files one-by-one with ad-hoc LLM prompting, this repository demonstrates the feasibility of
+putting **intermediate DSL tools** at the center of an AI-assisted translation toolchain:
 
-* A MATLAB codebase including tests at https://github.com/chebfun/chebfun
-* Extensive documentation https://www.chebfun.org/docs/guide/
-* A book by Nick Trefethen 'Exploring ODEs' https://people.maths.ox.ac.uk/trefethen/Exploring.pdf that makes use of the
-  chebfun library and documents the algorithm development in Appendix A
-* A partial ANTLR4 parser for MATLAB https://github.com/antlr/grammars-v4/tree/master/matlab although this lacks the
-  class syntax used in the chebfun library
-* A local install of MATLAB 2026a that can be used to run the MATLAB code and tests
-* The MATLAB Engine https://pypi.org/project/matlabengine/ to call MATLAB from within Python although some wrapping of
-  code on the Python side is required
+1. **An internal compiler DSL (`matlab-ir`)**: a custom ANTLR4 MATLAB parser (`matlab-antlr`) lowers source files into a
+   frozen, typed intermediate representation with directory-aware symbol resolution (`@ClassName/`, `+packages`, `private/`).
+   Because the grammar parses **100% of all 3,435 `.m` files** in `vendor/chebfun`, **77.7% of all code in this repo
+   (~102K lines)** is mechanically generated with zero hand edits, and multiple target backends (NumPy OOP, pure-functional
+   JAX, and browser Pyodide WASM) share the exact same front end.
+2. **An external mathematical DSL (`chebfun-dsl`)**: a declarative Python and YAML specification for linear BVPs, nonlinear
+   BVPs, and differential eigenvalue problems (inspired by Disciplined Convex Programming) that targets both NumPy/SciPy
+   and `jax.jit` / `jax.grad` parameter sensitivities, as well as the browser playground's YAML mode.
 
-## Initial Thoughts on an Implementation
+### End-to-End Intermediate-DSL Translation Pipeline
 
-Proposed implementation: ANTLR4 translation of the codebase and tests, using multiple target tree visitors to target
-different languages and deployment environments
+```mermaid
+flowchart LR
+  SRC["MATLAB Source\nvendor/chebfun (3,435 .m files)"]
+  ANTLR["matlab-antlr\nANTLR4 Lexer & Parser\n(100% parse rate)"]
+  IR["matlab-ir\nTyped IR & Symbol Table\n(Internal Compiler DSL)"]
+  BACK["matlab-backends\nNumPy OOP & JAX Visitors"]
+  RT["matlab-runtime-numpy\nRuntime + Array API Kernels"]
+  CHEB["targets/chebfun\n35 classes, 83 functions\n(77.7% generated)"]
+  WASM["targets/pyodide & demo/\nBrowser Playground\n(lite < 600 KB + lazy full1d)"]
+  DSL["chebfun-dsl\nDeclarative Math DSL\n(Python & YAML)"]
+  JAX["JAX Backend\njax.jit + jax.grad"]
+  ORACLE["matlab-oracle\nLive MATLAB R2026a Parity\n(100/100 Exploring ODEs)"]
 
-* create a monorepo for the reference MATLAB code and tests, ANTLR4 code, visitor code and tests
-* Start by checking that the MATLAB tests all parse when called from MATLAB R2026a
-* Create a translator to wrap the test code so that all tests pass when calling the MATLAB tests from Python using the
-  MATLAB Engine
-* Create an ANTLR4 lexer and parser for the MATLAB code, iterating until it is able to parse the full reference codebase
-  and tests. This may be useful enough to separate out as a PyPi install in its own right.
-* Create Python visitor using NumPy that translates the MATLAB code into an internal Python DSL to output a python
-  version of the codebase. The translated tests need to run against this in Python.
-* Extract an external DSL representing the MATLAB codebase concepts, perhaps along the lines of Disciplined Convex
-  Programming https://dcp.stanford.edu/rules. Reviewing 'Exploring ODEs' and coming up with a more natural mathematical
-  notation may be useful.
-* Create other visitors for either the MATLAB code or external DSL produced in previous point, targeting different
-  deployment environments such as Pyodide or JAX.
+  SRC --> ANTLR --> IR --> BACK
+  BACK --> RT --> CHEB --> WASM
+  BACK --> JAX
+  DSL --> RT
+  DSL --> JAX
+  DSL --> WASM
+  SRC -.-> ORACLE
+  CHEB -.-> ORACLE
+```
 
-## Initial Prompt
+### Main Artefacts
 
-Taking the role of an experienced Python developer review the plan above and offer guidance on the repo structure and
-package management needed to start. Also provide guidance on the feasibility of the plan and the proposed steps,
-identifying any potential issues. You should not need to review the linked websites at this point, but they can be used
-in output assuming this is a pattern we would want to repeat for other MATLAB codebases. Produce output plan in a form
-that can be cut and paste into a Markdown file for use by an implementation AI agent, probably Gemini 4 Neon, or
-multiple smaller independent Markdown files for use with Gemini 4 Hydrogen.
+| Artefact | Role | Highlights |
+|---|---|---|
+| [`packages/matlab-antlr`](packages/matlab-antlr) | MATLAB Lexer & Parser | Standalone ANTLR4 grammar with full `classdef` OOP, attributes, `@Superclass` dispatch, anonymous handles, and cell arrays (**3,435 / 3,435 Chebfun `.m` files parse cleanly**). |
+| [`packages/matlab-ir`](packages/matlab-ir) | Internal Compiler DSL (Typed IR) | Frozen AST/IR nodes, MATLAB directory-tree symbol table (`@ClassName/`, `+pkg`, `private/`), `end`/`nargout`/copy-on-write lowering passes. |
+| [`packages/matlab-backends`](packages/matlab-backends) | Multi-Target Code Generators | Manifest-driven `NumpyBackendVisitor` & `@ClassName` OOP emitter alongside pure-functional `JaxBackendVisitor`. |
+| [`packages/matlab-runtime-numpy`](packages/matlab-runtime-numpy) | Runtime & Array-API Kernels | MATLAB 2D-minimum column-major array semantics, 250+ stdlib shims, and Python Array API 2023.12 spectral kernels (`chebpts_xp`, `vals2coeffs_xp`, `ultraspherical_bvp_solve_xp`). |
+| [`packages/chebfun-dsl`](packages/chebfun-dsl) | External Mathematical DSL | Declarative Python & YAML DSL for linear/nonlinear BVPs and differential eigenvalue problems on NumPy and JAX (`jax.jit` + `jax.grad`). |
+| [`packages/matlab-oracle`](packages/matlab-oracle) | Oracle Verification Harness | Live MATLAB R2026a Engine parity bridge (**100 / 100** *Exploring ODEs* Appendix B examples passing; **455 / 595** native Chebfun tests). |
+| [`targets/chebfun`](targets/chebfun) | Translated 1D Chebfun Library | Mechanically translated 35 classes + 83 root functions (`@chebtech*`, `@trigtech`, `@singfun`, `@deltafun`, `@chebfun`, `@chebop`, `@ultraS`, `aaa`, etc.) behind a Pythonic facade. |
+| [`targets/pyodide`](targets/pyodide) & [`demo/`](demo) | Browser WASM Playground | Live client-side compiler & playground hosted at [mattmcd.github.io/chebfun_translation](https://mattmcd.github.io/chebfun_translation/): compact `< 600 KB` `lite` HTML + lazy-loaded `chebfun_full1d.zip` overlay (16 interactive examples; **14 / 14** Appendix B WASM checks). |
+
+### Live In-Browser Compilation Flow
+
+The [online playground](https://mattmcd.github.io/chebfun_translation/) embeds the compiler toolchain itself inside Pyodide WebAssembly, so every snippet you edit is compiled live in your browser (and the generated Python & IR can be inspected directly):
+
+```mermaid
+flowchart LR
+  IN["User Snippet\n(MATLAB or YAML Math DSL)"]
+  COMP["ANTLR4 + Typed IR\nor chebfun-dsl\n(inside Pyodide WASM)"]
+  PY["Generated Python & NumPy\n(Inspectable Live)"]
+  OUT["Translated Chebfun Core\n+ Interactive Plotly Chart"]
+
+  IN --> COMP --> PY --> OUT
+```
+
+## Origin & Initial Prompt
+
+This repository started from a single architectural prompt outlining the ANTLR4, internal/external DSL, and MATLAB oracle strategy. The original prompt is archived in [doc/INITIAL_PROMPT.md](doc/INITIAL_PROMPT.md), which led to [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) and the full milestone history indexed in [SUMMARY.md](SUMMARY.md).
