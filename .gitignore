@@ -27,3 +27,7 @@ node_modules/
 *.asv
 *.mex*
 matlab_crash_dump.*
+
+# Local copyright-sensitive extracted textbook corpora
+.book_corpus_local.json
+*.book_corpus_local.json
