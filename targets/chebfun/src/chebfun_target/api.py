@@ -57,6 +57,7 @@ if TYPE_CHECKING:
     from chebfun_target.translated.minimax import minimax
     from chebfun_target.translated.operatorBlock import operatorBlock
     from chebfun_target.translated.padeapprox import padeapprox
+    from chebfun_target.translated.randnfun import randnfun
     from chebfun_target.translated.treeVar import treeVar
     from chebfun_target.translated.trigBary import trigBary
     from chebfun_target.translated.trigcolloc import trigcolloc
@@ -89,6 +90,7 @@ _LAZY_EXPORTS: dict[str, tuple[str, str]] = {
     "minimax": ("chebfun_target.translated.minimax", "minimax"),
     "operatorBlock": ("chebfun_target.translated.operatorBlock", "operatorBlock"),
     "padeapprox": ("chebfun_target.translated.padeapprox", "padeapprox"),
+    "randnfun": ("chebfun_target.translated.randnfun", "randnfun"),
     "treeVar": ("chebfun_target.translated.treeVar", "treeVar"),
     "trigBary": ("chebfun_target.translated.trigBary", "trigBary"),
     "trigcolloc": ("chebfun_target.translated.trigcolloc", "trigcolloc"),
@@ -319,6 +321,7 @@ __all__ = [
     "operatorBlock",
     "padeapprox",
     "qr",
+    "randnfun",
     "roots",
     "sign",
     "sin",

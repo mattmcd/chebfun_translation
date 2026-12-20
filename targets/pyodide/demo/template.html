@@ -1199,8 +1199,13 @@
         if (reqProf === "full1d" && loadedProfile !== "full1d") {
           await ensureProfileLoaded("full1d");
         }
-        const rawJson = await invokeEngine(mode, code);
-        const res = JSON.parse(rawJson);
+        let rawJson = await invokeEngine(mode, code);
+        let res = JSON.parse(rawJson);
+        if (!res.ok && res.needs_full1d && loadedProfile !== "full1d" && FULL1D_ASSET) {
+          await ensureProfileLoaded("full1d");
+          rawJson = await invokeEngine(mode, code);
+          res = JSON.parse(rawJson);
+        }
         if (res.profile && res.profile !== loadedProfile) {
           loadedProfile = res.profile;
           if (profileBadge) profileBadge.textContent = loadedProfile;

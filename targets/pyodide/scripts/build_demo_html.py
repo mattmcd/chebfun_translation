@@ -20,6 +20,8 @@ import base64
 import importlib.util
 import io
 import json
+import re
+import tokenize
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -132,11 +134,45 @@ def collect_bundle_files(repo_root: Path, profile: ProfileName) -> list[tuple[Pa
     return collected
 
 
+def _strip_python_comments(src: str) -> str:
+    """Strip Python ``#`` comments and non-string blank lines without altering code or literals."""
+    lines = src.splitlines(keepends=True)
+    comment_cols: dict[int, int] = {}
+    code_lines: set[int] = set()
+    for toktype, _ttext, (slineno, scol), (elineno, _ecol), _line in tokenize.generate_tokens(
+        io.StringIO(src).readline
+    ):
+        if toktype == tokenize.COMMENT:
+            comment_cols.setdefault(slineno, scol)
+        elif toktype not in (
+            tokenize.NL,
+            tokenize.ENCODING,
+            tokenize.ENDMARKER,
+            tokenize.INDENT,
+            tokenize.DEDENT,
+        ):
+            for ln in range(slineno, elineno + 1):
+                code_lines.add(ln)
+    out: list[str] = []
+    for idx, line in enumerate(lines, 1):
+        if idx in comment_cols:
+            prefix = line[: comment_cols[idx]].rstrip()
+            if prefix:
+                out.append(prefix + "\n")
+        elif idx in code_lines:
+            out.append(line)
+    return "".join(out)
+
+
 def _pack_zip_bytes(files: list[tuple[Path, str]]) -> bytes:
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
         for src_path, arcname in files:
-            zf.write(src_path, arcname)
+            src_text = src_path.read_text(encoding="utf-8")
+            compact = _strip_python_comments(src_text)
+            info = zipfile.ZipInfo(filename=arcname, date_time=(2026, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            zf.writestr(info, compact.encode("utf-8"), compresslevel=9)
     return buf.getvalue()
 
 
@@ -172,6 +208,18 @@ def build_full1d_overlay_zip(repo_root: Path, out_path: Path | None = None) -> B
     )
 
 
+def _compact_template_css(html: str) -> str:
+    """Trim harmless CSS comments & indentation inside ``<style>`` to preserve lite budget."""
+
+    def _minify_style(m: re.Match[str]) -> str:
+        css = re.sub(r"/\*.*?\*/", "", m.group(1), flags=re.DOTALL)
+        css = re.sub(r"\s+", " ", css)
+        css = re.sub(r"\s*([{:;,}])\s*", r"\1", css).strip()
+        return f"<style>{css}</style>"
+
+    return re.sub(r"<style>(.*?)</style>", _minify_style, html, count=1, flags=re.DOTALL)
+
+
 def build_demo_html(
     repo_root: Path | None = None,
     *,
@@ -195,7 +243,7 @@ def build_demo_html(
         else root / "demo" / "chebfun_playground_full1d.html"
     )
 
-    template = template_path.read_text(encoding="utf-8")
+    template = _compact_template_css(template_path.read_text(encoding="utf-8"))
     examples = json.loads(examples_path.read_text(encoding="utf-8"))
     b64_zip, file_count, zip_size = build_workspace_zip_b64(root, profile=profile)
 
