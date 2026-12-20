@@ -130,3 +130,60 @@ def test_arrayfun_preserves_struct_elements() -> None:
     arr[0, 1] = s2
     res: Any = ml.arrayfun(lambda s: float(s.x[0, 0]), arr, "UniformOutput", ml.false)
     assert res == [[1.0, 3.0]]
+
+
+def test_chebop_adjoint_lagrange_identity() -> None:
+    """Verify L' (chebop/adjoint -> linopAdjoint eval rebinding) satisfies Lagrange's identity."""
+    vals = _run_v5(
+        "reg_chebop_adjoint",
+        """
+        L = chebop(-1, 1);
+        L.op = @(x, y) diff(y, 2) + diff(y) + y;
+        x = chebfun('x');
+        v = exp(x);
+        y = sin(2*x);
+        lhs = v'*(L*y) - y'*(L'*v);
+        Jfun = @(vb, u) vb.*diff(u) - u.*diff(vb) + vb.*u;
+        rhs = feval(Jfun(conj(v), y), 1) - feval(Jfun(conj(v), y), -1);
+        out = [real(lhs), real(rhs)];
+        """,
+    )
+    assert math.isclose(vals[0], vals[1], rel_tol=1e-7, abs_tol=1e-7)
+
+
+def test_maxnorm_at_initial_value_and_multicolumn_join() -> None:
+    """Verify Events ignores exact t == t0 hits and 2D cell expansion works in chebfun.join."""
+    vals = _run_v5(
+        "reg_maxnorm_t0_and_2col",
+        """
+        N = chebop(0, 2);
+        N.maxnorm = 4;
+        N.op = @(t, y) diff(y) - y*abs(y) + t*y;
+        N.lbc = -4;
+        y = N\\0;
+        L = chebop(0, 100);
+        L.lbc = [0.02; 0];
+        L.maxnorm = 0.9;
+        L.op = @(t, u) diff(u, 2) - 2*(-2 + t/50)*u;
+        u = L\\0;
+        out = [y(0), u(0)];
+        """,
+    )
+    assert math.isclose(vals[0], -4.0, rel_tol=1e-6)
+    assert math.isclose(vals[1], 0.02, rel_tol=1e-6)
+
+
+def test_quantumstates_headless_execution() -> None:
+    """Verify translated @chebfun/quantumstates runs cleanly with headless ishold/drawnow/plot."""
+    vals = _run_v5(
+        "reg_quantumstates",
+        """
+        x = chebfun('x', [-3, 3]);
+        V = x^2;
+        [~, D] = quantumstates(V);
+        out = diag(D);
+        """,
+    )
+    assert len(vals) >= 4
+    assert all(math.isfinite(v) and v > 0.0 for v in vals)
+

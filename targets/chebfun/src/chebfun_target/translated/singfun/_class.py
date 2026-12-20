@@ -55,7 +55,7 @@ class singfun(onefun):
             maskNaN = ml.isnan(ml.ml_getfield(data, 'exponents'))
             if ml.ml_bool(ml.any(maskNaN)):
                 tmpExps = singfun.findSingExponents(op, ml.ml_getfield(data, 'singType'))
-                _nested_tmp = ml.ml_set(ml.ml_getfield(data, 'exponents'), ml.ml_get(tmpExps, maskNaN), maskNaN)
+                _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(data, 'exponents'), ml.ml_get(tmpExps, maskNaN), maskNaN)
                 data = ml.ml_setfield(data, 'exponents', _nested_tmp)
             obj = ml.ml_setfield(obj, 'exponents', ml.ml_getfield(data, 'exponents'))
         else:

@@ -58,6 +58,6 @@ def columnAtan(y: Any = _UNSET, x: Any = _UNSET, pref: Any = _UNSET) -> Any:
     p = ml.compose(x, (lambda x, y: ml.atan2(y, x)), y, pref)
     if ml.ml_bool(ml.ml_not(ml.isempty(r))):
         idx = ml.ml_and(ml.ml_lt(ml.abs(ml.ml_getfield(x, 'pointValues')), tol), ml.ml_lt(ml.abs(ml.ml_getfield(y, 'pointValues')), tol))
-        _nested_tmp = ml.ml_set(ml.ml_getfield(p, 'pointValues'), 0, idx)
+        _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(p, 'pointValues'), 0, idx)
         p = ml.ml_setfield(p, 'pointValues', _nested_tmp)
     return p

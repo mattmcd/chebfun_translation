@@ -43,11 +43,11 @@ def columnUnwrap(p: Any = _UNSET, jumpTol: Any = _UNSET) -> Any:
     scale = ml.round(ml.ml_mrdivide(ml.ml_sub(lvals, rvals), ml.ml_mtimes(2, jumpTol)))
     shift = ml.cumsum(ml.ml_mtimes(ml.ml_mtimes(ml.ml_times(idx, scale), 2), jumpTol))
     for j in ml.ml_iter(ml.ml_colon(2, ml.numel(ml.ml_getfield(p, 'funs')))):
-        _nested_tmp = ml.ml_cell_set(ml.ml_getfield(p, 'funs'), ml.ml_add(ml.ml_cell_get(ml.ml_getfield(p, 'funs', False), j), ml.ml_get(shift, j)), j)
+        _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(p, 'funs'), ml.ml_add(ml.ml_cell_get(ml.ml_getfield(p, 'funs', False), j), ml.ml_get(shift, j)), j)
         p = ml.ml_setfield(p, 'funs', _nested_tmp)
-    _nested_tmp = ml.ml_set(ml.ml_getfield(p, 'pointValues'), ml.feval(p, ml.ml_get(ml.ml_getfield(p, 'domain', False), idxl), 'left'), idxl, ml.ML_COLON)
+    _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(p, 'pointValues'), ml.feval(p, ml.ml_get(ml.ml_getfield(p, 'domain', False), idxl), 'left'), idxl, ml.ML_COLON)
     p = ml.ml_setfield(p, 'pointValues', _nested_tmp)
-    _nested_tmp = ml.ml_set(ml.ml_getfield(p, 'pointValues'), ml.feval(p, ml.ml_get(ml.ml_getfield(p, 'domain', False), idxr), 'right'), idxr, ml.ML_COLON)
+    _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(p, 'pointValues'), ml.feval(p, ml.ml_get(ml.ml_getfield(p, 'domain', False), idxr), 'right'), idxr, ml.ML_COLON)
     p = ml.ml_setfield(p, 'pointValues', _nested_tmp)
     p = ml.ml_dispatch('merge', p, ml.ml_transpose(ml.find(idx)))
     return p

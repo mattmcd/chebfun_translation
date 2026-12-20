@@ -42,6 +42,6 @@ def cumsumContinuousDim(f: Any = _UNSET) -> Any:
     f = ml.ml_setfield(f, 'coeffs', b)
     f = ml.ml_dispatch('simplify', f)
     lval = ml.get(f, 'lval')
-    _nested_tmp = ml.ml_set(ml.ml_getfield(f, 'coeffs'), ml.ml_sub(ml.ml_get(ml.ml_getfield(f, 'coeffs', False), 1, ml.ML_COLON), lval), 1, ml.ML_COLON)
+    _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(f, 'coeffs'), ml.ml_sub(ml.ml_get(ml.ml_getfield(f, 'coeffs', False), 1, ml.ML_COLON), lval), 1, ml.ML_COLON)
     f = ml.ml_setfield(f, 'coeffs', _nested_tmp)
     return f

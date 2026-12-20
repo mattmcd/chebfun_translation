@@ -29,7 +29,7 @@ def or_(f: Any = _UNSET, g: Any = _UNSET) -> Any:
     g = _out_1
     h = f
     for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(h, 'funs')), 1)):
-        _nested_tmp = ml.ml_cell_set(ml.ml_getfield(h, 'funs'), ml.ml_or(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), k)), k)
+        _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(h, 'funs'), ml.ml_or(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), k)), k)
         h = ml.ml_setfield(h, 'funs', _nested_tmp)
     h = ml.ml_setfield(h, 'pointValues', ml.ml_or(ml.ml_getfield(f, 'pointValues'), ml.ml_getfield(g, 'pointValues')))
     h = ml.ml_dispatch('merge', h)

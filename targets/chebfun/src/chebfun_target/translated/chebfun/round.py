@@ -29,7 +29,7 @@ def round(f: Any = _UNSET) -> Any:
     for k in ml.ml_iter(ml.ml_colon(ml.ml_add(ml.ml_get(range, 1), 1), ml.ml_add(ml.ml_get(range, 2), 1))):
         f = ml.ml_sub(ml.ml_add(ml.ml_dispatch('addBreaksAtRoots', ml.ml_add(ml.ml_sub(f, k), 0.5)), k), 0.5)
     for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(f, 'funs')))):
-        _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.round(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k)), k)
+        _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(f, 'funs'), ml.round(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k)), k)
         f = ml.ml_setfield(f, 'funs', _nested_tmp)
     f = ml.ml_setfield(f, 'pointValues', ml.round(ml.ml_getfield(f, 'pointValues')))
     f = ml.ml_dispatch('merge', f)

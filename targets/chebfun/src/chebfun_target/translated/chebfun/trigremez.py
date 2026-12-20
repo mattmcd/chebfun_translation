@@ -286,7 +286,7 @@ def doPlotIter(xo: Any = _UNSET, xk: Any = _UNSET, err_handle: Any = _UNSET, dom
     forwardMap = (lambda dom=dom: (lambda y: ml.ml_add(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_get(dom, ml.ml_end(dom, 0, 1)), ml.ml_add(y, ml.pi)), ml.ml_mtimes(2, ml.pi)), ml.ml_mrdivide(ml.ml_mtimes(ml.ml_get(dom, 1), ml.ml_sub(ml.pi, y)), ml.ml_mtimes(2, ml.pi)))))()
     xo = ml.ml_get(forwardMap, xo)
     ml.plot(xo, ml.ml_mtimes(0, xo), 'or', 'MarkerSize', 12)
-    holdState = ishold
+    holdState = ml.ishold()
     # command: hold on
     xk = ml.ml_get(forwardMap, xk)
     ml.plot(xk, ml.ml_mtimes(0, xk), '*k', 'MarkerSize', 12)

@@ -58,18 +58,18 @@ def test_linjump() -> Any:
         err = ml.ml_set(err, ml.abs(ml.ml_sub(ml.feval(ml.ml_cell_get(u, 2), 1), 1)), k, 4)
         res = ml.ml_sub(ml.ml_add(ml.ml_mtimes(ml.ml_mpower(D, 2), ml.ml_cell_get(u, 1)), ml.ml_cell_get(u, 2)), x)
         if ml.ml_bool(ml.isa(ml.ml_cell_get(ml.ml_getfield(res, 'funs', False), 1), 'deltafun')):
-            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(res, 'funs'), ml.ml_getfield(ml.ml_cell_get(ml.ml_getfield(res, 'funs', False), 1), 'funPart'), 1)
+            _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(res, 'funs'), ml.ml_getfield(ml.ml_cell_get(ml.ml_getfield(res, 'funs', False), 1), 'funPart'), 1)
             res = ml.ml_setfield(res, 'funs', _nested_tmp)
         if ml.ml_bool(ml.isa(ml.ml_cell_get(ml.ml_getfield(res, 'funs', False), 2), 'deltafun')):
-            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(res, 'funs'), ml.ml_getfield(ml.ml_cell_get(ml.ml_getfield(res, 'funs', False), 2), 'funPart'), 2)
+            _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(res, 'funs'), ml.ml_getfield(ml.ml_cell_get(ml.ml_getfield(res, 'funs', False), 2), 'funPart'), 2)
             res = ml.ml_setfield(res, 'funs', _nested_tmp)
         err = ml.ml_set(err, ml.norm(res), k, 5)
         res = ml.ml_add(ml.ml_add(ml.ml_mtimes(ml.ml_neg(D), ml.ml_cell_get(u, 1)), ml.ml_mtimes(ml.ml_mpower(D, 2), ml.ml_cell_get(u, 2))), ml.ml_cell_get(u, 2))
         if ml.ml_bool(ml.isa(ml.ml_cell_get(ml.ml_getfield(res, 'funs', False), 1), 'deltafun')):
-            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(res, 'funs'), ml.ml_getfield(ml.ml_cell_get(ml.ml_getfield(res, 'funs', False), 1), 'funPart'), 1)
+            _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(res, 'funs'), ml.ml_getfield(ml.ml_cell_get(ml.ml_getfield(res, 'funs', False), 1), 'funPart'), 1)
             res = ml.ml_setfield(res, 'funs', _nested_tmp)
         if ml.ml_bool(ml.isa(ml.ml_cell_get(ml.ml_getfield(res, 'funs', False), 2), 'deltafun')):
-            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(res, 'funs'), ml.ml_getfield(ml.ml_cell_get(ml.ml_getfield(res, 'funs', False), 2), 'funPart'), 2)
+            _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(res, 'funs'), ml.ml_getfield(ml.ml_cell_get(ml.ml_getfield(res, 'funs', False), 2), 'funPart'), 2)
             res = ml.ml_setfield(res, 'funs', _nested_tmp)
         err = ml.ml_set(err, ml.norm(res), k, 6)
     pass_ = ml.ml_lt(err, tol)

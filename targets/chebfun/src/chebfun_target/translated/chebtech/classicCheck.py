@@ -45,7 +45,7 @@ def classicCheck(f: Any = _UNSET, values: Any = _UNSET, data: Any = _UNSET, pref
             cutoff = n
             return ml.ml_return_n(_nargout, ishappy, cutoff)
         else:
-            _nested_tmp = ml.ml_set(ml.ml_getfield(data, 'vscale'), 1, ml.ml_not(ml.ml_getfield(data, 'vscale')))
+            _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(data, 'vscale'), 1, ml.ml_not(ml.ml_getfield(data, 'vscale')))
             data = ml.ml_setfield(data, 'vscale', _nested_tmp)
         ac = ml.bsxfun(ml.ml_rdivide, ml.abs(ml.ml_getfield(f, 'coeffs')), ml.ml_getfield(data, 'vscale'))
         _out_0, _out_1 = ml.ml_call_nargout(2, happinessRequirements, values, ml.ml_getfield(f, 'coeffs'), f.points(), data, epslevel)

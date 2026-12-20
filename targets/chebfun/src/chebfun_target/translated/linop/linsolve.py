@@ -82,7 +82,7 @@ def linsolve(L: Any = _UNSET, f: Any = _UNSET, *_varargin: Any) -> Any:
             if ml.ml_bool((ml.ml_bool(ml.all(isDone)) or ml.ml_bool(ml.isinf(dim)))):
                 break
             else:
-                _nested_tmp = ml.ml_set(ml.ml_getfield(disc, 'dimension'), dim, ml.ml_not(isDone))
+                _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(disc, 'dimension'), dim, ml.ml_not(isDone))
                 disc = ml.ml_setfield(disc, 'dimension', _nested_tmp)
         converged = ml.true
         if ml.ml_bool(ml.ml_not(ml.all(isDone))):

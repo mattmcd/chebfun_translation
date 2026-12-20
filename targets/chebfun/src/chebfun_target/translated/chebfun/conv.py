@@ -90,7 +90,7 @@ def conv(f: Any = _UNSET, g: Any = _UNSET, *_varargin: Any) -> Any:
                 h = myplus(h, chebfun(hjk))
         dom = domain(h)
         intDom = ml.ml_get(dom, ml.ml_colon(2, ml.ml_sub(ml.ml_end(dom, 0, 1), 1)))
-        _nested_tmp = ml.ml_set(ml.ml_getfield(h, 'pointValues'), ml.ml_mtimes(ml.ml_mrdivide(1, 2), ml.ml_add(ml.feval(h, ml.ml_transpose(intDom), 'left'), ml.feval(h, ml.ml_transpose(intDom), 'right'))), ml.ml_colon(2, ml.ml_sub(ml.ml_end(ml.ml_getfield(h, 'pointValues'), 0, 1), 1)))
+        _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(h, 'pointValues'), ml.ml_mtimes(ml.ml_mrdivide(1, 2), ml.ml_add(ml.feval(h, ml.ml_transpose(intDom), 'left'), ml.feval(h, ml.ml_transpose(intDom), 'right'))), ml.ml_colon(2, ml.ml_sub(ml.ml_end(ml.ml_getfield_or_empty(h, 'pointValues'), 0, 1), 1)))
         h = ml.ml_setfield(h, 'pointValues', _nested_tmp)
     if ml.ml_bool(same):
         h = ml.ml_dispatch('restrict', h, ml.ml_horzcat(a, b))

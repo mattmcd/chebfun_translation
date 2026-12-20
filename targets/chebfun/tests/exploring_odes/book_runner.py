@@ -73,7 +73,7 @@ _PLOT_NOOP_NAMES: tuple[str, ...] = (
 )
 
 
-class _TimeoutError(TimeoutError):
+class _TimeoutError(BaseException):
     pass
 
 

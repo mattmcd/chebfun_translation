@@ -5,10 +5,10 @@
 
 ## Headline Summary
 
-- **In-scope (Tier 1 + Tier 2) pass rate:** **310 / 388 (79.9%)**
-- **Compile errors:** 1
-- **Runtime errors:** 35
-- **Timeouts (>15s):** 42
+- **In-scope (Tier 1 + Tier 2) pass rate:** **319 / 388 (82.2%)**
+- **Compile errors:** 0
+- **Runtime errors:** 21
+- **Timeouts (>15s):** 48
 - **Out-of-scope (Tier 3: `followpath`, `spin`/`@spinop` PDEs):** 31
 
 ## Chapter-by-Chapter Breakdown
@@ -20,41 +20,38 @@
 | Ch 03: First-order scalar nonlinear ODEs | 9 | 9 | 100.0% | 0 | 0 | 0 | 0 |
 | Ch 04: Second-order ODEs and damped oscillations | 11 | 11 | 100.0% | 0 | 0 | 0 | 0 |
 | Ch 05: Boundary-value problems | 17 | 17 | 100.0% | 0 | 0 | 0 | 0 |
-| Ch 06: Eigenvalues of linear BVPs | 12 | 2 | 16.7% | 1 | 0 | 9 | 0 |
-| Ch 07: Variable coefficients and adjoints | 14 | 8 | 57.1% | 0 | 6 | 0 | 0 |
+| Ch 06: Eigenvalues of linear BVPs | 12 | 10 | 83.3% | 0 | 1 | 1 | 0 |
+| Ch 07: Variable coefficients and adjoints | 14 | 12 | 85.7% | 0 | 2 | 0 | 0 |
 | Ch 08: Resonance | 12 | 10 | 83.3% | 0 | 2 | 0 | 0 |
-| Ch 09: Second-order equations in the phase plane | 16 | 16 | 100.0% | 0 | 0 | 0 | 0 |
+| Ch 09: Second-order equations in the phase plane | 16 | 14 | 87.5% | 0 | 2 | 0 | 0 |
 | Ch 10: Systems of equations | 16 | 11 | 68.8% | 0 | 5 | 0 | 0 |
 | Ch 11: The fundamental existence theorem | 11 | 11 | 100.0% | 0 | 0 | 0 | 0 |
-| Ch 12: Random functions and random ODEs | 17 | 16 | 94.1% | 0 | 0 | 1 | 0 |
-| Ch 13: Chaos | 21 | 8 | 38.1% | 0 | 0 | 13 | 0 |
-| Ch 14: Linear systems and linearization | 9 | 8 | 88.9% | 0 | 0 | 1 | 0 |
+| Ch 12: Random functions and random ODEs | 17 | 15 | 88.2% | 0 | 0 | 2 | 0 |
+| Ch 13: Chaos | 21 | 9 | 42.9% | 0 | 0 | 12 | 0 |
+| Ch 14: Linear systems and linearization | 9 | 7 | 77.8% | 0 | 0 | 2 | 0 |
 | Ch 15: Stable and unstable fixed points | 8 | 8 | 100.0% | 0 | 0 | 0 | 0 |
-| Ch 16: Multiple solutions of nonlinear BVPs | 25 | 12 | 48.0% | 0 | 10 | 3 | 0 |
-| Ch 17: Bifurcation | 22 | 17 | 77.3% | 0 | 5 | 0 | 0 |
-| Ch 18: Continuation and path-following | 8 | 7 | 87.5% | 0 | 0 | 1 | 7 |
+| Ch 16: Multiple solutions of nonlinear BVPs | 25 | 12 | 48.0% | 0 | 1 | 12 | 0 |
+| Ch 17: Bifurcation | 22 | 15 | 68.2% | 0 | 4 | 3 | 0 |
+| Ch 18: Continuation and path-following | 8 | 8 | 100.0% | 0 | 0 | 0 | 7 |
 | Ch 19: Periodic ODEs | 11 | 6 | 54.5% | 0 | 1 | 4 | 0 |
 | Ch 20: Boundary and interior layers | 13 | 13 | 100.0% | 0 | 0 | 0 | 0 |
 | Ch 21: Into the complex plane | 18 | 18 | 100.0% | 0 | 0 | 0 | 0 |
 | Ch 22: Time-dependent PDEs | 0 | 0 | — | 0 | 0 | 0 | 21 |
 | App A: Chebfun and its ODE algorithms | 9 | 9 | 100.0% | 0 | 0 | 0 | 0 |
-| App B: 100 more examples | 97 | 81 | 83.5% | 0 | 6 | 10 | 3 |
+| App B: 100 more examples | 97 | 82 | 84.5% | 0 | 3 | 12 | 3 |
 
 ## Top Failure Clusters (In-Scope)
 
 | Count | Error Cluster | Sample Snippet IDs |
 |---:|---|---|
-| 42 | `timeout` | ch06_02, ch06_03, ch06_04, ch06_05, ch06_06, ch06_07 |
-| 9 | `MatlabError: Snippet exceeded timeout (stdlib.py:2141)` | ch16_16, ch16_17, ch16_18, ch16_19, ch16_20, ch16_21 |
-| 6 | `MatlabError: Unsupported format of BCs. (builtins.py:1067)` | ch07_08, ch07_09, ch07_11, ch07_12, ch07_13, ch07_14 |
+| 48 | `timeout` | ch06_02, ch12_13, ch12_14, ch13_05, ch13_06, ch13_07 |
 | 5 | `NameError: name 'u' is not defined` | ch10_04, ch10_05, ch10_06, ch10_07, ch10_08 |
-| 3 | `AttributeError: '_CellList' object has no attribute 'isTransposed' (context.py:544)` | ch17_04, appB_049, appB_052 |
+| 3 | `NameError: name 'drawnow' is not defined` | ch06_12, appB_020, appB_021 |
+| 2 | `MatlabError: Operands must have the same size. (builtins.py:1067)` | ch07_13, ch07_14 |
 | 2 | `NameError: name 't' is not defined` | ch08_03, ch08_09 |
+| 2 | `MatlabError: Boundary conditions must be provided. (builtins.py:1067)` | ch09_10, ch09_11 |
 | 2 | `NameError: name 'marble' is not defined` | ch17_13, ch17_15 |
 | 2 | `NameError: name 'y' is not defined` | ch17_18, ch19_04 |
-| 2 | `NameError: name 'ishold' is not defined` | appB_020, appB_021 |
-| 1 | `Compile:MatlabSyntaxError: ch06_12.m: line 9:59 (near '<EOF>'): missing 'end' at '<EOF>` | ch06_12 |
 | 1 | `NameError: name 'x' is not defined` | ch16_14 |
 | 1 | `NameError: name 'rhs' is not defined` | ch17_17 |
-| 1 | `MatlabError: Domain argument should be a row vector with two entries in i (builtins.py:1067)` | appB_009 |
 | 1 | `MatlabError: Entries in cell input to CHEBMATRIX constructor must be scal (builtins.py:1067)` | appB_042 |

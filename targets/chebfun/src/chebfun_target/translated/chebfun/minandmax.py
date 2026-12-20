@@ -110,7 +110,7 @@ def localMinAndMax(f: Any = _UNSET) -> Any:
         df = ml.ml_empty()
         df = ml.diff(f)
         for k in ml.ml_iter(ml.ml_colon(1, ml.numel(df))):
-            _nested_tmp = ml.ml_set(ml.ml_getfield(ml.ml_get(df, k), 'pointValues'), 0, ml.ml_horzcat(1, ml.ml_end(ml.ml_getfield(ml.ml_get(df, k), 'pointValues'), 0, 2)), ml.ML_COLON)
+            _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(ml.ml_get(df, k), 'pointValues'), 0, ml.ml_horzcat(1, ml.ml_end(ml.ml_getfield_or_empty(ml.ml_get(df, k), 'pointValues'), 0, 2)), ml.ML_COLON)
             _nested_tmp = ml.ml_setfield(ml.ml_get(df, k), 'pointValues', _nested_tmp)
             df = ml.ml_set(df, _nested_tmp, k)
         x = ml.roots(df)

@@ -32,7 +32,7 @@ def arcLength(f: Any = _UNSET, a: Any = _UNSET, b: Any = _UNSET) -> Any:
         dom = ml.ml_horzcat(ml.ml_get(ml.ml_getfield(ml.ml_get(f, 1), 'domain', False), 1), ml.ml_get(ml.ml_getfield(ml.ml_get(f, 1), 'domain', False), ml.ml_end(ml.ml_getfield(ml.ml_get(f, 1), 'domain', False), 0, 1)))
     fPrime = f
     for i in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(f, 'funs')))):
-        _nested_tmp = ml.ml_cell_set(ml.ml_getfield(fPrime, 'funs'), ml.diff(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), i)), i)
+        _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(fPrime, 'funs'), ml.diff(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), i)), i)
         fPrime = ml.ml_setfield(fPrime, 'funs', _nested_tmp)
     if ml.ml_bool(ml.isreal(f)):
         g = ml.sqrt(ml.ml_add(1, ml.ml_power(fPrime, 2)))

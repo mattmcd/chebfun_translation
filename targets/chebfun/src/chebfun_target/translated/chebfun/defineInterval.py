@@ -75,7 +75,7 @@ def columnsDefineInterval(f: Any = _UNSET, subInt: Any = _UNSET, g: Any = _UNSET
             else:
                 newEnds = ml.ml_add(ml.ml_sub(ml.ml_getfield(fRight, 'domain'), ml.ml_get(ml.ml_getfield(fRight, 'domain', False), 1)), ml.ml_get(ml.ml_getfield(fLeft, 'domain', False), ml.ml_end(ml.ml_getfield(fLeft, 'domain', False), 0, 1)))
                 for j in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(fRight, 'funs')))):
-                    _nested_tmp = ml.ml_cell_set(ml.ml_getfield(fRight, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(ml.ml_getfield(fRight, 'funs', False), j), ml.ml_get(newEnds, ml.ml_colon(j, ml.ml_add(j, 1)))), j)
+                    _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(fRight, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(ml.ml_getfield(fRight, 'funs', False), j), ml.ml_get(newEnds, ml.ml_colon(j, ml.ml_add(j, 1)))), j)
                     fRight = ml.ml_setfield(fRight, 'funs', _nested_tmp)
                 f = ml.ml_setfield(f, 'funs', ml.ml_horzcat(ml.ml_getfield(fLeft, 'funs'), ml.ml_getfield(fRight, 'funs')))
                 f = ml.ml_setfield(f, 'domain', ml.ml_horzcat(ml.ml_get(ml.ml_getfield(fLeft, 'domain', False), ml.ml_colon(1, ml.ml_sub(ml.ml_end(ml.ml_getfield(fLeft, 'domain', False), 0, 1), 1))), newEnds))

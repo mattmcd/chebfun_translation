@@ -24,7 +24,7 @@ def newDomain(g: Any = _UNSET, newDom: Any = _UNSET) -> Any:
     else:
         ml.error('CHEBFUN:CHEBFUN:newDomain:numints', 'Inconsistent domains.')
     for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(g, 'funs')))):
-        _nested_tmp = ml.ml_cell_set(ml.ml_getfield(g, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), k), ml.ml_get(newDom, ml.ml_colon(k, ml.ml_add(k, 1)))), k)
+        _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(g, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), k), ml.ml_get(newDom, ml.ml_colon(k, ml.ml_add(k, 1)))), k)
         g = ml.ml_setfield(g, 'funs', _nested_tmp)
     g = ml.ml_setfield(g, 'domain', newDom)
     return g

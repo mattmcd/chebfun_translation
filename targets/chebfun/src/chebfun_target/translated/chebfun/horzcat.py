@@ -77,7 +77,7 @@ def horzcat(*_varargin: Any) -> Any:
         numInts = ml.ml_sub(ml.numel(ml.ml_getfield(out, 'domain')), 1)
         for k in ml.ml_iter(ml.ml_colon(1, numInts)):
             funs = ml.cellfun((lambda k=k: (lambda f: ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k)))(), varargin, 'UniformOutput', ml.false)
-            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(out, 'funs'), ml.ml_horzcat(*ml.ml_cell_expand(funs)), k)
+            _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(out, 'funs'), ml.ml_horzcat(*ml.ml_cell_expand(funs)), k)
             out = ml.ml_setfield(out, 'funs', _nested_tmp)
         imps = ml.cellfun((lambda f: ml.ml_getfield(f, 'pointValues')), varargin, 'UniformOutput', ml.false)
         out = ml.ml_setfield(out, 'pointValues', ml.cell2mat(imps))

@@ -64,7 +64,7 @@ def matrixTimes(A: Any = _UNSET, B: Any = _UNSET) -> Any:
     m = ml.size(A, 1)
     C = ml.cell(m, ml.size(B, 2))
     for k in ml.ml_iter(ml.ml_colon(1, m)):
-        tmp = ml.ml_horzcat(ml.ml_cell_get(ml.ml_getfield(A, 'blocks', False), k, ml.ML_COLON))
+        tmp = ml.ml_horzcat(*ml.ml_as_csl(ml.ml_cell_get(ml.ml_getfield(A, 'blocks', False), k, ml.ML_COLON)))
         if ml.ml_bool(ml.isa(tmp, 'chebfun')):
             tmp = ml.ml_dispatch('quasi2cheb', tmp)
         if ml.ml_bool(ml.isvector(B)):

@@ -103,7 +103,7 @@ def columnPower(f: Any = _UNSET, b: Any = _UNSET, pref: Any = _UNSET) -> Any:
                 g = f
                 numFuns = ml.numel(ml.ml_getfield(f, 'funs'))
                 for k in ml.ml_iter(ml.ml_colon(1, numFuns)):
-                    _nested_tmp = ml.ml_cell_set(ml.ml_getfield(g, 'funs'), ml.ml_power(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), b), k)
+                    _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(g, 'funs'), ml.ml_power(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), b), k)
                     g = ml.ml_setfield(g, 'funs', _nested_tmp)
                 g = ml.ml_setfield(g, 'pointValues', ml.ml_power(ml.ml_getfield(g, 'pointValues'), b))
             else:
@@ -123,7 +123,7 @@ def columnPower(f: Any = _UNSET, b: Any = _UNSET, pref: Any = _UNSET) -> Any:
             numFuns = ml.numel(ml.ml_getfield(f, 'funs'))
             g = f
             for k in ml.ml_iter(ml.ml_colon(1, numFuns)):
-                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(g, 'funs'), ml.ml_power(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), b), k)
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(g, 'funs'), ml.ml_power(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), b), k)
                 g = ml.ml_setfield(g, 'funs', _nested_tmp)
             g = ml.ml_setfield(g, 'pointValues', ml.ml_power(ml.ml_getfield(g, 'pointValues'), b))
     else:

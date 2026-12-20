@@ -29,7 +29,7 @@ def outerProd(f: Any = _UNSET, g: Any = _UNSET, h: Any = _UNSET) -> Any:
         k = ml.ml_setfield(k, 'tubes', h)
         k = ml.ml_setfield(k, 'core', ml.zeros(ml.size(f, 2), ml.size(g, 2), ml.size(h, 2)))
         for i in ml.ml_iter(ml.ml_colon(1, ml.size(f, 2))):
-            _nested_tmp = ml.ml_set(ml.ml_getfield(k, 'core'), 1, i, i, i)
+            _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(k, 'core'), 1, i, i, i)
             k = ml.ml_setfield(k, 'core', _nested_tmp)
         k = ml.ml_setfield(k, 'domain', dom)
     else:

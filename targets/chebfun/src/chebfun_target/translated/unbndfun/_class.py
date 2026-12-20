@@ -63,7 +63,7 @@ class unbndfun(classicfun):
         else:
             ind = ml.isinf(ml.ml_getfield(data, 'domain'))
             pref = ml.ml_setfield(pref, 'blowup', ml.true)
-            _nested_tmp = ml.ml_set(ml.ml_getfield(data, 'exponents'), ml.ml_neg(ml.ml_get(ml.ml_getfield(data, 'exponents', False), ind)), ind)
+            _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(data, 'exponents'), ml.ml_neg(ml.ml_get(ml.ml_getfield(data, 'exponents', False), ind)), ind)
             data = ml.ml_setfield(data, 'exponents', _nested_tmp)
         obj = ml.ml_setfield(obj, 'onefun', onefun.constructor(op, data, pref))
         obj = ml.ml_setfield(obj, 'domain', ml.ml_getfield(data, 'domain'))

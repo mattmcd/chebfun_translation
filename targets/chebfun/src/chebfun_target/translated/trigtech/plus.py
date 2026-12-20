@@ -24,7 +24,7 @@ def plus(f: Any = _UNSET, g: Any = _UNSET) -> Any:
             const_index = ml.ml_mrdivide(ml.ml_add(N, 1), 2)
         else:
             const_index = ml.ml_add(ml.ml_mrdivide(N, 2), 1)
-        _nested_tmp = ml.ml_set(ml.ml_getfield(f, 'coeffs'), ml.ml_add(ml.ml_get(ml.ml_getfield(f, 'coeffs', False), const_index, ml.ML_COLON), g), const_index, ml.ML_COLON)
+        _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(f, 'coeffs'), ml.ml_add(ml.ml_get(ml.ml_getfield(f, 'coeffs', False), const_index, ml.ML_COLON), g), const_index, ml.ML_COLON)
         f = ml.ml_setfield(f, 'coeffs', _nested_tmp)
         f = ml.ml_setfield(f, 'isReal', ml.ml_and(ml.ml_getfield(f, 'isReal'), ml.isreal(g)))
     elif ml.ml_bool(ml.isa(f, 'double')):
@@ -39,7 +39,7 @@ def plus(f: Any = _UNSET, g: Any = _UNSET) -> Any:
         f = ml.ml_setfield(f, 'values', ml.ml_add(ml.ml_getfield(f, 'values'), ml.ml_getfield(g, 'values')))
         f = ml.ml_setfield(f, 'coeffs', f.vals2coeffs(ml.ml_getfield(f, 'values')))
         f = ml.ml_setfield(f, 'isReal', ml.ml_and(ml.ml_getfield(f, 'isReal'), ml.ml_getfield(g, 'isReal')))
-        _nested_tmp = ml.ml_set(ml.ml_getfield(f, 'values'), ml.real(ml.ml_get(ml.ml_getfield(f, 'values', False), ml.ML_COLON, ml.ml_getfield(f, 'isReal'))), ml.ML_COLON, ml.ml_getfield(f, 'isReal'))
+        _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(f, 'values'), ml.real(ml.ml_get(ml.ml_getfield(f, 'values', False), ml.ML_COLON, ml.ml_getfield(f, 'isReal'))), ml.ML_COLON, ml.ml_getfield(f, 'isReal'))
         f = ml.ml_setfield(f, 'values', _nested_tmp)
         if ml.ml_bool((ml.ml_bool(ml.ml_not(ml.any(ml.ml_get(ml.ml_getfield(f, 'values', False), ml.ML_COLON)))) or ml.ml_bool(ml.ml_not(ml.any(ml.ml_get(ml.ml_getfield(f, 'coeffs', False), ml.ML_COLON)))))):
             ishappy = (ml.ml_bool(ml.ml_getfield(f, 'ishappy')) and ml.ml_bool(ml.ml_getfield(g, 'ishappy')))

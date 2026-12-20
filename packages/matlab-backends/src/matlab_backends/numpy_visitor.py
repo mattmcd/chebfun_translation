@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import keyword
+import re
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
@@ -69,6 +70,8 @@ _ZERO_ARG_CALLABLE_BUILTINS: frozenset[str] = frozenset(
     {
         "inputParser",
         "rand",
+        "drawnow",
+        "ishold",
         "randn",
         "tic",
         "toc",
@@ -106,8 +109,8 @@ _RUNTIME_BUILTINS: frozenset[str] = frozenset(
         "gmres", "hankel", "hess", "hypot", "idct", "ifft", "ifftshift", "imag", "ind2sub",
         "inline", "inputParser", "int16", "int2str", "int32", "int64", "int8", "intersect",
         "intmax", "intmin", "inv", "ipermute", "isa", "iscell", "iscellstr", "ischar", "isclass",
-        "iscolumn", "isempty", "isequal", "isequaln", "isfield", "isfinite", "isfloat", "isinf",
-        "isinteger", "islogical", "ismatrix", "ismember", "ismethod", "isnan", "isnumeric",
+        "iscolumn", "isempty", "isequal", "isequaln", "isfield", "isfinite", "isfloat", "ishold",
+        "isinf", "isinteger", "islogical", "ismatrix", "ismember", "ismethod", "isnan", "isnumeric",
         "isobject", "isprop", "isreal", "isrow", "isscalar", "issparse", "isstring", "isstruct",
         "isvector", "kron", "lastwarn", "length", "linsolve", "linspace", "log", "log10", "log1p",
         "log2", "logical", "logspace", "lower", "lu", "mat2cell", "max", "mean", "median",
@@ -701,7 +704,13 @@ class NumpyBackendVisitor:
         if isinstance(stmt, Assign):
             self._emit_assign(stmt)
         elif isinstance(stmt, ExprStmt):
-            self._emit(self._expr(stmt.expr))
+            eval_assign = self._match_eval_var_assign(stmt.expr)
+            if eval_assign is not None:
+                lhs_name, call_code = eval_assign
+                self._local_vars.add(lhs_name)
+                self._emit(f"{_safe_ident(lhs_name)} = {call_code}")
+            else:
+                self._emit(self._expr(stmt.expr))
         elif isinstance(stmt, IfStmt):
             pre_vars = set(self._local_vars)
             union_vars = set(pre_vars)
@@ -942,6 +951,27 @@ class NumpyBackendVisitor:
     # Expressions
     # ------------------------------------------------------------------
 
+    def _match_eval_var_assign(self, expr: Expr) -> tuple[str, str] | None:
+        """Detect ``eval(['var = ' ...])`` so MATLAB local rebinding works in Python."""
+        if (
+            not isinstance(expr, Call)
+            or not isinstance(expr.target, Identifier)
+            or expr.target.name != "eval"
+            or len(expr.args) != 1
+        ):
+            return None
+        arg = expr.args[0]
+        if (
+            isinstance(arg, MatrixLiteral)
+            and len(arg.rows) == 1
+            and arg.rows[0]
+            and isinstance(arg.rows[0][0], (CharLiteral, StringLiteral))
+        ):
+            m = re.match(r"^\s*([A-Za-z_]\w*)(?:\.[A-Za-z_]\w*)?\s*=\s*$", arg.rows[0][0].value)
+            if m:
+                return m.group(1), self._expr(expr)
+        return None
+
     def _format_call_args(self, args: tuple[Expr, ...]) -> list[str]:
         args_parts: list[str] = []
         for a in args:
@@ -956,6 +986,14 @@ class NumpyBackendVisitor:
                     args_parts.append("*(varargin[0] if varargin else ())")
                 else:
                     args_parts.append(f"*ml.ml_cell_expand({self._expr(a.target)})")
+            elif (
+                isinstance(a, IndexAccess)
+                and a.is_cell
+                and any(
+                    isinstance(idx, ColonExpr) and idx.start is None for idx in a.indices
+                )
+            ):
+                args_parts.append(f"*ml.ml_as_csl({self._expr(a)})")
             else:
                 args_parts.append(self._expr(a))
         return args_parts

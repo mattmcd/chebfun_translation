@@ -95,7 +95,7 @@ def eigs(A: Any = _UNSET, *_varargin: Any) -> Any:
             _out_0, _out_1 = ml.ml_call_nargout(2, getEigenvalues, discA, discB, 33, 0)
             V1 = _out_0
             D1 = _out_1
-            _nested_tmp = ml.ml_set(ml.ml_getfield(discA, 'dimension'), 65, ml.ML_COLON)
+            _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(discA, 'dimension'), 65, ml.ML_COLON)
             discA = ml.ml_setfield(discA, 'dimension', _nested_tmp)
             _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, getEigenvalues, discA, discB, 33, 0)
             V2 = _out_0
@@ -143,7 +143,7 @@ def eigs(A: Any = _UNSET, *_varargin: Any) -> Any:
             if ml.ml_bool(ml.all(isDone)):
                 break
             elif ml.ml_bool(ml.ml_not(ml.isnan(dim))):
-                _nested_tmp = ml.ml_set(ml.ml_getfield(discA, 'dimension'), dim, ml.ml_not(isDone))
+                _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(discA, 'dimension'), dim, ml.ml_not(isDone))
                 discA = ml.ml_setfield(discA, 'dimension', _nested_tmp)
         if ml.ml_bool(ml.ml_not(isDone)):
             ml.warning('LINOP:EIGS:convergence', ml.ml_horzcat('Maximimum dimension reached. Solution may not have converged.\\n', 'Please see help cheboppref.maxDimension for more details.'))
@@ -330,7 +330,7 @@ def rayleighQI(A: Any = _UNSET, B: Any = _UNSET, u: Any = _UNSET, D: Any = _UNSE
             B = ml.ml_mtimes(0, A)
             I = operatorBlock.eye(ml.ml_getfield(A, 'domain'))
             for ii in ml.ml_iter(ml.ml_colon(1, ml.size(B, 1))):
-                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(B, 'blocks'), I, ii, ii)
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(B, 'blocks'), I, ii, ii)
                 B = ml.ml_setfield(B, 'blocks', _nested_tmp)
         B = linop(B)
         d = ml.diag(D)

@@ -45,7 +45,7 @@ def anyDim2(f: Any = _UNSET) -> Any:
     f = ml.ml_dispatch('thresholdBreakpointValues', f)
     a = ml.ml_dispatch('addBreaksAtRoots', f)
     for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(a, 'funs')), 1)):
-        _nested_tmp = ml.ml_cell_set(ml.ml_getfield(a, 'funs'), ml.any(ml.ml_cell_get(ml.ml_getfield(a, 'funs', False), k), 2), k)
+        _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(a, 'funs'), ml.any(ml.ml_cell_get(ml.ml_getfield(a, 'funs', False), k), 2), k)
         a = ml.ml_setfield(a, 'funs', _nested_tmp)
     a = ml.ml_setfield(a, 'pointValues', ml.any(ml.any(ml.ml_getfield(a, 'pointValues'), 3), 2))
     a = ml.ml_dispatch('merge', a)
