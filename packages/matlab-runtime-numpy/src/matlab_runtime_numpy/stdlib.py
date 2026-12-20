@@ -432,6 +432,16 @@ def functions(fn: Any) -> MatlabStruct:
     """MATLAB ``functions(fh)`` metadata struct for a function handle."""
     if hasattr(fn, "_get") and callable(fn._get):
         fn = fn._get()
+    is_anon = callable(fn) and (
+        getattr(fn, "__name__", "") == "<lambda>" or hasattr(fn, "_matlab_inline_info")
+    )
+    if is_anon:
+        return MatlabStruct(
+            function=func2str(fn),
+            type="anonymous",
+            file="",
+            workspace=[],
+        )
     return MatlabStruct(
         function=func2str(fn),
         type="simple",
@@ -470,11 +480,13 @@ def nargin(fn: Any) -> NDArray[np.float64]:
     return ml_array(float(n_pos))
 
 
-def str2func(name: str) -> Any:
+def str2func(name: Any) -> Any:
     import importlib
 
     import matlab_runtime_numpy as ml
 
+    if callable(name):
+        return name
     sname = str(name).strip()
     if sname.startswith("@"):
         return eval_(sname)
@@ -1166,9 +1178,11 @@ def cellfun(fn: Any, *args: Any) -> Any:
         fn_callable = fn
 
     c0 = cell_args[0]
-    rows_2d = c0 if (c0 and isinstance(c0[0], list)) else [c0]
+    if isinstance(c0, np.ndarray):
+        c0 = c0.tolist()
+    rows_2d = c0 if (isinstance(c0, list) and len(c0) > 0 and isinstance(c0[0], list)) else [c0]
     nrows = len(rows_2d)
-    ncols = len(rows_2d[0]) if nrows else 0
+    ncols = len(rows_2d[0]) if nrows and isinstance(rows_2d[0], list) else (1 if nrows else 0)
 
     nout = max(1, nargout())
     if nrows == 0 or ncols == 0:
@@ -1177,13 +1191,21 @@ def cellfun(fn: Any, *args: Any) -> Any:
             return empty_val
         return ml_return(*(empty_val for _ in range(nout)))
 
+    norm_cells: list[list[list[Any]]] = []
+    for ca in cell_args:
+        ca_list = ca.tolist() if isinstance(ca, np.ndarray) else ca
+        if isinstance(ca_list, list) and len(ca_list) > 0 and isinstance(ca_list[0], list):
+            norm_cells.append(ca_list)
+        elif isinstance(ca_list, list):
+            norm_cells.append([ca_list])
+        else:
+            norm_cells.append([[ca_list]])
+
     out_buckets: list[list[list[Any]]] = [[] for _ in range(nout)]
     for r in range(nrows):
         row_buckets: list[list[Any]] = [[] for _ in range(nout)]
         for c in range(ncols):
-            elem_args = [
-                (ca if (ca and isinstance(ca[0], list)) else [ca])[r][c] for ca in cell_args
-            ]
+            elem_args = [nc[r][c] for nc in norm_cells]
             with nargout_context(nout):
                 res_el = fn_callable(*elem_args)
             if nout == 1:
@@ -1227,7 +1249,12 @@ def arrayfun(fn: Callable[..., Any], *args: Any) -> Any:
     for r in range(nrows):
         out_row: list[Any] = []
         for c in range(ncols):
-            elem_args = [ml_array(a[r, c]) for a in arr_args]
+            elem_args = [
+                a[r, c]
+                if isinstance(a[r, c], (MatlabStruct, MatlabObject))
+                else ml_array(a[r, c])
+                for a in arr_args
+            ]
             out_row.append(fn(*elem_args))
         out_rows.append(out_row)
     if not uniform:
@@ -1705,12 +1732,70 @@ def strfind(text: Any, pattern: Any) -> Any:
     return _find_one(text)
 
 
+_VEC_OP_MAP: dict[str, str] = {
+    "ml_mtimes": "ml_times",
+    "ml_mpower": "ml_power",
+    "ml_mrdivide": "ml_rdivide",
+    "ml_mldivide": "ml_ldivide",
+}
+
+
+def _rewrite_code_for_vectorize(code: Any) -> tuple[Any, bool]:
+    """Recursively replace matrix-op calls with elementwise ops in a Python code object."""
+    import types
+
+    changed = False
+    new_names = tuple(_VEC_OP_MAP.get(n, n) for n in code.co_names)
+    if new_names != code.co_names:
+        changed = True
+    new_consts_list = list(code.co_consts)
+    for idx, c in enumerate(new_consts_list):
+        if isinstance(c, types.CodeType):
+            sub_code, sub_changed = _rewrite_code_for_vectorize(c)
+            if sub_changed:
+                new_consts_list[idx] = sub_code
+                changed = True
+    if not changed:
+        return code, False
+    return code.replace(co_names=new_names, co_consts=tuple(new_consts_list)), True
+
+
+def _vectorize_callable(fn: Any) -> tuple[Any, bool]:
+    """Return ``(vectorized_fn, changed)`` for a Python lambda or ``inline`` function."""
+    import types
+
+    if hasattr(fn, "_get") and callable(fn._get):
+        fn = fn._get()
+    if hasattr(fn, "_matlab_inline_info"):
+        src_str, params, captured = fn._matlab_inline_info
+        vec_src = vectorize(src_str)
+        if vec_src == src_str:
+            return fn, False
+        return inline(vec_src, *params, _extra_env=captured), True
+    if isinstance(fn, types.FunctionType):
+        new_code, changed = _rewrite_code_for_vectorize(fn.__code__)
+        if not changed:
+            return fn, False
+        vec_fn = types.FunctionType(
+            new_code,
+            fn.__globals__,
+            fn.__name__,
+            fn.__defaults__,
+            fn.__closure__,
+        )
+        return vec_fn, True
+    return fn, False
+
+
 def vectorize(expr: Any) -> Any:
     """MATLAB ``vectorize(expr)`` converts ``*``, ``/``, ``^`` to elementwise ops."""
+    if callable(expr):
+        vec_fn, changed = _vectorize_callable(expr)
+        if not changed:
+            return func2str(expr)
+        return vec_fn
     if not isinstance(expr, str):
         return expr
-    import re
-
     s = re.sub(r"(?<!\.)\*", ".*", expr)
     s = re.sub(r"(?<!\.)/", "./", s)
     s = re.sub(r"(?<!\.)\^", ".^", s)
@@ -1801,7 +1886,10 @@ def _rewrite_matlab_brackets(src: str) -> str:
 
 
 def inline(
-    expr: Any, *arg_names: Any, _extra_env: dict[str, Any] | None = None
+    expr: Any,
+    *arg_names: Any,
+    _extra_env: dict[str, Any] | None = None,
+    _default_x: bool = True,
 ) -> Callable[..., Any]:
     """MATLAB ``inline(expr[, arg1, ...])`` safe mathematical expression compiler."""
     import ast
@@ -1821,6 +1909,8 @@ def inline(
 
     if arg_names:
         params = [str(a) for a in arg_names]
+    elif not _default_x:
+        params = []
     else:
         # Infer free variables (MATLAB alphabetical order, x first if present)
         used: set[str] = set()
@@ -1859,74 +1949,137 @@ def inline(
         "not": ml.ml_not,
     }
 
-    def _eval_ast(node: ast.AST, env: dict[str, Any]) -> Any:
+    # Compile the MATLAB expression AST once into native Python bytecode for fast ODE RHS calls.
+    _runtime_ns: dict[str, Any] = {
+        "_ml_add": ml.ml_add,
+        "_ml_sub": ml.ml_sub,
+        "_ml_times": ml.ml_times,
+        "_ml_rdivide": ml.ml_rdivide,
+        "_ml_power": ml.ml_power,
+        "_ml_pos": ml.ml_pos,
+        "_ml_neg": ml.ml_neg,
+        "_ml_get": ml.ml_get,
+        "_ml_getfield": ml.ml_getfield,
+        "_ml_horzcat": ml.ml_horzcat,
+        "_ml_empty": ml.ml_empty,
+        "_ml_cget": ml.ml_cell_get,
+        "_ml_vcat": ml.ml_vertcat,
+    }
+    _param_set = set(params)
+    _const_idx = [0]
+
+    def _bind_const(val: Any) -> ast.Name:
+        cname = f"_c{_const_idx[0]}"
+        _const_idx[0] += 1
+        _runtime_ns[cname] = val
+        return ast.Name(id=cname, ctx=ast.Load())
+
+    def _lower_ast(node: ast.AST) -> ast.expr:
         if isinstance(node, ast.Expression):
-            return _eval_ast(node.body, env)
+            return _lower_ast(node.body)
         if isinstance(node, ast.Constant):
-            return node.value
+            return ast.Constant(value=node.value)
         if isinstance(node, ast.List):
-            elems = [_eval_ast(e, env) for e in node.elts]
-            return ml.ml_horzcat(*elems) if elems else ml.ml_empty()
+            if not node.elts:
+                return ast.Call(func=ast.Name(id="_ml_empty", ctx=ast.Load()), args=[], keywords=[])
+            return ast.Call(
+                func=ast.Name(id="_ml_horzcat", ctx=ast.Load()),
+                args=[_lower_ast(e) for e in node.elts],
+                keywords=[],
+            )
         if isinstance(node, ast.Name):
-            if node.id == "_ml_cget":
-                return ml.ml_cell_get
-            if node.id == "_ml_vcat":
-                return ml.ml_vertcat
-            if node.id in env:
-                return env[node.id]
-            if node.id in captured:
-                return captured[node.id]
-            if node.id in op_aliases:
-                return op_aliases[node.id]
-            if node.id in ("i", "j"):
-                return 1j
-            if hasattr(ml, node.id):
-                return getattr(ml, node.id)
-            msg = f"inline: unknown symbol {node.id!r}"
+            nid = node.id
+            if nid in ("_ml_cget", "_ml_vcat"):
+                return ast.Name(id=nid, ctx=ast.Load())
+            if nid in _param_set:
+                return ast.Name(id=nid, ctx=ast.Load())
+            if nid in captured:
+                return _bind_const(captured[nid])
+            if nid in op_aliases:
+                return _bind_const(op_aliases[nid])
+            if nid in ("i", "j"):
+                return ast.Constant(value=1j)
+            if hasattr(ml, nid):
+                return _bind_const(getattr(ml, nid))
+            try:
+                return _bind_const(str2func(nid))
+            except Exception:
+                pass
+            msg = f"inline: unknown symbol {nid!r}"
             raise NameError(msg)
         if isinstance(node, ast.Attribute):
-            obj = _eval_ast(node.value, env)
-            return ml.ml_getfield(obj, node.attr)
+            return ast.Call(
+                func=ast.Name(id="_ml_getfield", ctx=ast.Load()),
+                args=[_lower_ast(node.value), ast.Constant(value=node.attr)],
+                keywords=[],
+            )
         if isinstance(node, ast.UnaryOp):
-            v = _eval_ast(node.operand, env)
+            operand = _lower_ast(node.operand)
             if isinstance(node.op, ast.UAdd):
-                return ml.ml_pos(v)
+                return ast.Call(
+                    func=ast.Name(id="_ml_pos", ctx=ast.Load()), args=[operand], keywords=[]
+                )
             if isinstance(node.op, ast.USub):
-                return ml.ml_neg(v)
+                return ast.Call(
+                    func=ast.Name(id="_ml_neg", ctx=ast.Load()), args=[operand], keywords=[]
+                )
         if isinstance(node, ast.BinOp):
-            lhs = _eval_ast(node.left, env)
-            rhs = _eval_ast(node.right, env)
-            if isinstance(node.op, ast.Add):
-                return ml.ml_add(lhs, rhs)
-            if isinstance(node.op, ast.Sub):
-                return ml.ml_sub(lhs, rhs)
-            if isinstance(node.op, ast.Mult):
-                return ml.ml_times(lhs, rhs)
-            if isinstance(node.op, ast.Div):
-                return ml.ml_rdivide(lhs, rhs)
-            if isinstance(node.op, ast.Pow):
-                return ml.ml_power(lhs, rhs)
+            lhs = _lower_ast(node.left)
+            rhs = _lower_ast(node.right)
+            op_map = {
+                ast.Add: "_ml_add",
+                ast.Sub: "_ml_sub",
+                ast.Mult: "_ml_times",
+                ast.Div: "_ml_rdivide",
+                ast.Pow: "_ml_power",
+            }
+            op_name = op_map.get(type(node.op))
+            if op_name is not None:
+                return ast.Call(
+                    func=ast.Name(id=op_name, ctx=ast.Load()), args=[lhs, rhs], keywords=[]
+                )
         if isinstance(node, ast.Call):
-            fn = _eval_ast(node.func, env)
-            cargs = [_eval_ast(a, env) for a in node.args]
-            return ml.ml_get(fn, *cargs)
+            fn_expr = _lower_ast(node.func)
+            cargs = [_lower_ast(a) for a in node.args]
+            return ast.Call(
+                func=ast.Name(id="_ml_get", ctx=ast.Load()),
+                args=[fn_expr, *cargs],
+                keywords=[],
+            )
         msg = f"Unsupported expression in inline: {src!r}"
         raise ValueError(msg)
 
-    def _compiled(*call_args: Any) -> Any:
-        env = dict(zip(params, call_args, strict=False))
-        return _eval_ast(tree, env)
-
+    body_expr = _lower_ast(tree)
+    lam_ast = ast.Expression(
+        body=ast.Lambda(
+            args=ast.arguments(
+                posonlyargs=[],
+                args=[ast.arg(arg=p) for p in params],
+                vararg=None,
+                kwonlyargs=[],
+                kw_defaults=[],
+                kwarg=None,
+                defaults=[],
+            ),
+            body=body_expr,
+        )
+    )
+    ast.fix_missing_locations(lam_ast)
+    _compiled: Callable[..., Any] = eval(compile(lam_ast, "<matlab_inline>", "eval"), _runtime_ns)
     _compiled.__name__ = src
+    _compiled._matlab_inline_info = (src, params, captured)  # type: ignore[attr-defined]
     return _compiled
 
 
 def eval_(expr: Any) -> Any:
     """Safe MATLAB ``eval`` for anonymous functions, ``@func`` handles, and math expressions."""
+    if callable(expr):
+        return expr
     s = str(expr).strip().rstrip(";")
     if not s:
         return None
     caller_env: dict[str, Any] = dict(_BASE_ASSIGNIN_ENV)
+    cframe: Any = None
     try:
         cframe = sys._getframe(1)
         caller_env.update(cframe.f_globals)
@@ -1943,6 +2096,26 @@ def eval_(expr: Any) -> Any:
         params = [p.strip() for p in m.group(1).split(",") if p.strip()]
         body = m.group(2).strip()
         return inline(body, *params, _extra_env=caller_env)
+    m_field_assign = re.match(
+        r"^([A-Za-z_]\w*)\.([A-Za-z_]\w*)\s*=(?!=)\s*(.+)$", s, flags=re.DOTALL
+    )
+    if m_field_assign:
+        obj_name = m_field_assign.group(1)
+        field_name = m_field_assign.group(2)
+        rhs_expr = m_field_assign.group(3).strip()
+        m_rhs_anon = re.match(r"^@\s*\(([^)]*)\)\s*(.+)$", rhs_expr, flags=re.DOTALL)
+        if m_rhs_anon:
+            params = [p.strip() for p in m_rhs_anon.group(1).split(",") if p.strip()]
+            val = inline(m_rhs_anon.group(2).strip(), *params, _extra_env=caller_env)
+        else:
+            val = inline(rhs_expr, _extra_env=caller_env, _default_x=False)()
+        target_obj = caller_env.get(obj_name)
+        updated = setfield(target_obj if target_obj is not None else ml_empty(), field_name, val)
+        if cframe is not None:
+            _CALLER_ASSIGNIN_ENV.setdefault(id(cframe), {})[obj_name] = updated
+        else:
+            _BASE_ASSIGNIN_ENV[obj_name] = updated
+        return updated
     m_assign = re.match(r"^([A-Za-z_]\w*)\s*=(?!=)\s*(.+)$", s, flags=re.DOTALL)
     if m_assign:
         lhs_name = m_assign.group(1)
@@ -1952,14 +2125,13 @@ def eval_(expr: Any) -> Any:
             params = [p.strip() for p in m_rhs_anon.group(1).split(",") if p.strip()]
             val = inline(m_rhs_anon.group(2).strip(), *params, _extra_env=caller_env)
         else:
-            val = inline(rhs_expr, _extra_env=caller_env)()
-        try:
-            cframe = sys._getframe(1)
+            val = inline(rhs_expr, _extra_env=caller_env, _default_x=False)()
+        if cframe is not None:
             _CALLER_ASSIGNIN_ENV.setdefault(id(cframe), {})[lhs_name] = val
-        except ValueError:
+        else:
             _BASE_ASSIGNIN_ENV[lhs_name] = val
         return val
-    fn = inline(s, _extra_env=caller_env)
+    fn = inline(s, _extra_env=caller_env, _default_x=False)
     return fn()
 
 
@@ -2989,15 +3161,63 @@ def _run_ode_ivp(
 
     rtol = 1e-3
     atol = 1e-6
+    events_fn: Any = None
     if options is not None:
         if "RelTol" in options and options.RelTol is not None:
-            rtol = float(ml_scalar(options.RelTol))
+            rt_arr = ml_array(options.RelTol)
+            if rt_arr.size > 0:
+                rtol = float(ml_scalar(rt_arr))
         if "AbsTol" in options and options.AbsTol is not None:
-            atol = float(ml_scalar(options.AbsTol))
+            at_arr = ml_array(options.AbsTol)
+            if at_arr.size > 0:
+                atol = float(ml_scalar(at_arr))
+        if "Events" in options and callable(options.Events):
+            events_fn = options.Events
+
+    t0_val, t1_val = t_span
+    t0_in = float(np.nextafter(t0_val, t1_val)) if t0_val != t1_val else t0_val
+    t1_in = float(np.nextafter(t1_val, t0_val)) if t0_val != t1_val else t1_val
 
     def _rhs(t: float, y: NDArray[Any]) -> NDArray[Any]:
-        res = odefun(ml_array(t), y.reshape((-1, 1)))
+        # Evaluate right/left interior limits at exact subinterval endpoints so piecewise
+        # forcing functions with jump pointValues at breakpoints don't stall adaptive RK steps.
+        t_eval_pt = t0_in if t == t0_val else (t1_in if t == t1_val else t)
+        res = odefun(ml_array(t_eval_pt), y.reshape((-1, 1)))
         return ml_array(res).ravel(order="F")
+
+    # Promote y0 to complex if RHS produces complex values at t0
+    if not np.iscomplexobj(y0_vec):
+        try:
+            probe0 = _rhs(t0_val, y0_vec)
+            if np.iscomplexobj(probe0):
+                y0_vec = y0_vec.astype(np.complex128)
+        except Exception:
+            pass
+
+    sp_events: list[Any] | None = None
+    if events_fn is not None:
+        # Probe event count & terminal/direction metadata once at (t0, y0)
+        try:
+            with nargout_context(3):
+                ev_v0, ev_term, ev_dir = events_fn(ml_array(t0_val), y0_vec.reshape((-1, 1)))
+            n_ev = int(ml_array(ev_v0).size)
+            term_arr = ml_array(ev_term).ravel(order="F")
+            dir_arr = ml_array(ev_dir).ravel(order="F")
+            sp_events = []
+            for ev_idx in range(n_ev):
+                def _make_ev(idx: int = ev_idx) -> Any:
+                    def _ev(t: float, y: NDArray[Any]) -> float:
+                        with nargout_context(3):
+                            ev_v, _, _ = events_fn(ml_array(t), y.reshape((-1, 1)))
+                        return float(np.real(ml_array(ev_v).ravel(order="F")[idx]))
+
+                    _ev.terminal = bool(term_arr[idx]) if idx < term_arr.size else False  # type: ignore[attr-defined]
+                    _ev.direction = float(dir_arr[idx]) if idx < dir_arr.size else 0.0  # type: ignore[attr-defined]
+                    return _ev
+
+                sp_events.append(_make_ev(ev_idx))
+        except Exception:
+            sp_events = None
 
     sol = sp_integrate.solve_ivp(
         _rhs,
@@ -3008,15 +3228,32 @@ def _run_ode_ivp(
         rtol=rtol,
         atol=atol,
         dense_output=(nargout() <= 1),
+        events=sp_events,
     )
     t_col = sol.t.reshape((-1, 1))
     y_mat = sol.y.T.copy()
     if nargout() <= 1:
+        xe_list: list[float] = []
+        ye_list: list[NDArray[Any]] = []
+        ie_list: list[float] = []
+        if sol.t_events is not None:
+            for ev_i, t_ev in enumerate(sol.t_events):
+                for j_ev in range(len(t_ev)):
+                    xe_list.append(float(t_ev[j_ev]))
+                    if sol.y_events is not None:
+                        ye_list.append(np.asarray(sol.y_events[ev_i][j_ev]).ravel())
+                    ie_list.append(float(ev_i + 1))
+        xe_arr = np.array([xe_list], dtype=np.float64) if xe_list else ml_empty()
+        ye_arr = np.column_stack(ye_list) if ye_list else ml_empty()
+        ie_arr = np.array([ie_list], dtype=np.float64) if ie_list else ml_empty()
         return MatlabStruct(
             x=sol.t.reshape((1, -1)),
             y=sol.y.copy(),
             solver=method,
             sol=sol,
+            xe=xe_arr,
+            ye=ye_arr,
+            ie=ie_arr,
             extdata=MatlabStruct(options=options if options is not None else MatlabStruct()),
         )
     return ml_return(t_col, y_mat)

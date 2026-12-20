@@ -311,13 +311,24 @@ def _looks_like_non_matlab_line(s: str) -> bool:
         return True
     if st.startswith(("www.", "http://", "https://", "chebfun.org")):
         return True
-    # Pure numeric output echoed from MATLAB command window (e.g. "ans =" or "  0.1234  1.2345")
-    if re.fullmatch(r"[-+]?\d+(\.\d+)?([eE][-+]?\d+)?(\s+[-+]?\d+(\.\d+)?([eE][-+]?\d+)?)*", st):
+    # Pure numeric output echoed from MATLAB command window (including concatenated columns)
+    if re.fullmatch(
+        r"[-+]?\d+(\.\d+)?([eE][-+]?\d+)?(\s*[-+]?\d*\.\d+([eE][-+]?\d+)?|\s+[-+]?\d+)*", st
+    ):
         return True
-    if re.fullmatch(r"ans\s*=", st):
+    # Echoed MATLAB output headers: "ans =", "period =", "pol =", "Ibifurc ="
+    if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*\s*=", st):
         return True
-    # Printed complex numbers or bare command output like "1.0000 + 2.0000i"
-    if re.fullmatch(r"[-+]?\d+\.\d+\s*[+-]\s*\d+\.\d+i", st):
+    # Echoed complex/numeric MATLAB output lines: "ans = 0.5403 + 0.8415i", "A = -111.2836"
+    if re.fullmatch(
+        r"(?:ans\s*=\s*)?[-+]?\d+\.\d+([eE][-+]?\d+)?(?:\s*[+-]\s*\d+\.\d+([eE][-+]?\d+)?i)?",
+        st,
+    ):
+        return True
+    if re.fullmatch(
+        r"[A-Za-z_][A-Za-z0-9_]*\s*=\s*[-+]?\d+\.\d+([eE][-+]?\d+)?\s*[+-]\s*\d+\.\d+([eE][-+]?\d+)?i",
+        st,
+    ):
         return True
     # Bare single word that's not a standalone MATLAB command
     if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*\.?", st) and st not in {

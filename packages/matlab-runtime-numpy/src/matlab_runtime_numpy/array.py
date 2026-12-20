@@ -45,14 +45,32 @@ def ml_array(x: Any) -> NDArray[Any]:
     - 1D arrays -> ``(1, N)`` row vector.
     - 2D+ arrays -> preserved unchanged.
     """
-    if isinstance(x, _CellList):
-        if not x:
-            return ml_empty()
-        return ml_array(ml_horzcat(*x))
+    t = type(x)
+    if t is np.ndarray:
+        arr_x: NDArray[Any] = x
+        nd = arr_x.ndim
+        if nd == 2:
+            return arr_x
+        if nd == 1:
+            return arr_x.reshape((1, arr_x.shape[0]))
+        if nd == 0:
+            return arr_x.reshape((1, 1))
+        return _squeeze_trailing_singletons(arr_x)
+    if t is float or t is int:
+        return np.array([[float(x)]], dtype=np.float64)
+    if t is bool:
+        return np.array([[x]], dtype=np.bool_)
+    if t is complex:
+        return np.array([[x]], dtype=np.complex128)
     if x is None:
         return ml_empty()
-    if sp_sparse.issparse(x):
-        return np.asarray(x.toarray())
+    if t is _CellList:
+        if not x:
+            return ml_empty()
+        cat_res = ml_horzcat(*x)
+        if isinstance(cat_res, list):
+            return cat_res  # type: ignore[return-value]
+        return ml_array(cat_res)
     if isinstance(x, np.ndarray):
         if x.ndim == 0:
             return x.reshape((1, 1))
@@ -63,12 +81,12 @@ def ml_array(x: Any) -> NDArray[Any]:
         return x
     if isinstance(x, (bool, np.bool_)):
         return np.array([[bool(x)]], dtype=np.bool_)
-    if isinstance(x, (int, np.integer)):
-        return np.array([[float(x)]], dtype=np.float64)
-    if isinstance(x, (float, np.floating)):
+    if isinstance(x, (int, np.integer, float, np.floating)):
         return np.array([[float(x)]], dtype=np.float64)
     if isinstance(x, (complex, np.complexfloating)):
         return np.array([[complex(x)]], dtype=np.complex128)
+    if sp_sparse.issparse(x):
+        return np.asarray(x.toarray())
     arr = np.asarray(x)
     if arr.size == 0 and arr.ndim <= 1:
         return ml_empty()
@@ -363,6 +381,71 @@ def _is_scalar_one(idx: Any) -> bool:
     return False
 
 
+def _fast_chebfun_scalar_feval(arr: Any, idx: Any) -> tuple[bool, Any]:
+    """Fast Clenshaw evaluation for strictly interior scalar ``f(t)`` on polynomial ``chebfun``."""
+    if type(arr).__name__ != "chebfun":
+        return False, None
+    try:
+        if getattr(arr, "isTransposed", False):
+            return False, None
+        if isinstance(idx, (int, float, np.integer, np.floating)):
+            tv = float(idx)
+        elif isinstance(idx, np.ndarray) and idx.size == 1 and not np.iscomplexobj(idx):
+            tv = float(idx.reshape(-1)[0])
+        else:
+            return False, None
+        if not np.isfinite(tv):
+            return False, None
+        dom = getattr(arr, "domain", None)
+        funs = getattr(arr, "funs", None)
+        if dom is None or not isinstance(funs, list) or not funs:
+            return False, None
+        dom_1d = np.asarray(dom, dtype=np.float64).ravel()
+        n_pieces = dom_1d.size - 1
+        if n_pieces < 1 or not (dom_1d[0] < tv < dom_1d[-1]):
+            return False, None
+        k = int(np.searchsorted(dom_1d, tv, side="right")) - 1
+        if k < 0 or k >= n_pieces:
+            return False, None
+        a, b = float(dom_1d[k]), float(dom_1d[k + 1])
+        if not (a < tv < b):
+            return False, None
+        piece = funs[0][k] if isinstance(funs[0], list) else funs[k]
+        if type(piece).__name__ != "bndfun":
+            return False, None
+        onefun = getattr(piece, "onefun", None)
+        if type(onefun).__name__ not in ("chebtech2", "chebtech1"):
+            return False, None
+        coeffs = getattr(onefun, "coeffs", None)
+        if not isinstance(coeffs, np.ndarray) or coeffs.ndim != 2 or coeffs.shape[0] == 0:
+            return False, None
+        x_u = (2.0 * tv - (a + b)) / (b - a)
+        two_x = 2.0 * x_u
+        n_c = coeffs.shape[0]
+        if n_c == 1:
+            return True, coeffs[0:1, :].copy()
+        if coeffs.shape[1] == 1:
+            c1 = coeffs[:, 0]
+            bk1 = 0.0 + 0.0j if np.iscomplexobj(c1) else 0.0
+            bk2 = bk1
+            for j in range(n_c - 1, 0, -1):
+                bk = c1[j] + two_x * bk1 - bk2
+                bk2 = bk1
+                bk1 = bk
+            val = c1[0] + x_u * bk1 - bk2
+            return True, np.array([[val]], dtype=coeffs.dtype)
+        bk1_v = np.zeros(coeffs.shape[1], dtype=coeffs.dtype)
+        bk2_v = np.zeros(coeffs.shape[1], dtype=coeffs.dtype)
+        for j in range(n_c - 1, 0, -1):
+            bk_v = coeffs[j, :] + two_x * bk1_v - bk2_v
+            bk2_v = bk1_v
+            bk1_v = bk_v
+        val_v = coeffs[0, :] + x_u * bk1_v - bk2_v
+        return True, val_v.reshape((1, -1))
+    except Exception:
+        return False, None
+
+
 def ml_get(arr: Any, *indices: Any) -> Any:
     """1-based MATLAB array indexing ``a(i)`` or ``a(i, j)`` (plus callable/object/cell support)."""
     indices = tuple(_flatten_csl(indices))
@@ -388,6 +471,10 @@ def ml_get(arr: Any, *indices: Any) -> Any:
                 (isinstance(i, slice) and i == ML_COLON) or _is_scalar_one(i) for i in indices
             ):
                 return arr
+        elif len(indices) == 1:
+            fast_ok, fast_val = _fast_chebfun_scalar_feval(arr, indices[0])
+            if fast_ok:
+                return fast_val
         return ml_subsref(arr, *indices)
     obj_cls = ml_object_class(arr)
     if obj_cls is not None and not _caller_inside_class(arr) and hasattr(obj_cls, "subsref"):
@@ -830,6 +917,10 @@ def ml_cell_get(cell: Any, *indices: Any) -> Any:
     obj_cls = ml_object_class(cell)
     if obj_cls is not None and hasattr(obj_cls, "subsref"):
         return ml_subsref_cell(cell, *indices)
+    if isinstance(cell, np.ndarray):
+        if cell.size == 0:
+            return _CellList()
+        cell = cell.tolist()
     if not cell:
         return _CellList()
     rows_2d = cell if isinstance(cell[0], list) else [cell]

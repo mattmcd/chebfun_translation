@@ -69,6 +69,7 @@ _PLOT_NOOP_NAMES: tuple[str, ...] = (
     "toc",
     "plotcoeffs",
     "spy",
+    "ishold",
 )
 
 
@@ -134,7 +135,7 @@ def _get_v5_ctx() -> tuple[dict[str, Any], dict[str, Any]]:
         "cheboppref": prefs.cheboppref,
     }
     for name in _PLOT_NOOP_NAMES:
-        ns[name] = _noop
+        ns[name] = (lambda: ml.false) if name == "ishold" else _noop
     for cls_name in manifest.classes:
         cls_mod = __import__(f"chebfun_target.translated.{cls_name}", fromlist=[cls_name])
         ns[cls_name] = getattr(cls_mod, cls_name)
@@ -466,7 +467,7 @@ def main() -> None:
         f"In-scope PASS: {len(passed)}/{len(in_scope)} ({pct:.1f}%)"
     )
 
-    if str(args.scoreboard):
+    if args.scoreboard and str(args.scoreboard) != ".":
         md = render_scoreboard_md(results, args.engine, args.timeout)
         args.scoreboard.parent.mkdir(parents=True, exist_ok=True)
         args.scoreboard.write_text(md, encoding="utf-8")
