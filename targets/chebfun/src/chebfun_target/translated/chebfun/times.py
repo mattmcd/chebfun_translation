@@ -28,7 +28,7 @@ def times(f: Any = _UNSET, g: Any = _UNSET) -> Any:
     elif ml.ml_bool(ml.isnumeric(g)):
         if ml.ml_bool(ml.ml_eq(ml.numel(f), 1)):
             for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(f, 'funs')))):
-                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.ml_times(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), g), k)
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(f, 'funs'), ml.ml_times(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), g), k)
                 f = ml.ml_setfield(f, 'funs', _nested_tmp)
             if ml.ml_bool(ml.ml_gt(ml.numel(g), 1)):
                 f = ml.ml_setfield(f, 'pointValues', ml.bsxfun(ml.ml_times, ml.ml_getfield(f, 'pointValues'), g))
@@ -55,7 +55,7 @@ def times(f: Any = _UNSET, g: Any = _UNSET) -> Any:
             f = _out_0
             g = _out_1
             for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(f, 'funs')))):
-                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.ml_times(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), k)), k)
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(f, 'funs'), ml.ml_times(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), k)), k)
                 f = ml.ml_setfield(f, 'funs', _nested_tmp)
             f = ml.ml_setfield(f, 'pointValues', ml.ml_times(ml.ml_getfield(f, 'pointValues'), ml.ml_getfield(g, 'pointValues')))
         else:

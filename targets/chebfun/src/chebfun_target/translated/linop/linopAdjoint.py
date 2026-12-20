@@ -148,7 +148,7 @@ def adjointFormal(L: Any = _UNSET, pref: Any = _UNSET) -> Any:
             op = ml.ml_horzcat(argstr, ') [', ml.ml_get(op, ml.ml_colon(2, ml.ml_end(op, 0, 1))), ' ];')
         else:
             op = ml.ml_horzcat(argstr, ') ', ml.ml_get(op, ml.ml_colon(2, ml.ml_end(op, 0, 1))), ';')
-        ml.eval(ml.ml_horzcat('op = ', op))
+        op = ml.eval(ml.ml_horzcat('op = ', op))
         return ml.ml_return_n(_nargout, Lstar, op)
 
 def adjointBCs(L: Any = _UNSET, bcType: Any = _UNSET) -> Any:
@@ -260,7 +260,7 @@ def adjointBCs(L: Any = _UNSET, bcType: Any = _UNSET) -> Any:
                 op = ml.ml_horzcat(op, ',v', ml.int2str(ii))
             op = ml.ml_horzcat(op, ') ', Z, ';')
             N = chebop(dom)
-            ml.eval(ml.ml_horzcat('N.op = ', op))
+            N = ml.eval(ml.ml_horzcat('N.op = ', op))
             N = ml.ml_setfield(N, 'lbc', bcOpL)
             N = ml.ml_setfield(N, 'rbc', bcOpR)
             N = ml.ml_setfield(N, 'bc', bcOpM)
@@ -374,7 +374,7 @@ def bcHandles(Bstar: Any = _UNSET, starTypes: Any = _UNSET, diffOrders: Any = _U
                 bcOpL = ml.ml_horzcat(bcOpL, ' ', ml.ml_cell_get(Bstg, ml.ml_get(indsL, ii), 1), ';')
             if ml.ml_bool(ml.ml_gt(ml.length(indsL), 1)):
                 bcOpL = ml.ml_horzcat(ml.ml_get(bcOpL, ml.ml_colon(1, ml.ml_sub(ml.ml_end(bcOpL, 0, 1), 1))), '];')
-            ml.eval(ml.ml_horzcat('bcOpL = ', bcOpL))
+            bcOpL = ml.eval(ml.ml_horzcat('bcOpL = ', bcOpL))
         if ml.ml_bool(ml.ml_not(ml.isempty(indsR))):
             bcOpR = ml.ml_horzcat('@(', ml.ml_cell_get(varNames, 1, 1))
             for ii in ml.ml_iter(ml.ml_colon(2, nvars)):
@@ -386,7 +386,7 @@ def bcHandles(Bstar: Any = _UNSET, starTypes: Any = _UNSET, diffOrders: Any = _U
                 bcOpR = ml.ml_horzcat(bcOpR, ' ', ml.ml_cell_get(Bstg, ml.ml_get(indsR, ii), 1), ';')
             if ml.ml_bool(ml.ml_gt(ml.length(indsR), 1)):
                 bcOpR = ml.ml_horzcat(ml.ml_get(bcOpR, ml.ml_colon(1, ml.ml_sub(ml.ml_end(bcOpR, 0, 1), 1))), '];')
-            ml.eval(ml.ml_horzcat('bcOpR = ', bcOpR))
+            bcOpR = ml.eval(ml.ml_horzcat('bcOpR = ', bcOpR))
         if ml.ml_bool(ml.ml_not(ml.isempty(indsM))):
             bcOpM = ml.ml_horzcat('@(x,', ml.ml_cell_get(varNames, 1, 1))
             for ii in ml.ml_iter(ml.ml_colon(2, nvars)):
@@ -398,7 +398,7 @@ def bcHandles(Bstar: Any = _UNSET, starTypes: Any = _UNSET, diffOrders: Any = _U
                 bcOpM = ml.ml_horzcat(bcOpM, ' ', ml.ml_cell_get(Bstg, ml.ml_get(indsM, ii), 1), ';')
             if ml.ml_bool(ml.ml_gt(ml.length(indsM), 1)):
                 bcOpM = ml.ml_horzcat(ml.ml_get(bcOpM, ml.ml_colon(1, ml.ml_sub(ml.ml_end(bcOpM, 0, 1), 1))), '];')
-            ml.eval(ml.ml_horzcat('bcOpM = ', bcOpM))
+            bcOpM = ml.eval(ml.ml_horzcat('bcOpM = ', bcOpM))
         return ml.ml_return_n(_nargout, bcOpL, bcOpR, bcOpM)
 
 def compmat(x: Any = _UNSET, coeffs: Any = _UNSET) -> Any:

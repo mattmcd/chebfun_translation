@@ -42,7 +42,7 @@ def strictCheck(f: Any = _UNSET, values: Any = _UNSET, data: Any = _UNSET, pref:
             ml.error('CHEBFUN:CHEBTECH:strictCheck:nanEval', 'Function returned NaN when evaluated.')
         testLength = ml.min(n, ml.max(5, ml.round(ml.ml_mrdivide(ml.ml_sub(n, 1), 8))))
         ac = ml.bsxfun(ml.ml_rdivide, ml.abs(ml.ml_getfield(f, 'coeffs')), ml.ml_getfield(data, 'vscale'))
-        _nested_tmp = ml.ml_set(ml.ml_getfield(f, 'coeffs'), 0, ml.bsxfun(ml.ml_le, ac, epslevel))
+        _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(f, 'coeffs'), 0, ml.bsxfun(ml.ml_le, ac, epslevel))
         f = ml.ml_setfield(f, 'coeffs', _nested_tmp)
         tail = ml.ml_get(ml.ml_getfield(f, 'coeffs', False), ml.ml_colon(ml.ml_add(ml.ml_sub(ml.ml_end(ml.ml_getfield(f, 'coeffs', False), 0, 2), testLength), 1), ml.ml_end(ml.ml_getfield(f, 'coeffs', False), 0, 2)), ml.ML_COLON)
         if ml.ml_bool(ml.ml_not(ml.any(ml.ml_get(tail, ml.ML_COLON)))):

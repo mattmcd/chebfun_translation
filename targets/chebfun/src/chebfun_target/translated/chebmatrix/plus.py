@@ -28,11 +28,11 @@ def plus(A: Any = _UNSET, B: Any = _UNSET) -> Any:
         C = A
         if ml.ml_bool(ml.ml_eq(ml.max(mB, nB), 1)):
             for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(C, 'blocks')))):
-                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(C, 'blocks'), ml.ml_add(ml.ml_cell_get(ml.ml_getfield(C, 'blocks', False), k), B), k)
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(C, 'blocks'), ml.ml_add(ml.ml_cell_get(ml.ml_getfield(C, 'blocks', False), k), B), k)
                 C = ml.ml_setfield(C, 'blocks', _nested_tmp)
         elif ml.ml_bool((ml.ml_bool(ml.ml_eq(m, mB)) and ml.ml_bool(ml.ml_eq(n, nB)))):
             for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(C, 'blocks')))):
-                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(C, 'blocks'), ml.ml_add(ml.ml_cell_get(ml.ml_getfield(C, 'blocks', False), k), ml.ml_get(B, k)), k)
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(C, 'blocks'), ml.ml_add(ml.ml_cell_get(ml.ml_getfield(C, 'blocks', False), k), ml.ml_get(B, k)), k)
                 C = ml.ml_setfield(C, 'blocks', _nested_tmp)
         else:
             ml.error('CHEBFUN:CHEBMATRIX:plus:sizeMismatch1', 'Operands must have the same size.')

@@ -42,7 +42,7 @@ def classicCheck(f: Any = _UNSET, values: Any = _UNSET, data: Any = _UNSET, pref
         elif ml.ml_bool(ml.any(ml.isinf(ml.ml_getfield(data, 'vscale')))):
             cutoff = n
             return ml.ml_return_n(_nargout, ishappy, cutoff)
-        _nested_tmp = ml.ml_set(ml.ml_getfield(data, 'vscale'), ml.eps, ml.ml_eq(ml.ml_getfield(data, 'vscale'), 0))
+        _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(data, 'vscale'), ml.eps, ml.ml_eq(ml.ml_getfield(data, 'vscale'), 0))
         data = ml.ml_setfield(data, 'vscale', _nested_tmp)
         if ml.ml_bool(ml.any(ml.isnan(ml.ml_get(ml.ml_getfield(f, 'coeffs', False), ml.ML_COLON)))):
             ml.error('CHEBFUN:FUN:classicCheck:NaNeval', 'Function returned NaN when evaluated.')

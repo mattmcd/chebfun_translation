@@ -29,7 +29,7 @@ def floor(f: Any = _UNSET) -> Any:
     for k in ml.ml_iter(ml.ml_colon(ml.ml_add(ml.ml_get(range, 1), 1), ml.ml_get(range, 2))):
         f = ml.ml_add(ml.ml_dispatch('addBreaksAtRoots', ml.ml_sub(f, k)), k)
     for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(f, 'funs')))):
-        _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.floor(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k)), k)
+        _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(f, 'funs'), ml.floor(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k)), k)
         f = ml.ml_setfield(f, 'funs', _nested_tmp)
     f = ml.ml_setfield(f, 'pointValues', ml.floor(ml.ml_getfield(f, 'pointValues')))
     f = ml.ml_dispatch('merge', f)

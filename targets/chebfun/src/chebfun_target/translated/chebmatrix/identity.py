@@ -24,24 +24,24 @@ def identity(A: Any = _UNSET) -> Any:
     d = ml.ml_getfield(A, 'domain')
     for i in ml.ml_iter(ml.ml_colon(1, n)):
         if ml.ml_bool(ml.ml_get(isFun, i)):
-            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(I, 'blocks'), operatorBlock.eye(d), i, i)
+            _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(I, 'blocks'), operatorBlock.eye(d), i, i)
             I = ml.ml_setfield(I, 'blocks', _nested_tmp)
         else:
-            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(I, 'blocks'), 1, i, i)
+            _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(I, 'blocks'), 1, i, i)
             I = ml.ml_setfield(I, 'blocks', _nested_tmp)
         for j in ml.ml_iter(ml.ml_horzcat(ml.ml_colon(1, ml.ml_sub(i, 1)), ml.ml_colon(ml.ml_add(i, 1), n))):
             if ml.ml_bool(ml.ml_get(isFun, i)):
                 if ml.ml_bool(ml.ml_get(isFun, j)):
-                    _nested_tmp = ml.ml_cell_set(ml.ml_getfield(I, 'blocks'), operatorBlock.zeros(d), i, j)
+                    _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(I, 'blocks'), operatorBlock.zeros(d), i, j)
                     I = ml.ml_setfield(I, 'blocks', _nested_tmp)
                 else:
-                    _nested_tmp = ml.ml_cell_set(ml.ml_getfield(I, 'blocks'), chebfun(0, d), i, j)
+                    _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(I, 'blocks'), chebfun(0, d), i, j)
                     I = ml.ml_setfield(I, 'blocks', _nested_tmp)
             else:
                 if ml.ml_bool(ml.ml_get(isFun, j)):
-                    _nested_tmp = ml.ml_cell_set(ml.ml_getfield(I, 'blocks'), functionalBlock.zero(d), i, j)
+                    _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(I, 'blocks'), functionalBlock.zero(d), i, j)
                     I = ml.ml_setfield(I, 'blocks', _nested_tmp)
                 else:
-                    _nested_tmp = ml.ml_cell_set(ml.ml_getfield(I, 'blocks'), 0, i, j)
+                    _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(I, 'blocks'), 0, i, j)
                     I = ml.ml_setfield(I, 'blocks', _nested_tmp)
     return I

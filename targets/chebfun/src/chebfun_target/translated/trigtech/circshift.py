@@ -27,6 +27,6 @@ def circshift(f: Any = _UNSET, a: Any = _UNSET) -> Any:
     f = ml.ml_setfield(f, 'values', f.coeffs2vals(ml.ml_getfield(f, 'coeffs')))
     if ml.ml_bool(ml.ml_not(ml.isreal(a))):
         f = ml.ml_setfield(f, 'isReal', ml.ml_false(1, ml.size(ml.ml_getfield(f, 'coeffs'), 2)))
-    _nested_tmp = ml.ml_set(ml.ml_getfield(f, 'values'), ml.real(ml.ml_get(ml.ml_getfield(f, 'values', False), ml.ML_COLON, ml.ml_getfield(f, 'isReal'))), ml.ML_COLON, ml.ml_getfield(f, 'isReal'))
+    _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(f, 'values'), ml.real(ml.ml_get(ml.ml_getfield(f, 'values', False), ml.ML_COLON, ml.ml_getfield(f, 'isReal'))), ml.ML_COLON, ml.ml_getfield(f, 'isReal'))
     f = ml.ml_setfield(f, 'values', _nested_tmp)
     return f

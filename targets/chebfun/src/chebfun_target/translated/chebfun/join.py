@@ -30,7 +30,7 @@ def join(*_varargin: Any) -> Any:
         except Exception:
             ml.error('CHEBFUN:CHEBFUN:join:dim', 'Matrix dimensions must agree.')
         for k in ml.ml_iter(ml.ml_colon(ml.ml_get(numCols, 1), 1, ml.ml_neg(1))):
-            f = ml.ml_set(f, columnJoin(ml.ml_cell_get(args, k, ml.ML_COLON)), k)
+            f = ml.ml_set(f, columnJoin(*ml.ml_as_csl(ml.ml_cell_get(args, k, ml.ML_COLON))), k)
         if ml.ml_bool(ml.all(ml.ml_eq(numEls, 1))):
             f = ml.ml_dispatch('quasi2cheb', f)
     else:

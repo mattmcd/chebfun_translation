@@ -27,11 +27,11 @@ def test_ellipj(pref: Any = _UNSET) -> Any:
     pass_ = ml.ml_set(pass_, do_test_ellipj((lambda x: ml.exp(x)), (lambda x: ml.ml_mtimes(0.99, ml.abs(x))), xr, pref), 5)
     pass_ = ml.ml_set(pass_, do_test_ellipj((lambda x: ml.ml_horzcat(ml.exp(x), ml.sin(ml.ml_mtimes(ml.pi, x)))), (lambda x: ml.ml_add(0.05, ml.abs(ml.ml_mtimes(0.9, ml.ml_horzcat(ml.sin(ml.ml_mtimes(ml.pi, x)), ml.cos(ml.ml_mtimes(ml.pi, x))))))), xr, pref), 6)
     u = chebfun((lambda x: x), ml.ml_horzcat(ml.ml_neg(1), ml.ml_neg(0.5), 0, 0.5, 1), pref)
-    _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.ml_dispatch, 'ellipj', u, 0.9, 1e-2)
+    _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.ellipj, u, 0.9, 1e-2)
     sn = _out_0
     cn = _out_1
     dn = _out_2
-    _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.ml_dispatch, 'ellipj', xr, 0.9, 1e-2)
+    _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.ellipj, xr, 0.9, 1e-2)
     sn_ex = _out_0
     cn_ex = _out_1
     dn_ex = _out_2
@@ -53,22 +53,22 @@ def do_test_ellipj(u_op: Any = _UNSET, m_op: Any = _UNSET, xr: Any = _UNSET, pre
         m = chebfun(m_op, ml.ml_horzcat(ml.ml_neg(1), ml.ml_neg(0.5), 0, 0.5, 1), pref)
     else:
         m = m_op
-    _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.ml_dispatch, 'ellipj', u, m)
+    _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.ellipj, u, m)
     sn = _out_0
     cn = _out_1
     dn = _out_2
     if ml.ml_bool((ml.ml_bool(u_is_fh) and ml.ml_bool(m_is_fh))):
-        _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.ml_dispatch, 'ellipj', ml.ml_get(u_op, xr), ml.ml_get(m_op, xr))
+        _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.ellipj, ml.ml_get(u_op, xr), ml.ml_get(m_op, xr))
         sn_ex = _out_0
         cn_ex = _out_1
         dn_ex = _out_2
     elif ml.ml_bool(u_is_fh):
-        _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.ml_dispatch, 'ellipj', ml.ml_get(u_op, xr), m)
+        _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.ellipj, ml.ml_get(u_op, xr), m)
         sn_ex = _out_0
         cn_ex = _out_1
         dn_ex = _out_2
     elif ml.ml_bool(m_is_fh):
-        _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.ml_dispatch, 'ellipj', u, ml.ml_get(m_op, xr))
+        _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.ellipj, u, ml.ml_get(m_op, xr))
         sn_ex = _out_0
         cn_ex = _out_1
         dn_ex = _out_2

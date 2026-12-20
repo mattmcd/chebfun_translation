@@ -16,7 +16,7 @@ def conj(F: Any = _UNSET) -> Any:
         _nested_tmp = ml.ml_setfield(ml.ml_get(F, j), 'pointValues', ml.conj(ml.ml_getfield(ml.ml_get(F, j), 'pointValues')))
         F = ml.ml_set(F, _nested_tmp, j)
         for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(ml.ml_get(F, j), 'funs')))):
-            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(ml.ml_get(F, j), 'funs'), ml.conj(ml.ml_cell_get(ml.ml_getfield(ml.ml_get(F, j), 'funs', False), k)), k)
+            _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(ml.ml_get(F, j), 'funs'), ml.conj(ml.ml_cell_get(ml.ml_getfield(ml.ml_get(F, j), 'funs', False), k)), k)
             _nested_tmp = ml.ml_setfield(ml.ml_get(F, j), 'funs', _nested_tmp)
             F = ml.ml_set(F, _nested_tmp, j)
     return F

@@ -3239,6 +3239,8 @@ def _run_ode_ivp(
         if sol.t_events is not None:
             for ev_i, t_ev in enumerate(sol.t_events):
                 for j_ev in range(len(t_ev)):
+                    if abs(float(t_ev[j_ev]) - t0_val) <= 1e-13:
+                        continue
                     xe_list.append(float(t_ev[j_ev]))
                     if sol.y_events is not None:
                         ye_list.append(np.asarray(sol.y_events[ev_i][j_ev]).ravel())
@@ -3277,6 +3279,32 @@ def deval(sol: Any, x: Any) -> NDArray[Any]:
     ty = ml_array(sol.y)
     rows = [np.interp(x_arr, tx, ty[i, :]) for i in range(ty.shape[0])]
     return np.asarray(rows, dtype=np.float64)
+
+
+def ishold(*_args: Any) -> NDArray[np.bool_]:
+    """MATLAB ``ishold`` plotting-state predicate (headless default: false)."""
+    return np.array([[False]], dtype=np.bool_)
+
+
+def _plot_noop(*_args: Any, **_kwargs: Any) -> None:
+    return None
+
+
+plot = _plot_noop
+hold = _plot_noop
+axis = _plot_noop
+xlim = _plot_noop
+ylim = _plot_noop
+grid = _plot_noop
+title = _plot_noop
+xlabel = _plot_noop
+ylabel = _plot_noop
+legend = _plot_noop
+subplot = _plot_noop
+figure = _plot_noop
+clf = _plot_noop
+shg = _plot_noop
+drawnow = _plot_noop
 
 
 def ode45(odefun: Any, tspan: Any, y0: Any, options: Any = None) -> Any:

@@ -121,7 +121,7 @@ def columnRdivide(f: Any = _UNSET, g: Any = _UNSET, pref: Any = _UNSET) -> Any:
         g = _out_1
         h = g
         for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(g, 'funs')))):
-            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(h, 'funs'), ml.ml_rdivide(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), k)), k)
+            _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(h, 'funs'), ml.ml_rdivide(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), k)), k)
             h = ml.ml_setfield(h, 'funs', _nested_tmp)
         h = ml.ml_setfield(h, 'pointValues', ml.ml_rdivide(ml.ml_getfield(f, 'pointValues'), ml.ml_getfield(g, 'pointValues')))
         hpv = ml.ml_getfield(h, 'pointValues')
@@ -130,12 +130,12 @@ def columnRdivide(f: Any = _UNSET, g: Any = _UNSET, pref: Any = _UNSET) -> Any:
         idx = ml.ml_or(ml.ml_and(ml.isnan(hpv), ml.ml_not(ml.ml_or(ml.isnan(fpv), ml.isnan(gpv)))), ml.ml_and(ml.isinf(hpv), ml.ml_lt(ml.abs(fpv), ml.ml_mtimes(ml.ml_mtimes(100, chebfuneps()), ml.ml_dispatch('vscale', f)))))
         if ml.ml_bool(ml.any(idx)):
             pvavg = ml.ml_mrdivide(ml.ml_add(ml.feval(h, ml.ml_getfield(h, 'domain'), 'left'), ml.feval(h, ml.ml_getfield(h, 'domain'), 'right')), 2)
-            _nested_tmp = ml.ml_set(ml.ml_getfield(h, 'pointValues'), ml.ml_get(pvavg, idx), idx)
+            _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(h, 'pointValues'), ml.ml_get(pvavg, idx), idx)
             h = ml.ml_setfield(h, 'pointValues', _nested_tmp)
     else:
         h = g
         for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(g, 'funs')))):
-            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(h, 'funs'), ml.ml_rdivide(f, ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), k)), k)
+            _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(h, 'funs'), ml.ml_rdivide(f, ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), k)), k)
             h = ml.ml_setfield(h, 'funs', _nested_tmp)
         h = ml.ml_setfield(h, 'pointValues', ml.ml_rdivide(f, ml.ml_getfield(g, 'pointValues')))
     return h

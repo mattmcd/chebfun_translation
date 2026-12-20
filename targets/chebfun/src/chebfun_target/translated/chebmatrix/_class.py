@@ -100,7 +100,7 @@ class chebmatrix(ml.MatlabObject):
         if A is not _UNSET:
             A = ml.ml_copy(A)
         for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(A, 'blocks')))):
-            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(A, 'blocks'), ml.ml_ctranspose(ml.ml_cell_get(ml.ml_getfield(A, 'blocks', False), k)), k)
+            _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(A, 'blocks'), ml.ml_ctranspose(ml.ml_cell_get(ml.ml_getfield(A, 'blocks', False), k)), k)
             A = ml.ml_setfield(A, 'blocks', _nested_tmp)
         A = ml.ml_setfield(A, 'blocks', ml.ml_transpose(ml.ml_getfield(A, 'blocks')))
         return A
@@ -190,7 +190,7 @@ class chebmatrix(ml.MatlabObject):
         if A is not _UNSET:
             A = ml.ml_copy(A)
         isCheb = ml.cellfun((lambda v: ml.isa(v, 'chebfun')), ml.ml_getfield(A, 'blocks'))
-        _nested_tmp = ml.ml_set(ml.ml_getfield(A, 'blocks'), ml.cellfun((lambda varargin=varargin: (lambda v: ml.ml_dispatch('simplify', v, *(varargin[0] if varargin else ()))))(), ml.ml_get(ml.ml_getfield(A, 'blocks', False), isCheb), 'UniformOutput', ml.false), isCheb)
+        _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(A, 'blocks'), ml.cellfun((lambda varargin=varargin: (lambda v: ml.ml_dispatch('simplify', v, *(varargin[0] if varargin else ()))))(), ml.ml_get(ml.ml_getfield(A, 'blocks', False), isCheb), 'UniformOutput', ml.false), isCheb)
         A = ml.ml_setfield(A, 'blocks', _nested_tmp)
         return A
 
@@ -460,7 +460,7 @@ class chebmatrix(ml.MatlabObject):
                 if ml.ml_bool(ml.ml_not(ml.all(ml.ml_eq(ml.size(ml.ml_getfield(A, 'blocks')), ml.size(b))))):
                     ml.error('CHEBFUN:CHEBMATRIX:rdivide:dimensions', 'Matrix dimensions must agree.')
                 for k in ml.ml_iter(ml.ml_colon(1, ml.numel(b))):
-                    _nested_tmp = ml.ml_cell_set(ml.ml_getfield(A, 'blocks'), ml.ml_mrdivide(ml.ml_cell_get(ml.ml_getfield(A, 'blocks', False), k), ml.ml_get(b, k)), k)
+                    _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(A, 'blocks'), ml.ml_mrdivide(ml.ml_cell_get(ml.ml_getfield(A, 'blocks', False), k), ml.ml_get(b, k)), k)
                     A = ml.ml_setfield(A, 'blocks', _nested_tmp)
         elif ml.ml_bool(ml.isnumeric(A)):
             A = ml.cellfun((lambda A=A: (lambda b: ml.ml_rdivide(A, b)))(), b)

@@ -45,7 +45,7 @@ def diffFiniteDim(f: Any = _UNSET, n: Any = _UNSET) -> Any:
         f = ml.ml_copy(f)
     if ml.ml_bool(ml.ml_eq(ml.numel(f), 1)):
         for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(f, 'funs')))):
-            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.diff(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), n, 2), k)
+            _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(f, 'funs'), ml.diff(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), n, 2), k)
             f = ml.ml_setfield(f, 'funs', _nested_tmp)
     else:
         numCols = ml.numel(f)

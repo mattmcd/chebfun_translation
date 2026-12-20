@@ -506,11 +506,17 @@ def _classify_snippet(code: str, chapter_num: int) -> tuple[str, tuple[str, ...]
 
 
 def _strip_plot_only_statements(code: str) -> str:
-    """Remove pure plot commands when reusing earlier blocks as setup context."""
+    """Remove pure plot commands and expensive sweep loops when reusing blocks as setup."""
     out: list[str] = []
+    skip_loop_depth = 0
     for line in code.splitlines():
-        # Split inline comma/semicolon plot calls carefully only when line is purely plotting
         st = line.strip()
+        if skip_loop_depth > 0:
+            skip_loop_depth = max(0, skip_loop_depth + _control_depth_delta(st))
+            continue
+        if re.match(r"^for\s+", st):
+            skip_loop_depth = max(1, _control_depth_delta(st))
+            continue
         if re.match(
             r"^(plot|plot3|arrowplot|quiver|semilogy|semilogx|loglog|subplot|figure|"
             r"hold|grid|axis|xlim|ylim|title|xlabel|ylabel|legend|shg|clf|view)\b",

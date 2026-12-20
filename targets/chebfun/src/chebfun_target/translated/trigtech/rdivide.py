@@ -27,9 +27,9 @@ def rdivide(f: Any = _UNSET, c: Any = _UNSET, pref: Any = _UNSET) -> Any:
             n = ml.size(ml.ml_getfield(f, 'values'), 1)
             f = ml.ml_setfield(f, 'values', ml.ml_rdivide(ml.ml_getfield(f, 'values'), ml.repmat(c, n, 1)))
             f = ml.ml_setfield(f, 'coeffs', ml.ml_rdivide(ml.ml_getfield(f, 'coeffs'), ml.repmat(c, n, 1)))
-            _nested_tmp = ml.ml_set(ml.ml_getfield(f, 'values'), ml.NaN, ml.ML_COLON, ml.ml_eq(c, 0))
+            _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(f, 'values'), ml.NaN, ml.ML_COLON, ml.ml_eq(c, 0))
             f = ml.ml_setfield(f, 'values', _nested_tmp)
-            _nested_tmp = ml.ml_set(ml.ml_getfield(f, 'coeffs'), ml.NaN, ml.ML_COLON, ml.ml_eq(c, 0))
+            _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(f, 'coeffs'), ml.NaN, ml.ML_COLON, ml.ml_eq(c, 0))
             f = ml.ml_setfield(f, 'coeffs', _nested_tmp)
         f = ml.ml_setfield(f, 'isReal', ml.ml_and(ml.ml_getfield(f, 'isReal'), ml.isreal(c)))
     else:

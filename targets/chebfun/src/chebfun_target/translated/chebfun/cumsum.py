@@ -67,7 +67,7 @@ def cumsumFiniteDim(f: Any = _UNSET, m: Any = _UNSET) -> Any:
         f = ml.ml_copy(f)
     if ml.ml_bool(ml.ml_eq(ml.numel(f), 1)):
         for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(f, 'funs')))):
-            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.cumsum(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), m, 2), k)
+            _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(f, 'funs'), ml.cumsum(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), m, 2), k)
             f = ml.ml_setfield(f, 'funs', _nested_tmp)
     else:
         numCols = ml.numel(f)
@@ -83,8 +83,8 @@ def pruneDeltas(f: Any = _UNSET) -> Any:
     for k in ml.ml_iter(ml.ml_colon(1, ml.ml_sub(nFuns, 1))):
         if ml.ml_bool(ml.ml_dispatch('isdelta', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k))):
             _out_0, _out_1 = ml.ml_call_nargout(2, ml.ml_dispatch, 'transferDeltas', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), ml.ml_add(k, 1)))
-            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), _out_0, k)
+            _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(f, 'funs'), _out_0, k)
             f = ml.ml_setfield(f, 'funs', _nested_tmp)
-            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), _out_1, ml.ml_add(k, 1))
+            _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(f, 'funs'), _out_1, ml.ml_add(k, 1))
             f = ml.ml_setfield(f, 'funs', _nested_tmp)
     return f

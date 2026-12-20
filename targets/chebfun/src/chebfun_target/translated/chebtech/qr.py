@@ -169,7 +169,7 @@ def qr_householder(f: Any = _UNSET, flag: Any = _UNSET) -> Any:
         Q = _out_0
         R = _out_1
         f = ml.ml_setfield(f, 'coeffs', f.vals2coeffs(Q))
-        _nested_tmp = ml.ml_set(ml.ml_getfield(f, 'coeffs'), ml.ml_empty(), ml.ml_colon(ml.ml_add(ml.ml_mrdivide(newN, 2), 1), ml.ml_end(ml.ml_getfield(f, 'coeffs'), 0, 2)), ml.ML_COLON)
+        _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(f, 'coeffs'), ml.ml_empty(), ml.ml_colon(ml.ml_add(ml.ml_mrdivide(newN, 2), 1), ml.ml_end(ml.ml_getfield_or_empty(f, 'coeffs'), 0, 2)), ml.ML_COLON)
         f = ml.ml_setfield(f, 'coeffs', _nested_tmp)
         if ml.ml_bool(ml.ml_eq(_nargout, 3)):
             if ml.ml_bool((ml.ml_bool(ml.ml_eq(_nargin, 2)) and ml.ml_bool(ml.strcmp(flag, 'vector')))):

@@ -26,7 +26,7 @@ def plus(f: Any = _UNSET, g: Any = _UNSET) -> Any:
             if ml.ml_bool(ml.ml_getfield(ml.ml_get(f, 1), 'isTransposed')):
                 g = ml.ml_transpose(g)
             for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(f, 'funs')))):
-                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.ml_add(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), g), k)
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(f, 'funs'), ml.ml_add(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), g), k)
                 f = ml.ml_setfield(f, 'funs', _nested_tmp)
             if ml.ml_bool((ml.ml_bool(ml.ml_eq(ml.size(ml.ml_getfield(f, 'pointValues'), 2), 1)) and ml.ml_bool(ml.ml_gt(ml.ml_dispatch('numColumns', f), 1)))):
                 f = ml.ml_setfield(f, 'pointValues', ml.repmat(ml.ml_getfield(f, 'pointValues'), 1, ml.size(g, 2)))
@@ -61,7 +61,7 @@ def plus(f: Any = _UNSET, g: Any = _UNSET) -> Any:
             g = _out_1
             f = ml.ml_setfield(f, 'pointValues', ml.ml_add(ml.ml_getfield(f, 'pointValues'), ml.ml_getfield(g, 'pointValues')))
             for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(f, 'funs')))):
-                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.ml_add(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), k)), k)
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(f, 'funs'), ml.ml_add(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), k)), k)
                 f = ml.ml_setfield(f, 'funs', _nested_tmp)
         else:
             f = ml.ml_dispatch('cheb2cell', f)

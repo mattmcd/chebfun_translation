@@ -23,14 +23,14 @@ def eq(f: Any = _UNSET, g: Any = _UNSET) -> Any:
     vals = ml.get(h, 'rval-local')
     for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(h, 'funs')))):
         if ml.ml_bool(ml.ml_eq(ml.ml_get(vals, k), 0)):
-            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(h, 'funs'), ml.ml_add(1, ml.ml_mtimes(0, ml.ml_cell_get(ml.ml_getfield(h, 'funs', False), k))), k)
+            _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(h, 'funs'), ml.ml_add(1, ml.ml_mtimes(0, ml.ml_cell_get(ml.ml_getfield(h, 'funs', False), k))), k)
             h = ml.ml_setfield(h, 'funs', _nested_tmp)
         else:
-            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(h, 'funs'), ml.ml_mtimes(0, ml.ml_cell_get(ml.ml_getfield(h, 'funs', False), k)), k)
+            _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(h, 'funs'), ml.ml_mtimes(0, ml.ml_cell_get(ml.ml_getfield(h, 'funs', False), k)), k)
             h = ml.ml_setfield(h, 'funs', _nested_tmp)
     nanMask = ml.isnan(ml.ml_getfield(h, 'pointValues'))
     ind = ml.ml_not(nanMask)
-    _nested_tmp = ml.ml_set(ml.ml_getfield(h, 'pointValues'), ml.ml_not(ml.ml_get(ml.ml_getfield(h, 'pointValues', False), ind)), ind)
+    _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(h, 'pointValues'), ml.ml_not(ml.ml_get(ml.ml_getfield(h, 'pointValues', False), ind)), ind)
     h = ml.ml_setfield(h, 'pointValues', _nested_tmp)
     h = ml.ml_dispatch('merge', h)
     return h

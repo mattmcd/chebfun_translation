@@ -61,7 +61,7 @@ def quantumstates(*_varargin: Any) -> Any:
             varargout = ml.ml_cell((d,))
         if ml.ml_bool(noplot):
             return ml.ml_unpack_varargout(varargout, _nargout)
-        holdState = ishold
+        holdState = ml.ishold()
         LW = 'linewidth'
         lw = 1
         ml.plot(V, 'k', LW, lw, 'jumpline', '-k')
@@ -98,7 +98,7 @@ def quantumstates(*_varargin: Any) -> Any:
             if ml.ml_bool(ml.ml_gt(ymax, Vxmax)):
                 ml.plot(ml.ml_mtimes(xmax, ml.ml_horzcat(1, 1)), ml.ml_horzcat(ymax, Vxmax), 'k', LW, lw)
         ml.axis(ml.ml_horzcat(ml.ml_sub(xmin, dx), ml.ml_add(xmax, dx), ml.ml_sub(ymin, dy), ymax))
-        drawnow
+        ml.drawnow()
         if ml.ml_bool(ml.ml_not(holdState)):
             # command: hold off
             pass

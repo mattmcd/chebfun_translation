@@ -15,11 +15,11 @@ def assignColumns(f: Any = _UNSET, colIdx: Any = _UNSET, g: Any = _UNSET) -> Any
     h = ml.ml_empty()
     if ml.ml_bool(ml.isempty(g)):
         h = f
-        _nested_tmp = ml.ml_set(ml.ml_getfield(h, 'values'), ml.ml_empty(), ml.ML_COLON, colIdx)
+        _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(h, 'values'), ml.ml_empty(), ml.ML_COLON, colIdx)
         h = ml.ml_setfield(h, 'values', _nested_tmp)
-        _nested_tmp = ml.ml_set(ml.ml_getfield(h, 'coeffs'), ml.ml_empty(), ml.ML_COLON, colIdx)
+        _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(h, 'coeffs'), ml.ml_empty(), ml.ML_COLON, colIdx)
         h = ml.ml_setfield(h, 'coeffs', _nested_tmp)
-        _nested_tmp = ml.ml_set(ml.ml_getfield(h, 'isReal'), ml.ml_empty(), ml.ML_COLON, colIdx)
+        _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(h, 'isReal'), ml.ml_empty(), ml.ML_COLON, colIdx)
         h = ml.ml_setfield(h, 'isReal', _nested_tmp)
         return h
     if ml.ml_bool(ml.ml_gt(ml.length(f), ml.length(g))):
@@ -27,11 +27,11 @@ def assignColumns(f: Any = _UNSET, colIdx: Any = _UNSET, g: Any = _UNSET) -> Any
     elif ml.ml_bool(ml.ml_gt(ml.length(g), ml.length(f))):
         f = ml.ml_dispatch('prolong', f, ml.length(g))
     h = f
-    _nested_tmp = ml.ml_set(ml.ml_getfield(h, 'values'), ml.ml_getfield(g, 'values'), ml.ML_COLON, colIdx)
+    _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(h, 'values'), ml.ml_getfield(g, 'values'), ml.ML_COLON, colIdx)
     h = ml.ml_setfield(h, 'values', _nested_tmp)
-    _nested_tmp = ml.ml_set(ml.ml_getfield(h, 'coeffs'), ml.ml_getfield(g, 'coeffs'), ml.ML_COLON, colIdx)
+    _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(h, 'coeffs'), ml.ml_getfield(g, 'coeffs'), ml.ML_COLON, colIdx)
     h = ml.ml_setfield(h, 'coeffs', _nested_tmp)
     h = ml.ml_setfield(h, 'ishappy', (ml.ml_bool(ml.ml_getfield(f, 'ishappy')) and ml.ml_bool(ml.ml_getfield(g, 'ishappy'))))
-    _nested_tmp = ml.ml_set(ml.ml_getfield(h, 'isReal'), ml.ml_getfield(g, 'isReal'), colIdx)
+    _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(h, 'isReal'), ml.ml_getfield(g, 'isReal'), colIdx)
     h = ml.ml_setfield(h, 'isReal', _nested_tmp)
     return h

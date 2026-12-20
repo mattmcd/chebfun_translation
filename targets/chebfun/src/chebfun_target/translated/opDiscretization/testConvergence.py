@@ -39,7 +39,7 @@ def testConvergence(disc: Any = _UNSET, values: Any = _UNSET, vscale: Any = _UNS
         prefTech = ml.ml_setfield(prefTech, 'chebfuneps', ml.ml_getfield(pref, 'bvpTol'))
         prefTech = ml.ml_setfield(prefTech, 'happinessCheck', ml.ml_getfield(pref, 'happinessCheck'))
         for i in ml.ml_iter(ml.ml_colon(1, numInt)):
-            c = ml.cat(2, ml.ml_cell_get(coeffs, i, ml.ML_COLON))
+            c = ml.cat(2, *ml.ml_as_csl(ml.ml_cell_get(coeffs, i, ml.ML_COLON)))
             f = tech.make(ml.ml_cell((ml.ml_empty(), c)))
             _out_0, _out_1 = ml.ml_call_nargout(2, ml.ml_dispatch, 'happinessCheck', f, ml.ml_empty(), ml.ml_empty(), data, prefTech)
             isDone = ml.ml_set(isDone, _out_0, i)

@@ -12,6 +12,6 @@ _PERSIST: dict[str, Any] = {}
 def flipud(f: Any = _UNSET) -> Any:
     if f is not _UNSET:
         f = ml.ml_copy(f)
-    _nested_tmp = ml.ml_set(ml.ml_getfield(f, 'coeffs'), ml.ml_neg(ml.ml_get(ml.ml_getfield(f, 'coeffs', False), ml.ml_colon(2, ml.ml_end(ml.ml_getfield(f, 'coeffs', False), 0, 2), 2), ml.ML_COLON)), ml.ml_colon(2, ml.ml_end(ml.ml_getfield(f, 'coeffs'), 0, 2), 2), ml.ML_COLON)
+    _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(f, 'coeffs'), ml.ml_neg(ml.ml_get(ml.ml_getfield(f, 'coeffs', False), ml.ml_colon(2, ml.ml_end(ml.ml_getfield(f, 'coeffs', False), 0, 2), 2), ml.ML_COLON)), ml.ml_colon(2, ml.ml_end(ml.ml_getfield_or_empty(f, 'coeffs'), 0, 2), 2), ml.ML_COLON)
     f = ml.ml_setfield(f, 'coeffs', _nested_tmp)
     return f

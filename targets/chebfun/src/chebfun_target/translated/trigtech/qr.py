@@ -83,7 +83,7 @@ def qr_householder(f: Any = _UNSET, flag: Any = _UNSET) -> Any:
         R = _out_1
         f = ml.ml_setfield(f, 'values', Q)
         f = ml.ml_setfield(f, 'coeffs', f.vals2coeffs(Q))
-        _nested_tmp = ml.ml_set(ml.ml_getfield(f, 'isReal'), ml.all(ml.ml_getfield(f, 'isReal')), ml.ML_COLON)
+        _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(f, 'isReal'), ml.all(ml.ml_getfield(f, 'isReal')), ml.ML_COLON)
         f = ml.ml_setfield(f, 'isReal', _nested_tmp)
         f = ml.ml_dispatch('prolong', f, n)
         if ml.ml_bool(ml.ml_eq(_nargout, 3)):
@@ -132,7 +132,7 @@ def qr_builtin(f: Any = _UNSET, outputFlag: Any = _UNSET) -> Any:
         R = ml.ml_mtimes(W, R)
         f = ml.ml_setfield(f, 'values', Q)
         f = ml.ml_setfield(f, 'coeffs', f.vals2coeffs(Q))
-        _nested_tmp = ml.ml_set(ml.ml_getfield(f, 'isReal'), isReal, ml.ML_COLON)
+        _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(f, 'isReal'), isReal, ml.ML_COLON)
         f = ml.ml_setfield(f, 'isReal', _nested_tmp)
         f = ml.ml_dispatch('prolong', f, nf)
         return ml.ml_return_n(_nargout, f, R, E)

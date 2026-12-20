@@ -43,7 +43,7 @@ def test_ivp(*_varargin: Any) -> Any:
         _out_0, _out_1 = ml.ml_call_nargout(2, chebfun.ode78, vdp1, ml.ml_horzcat(0, 20), ml.ml_vertcat(2, 0), opts)
         t = _out_0
         y = _out_1
-        _out_0, _out_1 = ml.ml_call_nargout(2, ml.ml_dispatch, 'ode78', vdp1, ml.ml_horzcat(0, 20), ml.ml_vertcat(2, 0), opts)
+        _out_0, _out_1 = ml.ml_call_nargout(2, ml.ode78, vdp1, ml.ml_horzcat(0, 20), ml.ml_vertcat(2, 0), opts)
         tm = _out_0
         ym = _out_1
         pass_ = ml.ml_set(pass_, ml.ml_lt(ml.max(ml.max(ml.abs(ml.ml_sub(ym, ml.feval(y, tm))))), 1e-5), 4)
@@ -51,7 +51,7 @@ def test_ivp(*_varargin: Any) -> Any:
         _out_0, _out_1 = ml.ml_call_nargout(2, chebfun.ode89, vdp1, ml.ml_horzcat(0, 20), ml.ml_vertcat(2, 0), opts)
         t = _out_0
         y = _out_1
-        _out_0, _out_1 = ml.ml_call_nargout(2, ml.ml_dispatch, 'ode89', vdp1, ml.ml_horzcat(0, 20), ml.ml_vertcat(2, 0), opts)
+        _out_0, _out_1 = ml.ml_call_nargout(2, ml.ode89, vdp1, ml.ml_horzcat(0, 20), ml.ml_vertcat(2, 0), opts)
         tm = _out_0
         ym = _out_1
         pass_ = ml.ml_set(pass_, ml.ml_lt(ml.max(ml.max(ml.abs(ml.ml_sub(ym, ml.feval(y, tm))))), 1e-5), 5)

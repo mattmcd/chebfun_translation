@@ -32,6 +32,6 @@ def columnAddBreaksAtRoots(f: Any = _UNSET, tol: Any = _UNSET) -> Any:
         f = ml.ml_dispatch('addBreaks', f, rBreaks, tol)
         if ml.ml_bool(ml.ml_not(ml.isequal(ml.ml_getfield(f, 'domain'), oldDomain))):
             for k in ml.ml_iter(ml.ml_colon(1, ml.min(ml.size(f)))):
-                _nested_tmp = ml.ml_set(ml.ml_getfield(f, 'pointValues'), 0, ml.ismember(ml.ml_getfield(f, 'domain'), ml.ml_get(rAll, ml.ML_COLON, k)), k, ml.ML_COLON)
+                _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(f, 'pointValues'), 0, ml.ismember(ml.ml_getfield(f, 'domain'), ml.ml_get(rAll, ml.ML_COLON, k)), k, ml.ML_COLON)
                 f = ml.ml_setfield(f, 'pointValues', _nested_tmp)
     return f

@@ -325,7 +325,7 @@ def parseInputs(op: Any = _UNSET, *_varargin: Any) -> Any:
             singType = ml.ml_cell_get(ml.ml_getfield(data, 'singType', False), 1)
             data = ml.ml_setfield(data, 'singType', ml.cell(1, ml.ml_mtimes(2, numIntervals)))
             for j in ml.ml_iter(ml.ml_colon(1, ml.ml_mtimes(2, numIntervals))):
-                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(data, 'singType'), singType, j)
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(data, 'singType'), singType, j)
                 data = ml.ml_setfield(data, 'singType', _nested_tmp)
         elif ml.ml_bool((ml.ml_bool(ml.ml_not(ml.isempty(ml.ml_getfield(data, 'singType')))) and ml.ml_bool(ml.ml_ne(ml.numel(ml.ml_getfield(data, 'singType')), ml.ml_mtimes(2, numIntervals))))):
             ml.error('CHEBFUN:CHEBFUN:parseInputs:badExponents', 'The number of the exponents is inappropriate.')

@@ -83,36 +83,36 @@ def tweakDomain(f: Any = _UNSET, g: Any = _UNSET, tol: Any = _UNSET, side: Any =
             newBreaks = ml.ml_get(ml.ml_getfield(g, 'domain', False), newBreaksLocG)
         rndIdx = ml.ml_lt(ml.abs(ml.ml_sub(ml.round(newBreaks), newBreaks)), tol)
         newBreaks = ml.ml_set(newBreaks, ml.round(ml.ml_get(newBreaks, rndIdx)), rndIdx)
-        _nested_tmp = ml.ml_set(ml.ml_getfield(f, 'domain'), newBreaks, newBreaksLocF)
+        _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(f, 'domain'), newBreaks, newBreaksLocF)
         f = ml.ml_setfield(f, 'domain', _nested_tmp)
-        _nested_tmp = ml.ml_set(ml.ml_getfield(g, 'domain'), newBreaks, newBreaksLocG)
+        _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(g, 'domain'), newBreaks, newBreaksLocG)
         g = ml.ml_setfield(g, 'domain', _nested_tmp)
         newBreaksLocF = ml.find(newBreaksLocF)
         newBreaksLocG = ml.find(newBreaksLocG)
         for k in ml.ml_iter(newBreaksLocF):
             if ml.ml_bool(ml.ml_eq(k, 1)):
-                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_horzcat(k, ml.ml_add(k, 1)))), k)
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(f, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_horzcat(k, ml.ml_add(k, 1)))), k)
                 f = ml.ml_setfield(f, 'funs', _nested_tmp)
             elif ml.ml_bool(ml.ml_eq(k, ml.ml_add(ml.numel(ml.ml_getfield(f, 'funs')), 1))):
-                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), ml.ml_sub(k, 1)), ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_horzcat(ml.ml_sub(k, 1), k))), ml.ml_sub(k, 1))
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(f, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), ml.ml_sub(k, 1)), ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_horzcat(ml.ml_sub(k, 1), k))), ml.ml_sub(k, 1))
                 f = ml.ml_setfield(f, 'funs', _nested_tmp)
             else:
-                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), ml.ml_sub(k, 1)), ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_horzcat(ml.ml_sub(k, 1), k))), ml.ml_sub(k, 1))
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(f, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), ml.ml_sub(k, 1)), ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_horzcat(ml.ml_sub(k, 1), k))), ml.ml_sub(k, 1))
                 f = ml.ml_setfield(f, 'funs', _nested_tmp)
-                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_horzcat(k, ml.ml_add(k, 1)))), k)
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(f, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_horzcat(k, ml.ml_add(k, 1)))), k)
                 f = ml.ml_setfield(f, 'funs', _nested_tmp)
         for k in ml.ml_iter(newBreaksLocG):
             if ml.ml_bool(ml.ml_not(ml.isa(g, 'chebfun'))):
                 return ml.ml_return_n(_nargout, f, g, newBreaksLocF, newBreaksLocG)
             elif ml.ml_bool(ml.ml_eq(k, 1)):
-                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(g, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), k), ml.ml_get(ml.ml_getfield(g, 'domain', False), ml.ml_horzcat(k, ml.ml_add(k, 1)))), k)
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(g, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), k), ml.ml_get(ml.ml_getfield(g, 'domain', False), ml.ml_horzcat(k, ml.ml_add(k, 1)))), k)
                 g = ml.ml_setfield(g, 'funs', _nested_tmp)
             elif ml.ml_bool(ml.ml_eq(k, ml.ml_add(ml.numel(ml.ml_getfield(g, 'funs')), 1))):
-                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(g, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), ml.ml_sub(k, 1)), ml.ml_get(ml.ml_getfield(g, 'domain', False), ml.ml_horzcat(ml.ml_sub(k, 1), k))), ml.ml_sub(k, 1))
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(g, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), ml.ml_sub(k, 1)), ml.ml_get(ml.ml_getfield(g, 'domain', False), ml.ml_horzcat(ml.ml_sub(k, 1), k))), ml.ml_sub(k, 1))
                 g = ml.ml_setfield(g, 'funs', _nested_tmp)
             else:
-                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(g, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), ml.ml_sub(k, 1)), ml.ml_get(ml.ml_getfield(g, 'domain', False), ml.ml_horzcat(ml.ml_sub(k, 1), k))), ml.ml_sub(k, 1))
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(g, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), ml.ml_sub(k, 1)), ml.ml_get(ml.ml_getfield(g, 'domain', False), ml.ml_horzcat(ml.ml_sub(k, 1), k))), ml.ml_sub(k, 1))
                 g = ml.ml_setfield(g, 'funs', _nested_tmp)
-                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(g, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), k), ml.ml_get(ml.ml_getfield(g, 'domain', False), ml.ml_horzcat(k, ml.ml_add(k, 1)))), k)
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(g, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), k), ml.ml_get(ml.ml_getfield(g, 'domain', False), ml.ml_horzcat(k, ml.ml_add(k, 1)))), k)
                 g = ml.ml_setfield(g, 'funs', _nested_tmp)
         return ml.ml_return_n(_nargout, f, g, newBreaksLocF, newBreaksLocG)

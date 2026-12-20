@@ -61,16 +61,16 @@ def svds(A: Any = _UNSET, *_varargin: Any) -> Any:
         z = chebfun(0, dom)
         for ii in ml.ml_iter(ml.ml_colon(1, nm)):
             for jj in ml.ml_iter(ml.ml_colon(1, nm)):
-                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(superA, 'blocks'), operatorBlock.mult(z, ml.ml_getfield(z, 'domain')), ii, jj)
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(superA, 'blocks'), operatorBlock.mult(z, ml.ml_getfield(z, 'domain')), ii, jj)
                 superA = ml.ml_setfield(superA, 'blocks', _nested_tmp)
         superA = ml.ml_setfield(superA, 'domain', ml.ml_getfield(A, 'domain'))
         for ii in ml.ml_iter(ml.ml_colon(1, m)):
             for jj in ml.ml_iter(ml.ml_colon(1, n)):
-                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(superA, 'blocks'), ml.ml_cell_get(ml.ml_getfield(A, 'blocks', False), ii, jj), ml.ml_add(n, ii), jj)
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(superA, 'blocks'), ml.ml_cell_get(ml.ml_getfield(A, 'blocks', False), ii, jj), ml.ml_add(n, ii), jj)
                 superA = ml.ml_setfield(superA, 'blocks', _nested_tmp)
         for ii in ml.ml_iter(ml.ml_colon(1, n)):
             for jj in ml.ml_iter(ml.ml_colon(1, m)):
-                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(superA, 'blocks'), ml.ml_cell_get(ml.ml_getfield(Astar, 'blocks', False), ii, jj), ii, ml.ml_add(n, jj))
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(superA, 'blocks'), ml.ml_cell_get(ml.ml_getfield(Astar, 'blocks', False), ii, jj), ii, ml.ml_add(n, jj))
                 superA = ml.ml_setfield(superA, 'blocks', _nested_tmp)
         C = ml.ml_getfield(A, 'constraint')
         Cstar = ml.ml_getfield(Astar, 'constraint')

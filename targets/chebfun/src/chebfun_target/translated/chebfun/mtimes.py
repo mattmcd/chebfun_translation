@@ -42,7 +42,7 @@ def mtimes(f: Any = _UNSET, g: Any = _UNSET) -> Any:
                 ml.error('CHEBFUN:CHEBFUN:mtimes:dims', 'Matrix dimensions must agree.')
             if ml.ml_bool(ml.ml_eq(ml.numel(f), 1)):
                 for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(f, 'funs')))):
-                    _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.ml_mtimes(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), g), k)
+                    _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(f, 'funs'), ml.ml_mtimes(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), g), k)
                     f = ml.ml_setfield(f, 'funs', _nested_tmp)
                 f = ml.ml_setfield(f, 'pointValues', ml.ml_mtimes(ml.ml_getfield(f, 'pointValues'), g))
             else:

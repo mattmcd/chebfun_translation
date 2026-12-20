@@ -30,9 +30,9 @@ def columnFlipud(f: Any = _UNSET) -> Any:
         f = ml.ml_setfield(f, 'pointValues', ml.flipud(ml.ml_getfield(f, 'pointValues')))
         f = ml.ml_setfield(f, 'funs', ml.ml_get(ml.ml_getfield(f, 'funs', False), ml.ml_colon(ml.ml_end(ml.ml_getfield(f, 'funs', False), 0, 1), 1, ml.ml_neg(1))))
         for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(f, 'funs')))):
-            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.flipud(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k)), k)
+            _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(f, 'funs'), ml.flipud(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k)), k)
             f = ml.ml_setfield(f, 'funs', _nested_tmp)
-            _nested_tmp = ml.ml_cell_set(ml.ml_getfield(f, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), ml.ml_get(newDomain, ml.ml_colon(k, ml.ml_add(k, 1)))), k)
+            _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(f, 'funs'), ml.ml_dispatch('changeMap', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), ml.ml_get(newDomain, ml.ml_colon(k, ml.ml_add(k, 1)))), k)
             f = ml.ml_setfield(f, 'funs', _nested_tmp)
         f = ml.ml_setfield(f, 'domain', newDomain)
     else:

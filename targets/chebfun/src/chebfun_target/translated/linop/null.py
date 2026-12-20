@@ -54,7 +54,7 @@ def null(A: Any = _UNSET, prefs: Any = _UNSET, nullity: Any = _UNSET) -> Any:
             if ml.ml_bool(ml.all(isDone)):
                 break
             else:
-                _nested_tmp = ml.ml_set(ml.ml_getfield(discA, 'dimension'), dim, ml.ml_not(isDone))
+                _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(discA, 'dimension'), dim, ml.ml_not(isDone))
                 discA = ml.ml_setfield(discA, 'dimension', _nested_tmp)
         if ml.ml_bool((ml.ml_bool(ml.ml_not(ml.isempty(nullity))) and ml.ml_bool(ml.ml_gt(ml.max(S), tol)))):
             ml.warning('CHEBFUN:linop:null:nullity', ml.ml_horzcat('Number of requested null-vectors exceeds computed ', 'nullity of the operator.\\n', '(Relative) singular value of ', ml.num2str(ml.norm(S, ml.inf)), ' encountered.'))

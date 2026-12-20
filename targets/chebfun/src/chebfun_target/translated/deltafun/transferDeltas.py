@@ -32,9 +32,9 @@ def transferDeltas(f: Any = _UNSET, g: Any = _UNSET) -> Any:
         if ml.ml_bool(ml.ml_gt(ml.abs(ml.ml_sub(ml.ml_get(ml.ml_getfield(f, 'deltaLoc', False), ml.ml_end(ml.ml_getfield(f, 'deltaLoc', False), 0, 1)), c)), tol)):
             return ml.ml_return_n(_nargout, f, g)
         deltaRight = ml.ml_get(ml.ml_getfield(f, 'deltaMag', False), ml.ML_COLON, ml.ml_end(ml.ml_getfield(f, 'deltaMag', False), 1, 2))
-        _nested_tmp = ml.ml_set(ml.ml_getfield(f, 'deltaMag'), ml.ml_empty(), ml.ML_COLON, ml.ml_end(ml.ml_getfield(f, 'deltaMag'), 1, 2))
+        _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(f, 'deltaMag'), ml.ml_empty(), ml.ML_COLON, ml.ml_end(ml.ml_getfield_or_empty(f, 'deltaMag'), 1, 2))
         f = ml.ml_setfield(f, 'deltaMag', _nested_tmp)
-        _nested_tmp = ml.ml_set(ml.ml_getfield(f, 'deltaLoc'), ml.ml_empty(), ml.ml_end(ml.ml_getfield(f, 'deltaLoc'), 0, 1))
+        _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(f, 'deltaLoc'), ml.ml_empty(), ml.ml_end(ml.ml_getfield_or_empty(f, 'deltaLoc'), 0, 1))
         f = ml.ml_setfield(f, 'deltaLoc', _nested_tmp)
         if ml.ml_bool(ml.isa(g, 'deltafun')):
             _out_0, _out_1 = ml.ml_call_nargout(2, deltafun.mergeDeltas, deltaRight, c, ml.ml_getfield(g, 'deltaMag'), ml.ml_getfield(g, 'deltaLoc'))

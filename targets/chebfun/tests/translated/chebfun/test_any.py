@@ -30,7 +30,7 @@ def test_any(pref: Any = _UNSET) -> Any:
     f = chebfun((lambda x: ml.ml_horzcat(ml.sin(x), ml.ml_mtimes(0, x), ml.exp(x))), ml.ml_horzcat(ml.ml_neg(1), ml.ml_neg(0.5), 0, 0.5, 1), pref)
     pass_ = ml.ml_set(pass_, ml.isequal(ml.any(f), ml.ml_horzcat(1, 0, 1)), 2)
     pass_ = ml.ml_set(pass_, ml.isequal(ml.any(ml.ml_transpose(f), 2), ml.ml_transpose(ml.ml_horzcat(1, 0, 1))), 3)
-    _nested_tmp = ml.ml_set(ml.ml_getfield(f, 'pointValues'), ml.NaN, 3, 2)
+    _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(f, 'pointValues'), ml.NaN, 3, 2)
     f = ml.ml_setfield(f, 'pointValues', _nested_tmp)
     pass_ = ml.ml_set(pass_, ml.isequal(ml.any(f, 1), ml.ml_horzcat(1, 0, 1)), 4)
     f = chebfun((lambda hvsde=hvsde: (lambda x: ml.ml_horzcat(ml.ml_mtimes(0, x), ml.ml_get(hvsde, x), ml.exp(ml.ml_mtimes(ml.ml_mtimes(ml.ml_mtimes(2, ml.pi), 1j), x)))))(), ml.ml_horzcat(ml.ml_neg(1), 0, 1), pref)

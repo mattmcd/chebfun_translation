@@ -339,7 +339,7 @@ def pdeSolve(pdeFun: Any = _UNSET, tIn: Any = _UNSET, u0: Any = _UNSET, bc: Any 
                 ml.xlabel(axesSol, xLabel)
                 shg
         if ml.ml_bool(doPlot):
-            if ml.ml_bool(ml.ml_not(ishold)):
+            if ml.ml_bool(ml.ml_not(ml.ishold())):
                 ml.set(gca, 'XScale', 'Linear', 'YScale', 'Linear')
             ml.set(axesSol, 'NextPlot', 'replacechildren')
             ml.set(axesSol, 'xLim', ml.ml_getfield(u0, 'domain'))
@@ -404,7 +404,7 @@ def pdeSolve(pdeFun: Any = _UNSET, tIn: Any = _UNSET, u0: Any = _UNSET, bc: Any 
                 _nested_tmp = ml.ml_setfield(ml.ml_getfield_or_empty(bc, 'left'), 'op', ml.cell(SYSSIZE, 1))
                 bc = ml.ml_setfield(bc, 'left', _nested_tmp)
                 for k in ml.ml_iter(ml.ml_colon(1, SYSSIZE)):
-                    _nested_tmp = ml.ml_cell_set(ml.ml_getfield(ml.ml_getfield(bc, 'left'), 'op'), (lambda A=A, SYSSIZE=SYSSIZE, k=k: (lambda n: ml.ml_horzcat(ml.zeros(1, ml.ml_mtimes(ml.ml_sub(k, 1), n)), ml.ml_get(A, n), ml.zeros(1, ml.ml_mtimes(ml.ml_sub(SYSSIZE, k), n)))))(), k)
+                    _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(ml.ml_getfield(bc, 'left'), 'op'), (lambda A=A, SYSSIZE=SYSSIZE, k=k: (lambda n: ml.ml_horzcat(ml.zeros(1, ml.ml_mtimes(ml.ml_sub(k, 1), n)), ml.ml_get(A, n), ml.zeros(1, ml.ml_mtimes(ml.ml_sub(SYSSIZE, k), n)))))(), k)
                     _nested_tmp = ml.ml_setfield(ml.ml_getfield_or_empty(bc, 'left'), 'op', _nested_tmp)
                     bc = ml.ml_setfield(bc, 'left', _nested_tmp)
             elif ml.ml_bool((ml.ml_bool(ml.ml_eq(ml.numel(ml.ml_getfield(bc, 'left')), 1)) and ml.ml_bool(ml.isa(ml.ml_getfield(bc, 'left'), 'function_handle')))):
@@ -439,7 +439,7 @@ def pdeSolve(pdeFun: Any = _UNSET, tIn: Any = _UNSET, u0: Any = _UNSET, bc: Any 
                 _nested_tmp = ml.ml_setfield(ml.ml_getfield_or_empty(bc, 'right'), 'op', ml.cell(SYSSIZE, 1))
                 bc = ml.ml_setfield(bc, 'right', _nested_tmp)
                 for k in ml.ml_iter(ml.ml_colon(1, SYSSIZE)):
-                    _nested_tmp = ml.ml_cell_set(ml.ml_getfield(ml.ml_getfield(bc, 'right'), 'op'), (lambda A=A, SYSSIZE=SYSSIZE, k=k: (lambda n: ml.ml_horzcat(ml.zeros(1, ml.ml_mtimes(ml.ml_sub(k, 1), n)), ml.ml_get(A, n), ml.zeros(1, ml.ml_mtimes(ml.ml_sub(SYSSIZE, k), n)))))(), k)
+                    _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(ml.ml_getfield(bc, 'right'), 'op'), (lambda A=A, SYSSIZE=SYSSIZE, k=k: (lambda n: ml.ml_horzcat(ml.zeros(1, ml.ml_mtimes(ml.ml_sub(k, 1), n)), ml.ml_get(A, n), ml.zeros(1, ml.ml_mtimes(ml.ml_sub(SYSSIZE, k), n)))))(), k)
                     _nested_tmp = ml.ml_setfield(ml.ml_getfield_or_empty(bc, 'right'), 'op', _nested_tmp)
                     bc = ml.ml_setfield(bc, 'right', _nested_tmp)
             elif ml.ml_bool((ml.ml_bool(ml.ml_eq(ml.numel(ml.ml_getfield(bc, 'right')), 1)) and ml.ml_bool(ml.isa(ml.ml_getfield(bc, 'right'), 'function_handle')))):
@@ -489,7 +489,7 @@ def pdeSolve(pdeFun: Any = _UNSET, tIn: Any = _UNSET, u0: Any = _UNSET, bc: Any 
         else:
             for k in ml.ml_iter(ml.ml_colon(1, ml.numel(u0))):
                 _nested_tmp = ml.ml_setfield(ml.ml_cell_get(ml.ml_getfield(ml.ml_get(u0, k), 'funs', False), 1), 'onefun', ml.ml_dispatch('prolong', ml.ml_getfield(ml.ml_cell_get(ml.ml_getfield(ml.ml_get(u0, k), 'funs', False), 1), 'onefun'), optN))
-                _nested_tmp = ml.ml_cell_set(ml.ml_getfield(ml.ml_get(u0, k), 'funs'), _nested_tmp, 1)
+                _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(ml.ml_get(u0, k), 'funs'), _nested_tmp, 1)
                 _nested_tmp = ml.ml_setfield(ml.ml_get(u0, k), 'funs', _nested_tmp)
                 u0 = ml.ml_set(u0, _nested_tmp, k)
         uCurrent = u0

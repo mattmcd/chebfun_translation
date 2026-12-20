@@ -911,6 +911,13 @@ def ml_cell_expand(cell: Any) -> tuple[Any, ...]:
     return tuple(rows_2d[r][c] for c in range(ncols) for r in range(nrows))
 
 
+def ml_as_csl(val: Any) -> tuple[Any, ...]:
+    """Expand a ``_CellList`` (from ``c{k, :}``) into positional call arguments."""
+    if isinstance(val, _CellList):
+        return tuple(val)
+    return (val,)
+
+
 def ml_cell_get(cell: Any, *indices: Any) -> Any:
     """1-based MATLAB cell indexing ``c{i}``, ``c{i, j}``, ``c{:}``, or object ``subsref``."""
     indices = tuple(_flatten_csl(indices))
