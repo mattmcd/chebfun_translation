@@ -990,9 +990,14 @@ def cell(*args: Any) -> list[list[Any]]:
 
 
 def feval(fn: Any, *args: Any) -> Any:
+    from matlab_runtime_numpy.array import _fast_chebfun_scalar_feval
     from matlab_runtime_numpy.context import _flatten_csl
 
     flat_args = _flatten_csl(args)
+    if len(flat_args) == 1:
+        fast_ok, fast_val = _fast_chebfun_scalar_feval(fn, flat_args[0])
+        if fast_ok:
+            return fast_val
     cls = ml_object_class(fn)
     if cls is not None and hasattr(cls, "feval"):
         return cls.feval(fn, *flat_args)
