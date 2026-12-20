@@ -21,18 +21,20 @@ This monorepo implements an end-to-end **MATLAB → ANTLR4 → Typed IR → Pyth
 | [`packages/matlab-oracle`](packages/matlab-oracle) | Oracle Harness | Live MATLAB R2026a Engine bridge for automated numerical parity verification. |
 | [`packages/chebfun-dsl`](packages/chebfun-dsl) | External Math DSL | Declarative Python & YAML DSL for linear BVPs, nonlinear BVPs (`NonlinearODEProblem`), and differential eigenvalue problems (`EigenvalueProblem`) on both NumPy and JAX (`jax.jit` + `jax.grad` parameter sensitivities, including ultraspherical solves and exact biorthogonal Hellmann–Feynman eigenvalue gradients). |
 | [`targets/chebfun`](targets/chebfun) | Translated 1D Chebfun | Mechanically translated **35 classes + 83 root functions** (`@chebtech*`, `@trigtech`, `@singfun`, `@deltafun`, `@chebfun`, `@adchebfun`, `@treeVar`, `@linop`, `@chebmatrix`, `@ultraS`, `@trigspec`, `@chebop`, `aaa`, `legpts`, `minimax`, etc.) + Pythonic facade (`chebfun_target`). |
-| [`targets/pyodide`](targets/pyodide) & [`demo/`](demo) | Browser Playground | Modular Pyodide WASM playground: compact **`lite` HTML (`demo/chebfun_playground.html`, 583.8 KB < 600 KB)** + lazy-loadable **`full1d` overlay (`demo/chebfun_full1d.zip`, 876.6 KB)** with 16 curated *Chebfun Guide* and *Exploring ODEs* examples. |
+| [`targets/pyodide`](targets/pyodide) & [`demo/`](demo) | Browser Playground | Modular Pyodide WASM playground: compact **`lite` HTML (`demo/chebfun_playground.html`, 501.8 KB < 600 KB)** + lazy-loadable **`full1d` overlay (`demo/chebfun_full1d.zip`, 871.6 KB)** with automatic `lite` → `full1d` upgrade on piecewise/IVP commands, responsive split-view layout (≥ 680 px), `Playground → Scratchpad`, and 16 curated *Chebfun Guide* and *Exploring ODEs* examples. |
 
 ---
 
 ## 2. Headline Verification Results
 
 - **ANTLR4 Parse Rate:** **3,435 / 3,435 (100.0%)** of `vendor/chebfun/**/*.m` files parse cleanly.
+- ***Exploring ODEs* Full-Book Corpus (Chapters 1–21 + Appendices A–B, 419 snippets extracted via Poppler XML):**
+  - **319 / 388 (82.2%)** in-scope Tier 1 + Tier 2 passing with **0 compile errors** ([exploring_odes_book_scoreboard.md](doc/llm/exploring_odes_book_scoreboard.md)); **100%** across Chapters 01–05, 11, 15, 18 (in-scope), 20, 21, and Appendix A; **49 / 49 (100%)** for Chapters 01–05 through the Pyodide playground runtime & `PlotSession`.
 - ***Exploring ODEs* Appendix B ("100 More Examples") Benchmark:**
   - **100 / 100 (100.0%)** passing against live **MATLAB R2026a** in pure Python ([appendix_b_scoreboard.md](doc/llm/appendix_b_scoreboard.md)).
   - **14 / 14 (100.0%)** representative subset across all 7 categories passing inside **Pyodide WebAssembly** (`max_err` `1.1e-16` to `3.2e-11`).
 - **Native Chebfun Test Suites (`vendor/chebfun/tests/`):** **455 / 595 (76.5%)** passing across 19 translated test suites with **0 compile errors** ([parity_scoreboard.md](doc/llm/parity_scoreboard.md)).
-- **Workspace Test Suite & Static Checks:** **82 / 82** `pytest` tests passing (IR, NumPy/JAX backends, Array-API portability, nonlinear/eigenvalue `chebfun-dsl` with `jax.grad`, Chebfun facade, Appendix B, and Pyodide WASM) + **3 / 3** live MATLAB R2026a parity tests + **0 `ruff`** / **0 strict `mypy`** issues.
+- **Workspace Test Suite & Static Checks:** **90 / 90** `pytest` tests passing (IR, NumPy/JAX backends, Array-API portability, nonlinear/eigenvalue `chebfun-dsl` with `jax.grad`, Chebfun facade, *Exploring ODEs* book regressions & Appendix B, and Pyodide WASM) + **3 / 3** live MATLAB R2026a parity tests + **0 `ruff`** / **0 strict `mypy`** issues.
 
 ### Code Provenance: Authored vs. Mechanically Generated
 
@@ -63,6 +65,7 @@ Excluding the unmodified `vendor/chebfun` submodule (3,435 MATLAB `.m` files), l
 | [IMPLEMENTATION_PLAN_DAY_02.md](IMPLEMENTATION_PLAN_DAY_02.md) | Day 2–3 roadmap: Milestones 6–9 (OOP lowering, full 1D core, `@chebop` + Appendix B benchmark, modular Pyodide & Array-API portability) |
 | [doc/llm/20261215_demo_01_pyodide_chebfun_demo_implementation_plan.md](doc/llm/20261215_demo_01_pyodide_chebfun_demo_implementation_plan.md) | Initial single-file mobile-first Pyodide playground design plan |
 | [doc/llm/20261216_06_01_implementation_plan.md](doc/llm/20261216_06_01_implementation_plan.md) | Milestone 6 detailed OOP compiler & runtime stdlib implementation plan |
+| [doc/llm/20261220_01_implementation_plan_exploring_odes.md](doc/llm/20261220_01_implementation_plan_exploring_odes.md) | *Exploring ODEs* full-book PDF snippet extraction, parity loop, and playground auto-`full1d` / plotting plan |
 
 ### Chronological Work & Milestone Summaries
 | Date | Document | Milestone / Focus |
@@ -82,13 +85,15 @@ Excluding the unmodified `vendor/chebfun` submodule (3,435 MATLAB `.m` files), l
 | 2026-12-17 | [doc/llm/20261217_02_compiler_timeline_summary.md](doc/llm/20261217_02_compiler_timeline_summary.md) | **Compiler Change Timeline Analysis** — cross-session audit of compiler/runtime edits linked to Chebfun source & authors |
 | 2026-12-17 | [doc/llm/20261217_03_milestone9_summary.md](doc/llm/20261217_03_milestone9_summary.md) | **Milestone 9 Summary** — Modular `lite`/`full1d` Pyodide bundles, Array-API spectral kernels, nonlinear/eigenvalue JAX DSL |
 | 2026-12-17 | [doc/llm/20261217_work_summary.md](doc/llm/20261217_work_summary.md) | **Day 3 Consolidated Work Summary** (Milestones 8–9, Compiler Timeline, Public Release Prep & GitHub Pages Deployment) |
+| 2026-12-20 | [doc/llm/20261220_work_summary.md](doc/llm/20261220_work_summary.md) | **Day 4 Consolidated Work Summary** (README/Mobile UX, *Exploring ODEs* 419-Snippet Full-Book Corpus & 82.2% Parity, Auto-`full1d` Playground, Split-View & Scratchpad) |
 
 ### Parity Scoreboards & Compiler Timeline Artifacts
 | Artifact | Description |
 |---|---|
+| [doc/llm/exploring_odes_book_scoreboard.md](doc/llm/exploring_odes_book_scoreboard.md) | Full-book *Exploring ODEs* aggregate chapter pass-rate scoreboard (**319/388 = 82.2%**, 0 compile errors; generated by `book_runner.py` without copyrighted excerpts) |
 | [doc/llm/appendix_b_scoreboard.md](doc/llm/appendix_b_scoreboard.md) ([JSON](doc/llm/appendix_b_scoreboard.json)) | Full 100-example *Exploring ODEs* Appendix B numerical parity report against live MATLAB R2026a (**100/100**) |
 | [doc/llm/parity_scoreboard.md](doc/llm/parity_scoreboard.md) ([JSON](doc/llm/parity_scoreboard.json)) | Per-suite pass rates and error categorization across 19 translated native Chebfun test suites (**455/595**) |
-| [doc/llm/compiler_change_timeline.md](doc/llm/compiler_change_timeline.md) ([JSON](doc/llm/compiler_change_timeline.json)) | Full chronological audit of 366 compiler/runtime edits across 3 days mapped to triggering `vendor/chebfun/**/*.m` files and git authors (generated by [`scripts/extract_compiler_timeline.py`](scripts/extract_compiler_timeline.py)) |
+| [doc/llm/compiler_change_timeline.md](doc/llm/compiler_change_timeline.md) ([JSON](doc/llm/compiler_change_timeline.json)) | Full chronological audit of **395 compiler/runtime edits across 5 sessions (14 commits)** mapped to triggering `vendor/chebfun/**/*.m` files and git authors (0 parser edits since Day 1; 0 IR edits on Day 4; generated by [`scripts/extract_compiler_timeline.py`](scripts/extract_compiler_timeline.py)) |
 
 ---
 

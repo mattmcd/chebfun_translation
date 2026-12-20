@@ -41,19 +41,25 @@ async function verifyExample(pyodide, ex, tag) {
   if (!mRes.ok) {
     throw new Error(`[${tag}] Pyodide MATLAB example '${ex.id}' failed:\n${mRes.error}`);
   }
-  if (!Array.isArray(mRes.figures) || mRes.figures.length === 0) {
-    throw new Error(`[${tag}] Pyodide MATLAB example '${ex.id}' produced no figures`);
-  }
-  const traces = mRes.figures[0].data || [];
-  if (traces.length === 0 || !traces[0].x || traces[0].x.length === 0) {
-    throw new Error(`[${tag}] Pyodide MATLAB example '${ex.id}' produced empty plot trace`);
+  if (!ex.allow_empty_plot) {
+    if (!Array.isArray(mRes.figures) || mRes.figures.length === 0) {
+      throw new Error(`[${tag}] Pyodide MATLAB example '${ex.id}' produced no figures`);
+    }
+    const traces = mRes.figures[0].data || [];
+    if (traces.length === 0 || !traces[0].x || traces[0].x.length === 0) {
+      throw new Error(`[${tag}] Pyodide MATLAB example '${ex.id}' produced empty plot trace`);
+    }
+    console.log(
+      `[Pyodide ${tag.padEnd(6)} MATLAB] ${ex.id.padEnd(26)} OK  traces=${traces.length}  elapsed=${mRes.elapsed_ms}ms`,
+    );
+  } else {
+    console.log(
+      `[Pyodide ${tag.padEnd(6)} MATLAB] ${ex.id.padEnd(26)} OK  (scratchpad)  elapsed=${mRes.elapsed_ms}ms`,
+    );
   }
   if (!mRes.generated_python || mRes.generated_python.length < 20) {
     throw new Error(`[${tag}] Pyodide MATLAB example '${ex.id}' missing generated Python`);
   }
-  console.log(
-    `[Pyodide ${tag.padEnd(6)} MATLAB] ${ex.id.padEnd(26)} OK  traces=${traces.length}  elapsed=${mRes.elapsed_ms}ms`,
-  );
 
   let yamlRan = 0;
   if (ex.yaml) {

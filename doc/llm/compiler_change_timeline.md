@@ -1,6 +1,6 @@
 # Compiler, Parser & Codegen Change Timeline
 
-Extracted across **3** Antigravity session(s) (scopes: `codegen, ir, parser, runtime`; **366** edit events).
+Extracted across **5** Antigravity session(s) (scopes: `codegen, ir, parser, runtime`; **395** edit events).
 
 ## 1. Scanned Sessions & Token Usage
 
@@ -8,7 +8,9 @@ Extracted across **3** Antigravity session(s) (scopes: `codegen, ir, parser, run
 |---|---|---|---:|---:|---:|---:|---:|---|
 | `b649dfb9` | 2026-12-15T09:39 → 12:40 | `gemini-4-neon-high` | 285 | 1,572,397 | 55,242,249 | 383,271 | 97 | The @IMPLEMENTATION_PLAN describes what we want to achieve, please implement phase 1 context: renderer=paths title=Files source=manualPaths  |
 | `de5faa03` | 2026-12-16T09:58 → 16:01 | `gemini-4-neon-high` | 540 | 2,667,144 | 129,840,646 | 547,001 | 196 | /plan /grill-me Yesterday's work summary @doc/llm/20261215_work_summary.md covers work done to achieve the first @IMPLEMENTATION_PLAN.mdcont |
-| `6c48a37f` | 2026-12-17T08:02 → 13:02 | `gemini-4-neon-high` | 356 | 1,373,214 | 88,129,001 | 392,557 | 73 | Good morning, over the last two days we have been working on a translation of the MATLAB chebfun codebase into Python. Please review @doc/ll |
+| `6c48a37f` | 2026-12-17T08:02 → 13:09 | `gemini-4-neon-high` | 371 | 1,411,703 | 94,218,821 | 404,644 | 73 | Good morning, over the last two days we have been working on a translation of the MATLAB chebfun codebase into Python. Please review @doc/ll |
+| `6671dcb2` | 2026-12-18T09:13 → 11:00 | `gemini-4-neon-high` | 252 | 1,108,499 | 55,652,188 | 246,194 | 29 | /plan The work we've done this week (described in @SUMMARY.md ) has been very good and resulted in a shareable demo https://mattmcd.github.i |
+| `c4221038` | 2026-12-18T11:43 → 12:09 | `gemini-4-neon-high` | 18 | 87,724 | 868,812 | 19,687 | 0 | /plan The ANTLR part of the toolchain in @SUMMARY.md currently is a general MATLAB parser (if I understand correctly), with the chebfun-spec |
 
 ## 2. Repository Git Commits Touching Compiler Packages
 
@@ -25,6 +27,9 @@ Extracted across **3** Antigravity session(s) (scopes: `codegen, ir, parser, run
 | `2f67b46` | 2026-12-16 | 9 | feat(m7.5): harden 1D chebfun/misc runtime & compiler dispatch (280/375 passing) and add Day 2 summary |
 | `cf0a3b1` | 2026-12-17 | 10 | feat(m8): translate chebop/linop/ultraS/adchebfun/treeVar/deltafun stack & 100/100 Exploring ODEs Appendix B parity |
 | `1adf552` | 2026-12-17 | 7 | Milestone 9: modular lite/full1d Pyodide bundles, Array-API kernels, and nonlinear/eigs JAX DSL |
+| `c5863c1` | 2026-12-20 | 3 | Fix chebop vectorizeOp, piecewise IVPs, Events/join, and fast feval (40.2% -> 79.9%) (#16) |
+| `78efcfb` | 2026-12-20 | 4 | Add multi-index cell expansion, eval local rebinding, and headless plotting stubs (82.2%, 0 compile errors) (#17) |
+| `c440bfa` | 2026-12-20 | 1 | feat(playground): auto-upgrade full1d, textbook plotting, and lite Chebfun parity (#18) |
 
 ## 3. Triggering MATLAB Subsystems, Files & Chebfun Authors
 
@@ -32,51 +37,51 @@ Extracted across **3** Antigravity session(s) (scopes: `codegen, ir, parser, run
 
 | Chebfun Subsystem | Linked Compiler Edits |
 |---|---:|
-| `@chebfun` | 267 |
-| `@chebtech` | 212 |
+| `@chebfun` | 330 |
+| `@chebtech` | 229 |
 | `tests` | 180 |
+| `@chebop` | 148 |
 | `+cheb` | 113 |
-| `@chebop` | 102 |
 | `@chebtech2` | 92 |
-| `@trigtech` | 67 |
+| `@trigtech` | 71 |
 | `@chebmatrix` | 45 |
 | `@singfun` | 42 |
+| `@onefun` | 28 |
 | `@adchebfun` | 27 |
 | `@unbndfun` | 26 |
-| `@onefun` | 25 |
+| `@linop` | 26 |
 | `@bndfun` | 25 |
 | `aaa.m` | 25 |
-| `bary.m` | 22 |
 
 ### Top Triggering MATLAB Files
 
 | MATLAB File (`vendor/chebfun/`) | Linked Edits | Primary Chebfun Authors |
 |---|---:|---|
-| `@chebtech/techPref.m` | 65 | Anthony P. Austin (19), Nick Hale (5), nickhale (5), Behnam Hashemi (4) |
-| `@trigtech/techPref.m` | 34 | Anthony P. Austin (16), nickhale (5), Mohsin Javed (4), gradywright (4) |
+| `@chebtech/techPref.m` | 76 | Anthony P. Austin (19), Nick Hale (5), nickhale (5), Behnam Hashemi (4) |
+| `@trigtech/techPref.m` | 38 | Anthony P. Austin (16), nickhale (5), Mohsin Javed (4), gradywright (4) |
+| `@chebop/mldivide.m` | 27 | Asgeir Birkisson (13), Hrothgar (2), Colin B. Macdonald (1), Mohsin Javed (1) |
 | `@chebmatrix/chebmatrix.m` | 25 | Nick Hale (37), Toby Driscoll (25), Asgeir Birkisson (10), Hadrien Montanelli (6) |
 | `@onefun/onefun.m` | 25 | Anthony P. Austin (15), Mohsin Javed (10), nickhale (9), Kuan Xu (7) |
+| `@chebfun/chebfun.m` | 25 | Nick Hale (76), Anthony P. Austin (58), nickhale (35), Mohsin Javed (24) |
 | `aaa.m` | 25 | Lloyd N. Trefethen (31), nakatsukasayuji (9), oliviersete (9), Nick Trefethen (7) |
+| `@chebop/solveivp.m` | 24 | Asgeir Birkisson (49), Hrothgar (2), Colin B. Macdonald (1), Mohsin Javed (1) |
 | `bary.m` | 22 | Anthony P. Austin (3), Nick Hale (3), Colin B. Macdonald (1), Mohsin Javed (1) |
-| `@chebfun/chebfun.m` | 22 | Nick Hale (76), Anthony P. Austin (58), nickhale (35), Mohsin Javed (24) |
 | `@chebfun/restrict.m` | 21 | Nick Hale (7), Anthony P. Austin (6), Mohsin Javed (5), nickhale (5) |
 | `@singfun/plus.m` | 21 | Mohsin Javed (21), Anthony P. Austin (12), Kuan Xu (10), Nick Hale (4) |
 | `@chebtech2/bary.m` | 20 | Anthony P. Austin (6), nickhale (4), Mohsin Javed (2), Hrothgar (2) |
 | `@chebfun/constructor.m` | 20 | Anthony P. Austin (21), Nick Hale (17), Kuan Xu (16), nickhale (13) |
+| `@chebtech/clenshaw.m` | 19 | nickhale (10), Mohsin Javed (4), Anthony P. Austin (3), Nick Hale (2) |
 | `@bndfun/bndfun.m` | 19 | Anthony P. Austin (14), Asgeir Birkisson (10), Kuan Xu (10), Mohsin Javed (9) |
 | `@chebtech2/chebtech2.m` | 18 | Anthony P. Austin (20), nickhale (20), Nick Hale (7), Mohsin Javed (3) |
 | `@smoothfun/smoothfun.m` | 18 | Anthony P. Austin (19), nickhale (11), Nick Hale (8), Mohsin Javed (7) |
 | `tests/classicfun/test_isequal.m` | 17 | Anthony P. Austin (7), Kuan Xu (6), Mohsin Javed (2), Hadrien Montanelli (1) |
+| `@chebop/chebop.m` | 17 | Asgeir Birkisson (58), Nick Hale (24), Hadrien Montanelli (8), Mohsin Javed (4) |
 | `@chebtech/times.m` | 16 | nickhale (13), Anthony P. Austin (13), Nick Hale (12), Townsend (4) |
 | `@chebtech/minus.m` | 16 | Anthony P. Austin (3), nickhale (3), Hrothgar (2), Mohsin Javed (1) |
-| `@chebtech/clenshaw.m` | 16 | nickhale (10), Mohsin Javed (4), Anthony P. Austin (3), Nick Hale (2) |
 | `@singfun/singfun.m` | 16 | Mohsin Javed (50), Kuan Xu (35), Anthony P. Austin (12), Nick Hale (12) |
-| `@chebop/chebop.m` | 16 | Asgeir Birkisson (58), Nick Hale (24), Hadrien Montanelli (8), Mohsin Javed (4) |
+| `@linop/linopAdjoint.m` | 16 | Jared (13), Colin B. Macdonald (3), Hadrien Montanelli (3), Nick Hale (2) |
 | `@chebtech2/chebpts.m` | 15 | Anthony P. Austin (5), nickhale (4), Mohsin Javed (2), Hrothgar (2) |
 | `tests/chebtech/test_extractBoundaryRoots.m` | 15 | Kuan Xu (7), Anthony P. Austin (6), Asgeir Birkisson (2), Jared (2) |
-| `@unbndfun/sum.m` | 15 | Kuan Xu (18), Anthony P. Austin (11), Nick Hale (8), Asgeir Birkisson (2) |
-| `tests/chebtech2/test_chebpts.m` | 14 | Anthony P. Austin (4), nickhale (3), Behnam Hashemi (1), Toby Driscoll (1) |
-| `tests/chebtech2/test_vals2coeffs.m` | 14 | Anthony P. Austin (5), Nick Hale (2), nickhale (2), Jared (1) |
 
 ### Chebfun Authors Associated With Triggering Files / Line Ranges
 
@@ -84,26 +89,26 @@ Extracted across **3** Antigravity session(s) (scopes: `codegen, ir, parser, run
 
 | Chebfun Author | Linked Compiler Edits |
 |---|---:|
-| Anthony P. Austin | 224 |
-| Nick Hale | 203 |
-| Mohsin Javed | 128 |
-| nickhale | 112 |
-| Asgeir Birkisson | 89 |
+| Anthony P. Austin | 242 |
+| Nick Hale | 223 |
+| Mohsin Javed | 134 |
+| nickhale | 122 |
+| Asgeir Birkisson | 104 |
 | Kuan Xu | 89 |
-| Hrothgar | 56 |
+| Hrothgar | 71 |
+| Hadrien Montanelli | 48 |
+| Colin B. Macdonald | 47 |
 | Townsend | 47 |
-| Hadrien Montanelli | 44 |
-| Lloyd N. Trefethen | 36 |
-| Toby Driscoll | 36 |
-| Colin B. Macdonald | 35 |
-| Jared | 32 |
+| Lloyd N. Trefethen | 45 |
+| Jared | 44 |
+| Toby Driscoll | 37 |
 | gradywright | 30 |
 | nakatsukasayuji | 25 |
 | ajt60gaibb | 21 |
+| Nick | 15 |
 | Jared Aurentz | 13 |
 | Behnam Hashemi | 13 |
 | Lourenço Peixoto | 13 |
-| Alex Townsend | 12 |
 
 ## 4. Chronological Timeline of Compiler Changes
 
@@ -8514,4 +8519,736 @@ Extracted across **3** Antigravity session(s) (scopes: `codegen, ir, parser, run
   ```python
           "def refresh_exports() -> None:",
           '    """Bind all translated MATLAB classes currently installed on disk."""',
+  ```
+
+### 367. [RUNTIME] `packages/matlab-runtime-numpy/src/matlab_runtime_numpy/stdlib.py` (2026-12-20 09:41:34 UTC — conv `6671dcb2`, step 236)
+
+- **Agent rationale:** Initial assumption was that vectorization failure stemmed from execution routing, but the conditional check on line 559 reveals string comparisons determine vectorization application.
+- **Preceding error(s):**
+  - `1886: raise NameError(msg)`
+  - `1914: raise ValueError(msg)`
+  - `493- except Exception:`
+- **Triggering MATLAB source(s):**
+  - `vendor/chebfun/@chebfun/constructODEsol.m` (text_mention; authors: Asgeir Birkisson (11), Nick Hale (4), Anthony P. Austin (2); created 2013-08-30 by Nick Hale)
+  - `vendor/chebfun/@chebfun/odesol.m` (translated_file; authors: Asgeir Birkisson (18), Anthony P. Austin (5), Nick Hale (5); created 2013-08-30 by Nick Hale)
+  - `vendor/chebfun/@chebtech/techPref.m` (text_mention; authors: Anthony P. Austin (19), Nick Hale (5), nickhale (5); created 2013-02-18 by nickhale)
+  - `vendor/chebfun/@chebop/chebop.m:540-580` (read_file; blame: Asgeir Birkisson (26L), Toby Driscoll (10L), Nick Hale (5L); created 2013-09-25 by Nick Hale)
+- **Edit summary (8 hunk(s)):**
+  ```python
+  def functions(fn: Any) -> MatlabStruct:
+      """MATLAB ``functions(fh)`` metadata struct for a function handle."""
+      if hasattr(fn, "_get") and callable(fn._get):
+          fn = fn._get()
+      is_anon = callable(fn) and (
+          getattr(fn, "__name__", "") == "<lambda>" or hasattr(fn, "_matlab_inline_info")
+  ... (13 more...
+  ```
+  ```python
+  def str2func(name: Any) -> Any:
+      import importlib
+  
+      import matlab_runtime_numpy as ml
+  
+      if callable(name):
+  ... (2 more lines)
+  ```
+
+### 368. [RUNTIME] `packages/matlab-runtime-numpy/src/matlab_runtime_numpy/array.py` (2026-12-20 09:50:17 UTC — conv `6671dcb2`, step 262)
+
+- **Agent rationale:** The failure in the boundary value solver stems from `maxnorm` boundary triggers producing empty cell arrays during solution joining. Addressing the empty check failure in the array indexing logic resolves the blowup event handling across multiple chapters.
+- **Preceding error(s):**
+  - `45: | Count | Error Cluster | Sample Snippet IDs |`
+  - `48: | 7 | `ValueError: The truth value of an array with more than one element is am (array.py:833)` | ch03_04, ch03_05, ch03_06, ch04_10, ch04_11, ch14_01 |`
+  - `49: | 6 | `SyntaxError: invalid syntax (<unknown>, line 1) (ast.py:52)` | ch07_08, ch07_09, ch07_11, ch07_12, ch07_13, ch07_14 |`
+- **Triggering MATLAB source(s):**
+  - `vendor/chebfun/@chebtech/techPref.m` (text_mention; authors: Anthony P. Austin (19), Nick Hale (5), nickhale (5); created 2013-02-18 by nickhale)
+  - `vendor/chebfun/@trigtech/techPref.m` (text_mention; authors: Anthony P. Austin (16), nickhale (5), Mohsin Javed (4); created 2013-02-18 by nickhale)
+  - `vendor/chebfun/@linop/linopAdjoint.m` (text_mention; authors: Jared (13), Colin B. Macdonald (3), Hadrien Montanelli (3); created 2016-02-18 by Jared Aurentz)
+  - `vendor/chebfun/@chebop/mldivide.m` (text_mention; authors: Asgeir Birkisson (13), Hrothgar (2), Colin B. Macdonald (1); created 2014-04-30 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebop/solveivp.m` (text_mention; authors: Asgeir Birkisson (49), Hrothgar (2), Colin B. Macdonald (1); created 2014-07-02 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebop/solvebvp.m` (text_mention; authors: Asgeir Birkisson (34), Hadrien Montanelli (34), Nick Hale (10); created 2014-04-30 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebop/solvebvpLinear.m` (text_mention; authors: Asgeir Birkisson (10), Hadrien Montanelli (3), Jared (2); created 2014-04-30 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebfun/vertcat.m` (text_mention; authors: Nick Hale (11), Colin B. Macdonald (1), Mohsin Javed (1); created 2013-08-26 by nickhale)
+  - `vendor/chebfun/@chebop/ctranspose.m` (text_mention; authors: Lloyd N. Trefethen (1), Nick Hale (1); created 2017-03-29 by Nick Hale)
+  - `vendor/chebfun/@chebop/adjoint.m` (text_mention; authors: Jared (5), Hadrien Montanelli (3), Nick Hale (2); created 2016-02-18 by Nick Hale)
+- **Edit summary (2 hunk(s)):**
+  ```python
+  def _fast_chebfun_scalar_feval(arr: Any, idx: Any) -> tuple[bool, Any]:
+      """Fast Clenshaw evaluation for strictly interior scalar ``f(t)`` on polynomial ``chebfun``."""
+      if type(arr).__name__ != "chebfun":
+          return False, None
+      try:
+          if getattr(arr, "isTransposed", False):
+  ... (71 more lines)
+  ```
+  ```python
+      if isinstance(cell, np.ndarray):
+          if cell.size == 0:
+              return _CellList()
+          cell = cell.tolist()
+      if not cell:
+          return _CellList()
+  ```
+
+### 369. [RUNTIME] `packages/matlab-runtime-numpy/src/matlab_runtime_numpy/stdlib.py` (2026-12-20 09:50:17 UTC — conv `6671dcb2`, step 262)
+
+- **Agent rationale:** The failure in the boundary value solver stems from `maxnorm` boundary triggers producing empty cell arrays during solution joining. Addressing the empty check failure in the array indexing logic resolves the blowup event handling across multiple chapters.
+- **Preceding error(s):**
+  - `45: | Count | Error Cluster | Sample Snippet IDs |`
+  - `48: | 7 | `ValueError: The truth value of an array with more than one element is am (array.py:833)` | ch03_04, ch03_05, ch03_06, ch04_10, ch04_11, ch14_01 |`
+  - `49: | 6 | `SyntaxError: invalid syntax (<unknown>, line 1) (ast.py:52)` | ch07_08, ch07_09, ch07_11, ch07_12, ch07_13, ch07_14 |`
+- **Triggering MATLAB source(s):**
+  - `vendor/chebfun/@chebtech/techPref.m` (text_mention; authors: Anthony P. Austin (19), Nick Hale (5), nickhale (5); created 2013-02-18 by nickhale)
+  - `vendor/chebfun/@trigtech/techPref.m` (text_mention; authors: Anthony P. Austin (16), nickhale (5), Mohsin Javed (4); created 2013-02-18 by nickhale)
+  - `vendor/chebfun/@linop/linopAdjoint.m` (text_mention; authors: Jared (13), Colin B. Macdonald (3), Hadrien Montanelli (3); created 2016-02-18 by Jared Aurentz)
+  - `vendor/chebfun/@chebop/mldivide.m` (text_mention; authors: Asgeir Birkisson (13), Hrothgar (2), Colin B. Macdonald (1); created 2014-04-30 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebop/solveivp.m` (text_mention; authors: Asgeir Birkisson (49), Hrothgar (2), Colin B. Macdonald (1); created 2014-07-02 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebop/solvebvp.m` (text_mention; authors: Asgeir Birkisson (34), Hadrien Montanelli (34), Nick Hale (10); created 2014-04-30 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebop/solvebvpLinear.m` (text_mention; authors: Asgeir Birkisson (10), Hadrien Montanelli (3), Jared (2); created 2014-04-30 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebfun/vertcat.m` (text_mention; authors: Nick Hale (11), Colin B. Macdonald (1), Mohsin Javed (1); created 2013-08-26 by nickhale)
+  - `vendor/chebfun/@chebop/ctranspose.m` (text_mention; authors: Lloyd N. Trefethen (1), Nick Hale (1); created 2017-03-29 by Nick Hale)
+  - `vendor/chebfun/@chebop/adjoint.m` (text_mention; authors: Jared (5), Hadrien Montanelli (3), Nick Hale (2); created 2016-02-18 by Nick Hale)
+- **Edit summary (1 hunk(s)):**
+  ```python
+      # Compile the MATLAB expression AST once into native Python bytecode for fast ODE RHS calls.
+      _runtime_ns: dict[str, Any] = {
+          "_ml_add": ml.ml_add,
+          "_ml_sub": ml.ml_sub,
+          "_ml_times": ml.ml_times,
+          "_ml_rdivide": ml.ml_rdivide,
+  ... (178 more lines)
+  ```
+
+### 370. [RUNTIME] `packages/matlab-runtime-numpy/src/matlab_runtime_numpy/array.py` (2026-12-20 09:51:08 UTC — conv `6671dcb2`, step 268)
+
+- **Preceding error(s):**
+  - `45: | Count | Error Cluster | Sample Snippet IDs |`
+  - `48: | 7 | `ValueError: The truth value of an array with more than one element is am (array.py:833)` | ch03_04, ch03_05, ch03_06, ch04_10, ch04_11, ch14_01 |`
+  - `49: | 6 | `SyntaxError: invalid syntax (<unknown>, line 1) (ast.py:52)` | ch07_08, ch07_09, ch07_11, ch07_12, ch07_13, ch07_14 |`
+- **Triggering MATLAB source(s):**
+  - `vendor/chebfun/@linop/linopAdjoint.m` (text_mention; authors: Jared (13), Colin B. Macdonald (3), Hadrien Montanelli (3); created 2016-02-18 by Jared Aurentz)
+  - `vendor/chebfun/@chebop/mldivide.m` (text_mention; authors: Asgeir Birkisson (13), Hrothgar (2), Colin B. Macdonald (1); created 2014-04-30 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebop/solveivp.m` (text_mention; authors: Asgeir Birkisson (49), Hrothgar (2), Colin B. Macdonald (1); created 2014-07-02 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebop/solvebvp.m` (text_mention; authors: Asgeir Birkisson (34), Hadrien Montanelli (34), Nick Hale (10); created 2014-04-30 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebop/solvebvpLinear.m` (text_mention; authors: Asgeir Birkisson (10), Hadrien Montanelli (3), Jared (2); created 2014-04-30 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebfun/vertcat.m` (text_mention; authors: Nick Hale (11), Colin B. Macdonald (1), Mohsin Javed (1); created 2013-08-26 by nickhale)
+  - `vendor/chebfun/@chebop/ctranspose.m` (text_mention; authors: Lloyd N. Trefethen (1), Nick Hale (1); created 2017-03-29 by Nick Hale)
+  - `vendor/chebfun/@chebop/adjoint.m` (text_mention; authors: Jared (5), Hadrien Montanelli (3), Nick Hale (2); created 2016-02-18 by Nick Hale)
+- **Edit summary (3 hunk(s)):**
+  ```python
+  def _fast_chebfun_scalar_feval(arr: Any, idx: Any) -> tuple[bool, Any]:
+      """Fast Clenshaw evaluation for strictly interior scalar ``f(t)`` on polynomial ``chebfun``."""
+      if type(arr).__name__ != "chebfun":
+          return False, None
+      try:
+          if getattr(arr, "isTransposed", False):
+  ... (60 more lines)
+  ```
+  ```python
+      obj_cls = ml_object_class(arr)
+      if obj_cls is not None and not _caller_inside_class(arr) and hasattr(obj_cls, "subsref"):
+          if len(indices) == 1:
+              fast_ok, fast_val = _fast_chebfun_scalar_feval(arr, indices[0])
+              if fast_ok:
+                  return fast_val
+  ... (1 more lines)
+  ```
+
+### 371. [RUNTIME] `packages/matlab-runtime-numpy/src/matlab_runtime_numpy/array.py` (2026-12-20 09:51:37 UTC — conv `6671dcb2`, step 276)
+
+- **Agent rationale:** Target type checking bypasses the intended fast path because the object is evaluated as a generic matrix structure instead. Repositioning the specialized scalar evaluation hook directly before generic indexing execution forces the performance bypass for chebfu...
+- **Preceding error(s):**
+  - `90: ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()`
+  - `125: TimeoutError: timeout 4s`
+  - `163: SyntaxError: invalid syntax`
+- **Triggering MATLAB source(s):**
+  - `vendor/chebfun/@chebop/mldivide.m` (text_mention; authors: Asgeir Birkisson (13), Hrothgar (2), Colin B. Macdonald (1); created 2014-04-30 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebop/solveivp.m` (text_mention; authors: Asgeir Birkisson (49), Hrothgar (2), Colin B. Macdonald (1); created 2014-07-02 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebop/solvebvp.m` (text_mention; authors: Asgeir Birkisson (34), Hadrien Montanelli (34), Nick Hale (10); created 2014-04-30 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebop/solvebvpLinear.m` (text_mention; authors: Asgeir Birkisson (10), Hadrien Montanelli (3), Jared (2); created 2014-04-30 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebfun/vertcat.m` (text_mention; authors: Nick Hale (11), Colin B. Macdonald (1), Mohsin Javed (1); created 2013-08-26 by nickhale)
+  - `vendor/chebfun/@chebop/ctranspose.m` (text_mention; authors: Lloyd N. Trefethen (1), Nick Hale (1); created 2017-03-29 by Nick Hale)
+  - `vendor/chebfun/@chebop/adjoint.m` (text_mention; authors: Jared (5), Hadrien Montanelli (3), Nick Hale (2); created 2016-02-18 by Nick Hale)
+  - `vendor/chebfun/@linop/linopAdjoint.m` (text_mention; authors: Jared (13), Colin B. Macdonald (3), Hadrien Montanelli (3); created 2016-02-18 by Jared Aurentz)
+- **Edit summary (2 hunk(s)):**
+  ```python
+  def _fast_chebfun_scalar_feval(arr: Any, idx: Any) -> tuple[bool, Any]:
+      """Fast Clenshaw evaluation for strictly interior scalar ``f(t)`` on polynomial ``chebfun``."""
+      if type(arr).__name__ != "chebfun":
+          return False, None
+      try:
+          if getattr(arr, "isTransposed", False):
+  ... (89 more lines)
+  ```
+  ```python
+      if isinstance(cell, np.ndarray):
+          if cell.size == 0:
+              return _CellList()
+          cell = cell.tolist()
+      if not cell:
+          return _CellList()
+  ```
+
+### 372. [RUNTIME] `packages/matlab-runtime-numpy/src/matlab_runtime_numpy/array.py` (2026-12-20 09:53:02 UTC — conv `6671dcb2`, step 295)
+
+- **Agent rationale:** Fast-path implementation for NumPy arrays needs priority over sparse checks to prevent overhead. Exporting scalar evaluation handles combined chebfun and array inputs seamlessly across multi-dimensional evaluations.
+- **Preceding error(s):**
+  - `1820: except ValueError:`
+  - `1823: except ValueError:`
+  - `TypeError: <lambda>() missing 1 required positional argument: 'x'`
+- **Triggering MATLAB source(s):**
+  - `vendor/chebfun/@linop/linopAdjoint.m` (text_mention; authors: Jared (13), Colin B. Macdonald (3), Hadrien Montanelli (3); created 2016-02-18 by Jared Aurentz)
+  - `vendor/chebfun/@chebop/mldivide.m` (text_mention; authors: Asgeir Birkisson (13), Hrothgar (2), Colin B. Macdonald (1); created 2014-04-30 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebop/solveivp.m` (text_mention; authors: Asgeir Birkisson (49), Hrothgar (2), Colin B. Macdonald (1); created 2014-07-02 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebtech/techPref.m` (text_mention; authors: Anthony P. Austin (19), Nick Hale (5), nickhale (5); created 2013-02-18 by nickhale)
+  - `vendor/chebfun/@chebtech/clenshaw.m` (text_mention; authors: nickhale (10), Mohsin Javed (4), Anthony P. Austin (3); created 2013-02-18 by nickhale)
+  - `vendor/chebfun/@chebfun/diff.m` (text_mention; authors: Mohsin Javed (14), Anthony P. Austin (11), Nick Hale (11); created 2013-07-30 by Anthony P. Austin)
+  - `vendor/chebfun/@chebfun/feval.m` (text_mention; authors: nickhale (14), Anthony P. Austin (13), Nick Hale (8); created 2013-03-06 by nickhale)
+  - `vendor/chebfun/@chebfun/get.m` (text_mention; authors: Anthony P. Austin (16), Nick Hale (14), nickhale (11); created 2013-02-18 by nickhale)
+  - `vendor/chebfun/@chebfun/getValuesAtBreakpoints.m` (text_mention; authors: nickhale (6), Nick Hale (3), Kuan Xu (3); created 2013-08-12 by nickhale)
+  - `vendor/chebfun/@chebfun/merge.m` (text_mention; authors: Anthony P. Austin (23), Nick Hale (9), nickhale (7); created 2013-07-30 by Anthony P. Austin)
+  - `vendor/chebfun/@chebfun/roots.m` (text_mention; authors: Anthony P. Austin (12), Nick Hale (11), nickhale (7); created 2013-07-30 by Anthony P. Austin)
+  - `vendor/chebfun/@chebfun/unwrap.m` (text_mention; authors: Anthony P. Austin (9), Hrothgar (3), Mohsin Javed (2); created 2013-07-30 by Anthony P. Austin)
+- **Edit summary (1 hunk(s)):**
+  ```python
+  def ml_array(x: Any) -> NDArray[Any]:
+      """Convert *x* into a NumPy array enforcing MATLAB's 2D-minimum semantics.
+  
+      - ``None`` -> ``(0, 0)`` float64 array.
+      - Scalars -> ``(1, 1)`` array.
+      - 1D arrays -> ``(1, N)`` row vector.
+  ... (50 more lines)
+  ```
+
+### 373. [RUNTIME] `packages/matlab-runtime-numpy/src/matlab_runtime_numpy/builtins.py` (2026-12-20 09:53:02 UTC — conv `6671dcb2`, step 295)
+
+- **Agent rationale:** Fast-path implementation for NumPy arrays needs priority over sparse checks to prevent overhead. Exporting scalar evaluation handles combined chebfun and array inputs seamlessly across multi-dimensional evaluations.
+- **Preceding error(s):**
+  - `1820: except ValueError:`
+  - `1823: except ValueError:`
+  - `TypeError: <lambda>() missing 1 required positional argument: 'x'`
+- **Triggering MATLAB source(s):**
+  - `vendor/chebfun/@linop/linopAdjoint.m` (text_mention; authors: Jared (13), Colin B. Macdonald (3), Hadrien Montanelli (3); created 2016-02-18 by Jared Aurentz)
+  - `vendor/chebfun/@chebop/mldivide.m` (text_mention; authors: Asgeir Birkisson (13), Hrothgar (2), Colin B. Macdonald (1); created 2014-04-30 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebop/solveivp.m` (text_mention; authors: Asgeir Birkisson (49), Hrothgar (2), Colin B. Macdonald (1); created 2014-07-02 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebtech/techPref.m` (text_mention; authors: Anthony P. Austin (19), Nick Hale (5), nickhale (5); created 2013-02-18 by nickhale)
+  - `vendor/chebfun/@chebtech/clenshaw.m` (text_mention; authors: nickhale (10), Mohsin Javed (4), Anthony P. Austin (3); created 2013-02-18 by nickhale)
+  - `vendor/chebfun/@chebfun/diff.m` (text_mention; authors: Mohsin Javed (14), Anthony P. Austin (11), Nick Hale (11); created 2013-07-30 by Anthony P. Austin)
+  - `vendor/chebfun/@chebfun/feval.m` (text_mention; authors: nickhale (14), Anthony P. Austin (13), Nick Hale (8); created 2013-03-06 by nickhale)
+  - `vendor/chebfun/@chebfun/get.m` (text_mention; authors: Anthony P. Austin (16), Nick Hale (14), nickhale (11); created 2013-02-18 by nickhale)
+  - `vendor/chebfun/@chebfun/getValuesAtBreakpoints.m` (text_mention; authors: nickhale (6), Nick Hale (3), Kuan Xu (3); created 2013-08-12 by nickhale)
+  - `vendor/chebfun/@chebfun/merge.m` (text_mention; authors: Anthony P. Austin (23), Nick Hale (9), nickhale (7); created 2013-07-30 by Anthony P. Austin)
+  - `vendor/chebfun/@chebfun/roots.m` (text_mention; authors: Anthony P. Austin (12), Nick Hale (11), nickhale (7); created 2013-07-30 by Anthony P. Austin)
+  - `vendor/chebfun/@chebfun/unwrap.m` (text_mention; authors: Anthony P. Austin (9), Hrothgar (3), Mohsin Javed (2); created 2013-07-30 by Anthony P. Austin)
+- **Edit summary (1 hunk(s)):**
+  ```python
+  def feval(fn: Any, *args: Any) -> Any:
+      from matlab_runtime_numpy.array import _fast_chebfun_scalar_feval
+      from matlab_runtime_numpy.context import _flatten_csl
+  
+      flat_args = _flatten_csl(args)
+      if len(flat_args) == 1:
+  ... (7 more lines)
+  ```
+
+### 374. [RUNTIME] `packages/matlab-runtime-numpy/src/matlab_runtime_numpy/stdlib.py` (2026-12-20 09:53:02 UTC — conv `6671dcb2`, step 295)
+
+- **Agent rationale:** Fast-path implementation for NumPy arrays needs priority over sparse checks to prevent overhead. Exporting scalar evaluation handles combined chebfun and array inputs seamlessly across multi-dimensional evaluations.
+- **Preceding error(s):**
+  - `1820: except ValueError:`
+  - `1823: except ValueError:`
+  - `TypeError: <lambda>() missing 1 required positional argument: 'x'`
+- **Triggering MATLAB source(s):**
+  - `vendor/chebfun/@linop/linopAdjoint.m` (text_mention; authors: Jared (13), Colin B. Macdonald (3), Hadrien Montanelli (3); created 2016-02-18 by Jared Aurentz)
+  - `vendor/chebfun/@chebop/mldivide.m` (text_mention; authors: Asgeir Birkisson (13), Hrothgar (2), Colin B. Macdonald (1); created 2014-04-30 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebop/solveivp.m` (text_mention; authors: Asgeir Birkisson (49), Hrothgar (2), Colin B. Macdonald (1); created 2014-07-02 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebtech/techPref.m` (text_mention; authors: Anthony P. Austin (19), Nick Hale (5), nickhale (5); created 2013-02-18 by nickhale)
+  - `vendor/chebfun/@chebtech/clenshaw.m` (text_mention; authors: nickhale (10), Mohsin Javed (4), Anthony P. Austin (3); created 2013-02-18 by nickhale)
+  - `vendor/chebfun/@chebfun/diff.m` (text_mention; authors: Mohsin Javed (14), Anthony P. Austin (11), Nick Hale (11); created 2013-07-30 by Anthony P. Austin)
+  - `vendor/chebfun/@chebfun/feval.m` (text_mention; authors: nickhale (14), Anthony P. Austin (13), Nick Hale (8); created 2013-03-06 by nickhale)
+  - `vendor/chebfun/@chebfun/get.m` (text_mention; authors: Anthony P. Austin (16), Nick Hale (14), nickhale (11); created 2013-02-18 by nickhale)
+  - `vendor/chebfun/@chebfun/getValuesAtBreakpoints.m` (text_mention; authors: nickhale (6), Nick Hale (3), Kuan Xu (3); created 2013-08-12 by nickhale)
+  - `vendor/chebfun/@chebfun/merge.m` (text_mention; authors: Anthony P. Austin (23), Nick Hale (9), nickhale (7); created 2013-07-30 by Anthony P. Austin)
+  - `vendor/chebfun/@chebfun/roots.m` (text_mention; authors: Anthony P. Austin (12), Nick Hale (11), nickhale (7); created 2013-07-30 by Anthony P. Austin)
+  - `vendor/chebfun/@chebfun/unwrap.m` (text_mention; authors: Anthony P. Austin (9), Hrothgar (3), Mohsin Javed (2); created 2013-07-30 by Anthony P. Austin)
+- **Edit summary (4 hunk(s)):**
+  ```python
+  def inline(
+      expr: Any,
+      *arg_names: Any,
+      _extra_env: dict[str, Any] | None = None,
+      _default_x: bool = True,
+  ) -> Callable[..., Any]:
+  ```
+  ```python
+          params = sorted(used) if used else (["x"] if _default_x else [])
+  ```
+
+### 375. [RUNTIME] `packages/matlab-runtime-numpy/src/matlab_runtime_numpy/stdlib.py` (2026-12-20 09:53:52 UTC — conv `6671dcb2`, step 305)
+
+- **Agent rationale:** Traceback implicates `constructODEsol.py` joining `solFun` and `nanFun`, triggering a method dispatch failure inside `chebfun/join.py`.
+- **Preceding error(s):**
+  - `TypeError: <lambda>() missing 1 required positional argument: 'domain'`
+  - `raise AttributeError(msg)`
+  - `AttributeError: No MATLAB method or function 'lval' found for arguments`
+- **Triggering MATLAB source(s):**
+  - `vendor/chebfun/@chebfun/diff.m` (text_mention; authors: Mohsin Javed (14), Anthony P. Austin (11), Nick Hale (11); created 2013-07-30 by Anthony P. Austin)
+  - `vendor/chebfun/@chebfun/feval.m` (text_mention; authors: nickhale (14), Anthony P. Austin (13), Nick Hale (8); created 2013-03-06 by nickhale)
+  - `vendor/chebfun/@chebfun/get.m` (text_mention; authors: Anthony P. Austin (16), Nick Hale (14), nickhale (11); created 2013-02-18 by nickhale)
+  - `vendor/chebfun/@chebfun/getValuesAtBreakpoints.m` (text_mention; authors: nickhale (6), Nick Hale (3), Kuan Xu (3); created 2013-08-12 by nickhale)
+  - `vendor/chebfun/@chebfun/merge.m` (text_mention; authors: Anthony P. Austin (23), Nick Hale (9), nickhale (7); created 2013-07-30 by Anthony P. Austin)
+  - `vendor/chebfun/@chebfun/roots.m` (text_mention; authors: Anthony P. Austin (12), Nick Hale (11), nickhale (7); created 2013-07-30 by Anthony P. Austin)
+  - `vendor/chebfun/@chebfun/unwrap.m` (text_mention; authors: Anthony P. Austin (9), Hrothgar (3), Mohsin Javed (2); created 2013-07-30 by Anthony P. Austin)
+  - `vendor/chebfun/@linop/linopAdjoint.m` (text_mention; authors: Jared (13), Colin B. Macdonald (3), Hadrien Montanelli (3); created 2016-02-18 by Jared Aurentz)
+  - `vendor/chebfun/@onefun/lval.m` (text_mention; authors: nickhale (5), Anthony P. Austin (3), Mohsin Javed (2); created 2013-02-18 by nickhale)
+  - `vendor/chebfun/@classicfun/lval.m` (text_mention; authors: nickhale (3), Mohsin Javed (1), Anthony P. Austin (1); created 2015-09-18 by nickhale)
+  - `vendor/chebfun/@deltafun/lval.m` (text_mention; authors: nickhale (3), Mohsin Javed (1), Anthony P. Austin (1); created 2015-09-18 by nickhale)
+  - `vendor/chebfun/@chebtech/lval.m` (text_mention; authors: Mohsin Javed (1), Anthony P. Austin (1), Hrothgar (1); created 2015-02-19 by Nick Hale)
+  - `vendor/chebfun/@chebop/mldivide.m` (text_mention; authors: Asgeir Birkisson (13), Hrothgar (2), Colin B. Macdonald (1); created 2014-04-30 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebop/solveivp.m` (text_mention; authors: Asgeir Birkisson (49), Hrothgar (2), Colin B. Macdonald (1); created 2014-07-02 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebfun/ode113.m` (text_mention; authors: Asgeir Birkisson (6), Anthony P. Austin (4), Nick Hale (4); created 2013-08-30 by Nick Hale)
+  - `vendor/chebfun/@chebfun/constructODEsol.m` (text_mention; authors: Asgeir Birkisson (11), Nick Hale (4), Anthony P. Austin (2); created 2013-08-30 by Nick Hale)
+  - `vendor/chebfun/@chebfun/join.m` (text_mention; authors: Anthony P. Austin (5), Nick Hale (5), Hrothgar (2); created 2013-11-27 by Nick Hale)
+  - `vendor/chebfun/@chebfun/chebfun.m` (text_mention; authors: Nick Hale (76), Anthony P. Austin (58), nickhale (35); created 2013-03-06 by nickhale)
+- **Edit summary (1 hunk(s)):**
+  ```python
+      if arg_names:
+          params = [str(a) for a in arg_names]
+      elif not _default_x:
+          params = []
+      else:
+          # Infer free variables (MATLAB alphabetical order, x first if present)
+  ... (10 more lines)
+  ```
+
+### 376. [RUNTIME] `packages/matlab-runtime-numpy/src/matlab_runtime_numpy/array.py` (2026-12-20 09:54:01 UTC — conv `6671dcb2`, step 308)
+
+- **Agent rationale:** Initial assessment of `chebfun/join.py` line 50 suggests a direct translation of MATLAB's cell expansion syntax, but cell extraction returns nested list structures rather than flat arrays.
+- **Preceding error(s):**
+  - `TypeError: <lambda>() missing 1 required positional argument: 'domain'`
+  - `raise AttributeError(msg)`
+  - `AttributeError: No MATLAB method or function 'lval' found for arguments`
+- **Triggering MATLAB source(s):**
+  - `vendor/chebfun/@chebfun/diff.m` (text_mention; authors: Mohsin Javed (14), Anthony P. Austin (11), Nick Hale (11); created 2013-07-30 by Anthony P. Austin)
+  - `vendor/chebfun/@chebfun/feval.m` (text_mention; authors: nickhale (14), Anthony P. Austin (13), Nick Hale (8); created 2013-03-06 by nickhale)
+  - `vendor/chebfun/@chebfun/get.m` (text_mention; authors: Anthony P. Austin (16), Nick Hale (14), nickhale (11); created 2013-02-18 by nickhale)
+  - `vendor/chebfun/@chebfun/getValuesAtBreakpoints.m` (text_mention; authors: nickhale (6), Nick Hale (3), Kuan Xu (3); created 2013-08-12 by nickhale)
+  - `vendor/chebfun/@chebfun/merge.m` (text_mention; authors: Anthony P. Austin (23), Nick Hale (9), nickhale (7); created 2013-07-30 by Anthony P. Austin)
+  - `vendor/chebfun/@chebfun/roots.m` (text_mention; authors: Anthony P. Austin (12), Nick Hale (11), nickhale (7); created 2013-07-30 by Anthony P. Austin)
+  - `vendor/chebfun/@chebfun/unwrap.m` (text_mention; authors: Anthony P. Austin (9), Hrothgar (3), Mohsin Javed (2); created 2013-07-30 by Anthony P. Austin)
+  - `vendor/chebfun/@linop/linopAdjoint.m` (text_mention; authors: Jared (13), Colin B. Macdonald (3), Hadrien Montanelli (3); created 2016-02-18 by Jared Aurentz)
+  - `vendor/chebfun/@onefun/lval.m` (text_mention; authors: nickhale (5), Anthony P. Austin (3), Mohsin Javed (2); created 2013-02-18 by nickhale)
+  - `vendor/chebfun/@classicfun/lval.m` (text_mention; authors: nickhale (3), Mohsin Javed (1), Anthony P. Austin (1); created 2015-09-18 by nickhale)
+  - `vendor/chebfun/@deltafun/lval.m` (text_mention; authors: nickhale (3), Mohsin Javed (1), Anthony P. Austin (1); created 2015-09-18 by nickhale)
+  - `vendor/chebfun/@chebtech/lval.m` (text_mention; authors: Mohsin Javed (1), Anthony P. Austin (1), Hrothgar (1); created 2015-02-19 by Nick Hale)
+  - `vendor/chebfun/@chebop/mldivide.m` (text_mention; authors: Asgeir Birkisson (13), Hrothgar (2), Colin B. Macdonald (1); created 2014-04-30 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebop/solveivp.m` (text_mention; authors: Asgeir Birkisson (49), Hrothgar (2), Colin B. Macdonald (1); created 2014-07-02 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebfun/ode113.m` (text_mention; authors: Asgeir Birkisson (6), Anthony P. Austin (4), Nick Hale (4); created 2013-08-30 by Nick Hale)
+  - `vendor/chebfun/@chebfun/constructODEsol.m` (text_mention; authors: Asgeir Birkisson (11), Nick Hale (4), Anthony P. Austin (2); created 2013-08-30 by Nick Hale)
+  - `vendor/chebfun/@chebfun/join.m` (text_mention; authors: Anthony P. Austin (5), Nick Hale (5), Hrothgar (2); created 2013-11-27 by Nick Hale)
+  - `vendor/chebfun/@chebfun/chebfun.m` (text_mention; authors: Nick Hale (76), Anthony P. Austin (58), nickhale (35); created 2013-03-06 by nickhale)
+- **Edit summary (1 hunk(s)):**
+  ```python
+      if t is _CellList:
+          if not x:
+              return ml_empty()
+          cat_res = ml_horzcat(*x)
+          if isinstance(cat_res, list):
+              return cat_res  # type: ignore[return-value]
+  ... (1 more lines)
+  ```
+
+### 377. [RUNTIME] `packages/matlab-runtime-numpy/src/matlab_runtime_numpy/stdlib.py` (2026-12-20 09:54:19 UTC — conv `6671dcb2`, step 311)
+
+- **Preceding error(s):**
+  - `TypeError: <lambda>() missing 1 required positional argument: 'domain'`
+  - `raise AttributeError(msg)`
+  - `AttributeError: No MATLAB method or function 'lval' found for arguments`
+- **Triggering MATLAB source(s):**
+  - `vendor/chebfun/@linop/linopAdjoint.m` (text_mention; authors: Jared (13), Colin B. Macdonald (3), Hadrien Montanelli (3); created 2016-02-18 by Jared Aurentz)
+  - `vendor/chebfun/@onefun/lval.m` (text_mention; authors: nickhale (5), Anthony P. Austin (3), Mohsin Javed (2); created 2013-02-18 by nickhale)
+  - `vendor/chebfun/@classicfun/lval.m` (text_mention; authors: nickhale (3), Mohsin Javed (1), Anthony P. Austin (1); created 2015-09-18 by nickhale)
+  - `vendor/chebfun/@deltafun/lval.m` (text_mention; authors: nickhale (3), Mohsin Javed (1), Anthony P. Austin (1); created 2015-09-18 by nickhale)
+  - `vendor/chebfun/@chebtech/lval.m` (text_mention; authors: Mohsin Javed (1), Anthony P. Austin (1), Hrothgar (1); created 2015-02-19 by Nick Hale)
+  - `vendor/chebfun/@chebfun/getValuesAtBreakpoints.m` (text_mention; authors: nickhale (6), Nick Hale (3), Kuan Xu (3); created 2013-08-12 by nickhale)
+  - `vendor/chebfun/@chebop/mldivide.m` (text_mention; authors: Asgeir Birkisson (13), Hrothgar (2), Colin B. Macdonald (1); created 2014-04-30 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebop/solveivp.m` (text_mention; authors: Asgeir Birkisson (49), Hrothgar (2), Colin B. Macdonald (1); created 2014-07-02 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebfun/ode113.m` (text_mention; authors: Asgeir Birkisson (6), Anthony P. Austin (4), Nick Hale (4); created 2013-08-30 by Nick Hale)
+  - `vendor/chebfun/@chebfun/constructODEsol.m` (text_mention; authors: Asgeir Birkisson (11), Nick Hale (4), Anthony P. Austin (2); created 2013-08-30 by Nick Hale)
+  - `vendor/chebfun/@chebfun/join.m` (text_mention; authors: Anthony P. Austin (5), Nick Hale (5), Hrothgar (2); created 2013-11-27 by Nick Hale)
+  - `vendor/chebfun/@chebfun/chebfun.m` (text_mention; authors: Nick Hale (76), Anthony P. Austin (58), nickhale (35); created 2013-03-06 by nickhale)
+  - `vendor/chebfun/@chebtech/techPref.m` (text_mention; authors: Anthony P. Austin (19), Nick Hale (5), nickhale (5); created 2013-02-18 by nickhale)
+  - `vendor/chebfun/@chebfun/vertcat.m` (text_mention; authors: Nick Hale (11), Colin B. Macdonald (1), Mohsin Javed (1); created 2013-08-26 by nickhale)
+  - `vendor/chebfun/@chebop/ctranspose.m` (text_mention; authors: Lloyd N. Trefethen (1), Nick Hale (1); created 2017-03-29 by Nick Hale)
+- **Edit summary (1 hunk(s)):**
+  ```python
+          target_obj = caller_env.get(obj_name)
+          updated = setfield(target_obj if target_obj is not None else ml_empty(), field_name, val)
+  ```
+
+### 378. [RUNTIME] `packages/matlab-runtime-numpy/src/matlab_runtime_numpy/array.py` (2026-12-20 10:01:59 UTC — conv `6671dcb2`, step 337)
+
+- **Agent rationale:** Regression suite execution passes entirely. Unexpected failures in array kernel evaluations likely stem from sandbox hardware probing limitations rather than code logic.
+- **Preceding error(s):**
+  - `45: | Count | Error Cluster | Sample Snippet IDs |`
+  - `48: | 9 | `MatlabError: Snippet exceeded timeout (stdlib.py:2141)` | ch16_16, ch16_17, ch16_18, ch16_19, ch16_20, ch16_21 |`
+  - `49: | 6 | `MatlabError: Unsupported format of BCs. (builtins.py:1067)` | ch07_08, ch07_09, ch07_11, ch07_12, ch07_13, ch07_14 |`
+- **Triggering MATLAB source(s):**
+  - `vendor/chebfun/@trigtech/techPref.m` (text_mention; authors: Anthony P. Austin (16), nickhale (5), Mohsin Javed (4); created 2013-02-18 by nickhale)
+  - `vendor/chebfun/@chebtech/techPref.m` (text_mention; authors: Anthony P. Austin (19), Nick Hale (5), nickhale (5); created 2013-02-18 by nickhale)
+- **Edit summary (1 hunk(s)):**
+  ```python
+      t = type(x)
+      if t is np.ndarray:
+          arr_x: NDArray[Any] = x
+          nd = arr_x.ndim
+          if nd == 2:
+              return arr_x
+  ... (5 more lines)
+  ```
+
+### 379. [RUNTIME] `packages/matlab-runtime-numpy/src/matlab_runtime_numpy/stdlib.py` (2026-12-20 10:01:59 UTC — conv `6671dcb2`, step 337)
+
+- **Agent rationale:** Regression suite execution passes entirely. Unexpected failures in array kernel evaluations likely stem from sandbox hardware probing limitations rather than code logic.
+- **Preceding error(s):**
+  - `45: | Count | Error Cluster | Sample Snippet IDs |`
+  - `48: | 9 | `MatlabError: Snippet exceeded timeout (stdlib.py:2141)` | ch16_16, ch16_17, ch16_18, ch16_19, ch16_20, ch16_21 |`
+  - `49: | 6 | `MatlabError: Unsupported format of BCs. (builtins.py:1067)` | ch07_08, ch07_09, ch07_11, ch07_12, ch07_13, ch07_14 |`
+- **Triggering MATLAB source(s):**
+  - `vendor/chebfun/@trigtech/techPref.m` (text_mention; authors: Anthony P. Austin (16), nickhale (5), Mohsin Javed (4); created 2013-02-18 by nickhale)
+  - `vendor/chebfun/@chebtech/techPref.m` (text_mention; authors: Anthony P. Austin (19), Nick Hale (5), nickhale (5); created 2013-02-18 by nickhale)
+- **Edit summary (1 hunk(s)):**
+  ```python
+      _compiled: Callable[..., Any] = eval(compile(lam_ast, "<matlab_inline>", "eval"), _runtime_ns)
+      _compiled.__name__ = src
+      _compiled._matlab_inline_info = (src, params, captured)  # type: ignore[attr-defined]
+      return _compiled
+  ```
+
+### 380. [RUNTIME] `packages/matlab-runtime-numpy/src/matlab_runtime_numpy/array.py` (2026-12-20 10:05:50 UTC — conv `6671dcb2`, step 376)
+
+- **Agent rationale:** Existing implementation already handles 1D cell expansions within argument formatting, leaving 2D slices with full colons unaddressed.
+- **Preceding error(s):**
+  - `SyntaxError: unexpected character after line continuation character`
+  - `=== ch06_12 (compile_error: MatlabSyntaxError: ch06_12.m: line 9:59 (near '<EOF>'): missing 'end' at '<EOF>') lines=9 ===`
+  - `=== ch10_04 (error: NameError: name 'u' is not defined @ <ch10_04>:12) lines=5 ===`
+- **Triggering MATLAB source(s):**
+  - `vendor/chebfun/randnfun.m` (text_mention; authors: Lloyd N. Trefethen (24), Silviu Filip (2), Colin B. Macdonald (1); created 2017-02-13 by Lloyd N. Trefethen)
+  - `vendor/chebfun/@chebop/mldivide.m` (text_mention; authors: Asgeir Birkisson (13), Hrothgar (2), Colin B. Macdonald (1); created 2014-04-30 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebop/solveivp.m` (text_mention; authors: Asgeir Birkisson (49), Hrothgar (2), Colin B. Macdonald (1); created 2014-07-02 by Asgeir Birkisson)
+  - `vendor/chebfun/@treeVar/toFirstOrder.m` (text_mention; authors: Asgeir Birkisson (16), Hrothgar (3), Colin B. Macdonald (1); created 2014-09-03 by Asgeir Birkisson)
+  - `vendor/chebfun/@treeVar/treeVar.m` (text_mention; authors: Asgeir Birkisson (55), Nick (2), Anthony P. Austin (2); created 2014-06-27 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebfun/join.m` (translated_file; authors: Anthony P. Austin (5), Nick Hale (5), Hrothgar (2); created 2013-11-27 by Nick Hale)
+- **Edit summary (1 hunk(s)):**
+  ```python
+  def ml_cell_expand(cell: Any) -> tuple[Any, ...]:
+      """Expand a MATLAB cell array ``c{:}`` into a tuple of positional call arguments."""
+      if not isinstance(cell, list) or not cell:
+          return ()
+      rows_2d = cell if isinstance(cell[0], list) else [cell]
+      nrows = len(rows_2d)
+  ... (9 more lines)
+  ```
+
+### 381. [RUNTIME] `packages/matlab-runtime-numpy/src/matlab_runtime_numpy/stdlib.py` (2026-12-20 10:05:50 UTC — conv `6671dcb2`, step 376)
+
+- **Agent rationale:** Existing implementation already handles 1D cell expansions within argument formatting, leaving 2D slices with full colons unaddressed.
+- **Preceding error(s):**
+  - `SyntaxError: unexpected character after line continuation character`
+  - `=== ch06_12 (compile_error: MatlabSyntaxError: ch06_12.m: line 9:59 (near '<EOF>'): missing 'end' at '<EOF>') lines=9 ===`
+  - `=== ch10_04 (error: NameError: name 'u' is not defined @ <ch10_04>:12) lines=5 ===`
+- **Triggering MATLAB source(s):**
+  - `vendor/chebfun/randnfun.m` (text_mention; authors: Lloyd N. Trefethen (24), Silviu Filip (2), Colin B. Macdonald (1); created 2017-02-13 by Lloyd N. Trefethen)
+  - `vendor/chebfun/@chebop/mldivide.m` (text_mention; authors: Asgeir Birkisson (13), Hrothgar (2), Colin B. Macdonald (1); created 2014-04-30 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebop/solveivp.m` (text_mention; authors: Asgeir Birkisson (49), Hrothgar (2), Colin B. Macdonald (1); created 2014-07-02 by Asgeir Birkisson)
+  - `vendor/chebfun/@treeVar/toFirstOrder.m` (text_mention; authors: Asgeir Birkisson (16), Hrothgar (3), Colin B. Macdonald (1); created 2014-09-03 by Asgeir Birkisson)
+  - `vendor/chebfun/@treeVar/treeVar.m` (text_mention; authors: Asgeir Birkisson (55), Nick (2), Anthony P. Austin (2); created 2014-06-27 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebfun/join.m` (translated_file; authors: Anthony P. Austin (5), Nick Hale (5), Hrothgar (2); created 2013-11-27 by Nick Hale)
+- **Edit summary (3 hunk(s)):**
+  ```python
+  def ishold(*_args: Any) -> NDArray[np.bool_]:
+      """MATLAB ``ishold`` plotting-state predicate (headless default: false)."""
+      return false
+  
+  
+  def ode45(odefun: Any, tspan: Any, y0: Any, options: Any = None) -> Any:
+  ```
+  ```python
+                      def _ev(t: float, y: NDArray[Any]) -> float:
+                          if abs(t - t0_val) <= 1e-14:
+                              return 1.0
+                          with nargout_context(3):
+                              ev_v, _, _ = events_fn(ml_array(t), y.reshape((-1, 1)))
+                          return...
+  ```
+
+### 382. [RUNTIME] `packages/matlab-runtime-numpy/src/matlab_runtime_numpy/__init__.py` (2026-12-20 10:05:50 UTC — conv `6671dcb2`, step 376)
+
+- **Agent rationale:** Existing implementation already handles 1D cell expansions within argument formatting, leaving 2D slices with full colons unaddressed.
+- **Preceding error(s):**
+  - `SyntaxError: unexpected character after line continuation character`
+  - `=== ch06_12 (compile_error: MatlabSyntaxError: ch06_12.m: line 9:59 (near '<EOF>'): missing 'end' at '<EOF>') lines=9 ===`
+  - `=== ch10_04 (error: NameError: name 'u' is not defined @ <ch10_04>:12) lines=5 ===`
+- **Triggering MATLAB source(s):**
+  - `vendor/chebfun/randnfun.m` (text_mention; authors: Lloyd N. Trefethen (24), Silviu Filip (2), Colin B. Macdonald (1); created 2017-02-13 by Lloyd N. Trefethen)
+  - `vendor/chebfun/@chebop/mldivide.m` (text_mention; authors: Asgeir Birkisson (13), Hrothgar (2), Colin B. Macdonald (1); created 2014-04-30 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebop/solveivp.m` (text_mention; authors: Asgeir Birkisson (49), Hrothgar (2), Colin B. Macdonald (1); created 2014-07-02 by Asgeir Birkisson)
+  - `vendor/chebfun/@treeVar/toFirstOrder.m` (text_mention; authors: Asgeir Birkisson (16), Hrothgar (3), Colin B. Macdonald (1); created 2014-09-03 by Asgeir Birkisson)
+  - `vendor/chebfun/@treeVar/treeVar.m` (text_mention; authors: Asgeir Birkisson (55), Nick (2), Anthony P. Austin (2); created 2014-06-27 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebfun/join.m` (translated_file; authors: Anthony P. Austin (5), Nick Hale (5), Hrothgar (2); created 2013-11-27 by Nick Hale)
+- **Edit summary (4 hunk(s)):**
+  ```python
+      ml_array,
+      ml_as_csl,
+      ml_bool,
+  ```
+  ```python
+      iscolumn,
+      isequal,
+      isequaln,
+      isfield,
+      isfloat,
+      ishold,
+  ... (1 more lines)
+  ```
+
+### 383. [CODEGEN] `packages/matlab-backends/src/matlab_backends/numpy_visitor.py` (2026-12-20 10:05:50 UTC — conv `6671dcb2`, step 376)
+
+- **Agent rationale:** Existing implementation already handles 1D cell expansions within argument formatting, leaving 2D slices with full colons unaddressed.
+- **Preceding error(s):**
+  - `SyntaxError: unexpected character after line continuation character`
+  - `=== ch06_12 (compile_error: MatlabSyntaxError: ch06_12.m: line 9:59 (near '<EOF>'): missing 'end' at '<EOF>') lines=9 ===`
+  - `=== ch10_04 (error: NameError: name 'u' is not defined @ <ch10_04>:12) lines=5 ===`
+- **Triggering MATLAB source(s):**
+  - `vendor/chebfun/randnfun.m` (text_mention; authors: Lloyd N. Trefethen (24), Silviu Filip (2), Colin B. Macdonald (1); created 2017-02-13 by Lloyd N. Trefethen)
+  - `vendor/chebfun/@chebop/mldivide.m` (text_mention; authors: Asgeir Birkisson (13), Hrothgar (2), Colin B. Macdonald (1); created 2014-04-30 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebop/solveivp.m` (text_mention; authors: Asgeir Birkisson (49), Hrothgar (2), Colin B. Macdonald (1); created 2014-07-02 by Asgeir Birkisson)
+  - `vendor/chebfun/@treeVar/toFirstOrder.m` (text_mention; authors: Asgeir Birkisson (16), Hrothgar (3), Colin B. Macdonald (1); created 2014-09-03 by Asgeir Birkisson)
+  - `vendor/chebfun/@treeVar/treeVar.m` (text_mention; authors: Asgeir Birkisson (55), Nick (2), Anthony P. Austin (2); created 2014-06-27 by Asgeir Birkisson)
+  - `vendor/chebfun/@chebfun/join.m` (translated_file; authors: Anthony P. Austin (5), Nick Hale (5), Hrothgar (2); created 2013-11-27 by Nick Hale)
+- **Edit summary (3 hunk(s)):**
+  ```python
+          "iscolumn", "isempty", "isequal", "isequaln", "isfield", "isfinite", "isfloat", "ishold", "isinf",
+  ```
+  ```python
+          elif isinstance(stmt, ExprStmt):
+              eval_assign = self._match_eval_var_assign(stmt.expr)
+              if eval_assign is not None:
+                  lhs_name, call_code = eval_assign
+                  self._local_vars.add(lhs_name)
+                  self._emit(f"{_safe_ident(lhs_name)} = {call_code}")
+  ... (2 m...
+  ```
+
+### 384. [CODEGEN] `packages/matlab-backends/src/matlab_backends/numpy_visitor.py` (2026-12-20 10:10:46 UTC — conv `6671dcb2`, step 402)
+
+- **Agent rationale:** Initial type classification assumed a string representation, but AST traces confirm character literals drive the matching failure. Updating the visitor logic to handle character types alongside strings resolves the zero-argument builtin parsing error.
+- **Preceding error(s):**
+  - `ImportError: cannot import name 'translate_manifest' from 'matlab_backends.manifest' (/Users/mattmcd/Work/Projects/chebfun-translation/packages/matlab-backends/src/matlab_backen...`
+  - `ch07_08: FAIL -> MatlabError: Unsupported format of BCs.`
+  - `appB_020: FAIL -> NameError: name 'ishold' is not defined`
+- **Triggering MATLAB source(s):**
+  - `vendor/chebfun/@chebtech/techPref.m` (text_mention; authors: Anthony P. Austin (19), Nick Hale (5), nickhale (5); created 2013-02-18 by nickhale)
+  - `vendor/chebfun/@chebfun/vertcat.m` (text_mention; authors: Nick Hale (11), Colin B. Macdonald (1), Mohsin Javed (1); created 2013-08-26 by nickhale)
+  - `vendor/chebfun/@linop/linopAdjoint.m` (translated_file; authors: Jared (13), Colin B. Macdonald (3), Hadrien Montanelli (3); created 2016-02-18 by Jared Aurentz)
+- **Edit summary (2 hunk(s)):**
+  ```python
+          "ishold",
+          "randn",
+          "tic",
+          "toc",
+  ```
+  ```python
+          if (
+              isinstance(arg, MatrixLiteral)
+              and len(arg.rows) == 1
+              and arg.rows[0]
+              and isinstance(arg.rows[0][0], (CharLiteral, StringLiteral))
+          ):
+  ... (1 more lines)
+  ```
+
+### 385. [CODEGEN] `packages/matlab-backends/src/matlab_backends/numpy_visitor.py` (2026-12-20 10:11:23 UTC — conv `6671dcb2`, step 411)
+
+- **Preceding error(s):**
+  - `ch07_08: FAIL -> MatlabError: Unsupported format of BCs.`
+  - `appB_020: FAIL -> NameError: name 'ishold' is not defined`
+  - `ImportError: cannot import name 'emit_class' from 'matlab_backends.class_emitter' (/Users/mattmcd/Work/Projects/chebfun-translation/packages/matlab-backends/src/matlab_backends/...`
+- **Triggering MATLAB source(s):**
+  - `vendor/chebfun/@chebtech/techPref.m` (text_mention; authors: Anthony P. Austin (19), Nick Hale (5), nickhale (5); created 2013-02-18 by nickhale)
+  - `vendor/chebfun/@chebfun/vertcat.m` (text_mention; authors: Nick Hale (11), Colin B. Macdonald (1), Mohsin Javed (1); created 2013-08-26 by nickhale)
+  - `vendor/chebfun/@linop/linopAdjoint.m` (translated_file; authors: Jared (13), Colin B. Macdonald (3), Hadrien Montanelli (3); created 2016-02-18 by Jared Aurentz)
+- **Edit summary (1 hunk(s)):**
+  ```python
+  import keyword
+  import re
+  ```
+
+### 386. [RUNTIME] `packages/matlab-runtime-numpy/src/matlab_runtime_numpy/stdlib.py` (2026-12-20 10:12:06 UTC — conv `6671dcb2`, step 416)
+
+- **Agent rationale:** NameError stems from unquoted boolean literals inside internal library methods rather than proper boolean types. Correcting that definition unblocks execution, though subsequent array attribute failures require further inspection.
+- **Preceding error(s):**
+  - `ImportError: cannot import name 'emit_class' from 'matlab_backends.class_emitter' (/Users/mattmcd/Work/Projects/chebfun-translation/packages/matlab-backends/src/matlab_backends/...`
+  - `NameError: name 're' is not defined. Did you forget to import 're'?`
+  - `except Exception as e:`
+- **Edit summary (1 hunk(s)):**
+  ```python
+  def ishold(*_args: Any) -> NDArray[np.bool_]:
+      """MATLAB ``ishold`` plotting-state predicate (headless default: false)."""
+      return np.array([[False]], dtype=np.bool_)
+  ```
+
+### 387. [CODEGEN] `packages/matlab-backends/src/matlab_backends/numpy_visitor.py` (2026-12-20 10:12:06 UTC — conv `6671dcb2`, step 416)
+
+- **Agent rationale:** NameError stems from unquoted boolean literals inside internal library methods rather than proper boolean types. Correcting that definition unblocks execution, though subsequent array attribute failures require further inspection.
+- **Preceding error(s):**
+  - `ImportError: cannot import name 'emit_class' from 'matlab_backends.class_emitter' (/Users/mattmcd/Work/Projects/chebfun-translation/packages/matlab-backends/src/matlab_backends/...`
+  - `NameError: name 're' is not defined. Did you forget to import 're'?`
+  - `except Exception as e:`
+- **Edit summary (1 hunk(s)):**
+  ```python
+              m = re.match(r"^\s*([A-Za-z_]\w*)(?:\.[A-Za-z_]\w*)?\s*=\s*$", arg.rows[0][0].value)
+  ```
+
+### 388. [RUNTIME] `packages/matlab-runtime-numpy/src/matlab_runtime_numpy/stdlib.py` (2026-12-20 10:12:42 UTC — conv `6671dcb2`, step 422)
+
+- **Agent rationale:** Multiple verification chapters successfully pass validation. Examination of the quantum states routines reveals execution progressed past plotting constraints, failing exclusively because default plotting routines expect a specific rendering function missing f...
+- **Preceding error(s):**
+  - `ImportError: cannot import name 'emit_class' from 'matlab_backends.class_emitter' (/Users/mattmcd/Work/Projects/chebfun-translation/packages/matlab-backends/src/matlab_backends/...`
+  - `NameError: name 're' is not defined. Did you forget to import 're'?`
+  - `except Exception as e:`
+- **Edit summary (1 hunk(s)):**
+  ```python
+  def ishold(*_args: Any) -> NDArray[np.bool_]:
+      """MATLAB ``ishold`` plotting-state predicate (headless default: false)."""
+      return np.array([[False]], dtype=np.bool_)
+  
+  
+  def _plot_noop(*_args: Any, **_kwargs: Any) -> None:
+  ... (18 more lines)
+  ```
+
+### 389. [RUNTIME] `packages/matlab-runtime-numpy/src/matlab_runtime_numpy/__init__.py` (2026-12-20 10:12:42 UTC — conv `6671dcb2`, step 422)
+
+- **Agent rationale:** Multiple verification chapters successfully pass validation. Examination of the quantum states routines reveals execution progressed past plotting constraints, failing exclusively because default plotting routines expect a specific rendering function missing f...
+- **Preceding error(s):**
+  - `ImportError: cannot import name 'emit_class' from 'matlab_backends.class_emitter' (/Users/mattmcd/Work/Projects/chebfun-translation/packages/matlab-backends/src/matlab_backends/...`
+  - `NameError: name 're' is not defined. Did you forget to import 're'?`
+  - `except Exception as e:`
+- **Edit summary (11 hunk(s)):**
+  ```python
+      atanh,
+      axis,
+      balance,
+  ```
+  ```python
+      char,
+      chol,
+      circshift,
+      clf,
+      complex,
+  ```
+
+### 390. [RUNTIME] `packages/matlab-runtime-numpy/src/matlab_runtime_numpy/__init__.py` (2026-12-20 10:13:11 UTC — conv `6671dcb2`, step 429)
+
+- **Preceding error(s):**
+  - `except Exception as e:`
+  - `print(f" {sid}: FAIL -> {type(e).__name__}: {e}")`
+  - `431: "MatlabError",`
+- **Edit summary (2 hunk(s)):**
+  ```python
+      axis,
+      clf,
+      drawnow,
+      figure,
+      grid,
+      hold,
+  ... (11 more lines)
+  ```
+  ```python
+      "axis",
+      "clf",
+      "drawnow",
+      "figure",
+      "grid",
+      "hold",
+  ... (10 more lines)
+  ```
+
+### 391. [CODEGEN] `packages/matlab-backends/src/matlab_backends/numpy_visitor.py` (2026-12-20 10:17:32 UTC — conv `6671dcb2`, step 437)
+
+- **Agent rationale:** Zero compile errors achieved across the entire textbook corpus, confirming complete parsing and compilation success. Remaining runtime failures narrow down to missing local chapter-setup variables in the extraction pipeline and an unmapped plotting builtin req...
+- **Preceding error(s):**
+  - `except Exception as e:`
+  - `print(f" {sid}: FAIL -> {type(e).__name__}: {e}")`
+  - `431: "MatlabError",`
+- **Edit summary (1 hunk(s)):**
+  ```python
+          "drawnow",
+          "ishold",
+          "randn",
+          "tic",
+          "toc",
+  ```
+
+### 392. [RUNTIME] `packages/matlab-runtime-numpy/src/matlab_runtime_numpy/stdlib.py` (2026-12-20 10:18:08 UTC — conv `6671dcb2`, step 445)
+
+- **Agent rationale:** Regression tests validate the recent implementations, though a subtle sign discrepancy surfaces within the near-zero temporal threshold condition (`if abs(t - t0_val) <= 1e-14`).
+- **Preceding error(s):**
+  - `431: "MatlabError",`
+  - `45: | Count | Error Cluster | Sample Snippet IDs |`
+  - `48: | 5 | `NameError: name 'u' is not defined` | ch10_04, ch10_05, ch10_06, ch10_07, ch10_08 |`
+- **Edit summary (1 hunk(s)):**
+  ```python
+                      def _ev(t: float, y: NDArray[Any]) -> float:
+                          with nargout_context(3):
+                              ev_v, _, _ = events_fn(ml_array(t), y.reshape((-1, 1)))
+                          return float(np.real(ml_array(ev_v).ravel(order="F")[idx]))
+  ```
+
+### 393. [CODEGEN] `packages/matlab-backends/src/matlab_backends/numpy_visitor.py` (2026-12-20 10:18:08 UTC — conv `6671dcb2`, step 445)
+
+- **Agent rationale:** Regression tests validate the recent implementations, though a subtle sign discrepancy surfaces within the near-zero temporal threshold condition (`if abs(t - t0_val) <= 1e-14`).
+- **Preceding error(s):**
+  - `431: "MatlabError",`
+  - `45: | Count | Error Cluster | Sample Snippet IDs |`
+  - `48: | 5 | `NameError: name 'u' is not defined` | ch10_04, ch10_05, ch10_06, ch10_07, ch10_08 |`
+- **Edit summary (1 hunk(s)):**
+  ```python
+          "iscolumn", "isempty", "isequal", "isequaln", "isfield", "isfinite", "isfloat", "ishold",
+          "isinf", "isinteger", "islogical", "ismatrix", "ismember", "ismethod", "isnan", "isnumeric",
+  ```
+
+### 394. [RUNTIME] `packages/matlab-runtime-numpy/src/matlab_runtime_numpy/array.py` (2026-12-20 10:35:31 UTC — conv `6671dcb2`, step 517)
+
+- **Agent rationale:** Inspection of `array.py` lines 643-651 indicates that `ml_set` inherently dispatches to assignment routines or object array constructors depending on the class context.
+- **Preceding error(s):**
+  - `87: except Exception:`
+  - `95: except Exception:`
+  - `626: raise IndexError(msg)`
+- **Triggering MATLAB source(s):**
+  - `vendor/chebfun/@chebfun/rdivide.m` (translated_file; authors: Nick Hale (8), Anthony P. Austin (7), Mohsin Javed (4); created 2013-09-15 by Nick Hale)
+  - `vendor/chebfun/@chebfun/quasi2cheb.m` (translated_file; authors: Nick Hale (9), Hrothgar (2), Mohsin Javed (1); created 2013-12-09 by Nick Hale)
+- **Edit summary (1 hunk(s)):**
+  ```python
+          # Auto-grow empty or 1D vector on linear assignment (e.g. `pass(k) = true`)
+          positions, req = _extract_1d_write_positions(idx, a.size)
+          if a.size == 0 and a.shape == (0, 0):
+              if req == 1 and positions.size == 1 and int(positions[0]) == 0 and _is_matlab_obj(value):
+                  return...
+  ```
+
+### 395. [RUNTIME] `packages/matlab-runtime-numpy/src/matlab_runtime_numpy/array.py` (2026-12-20 10:41:05 UTC — conv `6671dcb2`, step 602)
+
+- **Preceding error(s):**
+  - `87: raise FileNotFoundError(msg)`
+- **Edit summary (1 hunk(s)):**
+  ```python
+          if a.size == 0 and a.shape == (0, 0):
+              if (
+                  req == 1
+                  and positions.size == 1
+                  and int(positions[0]) == 0
+                  and _is_matlab_obj(value)
+  ... (3 more lines)
   ```

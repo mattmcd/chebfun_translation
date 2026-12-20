@@ -544,8 +544,19 @@
       line-height: 1.45;
     }
 
+    /* Compact split-view layout (e.g. Chrome 50/50 split view on a laptop) */
+    @media (min-width: 680px) and (max-width: 959px) {
+      header { padding: 7px 10px; gap: 6px; }
+      .brand { font-size: 0.94rem; gap: 6px; }
+      .pipeline-cue { display: none; }
+      select.example-select { max-width: 220px; }
+      main { grid-template-columns: minmax(260px, 45%) 1fr; }
+      #ir-badge { display: none; }
+      #shortcut-hint { display: none; }
+    }
+
     /* Mobile-first responsive layout */
-    @media (max-width: 899px) {
+    @media (max-width: 679px) {
       header { padding: 8px 10px; gap: 6px; }
       .brand { font-size: 0.94rem; }
       .pipeline-cue { display: none; }
@@ -754,8 +765,19 @@
               (no server execution or MATLAB install required). The compact <code>lite</code> bundle (&lt; 600 KB) includes
               the live compiler plus core 1D Chebyshev approximation, <code>aaa</code> rational approximation,
               linear/nonlinear <code>chebop</code> BVPs, and <code>eigs</code>; selecting a <code>[full1d]</code>
-              example lazy-loads the full translated 1D stack (<code>@trigtech</code>, piecewise <code>splitting</code>,
-              <code>@ultraS</code>, <code>@singfun</code>, <code>@treeVar</code>).
+              example &mdash; or pasting discontinuous/piecewise/IVP commands such as <code>sign</code>,
+              <code>round</code>, or <code>&lt;</code> &mdash; automatically lazy-loads the full translated 1D stack
+              (<code>@trigtech</code>, piecewise <code>splitting</code>, <code>@ultraS</code>, <code>@singfun</code>, <code>@treeVar</code>).
+            </p>
+
+            <h3>Side-by-Side with <em>Exploring ODEs</em></h3>
+            <p>
+              Open Professor Nick Trefethen&rsquo;s free online textbook
+              <a href="https://people.maths.ox.ac.uk/trefethen/Exploring.pdf" target="_blank" rel="noopener noreferrer"><em>Exploring ODEs</em> (PDF)</a>
+              next to this tab in Chrome Split View, choose <strong>Playground &rarr; Scratchpad</strong> from the
+              dropdown, and paste snippets straight from the book. Two-pane Code + Plot mode activates automatically
+              at &ge; 680 px width (if your screen is narrower, drag the split divider slightly wider to see code and
+              plot side by side).
             </p>
 
             <div class="about-notice">
@@ -1063,7 +1085,7 @@
     }
     if (aboutOpenPlotBtn) {
       aboutOpenPlotBtn.addEventListener("click", () => {
-        if (window.innerWidth < 900) {
+        if (window.innerWidth < 680) {
           setMobileView("plot");
         } else {
           setRightTab("plot");
@@ -1072,7 +1094,7 @@
     }
     if (aboutOpenPythonBtn) {
       aboutOpenPythonBtn.addEventListener("click", () => {
-        if (window.innerWidth < 900) {
+        if (window.innerWidth < 680) {
           setMobileView("python");
         } else {
           setRightTab("python");
@@ -1085,7 +1107,7 @@
         if (yamlEx) {
           selectExample(yamlEx.id, false);
           setCodeMode("yaml");
-          if (window.innerWidth < 900) {
+          if (window.innerWidth < 680) {
             setMobileView("code");
           } else {
             setRightTab("plot");
@@ -1177,7 +1199,7 @@
         }
       }
 
-      if (switchToPlotOnMobile && window.innerWidth < 900) {
+      if (switchToPlotOnMobile && window.innerWidth < 680) {
         setMobileView(res.ok && res.figures && res.figures.length > 0 ? "plot" : "console");
       }
     }
@@ -1379,7 +1401,8 @@ import chebfun_playground_runtime
     }
 
     populateExamples();
-    selectExample(EXAMPLES[0].id, false);
+    const initialExample = EXAMPLES.find((e) => e.id === "guide_ch1_started") || EXAMPLES[0];
+    selectExample(initialExample.id, false);
     initEngine();
   </script>
 </body>
