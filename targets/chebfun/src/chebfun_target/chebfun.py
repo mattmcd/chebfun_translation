@@ -14,8 +14,14 @@ import matlab_runtime_numpy as ml
 from chebfun_target.chebtech2 import chebtech, chebtech2
 
 
+class Full1DRequiredError(RuntimeError):
+    """Raised by the compact ``lite`` Chebfun wrapper when full translated v5 is required."""
+
+
 def _eval_string_expr(expr: str) -> Callable[[NDArray[Any]], Any]:
-    """Safely compile a MATLAB-style 1D string expression like ``'x'`` or ``'sin(x) + x.^2'``."""
+    """Safely compile a MATLAB-style 1D string expression like ``'x'``, ``'t'``, or ``'sin(t)'``."""
+    import re
+
     py_expr = (
         expr.strip()
         .replace(".^", "**")
@@ -23,6 +29,7 @@ def _eval_string_expr(expr: str) -> Callable[[NDArray[Any]], Any]:
         .replace(".*", "*")
         .replace("./", "/")
     )
+    py_expr = re.sub(r"\b(\d+(?:\.\d*)?)i\b", r"\1j", py_expr)
     tree = ast.parse(py_expr, mode="eval")
     allowed_funcs: dict[str, Any] = {
         "sin": np.sin,
@@ -36,17 +43,28 @@ def _eval_string_expr(expr: str) -> Callable[[NDArray[Any]], Any]:
         "cosh": np.cosh,
         "tanh": np.tanh,
     }
+    # Determine free independent variable name (e.g. 'x', 't', 's', etc.)
+    free_names: set[str] = set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Name) and n.id not in allowed_funcs and n.id not in ("pi", "i", "j"):
+            free_names.add(n.id)
+    if len(free_names) > 1:
+        msg = f"Multiple free variables in chebfun string expression: {sorted(free_names)!r}"
+        raise ValueError(msg)
+    indep_var = next(iter(free_names), "x")
 
     def _eval_node(node: ast.AST, x_val: NDArray[Any]) -> Any:
         if isinstance(node, ast.Expression):
             return _eval_node(node.body, x_val)
-        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
-            return float(node.value)
+        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float, complex)):
+            return complex(node.value) if isinstance(node.value, complex) else float(node.value)
         if isinstance(node, ast.Name):
-            if node.id == "x":
+            if node.id == indep_var:
                 return x_val
             if node.id == "pi":
                 return math.pi
+            if node.id in ("i", "j"):
+                return 1j
             msg = f"Unknown symbol in chebfun string expression: {node.id!r}"
             raise ValueError(msg)
         if isinstance(node, ast.UnaryOp):
@@ -356,6 +374,67 @@ class Chebfun(ml.MatlabObject):
         if req <= 1:
             return v
         return (v, ml.ml_array(pos[1, 0]))
+
+    def _require_full1d(self, op_name: str) -> Any:
+        msg = (
+            f"Chebfun.{op_name}() requires piecewise splitting in the 'full1d' bundle "
+            "(chebfun_full1d.zip)."
+        )
+        raise Full1DRequiredError(msg)
+
+    def abs(self) -> Chebfun:
+        r = self.roots()
+        if r.size > 0:
+            self._require_full1d("abs")
+        return self.compose(np.abs)
+
+    def sign(self) -> Any:
+        return self._require_full1d("sign")
+
+    def round(self) -> Any:
+        return self._require_full1d("round")
+
+    def floor(self) -> Any:
+        return self._require_full1d("floor")
+
+    def ceil(self) -> Any:
+        return self._require_full1d("ceil")
+
+    def fix(self) -> Any:
+        return self._require_full1d("fix")
+
+    def heaviside(self) -> Any:
+        return self._require_full1d("heaviside")
+
+    def lt(self, _other: Any) -> Any:
+        return self._require_full1d("lt")
+
+    def gt(self, _other: Any) -> Any:
+        return self._require_full1d("gt")
+
+    def le(self, _other: Any) -> Any:
+        return self._require_full1d("le")
+
+    def ge(self, _other: Any) -> Any:
+        return self._require_full1d("ge")
+
+    def eq(self, _other: Any) -> Any:
+        return self._require_full1d("eq")
+
+    def ne(self, _other: Any) -> Any:
+        return self._require_full1d("ne")
+
+    def __lt__(self, other: Any) -> Any:
+        return self.lt(other)
+
+    def __gt__(self, other: Any) -> Any:
+        return self.gt(other)
+
+    def __le__(self, other: Any) -> Any:
+        return self.le(other)
+
+    def __ge__(self, other: Any) -> Any:
+        return self.ge(other)
 
     def __repr__(self) -> str:
         a, b = self.domain

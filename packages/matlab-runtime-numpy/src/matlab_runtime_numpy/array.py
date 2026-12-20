@@ -819,6 +819,13 @@ def ml_set(arr: Any, value: Any, *indices: Any) -> Any:
         # Auto-grow empty or 1D vector on linear assignment (e.g. `pass(k) = true`)
         positions, req = _extract_1d_write_positions(idx, a.size)
         if a.size == 0 and a.shape == (0, 0):
+            if (
+                req == 1
+                and positions.size == 1
+                and int(positions[0]) == 0
+                and _is_matlab_obj(value)
+            ):
+                return value
             a = np.zeros((1, req), dtype=a.dtype)
         elif req > a.size:
             if a.shape[0] <= 1:

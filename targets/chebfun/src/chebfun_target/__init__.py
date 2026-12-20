@@ -33,7 +33,7 @@ from chebfun_target.api import (
     tanh,
     var,
 )
-from chebfun_target.chebfun import Chebfun
+from chebfun_target.chebfun import Chebfun, Full1DRequiredError
 from chebfun_target.chebop import Chebop, chebop, has_full_chebop, reset_v5_cache
 from chebfun_target.chebtech2 import (
     chebtech,
@@ -118,6 +118,7 @@ def __getattr__(name: str) -> Any:
 __all__ = [
     "Chebfun",
     "Chebop",
+    "Full1DRequiredError",
     "aaa",
     "aaatrig",
     "abs",

@@ -137,6 +137,24 @@ _playground.get_loaded_profile()
     liteMatlabCount += 1;
   }
 
+  // Phase 1b: Verify lite free-variable chebfun('t',[0,1]) and auto-upgrade signal for piecewise ops
+  pyodide.globals.set("_code", "t = chebfun('t', [0 1]); plot(sin(2*pi*t))");
+  const liteTRes = JSON.parse(await pyodide.runPythonAsync("_playground.run_matlab(_code)"));
+  if (!liteTRes.ok || !liteTRes.figures?.length) {
+    throw new Error(`[lite] chebfun('t',[0 1]) failed:\n${liteTRes.error}`);
+  }
+  pyodide.globals.set(
+    "_code",
+    "t = chebfun('t', [0 4]); g = 10*(abs((t+1)/2 - round((t+1)/2)) < 0.05); plot(g)",
+  );
+  const liteNeedsRes = JSON.parse(await pyodide.runPythonAsync("_playground.run_matlab(_code)"));
+  if (liteNeedsRes.ok || !liteNeedsRes.needs_full1d) {
+    throw new Error(
+      `[lite] Expected needs_full1d=true for piecewise round/< snippet, got: ${JSON.stringify(liteNeedsRes)}`,
+    );
+  }
+  console.log("[Pyodide lite   AUTO  ] chebfun('t',[0 1]) OK + piecewise needs_full1d=true verified");
+
   // Phase 2: Lazy-load demo/chebfun_full1d.zip on top of lite (exact browser path)
   const overlayB64 = fs.readFileSync(overlayPath).toString("base64");
   pyodide.globals.set("overlay_b64", overlayB64);
@@ -160,6 +178,45 @@ _playground.get_loaded_profile()
     if (ex) {
       await verifyExample(pyodide, ex, "v5-upg");
     }
+  }
+
+  // Phase 4: Verify custom textbook ODE / discontinuous / phase-plane snippets on full1d WASM
+  const customChecks = [
+    {
+      name: "pulsed_ivp_ch2",
+      code:
+        "L = chebop(0,16); L.op = @(t,y) diff(y) - cos(t) + 10*(y - sin(t));\n" +
+        "L.lbc = 0; t = chebfun('t', [0 16]);\n" +
+        "g = 10*(abs((t+1)/2 - round((t+1)/2)) < .05);\n" +
+        "y = L\\g; plot(y)",
+      expectNullJump: false,
+    },
+    {
+      name: "sign_piecewise_jump",
+      code: "t = chebfun('t', [0 4]); f = sign(sin(t.^2)); plot(f)",
+      expectNullJump: true,
+    },
+    {
+      name: "phase_plane_parametric",
+      code:
+        "N = chebop(0, 10); N.op = @(t,u) diff(u,2) + u;\n" +
+        "N.lbc = [1; 0]; u = N\\0; plot(u, diff(u))",
+      expectNullJump: false,
+    },
+  ];
+  for (const chk of customChecks) {
+    pyodide.globals.set("_code", chk.code);
+    const cRes = JSON.parse(await pyodide.runPythonAsync("_playground.run_matlab(_code)"));
+    if (!cRes.ok || !cRes.figures?.length || !cRes.figures[0].data?.length) {
+      throw new Error(`[full1d] Custom check '${chk.name}' failed:\n${cRes.error}`);
+    }
+    const yVals = cRes.figures[0].data[0].y || [];
+    if (chk.expectNullJump && !yVals.includes(null)) {
+      throw new Error(`[full1d] Custom check '${chk.name}' missing null jump separator in Plotly y`);
+    }
+    console.log(
+      `[Pyodide full1d CUSTOM] ${chk.name.padEnd(26)} OK  pts=${yVals.length}  elapsed=${cRes.elapsed_ms}ms`,
+    );
   }
 
   console.log(
