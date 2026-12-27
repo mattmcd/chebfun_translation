@@ -27,7 +27,7 @@ import scipy.linalg
 from numpy.typing import NDArray
 
 import matlab_runtime_numpy as ml
-from chebfun_target.chebfun import Chebfun
+from chebfun_target.chebfun import Chebfun, Full1DRequiredError
 from chebfun_target.chebtech2 import chebtech2, chebtech2_from_coeffs
 from chebfun_target.translated.standardChop import standardChop
 
@@ -275,7 +275,7 @@ def _eval_bc_residual(
             f"Boundary condition {bc_spec!r} requires the 'full1d' bundle. "
             "Load full1d (chebfun_full1d.zip) to use periodic or advanced chebop BCs."
         )
-        raise RuntimeError(msg)
+        raise Full1DRequiredError(msg)
     idx = 0 if side == "left" else -1
     if callable(bc_spec):
         res = _call_op_fn(bc_spec, x_fn, u_fn)
@@ -368,7 +368,7 @@ def _lite_solve_fixed(
     rhs: Any,
     init: Any,
     n: int,
-) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+) -> tuple[NDArray[np.float64], NDArray[np.float64], float]:
     with ml.nargout_context(1):
         a, b = domain
         t_unit = np.asarray(chebtech2.chebpts(n), dtype=np.float64)
@@ -397,9 +397,9 @@ def _lite_solve_fixed(
             return r
 
         r = _res(u_vec)
+        norm_r = float(np.linalg.norm(r, ord=np.inf)) if np.all(np.isfinite(r)) else float("inf")
         for _ in range(30):
-            norm_r = float(np.linalg.norm(r, ord=np.inf))
-            if norm_r <= 1e-12:
+            if not np.isfinite(norm_r) or norm_r <= 1e-12:
                 break
             jac = _lite_jacobian(_res, u_vec, r)
             step = np.linalg.solve(jac, -r).reshape((n, 1))
@@ -409,20 +409,28 @@ def _lite_solve_fixed(
             alpha = 1.0
             best_u = u_vec + step
             best_r = _res(best_u)
-            best_norm = float(np.linalg.norm(best_r, ord=np.inf))
+            best_norm = (
+                float(np.linalg.norm(best_r, ord=np.inf))
+                if np.all(np.isfinite(best_r))
+                else float("inf")
+            )
             while best_norm > (1.0 - 1e-4 * alpha) * norm_r and alpha > 1e-4:
                 alpha *= 0.5
                 cand_u = u_vec + alpha * step
                 cand_r = _res(cand_u)
-                cand_norm = float(np.linalg.norm(cand_r, ord=np.inf))
+                cand_norm = (
+                    float(np.linalg.norm(cand_r, ord=np.inf))
+                    if np.all(np.isfinite(cand_r))
+                    else float("inf")
+                )
                 if cand_norm < best_norm:
                     best_u, best_r, best_norm = cand_u, cand_r, cand_norm
-            u_vec, r = best_u, best_r
+            u_vec, r, norm_r = best_u, best_r, best_norm
             if step_norm <= 1e-12 * max(1.0, float(np.linalg.norm(u_vec, ord=np.inf))):
                 break
 
         coeffs = np.asarray(chebtech2.vals2coeffs(u_vec), dtype=np.float64)
-        return u_vec, coeffs
+        return u_vec, coeffs, norm_r
 
 
 def _lite_eigs(
@@ -642,20 +650,70 @@ class Chebop(ml.MatlabObject):
             if op_fn is None:
                 msg = "Chebop.op must be set before solving."
                 raise ValueError(msg)
+            has_lbc = lite["lbc"] is not None
+            has_rbc = lite["rbc"] is not None
+            has_bc = lite["bc"] is not None
+            if (has_lbc and not has_rbc and not has_bc) or (
+                has_rbc and not has_lbc and not has_bc
+            ):
+                msg = (
+                    "Initial-value and final-value problems (IVPs/FVPs) require the 'full1d' "
+                    "bundle (@treeVar + ode113 time-stepping)."
+                )
+                raise Full1DRequiredError(msg)
+            try:
+                pos_params = [
+                    p
+                    for p in inspect.signature(op_fn).parameters.values()
+                    if p.kind
+                    in (
+                        inspect.Parameter.POSITIONAL_ONLY,
+                        inspect.Parameter.POSITIONAL_OR_KEYWORD,
+                    )
+                ]
+                if len(pos_params) > 2:
+                    msg = "Coupled ODE systems require the 'full1d' bundle."
+                    raise Full1DRequiredError(msg)
+            except (TypeError, ValueError):
+                pass
+
             dom = lite["domain"]
             init = lite["init"]
             n = 17
             coeffs = np.zeros((1, 1), dtype=np.float64)
+            converged = False
+            last_norm_r = float("inf")
             while n <= 257:
-                _, coeffs = _lite_solve_fixed(
-                    op_fn, dom, lite["lbc"], lite["rbc"], lite["bc"], rhs, init, n
-                )
+                try:
+                    u_vec, coeffs, last_norm_r = _lite_solve_fixed(
+                        op_fn, dom, lite["lbc"], lite["rbc"], lite["bc"], rhs, init, n
+                    )
+                except np.linalg.LinAlgError as exc:
+                    msg = (
+                        "Chebop (lite) encountered a singular collocation system; "
+                        "upgrading to the 'full1d' bundle."
+                    )
+                    raise Full1DRequiredError(msg) from exc
+                if not np.all(np.isfinite(coeffs)) or not np.isfinite(last_norm_r):
+                    msg = (
+                        "Chebop (lite) produced non-finite iterates; "
+                        "upgrading to the 'full1d' bundle."
+                    )
+                    raise Full1DRequiredError(msg)
                 cutoff = ml.ml_int(standardChop(coeffs, 1e-12))
-                if cutoff < n:
+                u_scale = max(1.0, float(np.linalg.norm(u_vec, ord=np.inf)))
+                if cutoff < n and last_norm_r <= 1e-6 * u_scale:
                     coeffs = coeffs[:cutoff, :]
+                    converged = True
                     break
                 init = Chebfun(domain=dom, tech=chebtech2_from_coeffs(coeffs))
                 n = 2 * (n - 1) + 1
+            if not converged:
+                msg = (
+                    "Chebop (lite) did not converge within 257 collocation points "
+                    f"(residual={last_norm_r:.2e}); upgrading to the 'full1d' bundle."
+                )
+                raise Full1DRequiredError(msg)
             return Chebfun(domain=dom, tech=chebtech2_from_coeffs(coeffs))
 
         args: list[Any] = [_to_v5_arg(rhs), *extra]
@@ -691,14 +749,14 @@ class Chebop(ml.MatlabObject):
         v5 = self._get_v5()
         if v5 is None:
             msg = "chebop.expm requires the 'full1d' bundle."
-            raise RuntimeError(msg)
+            raise Full1DRequiredError(msg)
         return ml.expm(v5, t, _to_v5_arg(u0), *args)
 
     def linearize(self, *args: Any) -> Any:
         v5 = self._get_v5()
         if v5 is None:
             msg = "chebop.linearize requires the 'full1d' bundle."
-            raise RuntimeError(msg)
+            raise Full1DRequiredError(msg)
         return ml.ml_dispatch("linearize", v5, *(_to_v5_arg(a) for a in args))
 
     def __call__(self, *args: Any) -> Any:

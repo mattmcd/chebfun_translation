@@ -462,7 +462,14 @@ class PlotSession:
                     )
             return xs_out, cols_out, False
 
-        xx = np.linspace(a, b, n_pts).reshape((-1, 1))
+        n_eff = n_pts
+        try:
+            f_len = f.length() if isinstance(f, Chebfun) else ml.ml_int(ml.length(f))
+            if f_len > n_eff:
+                n_eff = min(1500, max(n_eff, f_len))
+        except Exception:
+            pass
+        xx = np.linspace(a, b, n_eff).reshape((-1, 1))
         yy = self._eval_chebfun_on_grid(f, xx)
         is_cplx = np.iscomplexobj(yy) and float(np.nanmax(np.abs(np.imag(yy)))) > 1e-12
         if is_cplx and yy.shape[1] == 1:

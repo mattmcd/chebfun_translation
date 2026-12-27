@@ -2,12 +2,12 @@
   {
     "id": "playground_scratchpad",
     "group": "Playground",
-    "profile": "lite",
+    "profile": "full1d",
     "title": "Scratchpad (Blank MATLAB Editor)",
-    "description": "Empty MATLAB / Chebfun scratchpad — paste any snippet (e.g. from Exploring ODEs) and press Run.",
+    "description": "Empty MATLAB / Chebfun scratchpad — automatically loads the full1d engine so you can paste any snippet (e.g. from Exploring ODEs) and press Run.",
     "allow_empty_plot": true,
     "sliders": [],
-    "matlab": "% Scratchpad — paste any MATLAB / Chebfun snippet and press Run (Ctrl/Cmd+Enter)\n% Tip: discontinuous ops (sign, round, <) or IVPs auto-load the full1d engine.\n",
+    "matlab": "% Scratchpad — paste any MATLAB / Chebfun snippet and press Run (Ctrl/Cmd+Enter)\n% Selecting Scratchpad automatically loads the full1d engine (IVPs, splitting, @ultraS, @trigtech).\n",
     "yaml": null
   },
   {

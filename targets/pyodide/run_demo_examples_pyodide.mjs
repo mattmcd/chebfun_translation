@@ -159,7 +159,19 @@ _playground.get_loaded_profile()
       `[lite] Expected needs_full1d=true for piecewise round/< snippet, got: ${JSON.stringify(liteNeedsRes)}`,
     );
   }
-  console.log("[Pyodide lite   AUTO  ] chebfun('t',[0 1]) OK + piecewise needs_full1d=true verified");
+  pyodide.globals.set(
+    "_code",
+    "N = chebop(0,40); N.lbc = [3; 0];\nN.op = @(t,y) diff(y,2) - 0.2*t*(1-y^2)*diff(y) + y;\ny = N\\0; plot(y)",
+  );
+  const liteIvpRes = JSON.parse(await pyodide.runPythonAsync("_playground.run_matlab(_code)"));
+  if (liteIvpRes.ok || !liteIvpRes.needs_full1d) {
+    throw new Error(
+      `[lite] Expected needs_full1d=true for time-varying van der Pol IVP, got: ${JSON.stringify(liteIvpRes)}`,
+    );
+  }
+  console.log(
+    "[Pyodide lite   AUTO  ] chebfun('t',[0 1]) OK + piecewise & IVP needs_full1d=true verified",
+  );
 
   // Phase 2: Lazy-load demo/chebfun_full1d.zip on top of lite (exact browser path)
   const overlayB64 = fs.readFileSync(overlayPath).toString("base64");
@@ -209,6 +221,16 @@ _playground.get_loaded_profile()
         "N.lbc = [1; 0]; u = N\\0; plot(u, diff(u))",
       expectNullJump: false,
     },
+    {
+      name: "vdp_time_varying_fig_a9",
+      code:
+        "N = chebop(0,40); N.lbc = [3; 0];\n" +
+        "N.op = @(t,y) diff(y,2) - 0.2*t*(1-y^2)*diff(y) + y;\n" +
+        "y = N\\0; plot(y)\n" +
+        "fprintf('CHECK %.6f %.6f %.6f %.6f\\n', y(0), y(3), y(10), y(40))",
+      expectNullJump: false,
+      expectedValues: [3.0, -2.276768, -1.96503, 1.431588],
+    },
   ];
   for (const chk of customChecks) {
     pyodide.globals.set("_code", chk.code);
@@ -219,6 +241,20 @@ _playground.get_loaded_profile()
     const yVals = cRes.figures[0].data[0].y || [];
     if (chk.expectNullJump && !yVals.includes(null)) {
       throw new Error(`[full1d] Custom check '${chk.name}' missing null jump separator in Plotly y`);
+    }
+    if (chk.expectedValues) {
+      const m = (cRes.stdout || "").match(/CHECK\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)/);
+      if (!m) {
+        throw new Error(`[full1d] Custom check '${chk.name}' missing CHECK output: ${cRes.stdout}`);
+      }
+      const got = m.slice(1).map(Number);
+      for (let i = 0; i < chk.expectedValues.length; i += 1) {
+        if (Math.abs(got[i] - chk.expectedValues[i]) > 1e-4) {
+          throw new Error(
+            `[full1d] Custom check '${chk.name}' mismatch at [${i}]: got ${got[i]} vs expected ${chk.expectedValues[i]}`,
+          );
+        }
+      }
     }
     console.log(
       `[Pyodide full1d CUSTOM] ${chk.name.padEnd(26)} OK  pts=${yVals.length}  elapsed=${cRes.elapsed_ms}ms`,
