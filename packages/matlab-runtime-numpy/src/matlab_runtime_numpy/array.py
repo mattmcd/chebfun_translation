@@ -499,7 +499,9 @@ def ml_get(arr: Any, *indices: Any) -> Any:
     if obj_cls is not None and not _caller_inside_class(arr) and hasattr(obj_cls, "subsref"):
         return ml_subsref(arr, *indices)
     if callable(arr) and not isinstance(arr, np.ndarray):
-        return arr(*_flatten_csl(indices))
+        from matlab_runtime_numpy.builtins import _call_with_matlab_arity
+
+        return _call_with_matlab_arity(arr, _flatten_csl(indices))
     if isinstance(arr, str):
         if len(indices) == 1:
             idx = indices[0]

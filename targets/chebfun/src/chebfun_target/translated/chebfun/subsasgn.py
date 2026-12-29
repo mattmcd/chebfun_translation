@@ -14,7 +14,7 @@ def subsasgn(f: Any = _UNSET, index: Any = _UNSET, val: Any = _UNSET) -> Any:
     idx = ml.ml_getfield(ml.ml_get(index, 1), 'subs')
     _switch_val = ml.ml_getfield(ml.ml_get(index, 1), 'type')
     if ml.ml_switch_match(_switch_val, '.'):
-        f = builtin('subsasgn', f, index, val)
+        f = ml.builtin('subsasgn', f, index, val)
     elif ml.ml_switch_match(_switch_val, '()'):
         if ml.ml_bool((ml.ml_bool(ml.ml_getfield(ml.ml_get(f, 1), 'isTransposed')) and ml.ml_bool(ml.ml_ge(ml.numel(idx), 2)))):
             idx = ml.ml_set_cow(idx, ml.ml_get(idx, ml.ml_horzcat(2, 1)), ml.ml_colon(1, 2))

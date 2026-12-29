@@ -349,6 +349,16 @@ def isequal(*args: Any) -> NDArray[np.bool_]:
     first = _unwrap_lazy(args[0])
     for other_raw in args[1:]:
         other = _unwrap_lazy(other_raw)
+        if isinstance(first, MatlabObject) and isinstance(other, MatlabObject):
+            if type(first) is not type(other):
+                return np.array([[False]], dtype=np.bool_)
+            d1, d2 = vars(first), vars(other)
+            if d1.keys() != d2.keys():
+                return np.array([[False]], dtype=np.bool_)
+            for k in d1:
+                if not bool(isequal(d1[k], d2[k])[0, 0]):
+                    return np.array([[False]], dtype=np.bool_)
+            continue
         if callable(first) or callable(other):
             if first != other:
                 return np.array([[False]], dtype=np.bool_)
@@ -3395,13 +3405,15 @@ def dlyap(a: Any, b: Any, c: Any = None, e: Any = None) -> NDArray[Any]:
     return ml_array(x)
 
 
-def pol2cart(th: Any, rho: Any, z: Any = None) -> Any:
+def pol2cart(th: Any, rho: Any = None, z: Any = None) -> Any:
     """MATLAB ``[x, y[, z]] = pol2cart(th, rho[, z])`` with OOP dispatch."""
-    args_tuple = (th, rho) if z is None else (th, rho, z)
+    args_tuple = (th,) if rho is None else ((th, rho) if z is None else (th, rho, z))
     owner = ml_find_method_owner("pol2cart", args_tuple)
     if owner is not None:
         cls, attr = owner
         return getattr(cls, attr)(*args_tuple)
+    if rho is None:
+        raise MatlabError("MATLAB:pol2cart:NotEnoughInputs", "pol2cart requires at least 2 inputs.")
     th_a = ml_array(th)
     rho_a = ml_array(rho)
     x = rho_a * np.cos(th_a)
@@ -3411,13 +3423,15 @@ def pol2cart(th: Any, rho: Any, z: Any = None) -> Any:
     return ml_return(ml_array(x), ml_array(y))
 
 
-def cart2pol(x: Any, y: Any, z: Any = None) -> Any:
+def cart2pol(x: Any, y: Any = None, z: Any = None) -> Any:
     """MATLAB ``[th, rho[, z]] = cart2pol(x, y[, z])`` with OOP dispatch."""
-    args_tuple = (x, y) if z is None else (x, y, z)
+    args_tuple = (x,) if y is None else ((x, y) if z is None else (x, y, z))
     owner = ml_find_method_owner("cart2pol", args_tuple)
     if owner is not None:
         cls, attr = owner
         return getattr(cls, attr)(*args_tuple)
+    if y is None:
+        raise MatlabError("MATLAB:cart2pol:NotEnoughInputs", "cart2pol requires at least 2 inputs.")
     x_a = ml_array(x)
     y_a = ml_array(y)
     th = np.arctan2(y_a, x_a)
@@ -3425,6 +3439,121 @@ def cart2pol(x: Any, y: Any, z: Any = None) -> Any:
     if z is not None:
         return ml_return(ml_array(th), ml_array(rho), ml_array(z))
     return ml_return(ml_array(th), ml_array(rho))
+
+
+def sph2cart(azimuth: Any, elevation: Any = None, r: Any = None) -> Any:
+    """MATLAB ``[x, y, z] = sph2cart(azimuth, elevation, r)`` with OOP dispatch."""
+    args_tuple = tuple(a for a in (azimuth, elevation, r) if a is not None)
+    owner = ml_find_method_owner("sph2cart", args_tuple)
+    if owner is not None:
+        cls, attr = owner
+        return getattr(cls, attr)(*args_tuple)
+    if elevation is None or r is None:
+        raise MatlabError("MATLAB:sph2cart:NotEnoughInputs", "sph2cart requires 3 inputs.")
+    az_a = ml_array(azimuth)
+    el_a = ml_array(elevation)
+    r_a = ml_array(r)
+    rcos_el = r_a * np.cos(el_a)
+    x = rcos_el * np.cos(az_a)
+    y = rcos_el * np.sin(az_a)
+    z = r_a * np.sin(el_a)
+    return ml_return(ml_array(x), ml_array(y), ml_array(z))
+
+
+def cart2sph(x: Any, y: Any = None, z: Any = None) -> Any:
+    """MATLAB ``[azimuth, elevation, r] = cart2sph(x, y, z)`` with OOP dispatch."""
+    args_tuple = tuple(a for a in (x, y, z) if a is not None)
+    owner = ml_find_method_owner("cart2sph", args_tuple)
+    if owner is not None:
+        cls, attr = owner
+        return getattr(cls, attr)(*args_tuple)
+    if y is None or z is None:
+        raise MatlabError("MATLAB:cart2sph:NotEnoughInputs", "cart2sph requires 3 inputs.")
+    x_a = ml_array(x)
+    y_a = ml_array(y)
+    z_a = ml_array(z)
+    hypot_xy = np.hypot(x_a, y_a)
+    azimuth = np.arctan2(y_a, x_a)
+    elevation = np.arctan2(z_a, hypot_xy)
+    r = np.hypot(hypot_xy, z_a)
+    return ml_return(ml_array(azimuth), ml_array(elevation), ml_array(r))
+
+
+def ver(toolbox: Any = None) -> Any:
+    """MATLAB ``ver([toolbox])`` stub: returns empty struct/array for optional toolboxes."""
+    if toolbox is None:
+        return MatlabStruct(Name="MATLAB", Version="26.1", Release="(R2026a)", Date="2026-01-01")
+    return ml_empty()
+
+
+def _legendre_normalized_all(n: int, x_flat: NDArray[np.float64], mode: str) -> NDArray[np.float64]:
+    """Compute MATLAB ``legendre(n, x, 'norm'|'sch')`` via O(n)-step vectorized recurrence."""
+    nx = x_flat.size
+    if n == 0:
+        out = np.empty((1, nx), dtype=np.float64)
+        out[0, :] = 1.0 if mode == "sch" else math.sqrt(0.5)
+        return out
+    sin_t = np.sqrt(np.maximum(0.0, 1.0 - x_flat * x_flat))
+    # Maintain rows m = 0..ell at each degree ell (vectorized across m and x)
+    p_prev2 = np.full((1, nx), math.sqrt(0.5), dtype=np.float64)
+    p_prev1 = np.empty((2, nx), dtype=np.float64)
+    p_prev1[0, :] = math.sqrt(3.0) * x_flat * p_prev2[0, :]
+    p_prev1[1, :] = math.sqrt(1.5) * sin_t * p_prev2[0, :]
+    for ell in range(2, n + 1):
+        p_curr = np.empty((ell + 1, nx), dtype=np.float64)
+        m_vec = np.arange(ell - 1, dtype=np.float64)
+        denom = float(ell * ell) - m_vec * m_vec
+        a_lm = np.sqrt((4.0 * ell * ell - 1.0) / denom)[:, None]
+        b_lm = np.sqrt(
+            ((2.0 * ell + 1.0) * ((ell - 1.0) * (ell - 1.0) - m_vec * m_vec))
+            / ((2.0 * ell - 3.0) * denom)
+        )[:, None]
+        p_curr[: ell - 1, :] = a_lm * x_flat[None, :] * p_prev1[: ell - 1, :] - b_lm * p_prev2
+        p_curr[ell - 1, :] = math.sqrt(2.0 * ell + 1.0) * x_flat * p_prev1[ell - 1, :]
+        p_curr[ell, :] = math.sqrt((2.0 * ell + 1.0) / (2.0 * ell)) * sin_t * p_prev1[ell - 1, :]
+        p_prev2 = p_prev1
+        p_prev1 = p_curr
+    out = p_prev1
+    if mode == "sch":
+        out = out.copy()
+        out[0, :] *= 1.0 / math.sqrt(n + 0.5)
+        out[1:, :] *= math.sqrt(2.0 / (n + 0.5))
+    return out
+
+
+def legendre(n: Any, x: Any, normalize: str = "unnorm") -> NDArray[Any]:
+    """MATLAB ``P = legendre(n, X[, normalize])`` for ``'unnorm'``, ``'sch'``, ``'norm'``."""
+    n_int = ml_int(n)
+    if n_int < 0:
+        raise MatlabError(
+            "MATLAB:legendre:InvalidN",
+            "Degree N must be a non-negative integer.",
+        )
+    mode = str(normalize).lower()
+    if mode not in ("unnorm", "sch", "norm"):
+        raise MatlabError(
+            "MATLAB:legendre:InvalidNormalize",
+            f"Unknown normalization {normalize!r}; expected 'unnorm', 'sch', or 'norm'.",
+        )
+    x_arr = ml_array(x)
+    x_f = np.asarray(x_arr, dtype=np.float64)
+    is_vec_or_scalar = x_f.ndim <= 2 and (x_f.ndim < 2 or min(x_f.shape) <= 1)
+    if x_f.size == 0:
+        if is_vec_or_scalar:
+            return np.zeros((n_int + 1, 0), dtype=np.float64)
+        return np.zeros((n_int + 1, *x_f.shape), dtype=np.float64)
+
+    x_flat = x_f.ravel(order="F")
+    if mode == "unnorm":
+        out = np.empty((n_int + 1, x_flat.size), dtype=np.float64)
+        for m in range(n_int + 1):
+            out[m, :] = sp_special.lpmv(m, n_int, x_flat)
+    else:
+        out = _legendre_normalized_all(n_int, x_flat, mode)
+
+    if is_vec_or_scalar:
+        return ml_array(out)
+    return out.reshape((n_int + 1, *x_f.shape), order="F")
 
 
 def repelem(v: Any, *reps: Any) -> NDArray[Any]:

@@ -8,11 +8,11 @@ from typing import Any
 
 __manifest_name__: str = 'chebfun_m10'
 __compiler_version__: str = '0.10.0'
-__runtime_version__: str = '0.10.0'
+__runtime_version__: str = '0.11.0'
 
 _PKG_DIR: Path = Path(__file__).resolve().parent
 
-_CLASSES: tuple[str, ...] = ('separableApprox', 'chebfun2', 'chebfun2v', 'adchebfun2', 'chebop2')
+_CLASSES: tuple[str, ...] = ('separableApprox', 'chebfun2', 'chebfun2v', 'adchebfun2', 'chebop2', 'spherefun', 'spherefunv', 'diskfun', 'diskfunv')
 
 
 def refresh_exports() -> None:
