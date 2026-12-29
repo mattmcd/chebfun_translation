@@ -1,5 +1,5 @@
 [tool.uv.workspace]
-members = ["packages/*", "targets/chebfun"]
+members = ["packages/*", "targets/chebfun", "targets/chebfun-nd"]
 
 [dependency-groups]
 dev = [
@@ -25,6 +25,7 @@ matlab-ir = { workspace = true }
 matlab-runtime-numpy = { workspace = true }
 matlab-backends = { workspace = true }
 chebfun-target = { workspace = true }
+chebfun-nd = { workspace = true }
 chebfun-dsl = { workspace = true }
 
 [tool.ruff]
@@ -49,6 +50,7 @@ mypy_path = [
     "packages/matlab-backends/src",
     "packages/chebfun-dsl/src",
     "targets/chebfun/src",
+    "targets/chebfun-nd/src",
 ]
 exclude = ["^vendor/", "/generated/", "/translated/"]
 
@@ -65,6 +67,8 @@ module = [
     "matlab_antlr.generated.*",
     "chebfun_target.translated",
     "chebfun_target.translated.*",
+    "chebfun_nd.translated",
+    "chebfun_nd.translated.*",
 ]
 ignore_missing_imports = true
 

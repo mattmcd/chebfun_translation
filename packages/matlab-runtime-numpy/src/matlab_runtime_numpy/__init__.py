@@ -1,5 +1,6 @@
 """NumPy/SciPy runtime implementing MATLAB array, OOP, and stdlib semantics."""
 
+from matlab_runtime_numpy._version import __version__
 from matlab_runtime_numpy.array import (
     ML_COLON,
     ml_add,
@@ -870,4 +871,5 @@ __all__ = [
     "xlim",
     "ylabel",
     "ylim",
+    "__version__",
 ]

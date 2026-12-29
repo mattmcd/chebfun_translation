@@ -11,6 +11,7 @@ resolution-markers = [
 [manifest]
 members = [
     "chebfun-dsl",
+    "chebfun-nd",
     "chebfun-target",
     "matlab-antlr",
     "matlab-backends",
@@ -105,7 +106,7 @@ wheels = [
 
 [[package]]
 name = "chebfun-dsl"
-version = "0.1.0"
+version = "0.9.0"
 source = { editable = "packages/chebfun-dsl" }
 dependencies = [
     { name = "chebfun-target" },
@@ -123,8 +124,23 @@ requires-dist = [
 ]
 
 [[package]]
-name = "chebfun-target"
+name = "chebfun-nd"
 version = "0.1.0"
+source = { editable = "targets/chebfun-nd" }
+dependencies = [
+    { name = "chebfun-target" },
+    { name = "matlab-runtime-numpy" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "chebfun-target", editable = "targets/chebfun" },
+    { name = "matlab-runtime-numpy", editable = "packages/matlab-runtime-numpy" },
+]
+
+[[package]]
+name = "chebfun-target"
+version = "0.9.0"
 source = { editable = "targets/chebfun" }
 dependencies = [
     { name = "matlab-runtime-numpy" },
@@ -307,7 +323,7 @@ wheels = [
 
 [[package]]
 name = "matlab-antlr"
-version = "0.1.0"
+version = "1.0.0"
 source = { editable = "packages/matlab-antlr" }
 dependencies = [
     { name = "antlr4-python3-runtime" },
@@ -318,7 +334,7 @@ requires-dist = [{ name = "antlr4-python3-runtime", specifier = ">=4.13.2,<4.14.
 
 [[package]]
 name = "matlab-backends"
-version = "0.1.0"
+version = "0.10.0"
 source = { editable = "packages/matlab-backends" }
 dependencies = [
     { name = "matlab-ir" },
@@ -342,7 +358,7 @@ provides-extras = ["jax"]
 
 [[package]]
 name = "matlab-ir"
-version = "0.1.0"
+version = "0.9.0"
 source = { editable = "packages/matlab-ir" }
 dependencies = [
     { name = "matlab-antlr" },
@@ -353,7 +369,7 @@ requires-dist = [{ name = "matlab-antlr", editable = "packages/matlab-antlr" }]
 
 [[package]]
 name = "matlab-oracle"
-version = "0.1.0"
+version = "0.9.0"
 source = { editable = "packages/matlab-oracle" }
 dependencies = [
     { name = "pytest" },
@@ -373,7 +389,7 @@ provides-extras = ["matlab"]
 
 [[package]]
 name = "matlab-runtime-numpy"
-version = "0.1.0"
+version = "0.9.0"
 source = { editable = "packages/matlab-runtime-numpy" }
 dependencies = [
     { name = "numpy" },

@@ -277,6 +277,17 @@ class chebfunpref(chebpref):
             "enableFunqui": False,
             "tech": _default_tech_cls(),
             "techPrefs": ml.MatlabStruct(**_TECH_PREF_FACTORY),
+            "cheb2Prefs": ml.MatlabStruct(
+                chebfun2eps=float(2.0**-52),
+                maxRank=513,
+                sampleTest=1,
+            ),
+            "cheb3Prefs": ml.MatlabStruct(
+                constructor="chebfun3f",
+                chebfun3eps=float(2.0**-52),
+                maxRank=128,
+                sampleTest=1,
+            ),
         }
 
     @staticmethod

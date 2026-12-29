@@ -10,6 +10,7 @@ from typing import Any
 
 import yaml
 
+from matlab_backends._version import __version__ as _COMPILER_VERSION
 from matlab_backends.class_emitter import (
     _build_imports_for_module,
     emit_class_package,
@@ -17,6 +18,7 @@ from matlab_backends.class_emitter import (
 )
 from matlab_backends.numpy_visitor import NumpyBackendVisitor, _safe_ident
 from matlab_ir import MatlabSymbolTable, lower_class_folder, lower_file
+from matlab_runtime_numpy._version import __version__ as _RUNTIME_VERSION
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,6 +30,8 @@ class TranslationManifest:
     output_src_root: Path
     output_package: str
     output_tests_root: Path | None = None
+    extends: tuple[Path, ...] = ()
+    parent_manifests: tuple[TranslationManifest, ...] = ()
     classes: tuple[str, ...] = ()
     root_functions: tuple[str, ...] = ()
     exclude_patterns: tuple[str, ...] = ()
@@ -35,9 +39,33 @@ class TranslationManifest:
     test_suites: tuple[str, ...] = ()
 
 
-def load_manifest(manifest_path: Path | str, *, repo_root: Path) -> TranslationManifest:
+def _resolve_extend_path(raw_entry: str, *, manifest_dir: Path, repo_root: Path) -> Path:
+    candidate_repo = (repo_root / raw_entry).resolve()
+    if candidate_repo.is_file():
+        return candidate_repo
+    candidate_rel = (manifest_dir / raw_entry).resolve()
+    if candidate_rel.is_file():
+        return candidate_rel
+    msg = (
+        f"Extended manifest {raw_entry!r} not found relative to repo root "
+        f"({repo_root}) or manifest directory ({manifest_dir})"
+    )
+    raise FileNotFoundError(msg)
+
+
+def load_manifest(
+    manifest_path: Path | str,
+    *,
+    repo_root: Path,
+    _seen: frozenset[Path] = frozenset(),
+) -> TranslationManifest:
     """Load a YAML or JSON translation manifest resolved against *repo_root*."""
-    path = Path(manifest_path)
+    path = Path(manifest_path).resolve()
+    if path in _seen:
+        msg = f"Circular manifest extends detected involving {path}"
+        raise ValueError(msg)
+    next_seen = _seen | {path}
+
     text = path.read_text(encoding="utf-8")
     raw: dict[str, Any] = (
         json.loads(text) if path.suffix.lower() == ".json" else yaml.safe_load(text)
@@ -46,6 +74,18 @@ def load_manifest(manifest_path: Path | str, *, repo_root: Path) -> TranslationM
     for k, spec in (raw.get("external_symbols") or {}).items():
         ext_syms.append((str(k), str(spec["module"]), str(spec["attr"])))
 
+    raw_extends = raw.get("extends") or ()
+    if isinstance(raw_extends, (str, Path)):
+        raw_extends = [str(raw_extends)]
+    resolved_extends: list[Path] = []
+    parents: list[TranslationManifest] = []
+    for ext_entry in raw_extends:
+        ext_path = _resolve_extend_path(
+            str(ext_entry), manifest_dir=path.parent, repo_root=repo_root
+        )
+        resolved_extends.append(ext_path)
+        parents.append(load_manifest(ext_path, repo_root=repo_root, _seen=next_seen))
+
     out_tests = raw.get("output_tests_root")
     return TranslationManifest(
         name=str(raw.get("name", path.stem)),
@@ -53,6 +93,8 @@ def load_manifest(manifest_path: Path | str, *, repo_root: Path) -> TranslationM
         output_src_root=(repo_root / raw["output_src_root"]).resolve(),
         output_package=str(raw["output_package"]),
         output_tests_root=(repo_root / out_tests).resolve() if out_tests else None,
+        extends=tuple(resolved_extends),
+        parent_manifests=tuple(parents),
         classes=tuple(str(c) for c in (raw.get("classes") or ())),
         root_functions=tuple(str(f) for f in (raw.get("root_functions") or ())),
         exclude_patterns=tuple(str(p) for p in (raw.get("exclude_patterns") or ())),
@@ -72,11 +114,17 @@ class ManifestReport:
 def _build_symbol_registry(
     manifest: TranslationManifest,
 ) -> tuple[dict[str, tuple[str, str]], dict[str, tuple[str, str]]]:
-    """Build ``(symbol_registry, base_class_imports)`` for all manifest targets."""
-    pkg = manifest.output_package
+    """Build ``(symbol_registry, base_class_imports)`` for *manifest* and its ``extends`` chain."""
     sym_reg: dict[str, tuple[str, str]] = {}
     base_imports: dict[str, tuple[str, str]] = {}
 
+    # Seed from parent manifests first so child manifests can reference parent packages cleanly
+    for parent in manifest.parent_manifests:
+        p_sym, p_base = _build_symbol_registry(parent)
+        sym_reg.update(p_sym)
+        base_imports.update(p_base)
+
+    pkg = manifest.output_package
     for cls_name in manifest.classes:
         safe_cls = _safe_ident(cls_name)
         mod_path = f"{pkg}.{safe_cls}._class"
@@ -95,6 +143,22 @@ def _build_symbol_registry(
     return sym_reg, base_imports
 
 
+def _collect_inherited_symbol_sets(
+    manifest: TranslationManifest,
+) -> tuple[frozenset[str], frozenset[str]]:
+    """Collect ``(class_names, external_func_names)`` across *manifest* and its parents."""
+    cls_set: set[str] = set()
+    fn_set: set[str] = set()
+    for parent in manifest.parent_manifests:
+        p_cls, p_fn = _collect_inherited_symbol_sets(parent)
+        cls_set.update(p_cls)
+        fn_set.update(p_fn)
+    cls_set.update(manifest.classes)
+    cls_set.update(m_name for m_name, _, _ in manifest.external_symbols)
+    fn_set.update(Path(fn_rel).stem for fn_rel in manifest.root_functions)
+    return frozenset(cls_set), frozenset(fn_set)
+
+
 def run_manifest(
     manifest: TranslationManifest,
     *,
@@ -104,10 +168,7 @@ def run_manifest(
     """Execute a :class:`TranslationManifest` end-to-end."""
     table = MatlabSymbolTable.from_directories([manifest.source_root])
     sym_reg, base_imports = _build_symbol_registry(manifest)
-    class_names = frozenset(manifest.classes) | frozenset(
-        m_name for m_name, _, _ in manifest.external_symbols
-    )
-    external_func_names = frozenset(Path(fn_rel).stem for fn_rel in manifest.root_functions)
+    class_names, external_func_names = _collect_inherited_symbol_sets(manifest)
     class_method_names = table._all_class_methods
 
     out_root = manifest.output_src_root
@@ -163,7 +224,7 @@ def run_manifest(
         if verbose:
             print(f"  Root {fn_rel} -> {dst_path}")
 
-    # Ensure translated/__init__.py binds installed classes cleanly for both lite & full1d bundles
+    # Ensure translated/__init__.py binds installed classes cleanly and stamps version provenance
     pkg_init = out_root / "__init__.py"
     safe_classes = tuple(_safe_ident(c) for c in manifest.classes)
     init_lines = [
@@ -174,6 +235,10 @@ def run_manifest(
         "import importlib",
         "from pathlib import Path",
         "from typing import Any",
+        "",
+        f"__manifest_name__: str = {manifest.name!r}",
+        f"__compiler_version__: str = {_COMPILER_VERSION!r}",
+        f"__runtime_version__: str = {_RUNTIME_VERSION!r}",
         "",
         "_PKG_DIR: Path = Path(__file__).resolve().parent",
         "",
@@ -240,26 +305,27 @@ def run_manifest(
                 tests_translated += 1
                 files_written += 1
 
-        # Keep backward-compatible Phase 4 root test files updated too
-        for compat_name in ("test_chebpts", "test_vals2coeffs", "test_alias"):
-            src_compat = manifest.source_root / "tests" / "chebtech2" / f"{compat_name}.m"
-            if src_compat.is_file():
-                mod = lower_file(src_compat, symbol_table=table)
-                extra_imps, _ = _build_imports_for_module(
-                    mod,
-                    package_root=manifest.output_package,
-                    symbol_registry=sym_reg,
-                )
-                code = NumpyBackendVisitor(
-            extra_imports=extra_imps,
-            class_names=class_names,
-            class_method_names=class_method_names,
-            external_func_names=external_func_names,
-        ).emit(mod)
-                (manifest.output_tests_root / f"{compat_name}.py").write_text(
-                    code, encoding="utf-8"
-                )
-                files_written += 1
+        # Keep backward-compatible Phase 4 root test files updated for 1D chebtech2 manifests
+        if "tests/chebtech2" in manifest.test_suites:
+            for compat_name in ("test_chebpts", "test_vals2coeffs", "test_alias"):
+                src_compat = manifest.source_root / "tests" / "chebtech2" / f"{compat_name}.m"
+                if src_compat.is_file():
+                    mod = lower_file(src_compat, symbol_table=table)
+                    extra_imps, _ = _build_imports_for_module(
+                        mod,
+                        package_root=manifest.output_package,
+                        symbol_registry=sym_reg,
+                    )
+                    code = NumpyBackendVisitor(
+                        extra_imports=extra_imps,
+                        class_names=class_names,
+                        class_method_names=class_method_names,
+                        external_func_names=external_func_names,
+                    ).emit(mod)
+                    (manifest.output_tests_root / f"{compat_name}.py").write_text(
+                        code, encoding="utf-8"
+                    )
+                    files_written += 1
 
     return ManifestReport(
         classes_translated=len(manifest.classes),

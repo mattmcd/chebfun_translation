@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-_PYODIDE_ALLOWED_DEPS = {"numpy", "scipy", "matlab-runtime-numpy"}
+_PYODIDE_ALLOWED_DEPS = {"numpy", "scipy", "matlab-runtime-numpy", "chebfun-target"}
 
 
 def _find_repo_root() -> Path:
@@ -52,21 +52,51 @@ def _require_node_and_pyodide(repo_root: Path) -> tuple[str, Path]:
     return node_bin, pyodide_dir
 
 
+def test_playground_runtime_exposes_component_versions() -> None:
+    import sys
+
+    repo_root = _find_repo_root()
+    pyodide_src = str(repo_root / "targets" / "pyodide" / "src")
+    if pyodide_src not in sys.path:
+        sys.path.insert(0, pyodide_src)
+    import chebfun_nd
+    import chebfun_playground_runtime as rt
+    import chebfun_target
+    import matlab_antlr
+    import matlab_backends
+    import matlab_runtime_numpy
+
+    versions = rt.get_component_versions()
+    assert versions["chebfun-pyodide-runner"] == rt.__version__
+    assert versions["matlab-antlr"] == matlab_antlr.__version__
+    assert versions["matlab-backends"] == matlab_backends.__version__
+    assert versions["matlab-runtime-numpy"] == matlab_runtime_numpy.__version__
+    assert versions["chebfun-target"] == chebfun_target.__version__
+    assert versions["chebfun-nd"] == chebfun_nd.__version__
+
+
 def test_runtime_and_chebfun_target_are_pyodide_compatible_pure_python() -> None:
+    import chebfun_nd
+    import chebfun_target
+    import matlab_runtime_numpy
+
     repo_root = _find_repo_root()
     out_dir = repo_root / "dist"
-    subprocess.run(
-        ["uv", "build", "--package", "matlab-runtime-numpy", "--wheel", "--out-dir", str(out_dir)],
-        cwd=repo_root,
-        check=True,
+    for pkg_name in ("matlab-runtime-numpy", "chebfun-target", "chebfun-nd"):
+        subprocess.run(
+            ["uv", "build", "--package", pkg_name, "--wheel", "--out-dir", str(out_dir)],
+            cwd=repo_root,
+            check=True,
+        )
+    _assert_pure_python_wheel(
+        out_dir / f"matlab_runtime_numpy-{matlab_runtime_numpy.__version__}-py3-none-any.whl"
     )
-    subprocess.run(
-        ["uv", "build", "--package", "chebfun-target", "--wheel", "--out-dir", str(out_dir)],
-        cwd=repo_root,
-        check=True,
+    _assert_pure_python_wheel(
+        out_dir / f"chebfun_target-{chebfun_target.__version__}-py3-none-any.whl"
     )
-    _assert_pure_python_wheel(out_dir / "matlab_runtime_numpy-0.1.0-py3-none-any.whl")
-    _assert_pure_python_wheel(out_dir / "chebfun_target-0.1.0-py3-none-any.whl")
+    _assert_pure_python_wheel(
+        out_dir / f"chebfun_nd-{chebfun_nd.__version__}-py3-none-any.whl"
+    )
 
 
 def test_phase4_vertical_slice_executes_in_pyodide() -> None:
