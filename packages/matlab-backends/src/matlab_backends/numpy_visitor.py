@@ -68,13 +68,16 @@ _BUILTIN_CONSTANTS: frozenset[str] = frozenset(
 
 _ZERO_ARG_CALLABLE_BUILTINS: frozenset[str] = frozenset(
     {
-        "inputParser",
-        "rand",
         "drawnow",
+        "inputParser",
         "ishold",
+        "lastwarn",
+        "odeset",
+        "rand",
         "randn",
         "tic",
         "toc",
+        "warning",
     }
 )
 
@@ -97,41 +100,42 @@ _RUNTIME_BUILTINS: frozenset[str] = frozenset(
         "acsch", "addOptional", "addParamValue", "addParameter", "addRequired", "airy", "all",
         "angle", "any", "arrayfun", "asec", "asecd", "asech", "asin", "asind", "asinh", "assert",
         "assignin", "atan", "atan2", "atand", "atanh", "balance", "besselh", "besseli", "besselj",
-        "besselk", "bessely", "beta", "betaln", "blkdiag", "bsxfun", "cat", "ceil", "cell",
-        "cell2mat", "cellfun", "char", "chebcoeffs", "chol", "circshift", "complex", "compose",
-        "cond", "conj", "conv", "cos", "cosd", "cosh", "cot", "cotd", "coth", "cross", "csc",
-        "cscd", "csch", "cumprod", "cumsum", "dct", "deal", "deconv", "det", "deval", "diag",
-        "diff", "disp", "dot",
-        "double", "eig", "eigs", "ellipj", "ellipke", "eps", "erf", "erfc", "erfcinv", "erfcx",
-        "erfinv", "error", "eval", "exist", "exp", "expm", "expm1", "eye", "factorial", "feval",
-        "fft", "fftshift", "fieldnames", "filter", "find", "fix", "flip", "fliplr", "flipud",
-        "floor", "fprintf", "full", "func2str", "functions", "gamma", "gammaln", "get", "getfield",
-        "gmres", "hankel", "hess", "hypot", "idct", "ifft", "ifftshift", "imag", "ind2sub",
-        "inline", "inputParser", "int16", "int2str", "int32", "int64", "int8", "intersect",
-        "intmax", "intmin", "inv", "ipermute", "isa", "iscell", "iscellstr", "ischar", "isclass",
+        "besselk", "bessely", "beta", "betaln", "blkdiag", "bsxfun", "cart2pol", "cat", "ceil",
+        "cell", "cell2mat", "cellfun", "char", "chebcoeffs", "chol", "circshift", "complex",
+        "compose", "cond", "conj", "contourc", "conv", "cos", "cosd", "cosh", "cot", "cotd",
+        "coth", "cross", "csc", "cscd", "csch", "cumprod", "cumsum", "dct", "deal", "deconv",
+        "det", "deval", "diag", "diff", "disp", "dlyap", "dot", "double", "eig", "eigs",
+        "ellipj", "ellipke", "eps", "erf", "erfc", "erfcinv", "erfcx", "erfinv", "error", "eval",
+        "exist", "exp", "expm", "expm1", "eye", "factorial", "feval", "fft", "fft2", "fftshift",
+        "fieldnames", "filter", "find", "fix", "flip", "fliplr", "flipud", "floor", "fminbnd",
+        "fminsearch", "fprintf", "full", "func2str", "functions", "fzero", "gamma", "gammaln",
+        "get", "getfield", "gmres", "hankel", "hess", "hypot", "idct", "ifft", "ifft2",
+        "ifftshift", "imag", "ind2sub", "inline", "inputParser", "int16", "int2str", "int32",
+        "int64", "int8", "integral", "integral2", "interp1", "interp2", "intersect", "intmax",
+        "intmin", "inv", "ipermute", "isa", "iscell", "iscellstr", "ischar", "isclass",
         "iscolumn", "isempty", "isequal", "isequaln", "isfield", "isfinite", "isfloat", "ishold",
-        "isinf", "isinteger", "islogical", "ismatrix", "ismember", "ismethod", "isnan", "isnumeric",
-        "isobject", "isprop", "isreal", "isrow", "isscalar", "issparse", "isstring", "isstruct",
-        "isvector", "kron", "lastwarn", "length", "linsolve", "linspace", "log", "log10", "log1p",
-        "log2", "logical", "logspace", "lower", "lu", "mat2cell", "max", "mean", "median",
-        "meshgrid", "mfilename", "min", "minandmax", "minres", "mod", "nargin", "narginchk",
-        "nargout", "nargoutchk", "nchoosek", "ndgrid", "ndims", "nextpow2", "nnz", "nonzeros",
-        "norm", "nthroot", "null", "num2cell", "num2str", "numel", "ode113", "ode15s", "ode23",
-        "ode45", "ode78", "ode89", "odeset", "onCleanup", "ones", "orth", "parse", "pascal",
-        "pcg", "permute",
-        "pinv", "polyder", "polyfit", "polyint", "polyval", "pow2", "prod", "psi", "qr", "rand",
-        "randi", "randn", "randperm", "rank", "rcond", "real", "reallog", "realpow", "realsqrt",
-        "regexp", "regexprep", "rem", "repmat", "reshape", "rethrow", "rmfield", "rng", "roots",
-        "rot90", "round", "rref",
-        "schur", "sec", "secd", "sech", "setdiff", "setfield", "shiftdim", "sign", "sin", "sind",
-        "single", "sinh", "size", "sort", "sortrows", "sparse", "spdiags", "speye", "spones",
-        "sprintf", "sqrt", "squeeze", "std", "str2double", "str2func", "str2num", "strcat",
-        "strcmp", "strcmpi",
-        "strfind", "string", "strjoin", "strncmp", "strncmpi", "strrep", "strsplit", "strtrim",
-        "struct", "sub2ind", "sum", "svd", "svds", "sylvester", "symvar", "tan", "tand", "tanh",
-        "tic", "toc", "toeplitz", "trace", "tril", "triu", "uint16", "uint32", "uint64", "uint8",
-        "union", "unique", "unwrap", "upper", "validateattributes", "var", "vecnorm", "vectorize",
-        "verLessThan", "warning", "xor", "zeros",
+        "isinf", "isinteger", "islogical", "ismatrix", "ismember", "ismethod", "isnan",
+        "isnumeric", "isobject", "isprop", "isreal", "isrow", "isscalar", "issparse", "isstring",
+        "isstruct", "isvector", "kron", "lastwarn", "length", "linsolve", "linspace", "log",
+        "log10", "log1p", "log2", "logical", "logspace", "lower", "lu", "lyap", "mat2cell",
+        "max", "mean", "median", "meshgrid", "mfilename", "min", "minandmax", "minres", "mod",
+        "nargin", "narginchk", "nargout", "nargoutchk", "nchoosek", "ndgrid", "ndims",
+        "nextpow2", "nnz", "nonzeros", "norm", "nthroot", "null", "num2cell", "num2str", "numel",
+        "ode113", "ode15s", "ode23", "ode45", "ode78", "ode89", "odeset", "onCleanup", "ones",
+        "optimset", "ordqz", "ordschur", "orth", "parse", "pascal", "pcg", "permute", "pinv",
+        "pol2cart", "polyder", "polyfit", "polyint", "polyval", "pow2", "prod", "psi", "qr",
+        "qz", "rand", "randi", "randn", "randperm", "rank", "rcond", "real", "reallog",
+        "realpow", "realsqrt", "regexp", "regexprep", "rem", "repelem", "repmat", "reshape",
+        "rethrow", "rmfield", "rng", "roots", "rot90", "round", "rref", "rsf2csf", "schur",
+        "sec", "secd", "sech", "set", "setdiff", "setfield", "shiftdim", "sign", "sin", "sind",
+        "single", "sinh", "size", "sort", "sortrows", "spalloc", "sparse", "spdiags", "speye",
+        "spones", "sprintf", "sqrt", "squeeze", "std", "str2double", "str2func", "str2num",
+        "strcat", "strcmp", "strcmpi", "strfind", "string", "strjoin", "strncmp", "strncmpi",
+        "strrep", "strsplit", "strtrim", "struct", "sub2ind", "subsasgn", "subsref", "sum",
+        "svd", "svds", "sylvester", "symvar", "tan", "tand", "tanh", "tic", "toc", "toeplitz",
+        "trace", "tril", "triu", "uint16", "uint32", "uint64", "uint8", "union", "unique",
+        "unwrap", "upper", "validateattributes", "var", "vecnorm", "vectorize", "verLessThan",
+        "warning", "xor", "zeros",
     }
 )
 
@@ -251,12 +255,16 @@ def _format_number(lit: NumberLiteral) -> str:
         base = raw[:-1].replace("d", "e").replace("D", "e")
         if base.endswith("."):
             base += "0"
+        if base.isdigit() and len(base) > 1 and base.startswith("0"):
+            base = str(int(base))
         return f"{base}j"
     cleaned = raw.replace("d", "e").replace("D", "e")
     if cleaned.endswith("."):
         cleaned += "0"
     if cleaned.startswith("."):
         cleaned = "0" + cleaned
+    if cleaned.isdigit() and len(cleaned) > 1 and cleaned.startswith("0"):
+        cleaned = str(int(cleaned))
     return cleaned
 
 
@@ -509,6 +517,14 @@ class NumpyBackendVisitor:
 
         if has_varargin:
             self._emit("varargin = [list(_varargin)] if _varargin else []")
+
+        # Pre-initialize local variables mutated via field/index/cell access so
+        # loop-accumulated or conditionally-populated containers are never wiped per iteration.
+        exist_var_names = self._collect_exist_var_names(fn.body)
+        mutated_containers = self._collect_mutated_container_vars(fn.body)
+        for cname in sorted(mutated_containers - scope_vars - exist_var_names):
+            self._emit(f"{_safe_ident(cname)} = ml.ml_empty()")
+            self._local_vars.add(cname)
 
         if fn.nested_functions:
             outer_assigned = frozenset(
@@ -844,7 +860,7 @@ class NumpyBackendVisitor:
         ):
             idx_expr = self._expr(target.indices[0])
             self._emit(f"_cell_idx = {idx_expr}")
-            rhs = self._expr_with_nargout(stmt.value, "max(1, ml.ml_int(ml.numel(_cell_idx)))")
+            rhs = self._expr_with_nargout(stmt.value, "ml.ml_nargout_count(_cell_idx)")
             if isinstance(target.target, Identifier):
                 base = self._expr(target.target)
                 if target.target.name not in self._local_vars:
@@ -904,7 +920,7 @@ class NumpyBackendVisitor:
             return
 
         if isinstance(target, IndexAccess):
-            setter = "ml.ml_cell_set" if target.is_cell else "ml.ml_set"
+            setter = "ml.ml_cell_set" if target.is_cell else "ml.ml_set_cow"
             if isinstance(target.target, Identifier):
                 base = self._expr(target.target)
                 if target.target.name not in self._local_vars:
@@ -1128,6 +1144,14 @@ class NumpyBackendVisitor:
     def _expr_with_nargout(self, expr: Expr, n_out: int | str) -> str:
         if isinstance(expr, Call):
             return self._emit_call_expr(expr, n_out=n_out)
+        if (
+            isinstance(expr, Identifier)
+            and expr.name in _ZERO_ARG_CALLABLE_BUILTINS
+            and expr.name not in self._local_vars
+            and expr.name not in self._local_funcs
+            and expr.name not in self._nested_funcs
+        ):
+            return f"ml.ml_call_nargout({n_out}, ml.{_safe_ident(expr.name)})"
         if isinstance(expr, BinaryOp) and expr.op in _BINARY_OP_MAP:
             return (
                 f"ml.ml_call_nargout({n_out}, {_BINARY_OP_MAP[expr.op]}, "

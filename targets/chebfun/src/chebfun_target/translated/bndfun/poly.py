@@ -28,7 +28,7 @@ def poly(f: Any = _UNSET) -> Any:
             k = ml.ml_colon(j, ml.ml_sub(n, 1))
             binom = ml.round(ml.exp(ml.ml_sub(ml.ml_sub(ml.gammaln(ml.ml_add(k, 1)), ml.gammaln(ml.ml_add(ml.ml_sub(k, j), 1))), ml.gammaln(ml.ml_add(j, 1)))))
             bba = ml.repmat(ml.ml_times(ml.ml_times(binom, ml.ml_power(beta, ml.ml_sub(k, j))), ml.ml_mpower(alpha, j)), m, 1)
-            out = ml.ml_set(out, ml.sum(ml.ml_times(ml.ml_get(out, ml.ML_COLON, ml.ml_add(k, 1)), bba), 2), ml.ML_COLON, ml.ml_add(j, 1))
+            out = ml.ml_set_cow(out, ml.sum(ml.ml_times(ml.ml_get(out, ml.ML_COLON, ml.ml_add(k, 1)), bba), 2), ml.ML_COLON, ml.ml_add(j, 1))
         out = ml.ml_get(out, ml.ML_COLON, ml.ml_colon(ml.ml_end(out, 1, 2), 1, ml.ml_neg(1)))
     else:
         out = onefunPoly

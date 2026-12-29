@@ -68,8 +68,8 @@ def matrixTimes(A: Any = _UNSET, B: Any = _UNSET) -> Any:
         if ml.ml_bool(ml.isa(tmp, 'chebfun')):
             tmp = ml.ml_dispatch('quasi2cheb', tmp)
         if ml.ml_bool(ml.isvector(B)):
-            C = ml.ml_set(C, ml.ml_mtimes(tmp, B), k)
+            C = ml.ml_set_cow(C, ml.ml_mtimes(tmp, B), k)
         else:
-            C = ml.ml_set(C, ml.num2cell(ml.ml_mtimes(tmp, B)), k, ml.ML_COLON)
+            C = ml.ml_set_cow(C, ml.num2cell(ml.ml_mtimes(tmp, B)), k, ml.ML_COLON)
     C = chebmatrix(C)
     return C

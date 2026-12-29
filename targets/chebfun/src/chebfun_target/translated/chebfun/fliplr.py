@@ -19,7 +19,7 @@ def fliplr(F: Any = _UNSET) -> Any:
         F = ml.ml_get(F, idx)
     else:
         for k in ml.ml_iter(ml.ml_colon(1, ml.numel(F))):
-            F = ml.ml_set(F, columnFliplr(ml.ml_get(F, k)), k)
+            F = ml.ml_set_cow(F, columnFliplr(ml.ml_get(F, k)), k)
     return F
 
 def columnFliplr(f: Any = _UNSET) -> Any:

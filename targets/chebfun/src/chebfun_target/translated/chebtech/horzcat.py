@@ -19,7 +19,7 @@ def horzcat(*_varargin: Any) -> Any:
         out = ml.ml_cell_get(varargin, 1)
         return out
     else:
-        varargin = ml.ml_set(varargin, ml.ml_empty(), empties)
+        varargin = ml.ml_set_cow(varargin, ml.ml_empty(), empties)
     if ml.ml_bool(ml.ml_not(ml.all(ml.cellfun((lambda f: ml.isa(f, 'chebtech')), varargin)))):
         ml.error('CHEBFUN:CHEBTECH:horzcat:typeMismatch', 'Incompatible concatenation. Ensure discretizations are of the same type.')
     n = ml.max(ml.cellfun(ml.length, varargin))

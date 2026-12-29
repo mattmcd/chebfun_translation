@@ -34,8 +34,8 @@ def chebcoeffs(f: Any = _UNSET, N: Any = _UNSET, kind: Any = _UNSET) -> Any:
                 Tk = ml.ml_getfield(f, 'smoothPart').make((lambda k=k: (lambda x: ml.cos(ml.ml_mtimes(k, ml.acos(x)))))())
                 g = ml.ml_times(f, Tk)
                 g = ml.ml_setfield(g, 'exponents', ml.ml_sub(ml.ml_getfield(g, 'exponents'), ml.ml_horzcat(0.5, 0.5)))
-                out = ml.ml_set(out, ml.sum(g), ml.ml_add(k, 1))
-        out = ml.ml_set(out, ml.ml_mrdivide(ml.ml_get(out, 1), 2), 1)
+                out = ml.ml_set_cow(out, ml.sum(g), ml.ml_add(k, 1))
+        out = ml.ml_set_cow(out, ml.ml_mrdivide(ml.ml_get(out, 1), 2), 1)
         out = ml.ml_mtimes(ml.ml_mrdivide(2, ml.pi), out)
     elif ml.ml_bool(ml.ml_eq(kind, 2)):
         out = chebtech.chebTcoeffs2chebUcoeffs(ml.chebcoeffs(f, ml.ml_add(N, 2), 1))
@@ -52,8 +52,8 @@ def computeWeights(exps: Any = _UNSET, n: Any = _UNSET) -> Any:
         m0 = ml.ml_mrdivide(ml.ml_mtimes(ml.gamma(ml.ml_add(r, 0.5)), ml.sqrt(ml.pi)), ml.gamma(ml.ml_add(r, 1)))
         k = ml.ml_colon(1, ml.floor(ml.ml_mrdivide(ml.ml_sub(n, 1), 2)))
         m = ml.ml_mtimes(m0, ml.ml_horzcat(1, ml.cumprod(ml.ml_rdivide(ml.ml_sub(ml.ml_sub(k, r), 1), ml.ml_add(k, r)))))
-        w = ml.ml_set(w, m, ml.ml_colon(1, n, 2))
-        w = ml.ml_set(w, 0, ml.ml_colon(2, n, 2))
+        w = ml.ml_set_cow(w, m, ml.ml_colon(1, n, 2))
+        w = ml.ml_set_cow(w, 0, ml.ml_colon(2, n, 2))
     else:
         b = ml.ml_get(exps, 2)
         c1 = ml.ml_add(a, 1)
@@ -63,11 +63,11 @@ def computeWeights(exps: Any = _UNSET, n: Any = _UNSET) -> Any:
         c5 = ml.ml_sub(a, b)
         c0 = ml.ml_mtimes(ml.ml_mpower(2, c3), ml.beta(c1, c2))
         w = ml.zeros(1, n)
-        w = ml.ml_set(w, 1, 1)
+        w = ml.ml_set_cow(w, 1, 1)
         if ml.ml_bool(ml.ml_gt(n, 1)):
-            w = ml.ml_set(w, ml.ml_mrdivide(c5, c4), 2)
+            w = ml.ml_set_cow(w, ml.ml_mrdivide(c5, c4), 2)
             for j in ml.ml_iter(ml.ml_colon(3, n)):
-                w = ml.ml_set(w, ml.ml_mrdivide(ml.ml_add(ml.ml_mtimes(ml.ml_mtimes(2, c5), ml.ml_get(w, ml.ml_sub(j, 1))), ml.ml_mtimes(ml.ml_sub(ml.ml_sub(j, 2), c4), ml.ml_get(w, ml.ml_sub(j, 2)))), ml.ml_sub(ml.ml_add(c3, j), 1)), j)
+                w = ml.ml_set_cow(w, ml.ml_mrdivide(ml.ml_add(ml.ml_mtimes(ml.ml_mtimes(2, c5), ml.ml_get(w, ml.ml_sub(j, 1))), ml.ml_mtimes(ml.ml_sub(ml.ml_sub(j, 2), c4), ml.ml_get(w, ml.ml_sub(j, 2)))), ml.ml_sub(ml.ml_add(c3, j), 1)), j)
         w = ml.ml_mtimes(c0, w)
     return w
 
@@ -76,7 +76,7 @@ def fastToeplitzMult(a: Any = _UNSET, b: Any = _UNSET, x: Any = _UNSET) -> Any:
     if a is not _UNSET:
         a = ml.ml_copy(a)
     y = ml.ml_empty()
-    a = ml.ml_set(a, ml.ml_mtimes(2, ml.ml_get(a, 1)), 1)
+    a = ml.ml_set_cow(a, ml.ml_mtimes(2, ml.ml_get(a, 1)), 1)
     if ml.ml_bool(ml.ml_eq(_nargin, 2)):
         x = b
         b = a

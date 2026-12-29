@@ -61,7 +61,7 @@ def funTimesDelta(f: Any = _UNSET, deltaMag: Any = _UNSET, deltaLoc: Any = _UNSE
     Fd = ml.zeros(n, m)
     fk = f
     for k in ml.ml_iter(ml.ml_colon(1, n)):
-        Fd = ml.ml_set(Fd, ml.ml_mtimes(ml.ml_mpower(ml.ml_neg(1), ml.ml_sub(k, 1)), ml.feval(fk, deltaLoc)), k, ml.ML_COLON)
+        Fd = ml.ml_set_cow(Fd, ml.ml_mtimes(ml.ml_mpower(ml.ml_neg(1), ml.ml_sub(k, 1)), ml.feval(fk, deltaLoc)), k, ml.ML_COLON)
         fk = ml.diff(fk)
     D = ml.zeros(n, m)
     for j in ml.ml_iter(ml.ml_colon(1, m)):
@@ -69,6 +69,6 @@ def funTimesDelta(f: Any = _UNSET, deltaMag: Any = _UNSET, deltaLoc: Any = _UNSE
         for i in ml.ml_iter(ml.ml_colon(1, n)):
             w = ml.zeros(i, 1)
             for k in ml.ml_iter(ml.ml_colon(1, i)):
-                w = ml.ml_set(w, ml.nchoosek(ml.ml_sub(i, 1), ml.ml_sub(k, 1)), k)
-            D = ml.ml_set(D, ml.ml_add(ml.ml_get(D, ml.ml_colon(1, i), j), ml.ml_mtimes(ml.ml_times(w, ml.flipud(ml.ml_get(derivativeCol, ml.ml_colon(1, i)))), ml.ml_get(deltaMag, i, j))), ml.ml_colon(1, i), j)
+                w = ml.ml_set_cow(w, ml.nchoosek(ml.ml_sub(i, 1), ml.ml_sub(k, 1)), k)
+            D = ml.ml_set_cow(D, ml.ml_add(ml.ml_get(D, ml.ml_colon(1, i), j), ml.ml_mtimes(ml.ml_times(w, ml.flipud(ml.ml_get(derivativeCol, ml.ml_colon(1, i)))), ml.ml_get(deltaMag, i, j))), ml.ml_colon(1, i), j)
     return D

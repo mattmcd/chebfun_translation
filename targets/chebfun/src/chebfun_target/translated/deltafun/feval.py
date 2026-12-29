@@ -36,7 +36,7 @@ def feval(f: Any = _UNSET, x: Any = _UNSET, *_varargin: Any) -> Any:
             else:
                 idx = ml.ml_lt(ml.abs(ml.ml_rdivide(ml.ml_sub(x, ml.ml_get(deltaLoc, i)), ml.ml_get(deltaLoc, i))), proximityTol)
             if ml.ml_bool(ml.ml_gt(ml.abs(ml.ml_get(ml.ml_getfield(f, 'deltaMag', False), 1, i)), 0)):
-                val = ml.ml_set(val, ml.ml_mtimes(ml.Inf, ml.sign(ml.ml_get(ml.ml_getfield(f, 'deltaMag', False), 1, i))), idx)
+                val = ml.ml_set_cow(val, ml.ml_mtimes(ml.Inf, ml.sign(ml.ml_get(ml.ml_getfield(f, 'deltaMag', False), 1, i))), idx)
             else:
-                val = ml.ml_set(val, ml.NaN, idx)
+                val = ml.ml_set_cow(val, ml.NaN, idx)
     return val

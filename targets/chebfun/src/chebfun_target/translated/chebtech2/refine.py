@@ -87,6 +87,6 @@ def refineNested(op: Any = _UNSET, values: Any = _UNSET, pref: Any = _UNSET) -> 
                 giveUp = ml.false
             x = chebtech2.chebpts(n)
             x = ml.ml_get(x, ml.ml_colon(2, ml.ml_sub(ml.ml_end(x, 0, 1), 1), 2))
-            values = ml.ml_set(values, values, ml.ml_colon(1, n, 2), ml.ML_COLON)
-            values = ml.ml_set(values, ml.feval(op, x), ml.ml_colon(2, ml.ml_sub(ml.ml_end(values, 0, 2), 1), 2), ml.ML_COLON)
+            values = ml.ml_set_cow(values, values, ml.ml_colon(1, n, 2), ml.ML_COLON)
+            values = ml.ml_set_cow(values, ml.feval(op, x), ml.ml_colon(2, ml.ml_sub(ml.ml_end(values, 0, 2), 1), 2), ml.ML_COLON)
         return ml.ml_return_n(_nargout, values, giveUp)

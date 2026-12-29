@@ -48,14 +48,14 @@ def reduceOne(disc: Any = _UNSET, A: Any = _UNSET, S: Any = _UNSET, m: Any = _UN
         nn = ml.cumsum(ml.ml_horzcat(0, n))
         for k in ml.ml_iter(ml.ml_colon(1, ml.ml_getfield(disc, 'numIntervals'))):
             v = ml.ml_horzcat(v, ml.ml_sub(ml.ml_add(ml.ml_get(nn, k), ml.ml_get(n, k)), ml.ml_colon(0, ml.ml_sub(m, 1))))
-        P = ml.ml_set(P, ml.ml_empty(), v, ml.ML_COLON)
+        P = ml.ml_set_cow(P, ml.ml_empty(), v, ml.ML_COLON)
         PA = A
         PS = S
         for j in ml.ml_iter(ml.ml_colon(1, ml.numel(PA))):
             if ml.ml_bool(ml.ml_eq(ml.size(P, 2), ml.size(ml.ml_cell_get(A, j), 1))):
-                _nested_tmp = ml.ml_set(ml.ml_cell_get(PA, j), ml.ml_empty(), ml.ml_transpose(v), ml.ML_COLON)
+                _nested_tmp = ml.ml_set_cow(ml.ml_cell_get(PA, j), ml.ml_empty(), ml.ml_transpose(v), ml.ML_COLON)
                 PA = ml.ml_cell_set(PA, _nested_tmp, j)
-                _nested_tmp = ml.ml_set(ml.ml_cell_get(PS, j), ml.ml_empty(), ml.ml_transpose(v), ml.ML_COLON)
+                _nested_tmp = ml.ml_set_cow(ml.ml_cell_get(PS, j), ml.ml_empty(), ml.ml_transpose(v), ml.ML_COLON)
                 PS = ml.ml_cell_set(PS, _nested_tmp, j)
             else:
                 PA = ml.ml_cell_set(PA, ml.ml_cell_get(A, j), j)

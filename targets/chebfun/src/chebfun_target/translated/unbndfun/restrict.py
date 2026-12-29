@@ -34,13 +34,13 @@ def restrict(f: Any = _UNSET, s: Any = _UNSET) -> Any:
             interiorExps = ml.zeros(1, ml.ml_sub(numSubDom, 1))
             exps = ml.ml_horzcat(ml.ml_get(exps, 1), interiorExps, ml.ml_get(exps, 2))
             if ml.ml_bool(ml.ml_eq(ml.ml_get(s, 1), ml.ml_neg(ml.Inf))):
-                exps = ml.ml_set(exps, ml.ml_neg(ml.ml_get(exps, 1)), 1)
+                exps = ml.ml_set_cow(exps, ml.ml_neg(ml.ml_get(exps, 1)), 1)
             elif ml.ml_bool(ml.ml_eq(ml.ml_get(ml.ml_getfield(f, 'domain', False), 1), ml.ml_neg(ml.Inf))):
-                exps = ml.ml_set(exps, 0, 1)
+                exps = ml.ml_set_cow(exps, 0, 1)
             if ml.ml_bool(ml.ml_eq(ml.ml_get(s, ml.ml_end(s, 0, 1)), ml.Inf)):
-                exps = ml.ml_set(exps, ml.ml_neg(ml.ml_get(exps, ml.ml_end(exps, 0, 1))), ml.ml_end(exps, 0, 1))
+                exps = ml.ml_set_cow(exps, ml.ml_neg(ml.ml_get(exps, ml.ml_end(exps, 0, 1))), ml.ml_end(exps, 0, 1))
             elif ml.ml_bool(ml.ml_eq(ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_end(ml.ml_getfield(f, 'domain', False), 0, 1)), ml.Inf)):
-                exps = ml.ml_set(exps, 0, ml.ml_end(exps, 0, 1))
+                exps = ml.ml_set_cow(exps, 0, ml.ml_end(exps, 0, 1))
     vscale = ml.get(f, 'vscale')
     for k in ml.ml_iter(ml.ml_colon(1, numSubDom)):
         pref = chebfunpref()

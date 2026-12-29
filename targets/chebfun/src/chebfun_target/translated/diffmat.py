@@ -56,12 +56,12 @@ def diffmat(N: Any = _UNSET, *_varargin: Any) -> Any:
             D = ml.ml_mtimes(ml.ml_mtimes(P2, D), P1)
             d = ml.diag(ml.rot90(D))
             d = ml.ml_mrdivide(ml.ml_times(ml.sign(d), ml.ml_add(ml.abs(d), ml.abs(ml.flipud(d)))), 2)
-            D = ml.ml_set(D, d, ml.logical(ml.flipud(ml.eye(N))))
+            D = ml.ml_set_cow(D, d, ml.logical(ml.flipud(ml.eye(N))))
             DRot = ml.rot90(D, 2)
             idxTo = ml.rot90(ml.ml_not(ml.triu(ml.ones(N))))
-            D = ml.ml_set(D, ml.ml_mtimes(ml.ml_mpower(ml.ml_neg(1), p), ml.ml_get(DRot, idxTo)), idxTo)
+            D = ml.ml_set_cow(D, ml.ml_mtimes(ml.ml_mpower(ml.ml_neg(1), p), ml.ml_get(DRot, idxTo)), idxTo)
             if ml.ml_bool(ml.ml_eq(ml.mod(N, 2), 1)):
-                D = ml.ml_set(D, 0, ml.ml_mrdivide(ml.ml_add(N, 1), 2), ml.ml_mrdivide(ml.ml_add(N, 1), 2))
+                D = ml.ml_set_cow(D, 0, ml.ml_mrdivide(ml.ml_add(N, 1), 2), ml.ml_mrdivide(ml.ml_add(N, 1), 2))
     elif ml.ml_bool(ml.strcmpi(mapTo, 'chebkind1')):
         if ml.ml_bool(ml.strcmpi(mapFrom, 'chebkind1')):
             if ml.ml_bool(ml.ml_eq(p, 1)):
@@ -177,16 +177,16 @@ def diffmat(N: Any = _UNSET, *_varargin: Any) -> Any:
                     ignored = _out_1
                     v = _out_2
                     t = _out_3
-                    BC = ml.ml_set(BC, barymat(z, x, v, r, t), j, ml.ML_COLON)
+                    BC = ml.ml_set_cow(BC, barymat(z, x, v, r, t), j, ml.ML_COLON)
                 elif ml.ml_bool(ml.strcmpi(mapFrom, 'chebkind2')):
                     I = ml.eye(n)
-                    BC = ml.ml_set(BC, ml.ml_get(I, idx, ml.ML_COLON), j, ml.ML_COLON)
+                    BC = ml.ml_set_cow(BC, ml.ml_get(I, idx, ml.ML_COLON), j, ml.ML_COLON)
                 else:
                     _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, legpts, n)
                     x = _out_0
                     ignored = _out_1
                     v = _out_2
-                    BC = ml.ml_set(BC, barymat(z, x, v), j, ml.ML_COLON)
+                    BC = ml.ml_set_cow(BC, barymat(z, x, v), j, ml.ML_COLON)
             elif ml.ml_switch_match(_switch_val, 'neumann'):
                 if ml.ml_bool(ml.strcmpi(mapFrom, 'chebkind1')):
                     DD = diffmat(n, 1, dom, 'chebkind1')
@@ -197,10 +197,10 @@ def diffmat(N: Any = _UNSET, *_varargin: Any) -> Any:
                     t = _out_3
                     P = barymat(z, x, v, r, t)
                     DD = ml.ml_mtimes(P, DD)
-                    BC = ml.ml_set(BC, DD, j, ml.ML_COLON)
+                    BC = ml.ml_set_cow(BC, DD, j, ml.ML_COLON)
                 elif ml.ml_bool(ml.strcmpi(mapFrom, 'chebkind2')):
                     DD = diffmat(n, 1, dom)
-                    BC = ml.ml_set(BC, ml.ml_get(DD, idx, ml.ML_COLON), j, ml.ML_COLON)
+                    BC = ml.ml_set_cow(BC, ml.ml_get(DD, idx, ml.ML_COLON), j, ml.ML_COLON)
                 else:
                     DD = diffmat(n, 1, dom)
                     _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, legpts, n)
@@ -210,7 +210,7 @@ def diffmat(N: Any = _UNSET, *_varargin: Any) -> Any:
                     y = chebpts(n)
                     P = barymat(y, x, v)
                     DD = ml.ml_mtimes(DD, P)
-                    BC = ml.ml_set(BC, ml.ml_get(DD, idx, ml.ML_COLON), j, ml.ML_COLON)
+                    BC = ml.ml_set_cow(BC, ml.ml_get(DD, idx, ml.ML_COLON), j, ml.ML_COLON)
             elif ml.ml_switch_match(_switch_val, 'sum'):
                 if ml.ml_bool(ml.strcmpi(mapFrom, 'chebkind1')):
                     _out_0, _out_1 = ml.ml_call_nargout(2, chebpts, n, dom, 1)
@@ -224,12 +224,12 @@ def diffmat(N: Any = _UNSET, *_varargin: Any) -> Any:
                     _out_0, _out_1 = ml.ml_call_nargout(2, legpts, n, dom)
                     ignored = _out_0
                     w = _out_1
-                BC = ml.ml_set(BC, w, j, ml.ML_COLON)
+                BC = ml.ml_set_cow(BC, w, j, ml.ML_COLON)
             else:
                 ml.error('CHEBFUN:diffmat:wrongBC', 'Unknown type of boundary conditions.')
     if ml.ml_bool((ml.ml_bool(ml.ml_not(ml.isempty(bc))) and ml.ml_bool(ml.ml_eq(m, n)))):
-        D = ml.ml_set(D, ml.ml_get(BC, ml.ml_colon(1, nlbc), ml.ML_COLON), ml.ml_colon(1, nlbc), ml.ML_COLON)
-        D = ml.ml_set(D, ml.ml_get(BC, ml.ml_colon(ml.ml_add(nlbc, 1), ml.ml_end(BC, 0, 2)), ml.ML_COLON), ml.ml_colon(ml.ml_add(ml.ml_sub(ml.ml_end(D, 0, 2), nrbc), 1), ml.ml_end(D, 0, 2)), ml.ML_COLON)
+        D = ml.ml_set_cow(D, ml.ml_get(BC, ml.ml_colon(1, nlbc), ml.ML_COLON), ml.ml_colon(1, nlbc), ml.ML_COLON)
+        D = ml.ml_set_cow(D, ml.ml_get(BC, ml.ml_colon(ml.ml_add(nlbc, 1), ml.ml_end(BC, 0, 2)), ml.ML_COLON), ml.ml_colon(ml.ml_add(ml.ml_sub(ml.ml_end(D, 0, 2), nrbc), 1), ml.ml_end(D, 0, 2)), ml.ML_COLON)
     elif ml.ml_bool(ml.ml_not(ml.isempty(bc))):
         D = ml.ml_vertcat(ml.ml_get(BC, ml.ml_colon(1, nlbc), ml.ML_COLON), D, ml.ml_get(BC, ml.ml_colon(ml.ml_add(nlbc, 1), ml.ml_end(BC, 0, 2)), ml.ML_COLON))
     return D
@@ -243,21 +243,21 @@ def rectdiff1(m: Any = _UNSET, n: Any = _UNSET) -> Any:
     denom = ml.bsxfun((lambda u, v: ml.ml_times(ml.ml_mtimes(2, ml.sin(ml.ml_mrdivide(ml.ml_add(v, u), 2))), ml.sin(ml.ml_mrdivide(ml.ml_sub(v, u), 2)))), T, TAU)
     sgn = ml.ones(m, n)
     if ml.ml_bool(ml.mod(c, 2)):
-        sgn = ml.ml_set(sgn, ml.ml_neg(1), ml.ml_colon(1, ml.ml_end(sgn, 0, 2), 2), ml.ml_colon(2, ml.ml_end(sgn, 1, 2), 2))
-        sgn = ml.ml_set(sgn, ml.ml_neg(1), ml.ml_colon(2, ml.ml_end(sgn, 0, 2), 2), ml.ml_colon(1, ml.ml_end(sgn, 1, 2), 2))
+        sgn = ml.ml_set_cow(sgn, ml.ml_neg(1), ml.ml_colon(1, ml.ml_end(sgn, 0, 2), 2), ml.ml_colon(2, ml.ml_end(sgn, 1, 2), 2))
+        sgn = ml.ml_set_cow(sgn, ml.ml_neg(1), ml.ml_colon(2, ml.ml_end(sgn, 0, 2), 2), ml.ml_colon(1, ml.ml_end(sgn, 1, 2), 2))
     else:
-        sgn = ml.ml_set(sgn, ml.ml_neg(1), ml.ml_colon(1, ml.ml_end(sgn, 0, 2), 2), ml.ml_colon(1, ml.ml_end(sgn, 1, 2), 2))
-        sgn = ml.ml_set(sgn, ml.ml_neg(1), ml.ml_colon(2, ml.ml_end(sgn, 0, 2), 2), ml.ml_colon(2, ml.ml_end(sgn, 1, 2), 2))
+        sgn = ml.ml_set_cow(sgn, ml.ml_neg(1), ml.ml_colon(1, ml.ml_end(sgn, 0, 2), 2), ml.ml_colon(1, ml.ml_end(sgn, 1, 2), 2))
+        sgn = ml.ml_set_cow(sgn, ml.ml_neg(1), ml.ml_colon(2, ml.ml_end(sgn, 0, 2), 2), ml.ml_colon(2, ml.ml_end(sgn, 1, 2), 2))
     D = ml.ml_rdivide(ml.ml_times(sgn, ml.ml_sub(ml.ml_mtimes(ml.ml_rdivide(ml.cos(ml.ml_mtimes(c, TAU)), ml.sin(TAU)), ml.sin(T)), ml.ml_rdivide(ml.ml_mtimes(ml.ml_mrdivide(ml.sin(ml.ml_mtimes(c, TAU)), n), ml.sin(T)), denom))), denom)
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.min, ml.abs(denom), ml.ml_empty(), 2)
     idx = _out_1
     idx = ml.sub2ind(ml.ml_horzcat(m, n), ml.ml_colon(1, m), ml.ml_transpose(idx))
-    D = ml.ml_set(D, 0, idx)
-    D = ml.ml_set(D, ml.ml_neg(ml.sum(D, 2)), idx)
+    D = ml.ml_set_cow(D, 0, idx)
+    D = ml.ml_set_cow(D, ml.ml_neg(ml.sum(D, 2)), idx)
     if ml.ml_bool(ml.ml_eq(c, 1)):
         ii = ml.logical(ml.rot90(ml.tril(ml.ones(m, n)), 2))
         rot90D = ml.rot90(D, 2)
-        D = ml.ml_set(D, ml.ml_neg(ml.ml_get(rot90D, ii)), ii)
+        D = ml.ml_set_cow(D, ml.ml_neg(ml.ml_get(rot90D, ii)), ii)
     return D
 
 def rectdiff2(m: Any = _UNSET, n: Any = _UNSET) -> Any:
@@ -276,30 +276,30 @@ def rectdiff2(m: Any = _UNSET, n: Any = _UNSET) -> Any:
     else:
         D = ml.ml_add(ml.ml_rdivide(ml.repmat(ml.sin(ml.ml_mtimes(cm1, TAU)), 1, n), denom), ml.ml_mrdivide(ml.ml_rdivide(numer, ml.ml_power(denom, 2)), nm1))
         D = ml.ml_mtimes(sgn, D)
-    D = ml.ml_set(D, ml.ml_mtimes(0.5, ml.ml_get(D, ml.ML_COLON, ml.ml_horzcat(1, n))), ml.ML_COLON, ml.ml_horzcat(1, n))
+    D = ml.ml_set_cow(D, ml.ml_mtimes(0.5, ml.ml_get(D, ml.ML_COLON, ml.ml_horzcat(1, n))), ml.ML_COLON, ml.ml_horzcat(1, n))
     if ml.ml_bool(ml.ml_eq(cm1, 0)):
         ii = ml.logical(ml.rot90(ml.tril(ml.ones(m, n)), 2))
         rot90D = ml.rot90(D, 2)
-        D = ml.ml_set(D, ml.ml_mtimes(sgn, ml.ml_get(rot90D, ii)), ii)
-    D = ml.ml_set(D, ml.ml_neg(ml.ml_get(D, ml.ml_colon(1, ml.ml_end(D, 0, 2), 2), ml.ml_colon(1, ml.ml_end(D, 1, 2), 2))), ml.ml_colon(1, ml.ml_end(D, 0, 2), 2), ml.ml_colon(1, ml.ml_end(D, 1, 2), 2))
-    D = ml.ml_set(D, ml.ml_neg(ml.ml_get(D, ml.ml_colon(2, ml.ml_end(D, 0, 2), 2), ml.ml_colon(2, ml.ml_end(D, 1, 2), 2))), ml.ml_colon(2, ml.ml_end(D, 0, 2), 2), ml.ml_colon(2, ml.ml_end(D, 1, 2), 2))
+        D = ml.ml_set_cow(D, ml.ml_mtimes(sgn, ml.ml_get(rot90D, ii)), ii)
+    D = ml.ml_set_cow(D, ml.ml_neg(ml.ml_get(D, ml.ml_colon(1, ml.ml_end(D, 0, 2), 2), ml.ml_colon(1, ml.ml_end(D, 1, 2), 2))), ml.ml_colon(1, ml.ml_end(D, 0, 2), 2), ml.ml_colon(1, ml.ml_end(D, 1, 2), 2))
+    D = ml.ml_set_cow(D, ml.ml_neg(ml.ml_get(D, ml.ml_colon(2, ml.ml_end(D, 0, 2), 2), ml.ml_colon(2, ml.ml_end(D, 1, 2), 2))), ml.ml_colon(2, ml.ml_end(D, 0, 2), 2), ml.ml_colon(2, ml.ml_end(D, 1, 2), 2))
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.min, ml.abs(denom), ml.ml_empty(), 2)
     idx = _out_1
     idx = ml.sub2ind(ml.ml_horzcat(m, n), ml.ml_colon(1, m), ml.ml_transpose(idx))
-    D = ml.ml_set(D, 0, idx)
-    D = ml.ml_set(D, ml.ml_neg(ml.sum(D, 2)), idx)
+    D = ml.ml_set_cow(D, 0, idx)
+    D = ml.ml_set_cow(D, ml.ml_neg(ml.sum(D, 2)), idx)
     if ml.ml_bool(ml.ml_eq(cm1, 0)):
-        D = ml.ml_set(D, ml.ml_mrdivide(ml.ml_neg(0.25), ml.ml_mtimes(ml.ml_mtimes(nm1, ml.sin(ml.ml_mrdivide(ml.pi, ml.ml_mtimes(2, m)))), ml.ml_mpower(ml.sin(ml.ml_mrdivide(ml.pi, ml.ml_mtimes(4, m))), 2))), 1)
-        D = ml.ml_set(D, ml.ml_neg(ml.ml_get(D, 1)), ml.ml_end(D, 0, 1))
-        D = ml.ml_set(D, ml.ml_neg(ml.sum(ml.ml_get(D, 1, ml.ml_horzcat(1, ml.ml_colon(3, ml.ml_end(D, 1, 2)))))), 1, 2)
-        D = ml.ml_set(D, ml.ml_neg(ml.ml_get(D, 1, 2)), ml.ml_end(D, 0, 2), ml.ml_sub(ml.ml_end(D, 1, 2), 1))
+        D = ml.ml_set_cow(D, ml.ml_mrdivide(ml.ml_neg(0.25), ml.ml_mtimes(ml.ml_mtimes(nm1, ml.sin(ml.ml_mrdivide(ml.pi, ml.ml_mtimes(2, m)))), ml.ml_mpower(ml.sin(ml.ml_mrdivide(ml.pi, ml.ml_mtimes(4, m))), 2))), 1)
+        D = ml.ml_set_cow(D, ml.ml_neg(ml.ml_get(D, 1)), ml.ml_end(D, 0, 1))
+        D = ml.ml_set_cow(D, ml.ml_neg(ml.sum(ml.ml_get(D, 1, ml.ml_horzcat(1, ml.ml_colon(3, ml.ml_end(D, 1, 2)))))), 1, 2)
+        D = ml.ml_set_cow(D, ml.ml_neg(ml.ml_get(D, 1, 2)), ml.ml_end(D, 0, 2), ml.ml_sub(ml.ml_end(D, 1, 2), 1))
     return D
 
 def rectdiff_rec(m: Any = _UNSET, n: Any = _UNSET, p: Any = _UNSET, kind: Any = _UNSET) -> Any:
     D = ml.ml_empty()
     sgn = ml.ml_empty()
     sgn = ml.ones(1, n)
-    sgn = ml.ml_set(sgn, ml.ml_neg(1), ml.ml_colon(1, ml.ml_end(sgn, 0, 1), 2))
+    sgn = ml.ml_set_cow(sgn, ml.ml_neg(1), ml.ml_colon(1, ml.ml_end(sgn, 0, 1), 2))
     if ml.ml_bool(ml.ml_eq(kind, 1)):
         T = ml.ml_transpose(chebtech1.angles(n))
         D = rectdiff1(m, n)
@@ -310,7 +310,7 @@ def rectdiff_rec(m: Any = _UNSET, n: Any = _UNSET, p: Any = _UNSET, kind: Any = 
         D = rectdiff2(m, n)
         a = ml.ml_vertcat(ml.zeros(ml.ml_sub(n, 2), 1), ml.ml_neg(1), 0, 1)
         sgn = ml.ml_mrdivide(ml.ml_mtimes(ml.ml_mpower(ml.ml_neg(1), ml.ml_sub(n, 1)), sgn), ml.ml_mtimes(2, ml.ml_sub(n, 1)))
-        sgn = ml.ml_set(sgn, ml.ml_mrdivide(ml.ml_get(sgn, ml.ml_horzcat(1, n)), 2), ml.ml_horzcat(1, n))
+        sgn = ml.ml_set_cow(sgn, ml.ml_mrdivide(ml.ml_get(sgn, ml.ml_horzcat(1, n)), 2), ml.ml_horzcat(1, n))
     tau = chebpts(m, 1)
     TAU = chebtech1.angles(m)
     a = computeDerCoeffs(a)
@@ -322,8 +322,8 @@ def rectdiff_rec(m: Any = _UNSET, n: Any = _UNSET, p: Any = _UNSET, kind: Any = 
         a = computeDerCoeffs(a)
         Tt = chebtech.clenshaw(tau, a)
         D = ml.ml_rdivide(ml.ml_add(ml.ml_mtimes(Tt, sgn), ml.ml_mtimes(l, D)), denom)
-    D = ml.ml_set(D, 0, idx)
-    D = ml.ml_set(D, ml.ml_neg(ml.sum(D, 2)), idx)
+    D = ml.ml_set_cow(D, 0, idx)
+    D = ml.ml_set_cow(D, ml.ml_neg(ml.sum(D, 2)), idx)
     return D
 
 def computeDerCoeffs(c: Any = _UNSET) -> Any:
@@ -334,9 +334,9 @@ def computeDerCoeffs(c: Any = _UNSET) -> Any:
     cout = ml.zeros(ml.ml_sub(n, 1), m)
     w = ml.repmat(ml.ml_mtimes(2, ml.ml_ctranspose(ml.ml_colon(1, ml.ml_sub(n, 1)))), 1, m)
     v = ml.ml_times(w, ml.ml_get(c, ml.ml_colon(2, ml.ml_end(c, 0, 2)), ml.ML_COLON))
-    cout = ml.ml_set(cout, ml.cumsum(ml.ml_get(v, ml.ml_colon(ml.ml_sub(n, 1), 1, ml.ml_neg(2)), ml.ML_COLON)), ml.ml_colon(ml.ml_sub(n, 1), 1, ml.ml_neg(2)), ml.ML_COLON)
-    cout = ml.ml_set(cout, ml.cumsum(ml.ml_get(v, ml.ml_colon(ml.ml_sub(n, 2), 1, ml.ml_neg(2)), ml.ML_COLON)), ml.ml_colon(ml.ml_sub(n, 2), 1, ml.ml_neg(2)), ml.ML_COLON)
-    cout = ml.ml_set(cout, ml.ml_mtimes(0.5, ml.ml_get(cout, 1, ml.ML_COLON)), 1, ml.ML_COLON)
+    cout = ml.ml_set_cow(cout, ml.cumsum(ml.ml_get(v, ml.ml_colon(ml.ml_sub(n, 1), 1, ml.ml_neg(2)), ml.ML_COLON)), ml.ml_colon(ml.ml_sub(n, 1), 1, ml.ml_neg(2)), ml.ML_COLON)
+    cout = ml.ml_set_cow(cout, ml.cumsum(ml.ml_get(v, ml.ml_colon(ml.ml_sub(n, 2), 1, ml.ml_neg(2)), ml.ML_COLON)), ml.ml_colon(ml.ml_sub(n, 2), 1, ml.ml_neg(2)), ml.ML_COLON)
+    cout = ml.ml_set_cow(cout, ml.ml_mtimes(0.5, ml.ml_get(cout, 1, ml.ML_COLON)), 1, ml.ML_COLON)
     return cout
 
 def parseInputs(N: Any = _UNSET, *_varargin: Any) -> Any:

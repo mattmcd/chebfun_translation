@@ -26,13 +26,13 @@ def prztrig(zj: Any = _UNSET, fj: Any = _UNSET, wj: Any = _UNSET, form: Any = _U
             if ml.ml_bool(ml.ml_gt(ml.abs(zjp), 1e5)):
                 ml.warning('The transformation for finding the poles and zeros may be ill-conditioned.')
             B = ml.eye(ml.ml_add(m, 1))
-            B = ml.ml_set(B, 0, 1, 1)
+            B = ml.ml_set_cow(B, 0, 1, 1)
             cd = ml.sum(ml.ml_times(zjp, ml.ml_get(wj, d)))
             if ml.ml_bool(ml.all(d)):
                 Ep = ml.ml_vertcat(ml.ml_horzcat(cd, ml.ml_transpose(wjp)), ml.ml_horzcat(ml.ones(m, 1), ml.diag(zjp)))
             else:
                 Ep = ml.ml_vertcat(ml.ml_horzcat(ml.ml_neg(ml.ml_get(wj, ml.ml_not(d))), cd, ml.ml_transpose(wjp)), ml.ml_horzcat(1, ml.zeros(1, m)), ml.ml_horzcat(ml.zeros(ml.ml_sub(m, 1), 1), ml.ones(ml.ml_sub(m, 1), 1), ml.diag(zjp)))
-                Ep = ml.ml_set(Ep, 0, 2, 2)
+                Ep = ml.ml_set_cow(Ep, 0, 2, 2)
             _out_0, _out_1 = ml.ml_call_nargout(2, ml.eig, Ep, B)
             vpolp = _out_0
             polp = _out_1
@@ -44,22 +44,22 @@ def prztrig(zj: Any = _UNSET, fj: Any = _UNSET, wj: Any = _UNSET, form: Any = _U
                 Ez = ml.ml_vertcat(ml.ml_horzcat(cn, ml.ml_times(ml.ml_transpose(ml.ml_get(fj, d)), ml.ml_transpose(wjp))), ml.ml_horzcat(ml.ones(m, 1), ml.diag(zjp)))
             else:
                 Ez = ml.ml_vertcat(ml.ml_horzcat(ml.ml_mtimes(ml.ml_neg(ml.ml_get(fj, ml.ml_not(d))), ml.ml_get(wj, ml.ml_not(d))), cn, ml.ml_times(ml.ml_transpose(ml.ml_get(fj, d)), ml.ml_transpose(wjp))), ml.ml_horzcat(1, ml.zeros(1, m)), ml.ml_horzcat(ml.zeros(ml.ml_sub(m, 1), 1), ml.ones(ml.ml_sub(m, 1), 1), ml.diag(zjp)))
-                Ez = ml.ml_set(Ez, 0, 2, 2)
+                Ez = ml.ml_set_cow(Ez, 0, 2, 2)
             _out_0, _out_1 = ml.ml_call_nargout(2, ml.eig, Ez, B)
             vzerp = _out_0
             zerp = _out_1
             zerp = ml.diag(zerp)
             zerp = ml.ml_get(zerp, ml.ml_not(ml.isinf(zerp)))
             zer = ml.ml_mtimes(2, ml.atan(zerp))
-            zer = ml.ml_set(zer, ml.ml_mtimes(1j, ml.Inf), ml.ml_lt(ml.abs(ml.ml_sub(zerp, 1j)), 1e-10))
-            zer = ml.ml_set(zer, ml.ml_mtimes(ml.ml_neg(1j), ml.Inf), ml.ml_lt(ml.abs(ml.ml_add(zerp, 1j)), 1e-10))
-            pol = ml.ml_set(pol, ml.ml_mtimes(1j, ml.Inf), ml.ml_lt(ml.abs(ml.ml_sub(polp, 1j)), 1e-10))
-            pol = ml.ml_set(pol, ml.ml_mtimes(ml.ml_neg(1j), ml.Inf), ml.ml_lt(ml.abs(ml.ml_add(polp, 1j)), 1e-10))
+            zer = ml.ml_set_cow(zer, ml.ml_mtimes(1j, ml.Inf), ml.ml_lt(ml.abs(ml.ml_sub(zerp, 1j)), 1e-10))
+            zer = ml.ml_set_cow(zer, ml.ml_mtimes(ml.ml_neg(1j), ml.Inf), ml.ml_lt(ml.abs(ml.ml_add(zerp, 1j)), 1e-10))
+            pol = ml.ml_set_cow(pol, ml.ml_mtimes(1j, ml.Inf), ml.ml_lt(ml.abs(ml.ml_sub(polp, 1j)), 1e-10))
+            pol = ml.ml_set_cow(pol, ml.ml_mtimes(ml.ml_neg(1j), ml.Inf), ml.ml_lt(ml.abs(ml.ml_add(polp, 1j)), 1e-10))
         else:
             zjp = ml.exp(ml.ml_mtimes(1j, zj))
             wjp = ml.ml_times(wj, ml.exp(ml.ml_mrdivide(ml.ml_mtimes(1j, zj), 2)))
             B = ml.eye(ml.ml_add(m, 1))
-            B = ml.ml_set(B, 0, 1, 1)
+            B = ml.ml_set_cow(B, 0, 1, 1)
             Ep = ml.ml_vertcat(ml.ml_horzcat(0, ml.ml_transpose(wjp)), ml.ml_horzcat(ml.ones(m, 1), ml.diag(zjp)))
             _out_0, _out_1 = ml.ml_call_nargout(2, ml.eig, Ep, B)
             vpolp = _out_0
@@ -74,20 +74,20 @@ def prztrig(zj: Any = _UNSET, fj: Any = _UNSET, wj: Any = _UNSET, form: Any = _U
             zerp = ml.diag(zerp)
             zerp = ml.ml_get(zerp, ml.ml_not(ml.isinf(zerp)))
             zer = ml.ml_mtimes(ml.ml_neg(1j), ml.log(zerp))
-            zer = ml.ml_set(zer, ml.ml_mtimes(1j, ml.Inf), ml.ml_lt(ml.abs(zerp), 1e-10))
-            zer = ml.ml_set(zer, ml.ml_mtimes(ml.ml_neg(1j), ml.Inf), ml.ml_gt(ml.abs(zerp), 1e10))
-            pol = ml.ml_set(pol, ml.ml_mtimes(1j, ml.Inf), ml.ml_lt(ml.abs(polp), 1e-10))
-            pol = ml.ml_set(pol, ml.ml_mtimes(ml.ml_neg(1j), ml.Inf), ml.ml_gt(ml.abs(polp), 1e10))
+            zer = ml.ml_set_cow(zer, ml.ml_mtimes(1j, ml.Inf), ml.ml_lt(ml.abs(zerp), 1e-10))
+            zer = ml.ml_set_cow(zer, ml.ml_mtimes(ml.ml_neg(1j), ml.Inf), ml.ml_gt(ml.abs(zerp), 1e10))
+            pol = ml.ml_set_cow(pol, ml.ml_mtimes(1j, ml.Inf), ml.ml_lt(ml.abs(polp), 1e-10))
+            pol = ml.ml_set_cow(pol, ml.ml_mtimes(ml.ml_neg(1j), ml.Inf), ml.ml_gt(ml.abs(polp), 1e10))
         zerPInf = ml.find(ml.ml_eq(zer, ml.ml_mtimes(1j, ml.Inf)))
         polPInf = ml.find(ml.ml_eq(pol, ml.ml_mtimes(1j, ml.Inf)))
         numPInf = ml.min(ml.length(zerPInf), ml.length(polPInf))
-        zer = ml.ml_set(zer, ml.ml_empty(), ml.ml_get(zerPInf, ml.ml_colon(1, numPInf)))
-        pol = ml.ml_set(pol, ml.ml_empty(), ml.ml_get(polPInf, ml.ml_colon(1, numPInf)))
+        zer = ml.ml_set_cow(zer, ml.ml_empty(), ml.ml_get(zerPInf, ml.ml_colon(1, numPInf)))
+        pol = ml.ml_set_cow(pol, ml.ml_empty(), ml.ml_get(polPInf, ml.ml_colon(1, numPInf)))
         zerMInf = ml.find(ml.ml_eq(zer, ml.ml_mtimes(ml.ml_neg(1j), ml.Inf)))
         polMInf = ml.find(ml.ml_eq(pol, ml.ml_mtimes(ml.ml_neg(1j), ml.Inf)))
         numMInf = ml.min(ml.length(zerMInf), ml.length(polMInf))
-        zer = ml.ml_set(zer, ml.ml_empty(), ml.ml_get(zerMInf, ml.ml_colon(1, numMInf)))
-        pol = ml.ml_set(pol, ml.ml_empty(), ml.ml_get(polMInf, ml.ml_colon(1, numMInf)))
+        zer = ml.ml_set_cow(zer, ml.ml_empty(), ml.ml_get(zerMInf, ml.ml_colon(1, numMInf)))
+        pol = ml.ml_set_cow(pol, ml.ml_empty(), ml.ml_get(polMInf, ml.ml_colon(1, numMInf)))
         pol = ml.ml_sub(pol, ml.ml_mtimes(ml.ml_mtimes(2, ml.pi), ml.floor(ml.real(ml.ml_mrdivide(pol, ml.ml_mtimes(2, ml.pi))))))
         zer = ml.ml_sub(zer, ml.ml_mtimes(ml.ml_mtimes(2, ml.pi), ml.floor(ml.real(ml.ml_mrdivide(zer, ml.ml_mtimes(2, ml.pi))))))
         if ml.ml_bool(ml.ml_not(ml.isempty(pol))):

@@ -25,7 +25,7 @@ def matrix(A: Any = _UNSET, *_varargin: Any) -> Any:
         for k in ml.ml_iter(ml.find(ml.ml_not(ml.ml_ctranspose(ml.ml_get(numericargs, ml.ML_COLON))))):
             prefs = ml.ml_cell_get(varargin, k)
             discType = ml.ml_getfield(prefs, 'discretization')
-            varargin = ml.ml_set(varargin, ml.ml_empty(), k)
+            varargin = ml.ml_set_cow(varargin, ml.ml_empty(), k)
         if ml.ml_bool(ml.isempty(discType)):
             prefs = cheboppref()
             discType = ml.ml_getfield(prefs, 'discretization')
@@ -36,5 +36,5 @@ def matrix(A: Any = _UNSET, *_varargin: Any) -> Any:
                 discType = ultraS
         d = ml.ml_get(discType, A, *(varargin[0] if varargin else ()))
         _cell_idx = ml.ml_colon(1, _nargout)
-        varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), ml.ml_dispatch, 'matrix', d), _cell_idx)
+        varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(ml.ml_nargout_count(_cell_idx), ml.ml_dispatch, 'matrix', d), _cell_idx)
         return ml.ml_unpack_varargout(varargout, _nargout)

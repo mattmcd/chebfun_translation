@@ -21,5 +21,5 @@ def cleanRows(A: Any = _UNSET, pref: Any = _UNSET) -> Any:
         pref = chebfunpref()
     deltaTol = ml.ml_getfield(ml.ml_getfield(pref, 'deltaPrefs'), 'deltaTol')
     while ml.ml_bool(ml.ml_lt(ml.max(ml.abs(ml.ml_get(A, ml.ml_end(A, 0, 2), ml.ML_COLON))), deltaTol)):
-        A = ml.ml_set(A, ml.ml_empty(), ml.ml_end(A, 0, 2), ml.ML_COLON)
+        A = ml.ml_set_cow(A, ml.ml_empty(), ml.ml_end(A, 0, 2), ml.ML_COLON)
     return A

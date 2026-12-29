@@ -35,7 +35,7 @@ def toFunctionOut(disc: Any = _UNSET, values: Any = _UNSET, cutoff: Any = _UNSET
             coeffs = ml.ml_vertcat(ml.ml_mtimes(0.5, ml.ml_get(coeffs, 1, ml.ML_COLON)), ml.ml_get(coeffs, ml.ml_colon(2, ml.ml_end(coeffs, 0, 2)), ml.ML_COLON), ml.ml_mtimes(0.5, ml.ml_get(coeffs, ml.ml_colon(1, ml.ml_end(coeffs, 0, 2)), ml.ML_COLON)))
             N = ml.ml_add(N, 1)
         C = ml.ceil(ml.ml_mrdivide(N, 2))
-        m = ml.ml_set(m, ml.min(N, ml.ml_get(m, k)), k)
+        m = ml.ml_set_cow(m, ml.min(N, ml.ml_get(m, k)), k)
         c = ml.ceil(ml.ml_mrdivide(ml.ml_get(m, k), 2))
         inds = ml.ml_colon(1, ml.ml_get(m, k))
         inds = ml.ml_add(inds, ml.ml_sub(C, c))

@@ -96,7 +96,7 @@ def polyLebesgueFun(t: Any = _UNSET, x: Any = _UNSET, w: Any = _UNSET) -> Any:
     for i in ml.ml_iter(ml.ml_colon(1, ml.numel(t))):
         if ml.ml_bool(ml.ml_not(ml.ml_get(mem, i))):
             xx = ml.ml_rdivide(w, ml.ml_sub(ml.ml_get(t, i), x))
-            L = ml.ml_set(L, ml.ml_mrdivide(ml.sum(ml.abs(xx)), ml.abs(ml.sum(xx))), i)
+            L = ml.ml_set_cow(L, ml.ml_mrdivide(ml.sum(ml.abs(xx)), ml.abs(ml.sum(xx))), i)
     return L
 
 def trigLebesgue(x: Any = _UNSET, d: Any = _UNSET) -> Any:
@@ -105,7 +105,7 @@ def trigLebesgue(x: Any = _UNSET, d: Any = _UNSET) -> Any:
     map = (lambda d=d: (lambda t: ml.ml_mtimes(ml.ml_mrdivide(ml.pi, ml.ml_sub(ml.ml_get(d, 2), ml.ml_get(d, 1))), ml.ml_sub(ml.ml_sub(ml.ml_mtimes(2, t), ml.ml_get(d, 1)), ml.ml_get(d, 2)))))()
     xm = ml.ml_get(map, x)
     if ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_horzcat(ml.ml_get(xm, 1), ml.ml_get(xm, ml.ml_end(xm, 0, 1))), ml.ml_horzcat(ml.ml_neg(ml.pi), ml.pi)), ml.Inf), ml.ml_mtimes(ml.ml_mtimes(2, ml.pi), ml.eps))):
-        xm = ml.ml_set(xm, ml.ml_empty(), ml.ml_end(xm, 0, 1))
+        xm = ml.ml_set_cow(xm, ml.ml_empty(), ml.ml_end(xm, 0, 1))
     if ml.ml_bool(ml.ml_eq(ml.mod(ml.length(xm), 2), 0)):
         ml.error('CHEBFUN:lebesgue:trigLebesgue:evenLengthGrid', ml.ml_horzcat('LEBESGUE for trigonometric interpolation requires an ', 'odd-length grid.\\n(If you supplied an odd-length grid, ', 'perhaps it has a periodic endpoint?)'))
     w = trigBaryWeights(xm)
@@ -120,5 +120,5 @@ def trigLebesgueFun(t: Any = _UNSET, x: Any = _UNSET, w: Any = _UNSET) -> Any:
     for i in ml.ml_iter(ml.ml_colon(1, ml.numel(t))):
         if ml.ml_bool(ml.ml_not(ml.ml_get(mem, i))):
             xx = ml.ml_rdivide(w, ml.sin(ml.ml_mrdivide(ml.ml_sub(ml.ml_get(t, i), x), 2)))
-            L = ml.ml_set(L, ml.ml_mrdivide(ml.sum(ml.abs(xx)), ml.abs(ml.sum(xx))), i)
+            L = ml.ml_set_cow(L, ml.ml_mrdivide(ml.sum(ml.abs(xx)), ml.abs(ml.sum(xx))), i)
     return L

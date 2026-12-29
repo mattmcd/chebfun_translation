@@ -37,7 +37,7 @@ def smoothie(*_varargin: Any) -> Any:
         f = ml.ml_dispatch('simplify', f)
         return f
     c = ml.ml_add(ml.randn(m, n), ml.ml_mtimes(1j, ml.randn(m, n)))
-    c = ml.ml_set(c, ml.ml_mtimes(ml.sqrt(2), ml.real(ml.ml_get(c, 1, ml.ML_COLON))), 1, ml.ML_COLON)
+    c = ml.ml_set_cow(c, ml.ml_mtimes(ml.sqrt(2), ml.real(ml.ml_get(c, 1, ml.ML_COLON))), 1, ml.ML_COLON)
     c = ml.ml_mrdivide(ml.ml_times(ml.exp(ml.ml_neg(ml.sqrt(ml.ml_mrdivide(ml.ml_ctranspose(ml.ml_colon(1, m)), L)))), c), ml.sqrt(L))
     c = ml.ml_vertcat(ml.conj(ml.ml_get(c, ml.ml_colon(ml.ml_end(c, 0, 2), 2, ml.ml_neg(1)), ml.ML_COLON)), c)
     if ml.ml_bool(cmplx):

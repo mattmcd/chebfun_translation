@@ -17,6 +17,6 @@ def barywts(n: Any = _UNSET) -> Any:
         v = 1
     else:
         v = ml.ml_vertcat(ml.ones(ml.ml_sub(n, 1), 1), 0.5)
-        v = ml.ml_set(v, ml.ml_neg(1), ml.ml_colon(ml.ml_sub(ml.ml_end(v, 0, 1), 1), 1, ml.ml_neg(2)))
-        v = ml.ml_set(v, ml.ml_mtimes(0.5, ml.ml_get(v, 1)), 1)
+        v = ml.ml_set_cow(v, ml.ml_neg(1), ml.ml_colon(ml.ml_sub(ml.ml_end(v, 0, 1), 1), 1, ml.ml_neg(2)))
+        v = ml.ml_set_cow(v, ml.ml_mtimes(0.5, ml.ml_get(v, 1)), 1)
     return v

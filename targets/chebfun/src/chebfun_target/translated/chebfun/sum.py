@@ -94,7 +94,7 @@ def sumSubDom(f: Any = _UNSET, a: Any = _UNSET, b: Any = _UNSET) -> Any:
         out = chebfun()
         for k in ml.ml_iter(ml.ml_colon(numCols, 1, ml.ml_neg(1))):
             fk = ml.ml_dispatch('extractColumns', f, k)
-            out = ml.ml_set(out, sumSubDom(fk, a, b), k)
+            out = ml.ml_set_cow(out, sumSubDom(fk, a, b), k)
         return out
     if ml.ml_bool((ml.ml_bool(ml.isa(a, 'chebfun')) and ml.ml_bool(ml.isa(b, 'chebfun')))):
         out = ml.cumsum(f)

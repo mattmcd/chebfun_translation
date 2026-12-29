@@ -89,7 +89,7 @@ def ultrapts(n: Any = _UNSET, lambda_: Any = _UNSET, int: Any = _UNSET, meth: An
             w = ml.ml_mtimes(ml.ml_mrdivide(ml.pi, ml.ml_add(n, 1)), ml.ml_ctranspose(ml.ml_sub(1, ml.ml_power(x, 2))))
             t = ml.acos(x)
             v = ml.ml_sub(1, ml.ml_power(x, 2))
-            v = ml.ml_set(v, ml.ml_neg(ml.ml_get(v, ml.ml_colon(2, ml.ml_end(v, 0, 1), 2))), ml.ml_colon(2, ml.ml_end(v, 0, 1), 2))
+            v = ml.ml_set_cow(v, ml.ml_neg(ml.ml_get(v, ml.ml_colon(2, ml.ml_end(v, 0, 1), 2))), ml.ml_colon(2, ml.ml_end(v, 0, 1), 2))
             _out_0, _out_1 = ml.ml_call_nargout(2, rescale, x, w, interval, lambda_)
             x = _out_0
             w = _out_1
@@ -196,7 +196,7 @@ def ultrapts(n: Any = _UNSET, lambda_: Any = _UNSET, int: Any = _UNSET, meth: An
         x = _out_0
         w = _out_1
         v = ml.abs(v)
-        v = ml.ml_set(v, ml.ml_neg(ml.ml_get(v, ml.ml_colon(2, ml.ml_end(v, 0, 1), 2))), ml.ml_colon(2, ml.ml_end(v, 0, 1), 2))
+        v = ml.ml_set_cow(v, ml.ml_neg(ml.ml_get(v, ml.ml_colon(2, ml.ml_end(v, 0, 1), 2))), ml.ml_colon(2, ml.ml_end(v, 0, 1), 2))
         v = ml.ml_rdivide(v, ml.max(ml.abs(v)))
         return ml.ml_return_n(_nargout, x, w, v, t)
 
@@ -248,14 +248,14 @@ def rec(n: Any = _UNSET, lambda_: Any = _UNSET) -> Any:
             Lam = ml.ml_mtimes(lambda_, ml.ml_sub(1, lambda_))
             N = ml.sqrt(ml.ml_add(ml.ml_mpower(ml.ml_add(n, lambda_), 2), ml.ml_mrdivide(ml.ml_mtimes(lambda_, ml.ml_sub(1, lambda_)), 3)))
             bz = besselroots(ml.ml_sub(lambda_, 0.5), 10)
-            x = ml.ml_set(x, ml.cos(ml.ml_sub(ml.ml_mrdivide(bz, N), ml.ml_mrdivide(ml.ml_times(ml.ml_mrdivide(Lam, 90), ml.ml_add(ml.ml_power(bz, 3), ml.ml_times(ml.ml_mtimes(2, ml.ml_sub(ml.ml_sub(ml.ml_mpower(lambda_, 2), lambda_), 0.75)), bz))), ml.ml_mpower(N, 5)))), ml.ml_colon(1, 10))
+            x = ml.ml_set_cow(x, ml.cos(ml.ml_sub(ml.ml_mrdivide(bz, N), ml.ml_mrdivide(ml.ml_times(ml.ml_mrdivide(Lam, 90), ml.ml_add(ml.ml_power(bz, 3), ml.ml_times(ml.ml_mtimes(2, ml.ml_sub(ml.ml_sub(ml.ml_mpower(lambda_, 2), lambda_), 0.75)), bz))), ml.ml_mpower(N, 5)))), ml.ml_colon(1, 10))
         dx = ml.inf
         counter = 0
         r1 = ml.zeros(n, 1)
         r2 = r1
         for k in ml.ml_iter(ml.ml_colon(1, n)):
-            r1 = ml.ml_set(r1, ml.ml_mrdivide(ml.ml_mtimes(2, ml.ml_add(ml.ml_sub(k, 1), lambda_)), k), k)
-            r2 = ml.ml_set(r2, ml.ml_mrdivide(ml.ml_add(ml.ml_sub(k, 2), lam2), k), k)
+            r1 = ml.ml_set_cow(r1, ml.ml_mrdivide(ml.ml_mtimes(2, ml.ml_add(ml.ml_sub(k, 1), lambda_)), k), k)
+            r2 = ml.ml_set_cow(r2, ml.ml_mrdivide(ml.ml_add(ml.ml_sub(k, 2), lam2), k), k)
         while ml.ml_bool((ml.ml_bool(ml.ml_gt(ml.norm(dx, ml.inf), ml.eps)) and ml.ml_bool(ml.ml_lt(counter, 20)))):
             P = 1
             P1 = 0
@@ -318,14 +318,14 @@ def asy(n: Any = _UNSET, lambda_: Any = _UNSET) -> Any:
         t2 = _out_3
         bdyidx1 = ml.ml_colon(ml.ml_sub(n, ml.ml_sub(nbdy, 1)), n)
         bdyidx2 = ml.ml_colon(nbdy, 1, ml.ml_neg(1))
-        x = ml.ml_set(x, x2, bdyidx1)
-        w = ml.ml_set(w, w2, bdyidx1)
-        v = ml.ml_set(v, v2, bdyidx1)
-        t = ml.ml_set(t, t2, bdyidx1)
-        x = ml.ml_set(x, ml.ml_neg(x2), bdyidx2)
-        w = ml.ml_set(w, w2, bdyidx2)
-        v = ml.ml_set(v, v2, bdyidx2)
-        t = ml.ml_set(t, ml.ml_sub(ml.pi, t2), bdyidx2)
+        x = ml.ml_set_cow(x, x2, bdyidx1)
+        w = ml.ml_set_cow(w, w2, bdyidx1)
+        v = ml.ml_set_cow(v, v2, bdyidx1)
+        t = ml.ml_set_cow(t, t2, bdyidx1)
+        x = ml.ml_set_cow(x, ml.ml_neg(x2), bdyidx2)
+        w = ml.ml_set_cow(w, w2, bdyidx2)
+        v = ml.ml_set_cow(v, v2, bdyidx2)
+        t = ml.ml_set_cow(t, ml.ml_sub(ml.pi, t2), bdyidx2)
         return ml.ml_return_n(_nargout, x, w, v, t)
 
 def asy1(n: Any = _UNSET, lambda_: Any = _UNSET, nbdy: Any = _UNSET) -> Any:
@@ -389,11 +389,11 @@ def asy1(n: Any = _UNSET, lambda_: Any = _UNSET, nbdy: Any = _UNSET) -> Any:
                         DH = ml.ml_times(DH, dh2)
                         if ml.ml_bool(ml.ml_lt(ml.norm(dc, ml.inf), ml.ml_mrdivide(ml.eps, 2000))):
                             break
-                    tmp = ml.ml_set(tmp, ml.ml_neg(ml.ml_get(tmp, ml.ml_colon(2, ml.ml_end(tmp, 0, 1), 2))), ml.ml_colon(2, ml.ml_end(tmp, 0, 1), 2))
+                    tmp = ml.ml_set_cow(tmp, ml.ml_neg(ml.ml_get(tmp, ml.ml_colon(2, ml.ml_end(tmp, 0, 1), 2))), ml.ml_colon(2, ml.ml_end(tmp, 0, 1), 2))
                     _out_0, _out_1 = ml.ml_call_nargout(2, ml.max, ml.abs(tmp))
                     loc = _out_1
                     tmp = ml.ml_mtimes(ml.sign(ml.ml_mtimes(ml.cos(ml.ml_sub(ml.ml_mtimes(ml.ml_add(n, lambda_), ml.ml_get(t, loc)), ml.ml_mtimes(ml.ml_mtimes(0.5, lambda_), ml.pi))), ml.ml_get(tmp, loc))), tmp)
-                    cosAlpha = ml.ml_set(cosAlpha, tmp, 1, ml.ML_COLON)
+                    cosAlpha = ml.ml_set_cow(cosAlpha, tmp, 1, ml.ML_COLON)
                     tmp = 0
                     sgn = 1
                     fact = 1
@@ -407,16 +407,16 @@ def asy1(n: Any = _UNSET, lambda_: Any = _UNSET, nbdy: Any = _UNSET) -> Any:
                         DH = ml.ml_times(DH, dh2)
                         if ml.ml_bool(ml.ml_lt(ml.norm(dc, ml.inf), ml.ml_mrdivide(ml.eps, 2000))):
                             break
-                    tmp = ml.ml_set(tmp, ml.ml_neg(ml.ml_get(tmp, ml.ml_colon(2, ml.ml_end(tmp, 0, 1), 2))), ml.ml_colon(2, ml.ml_end(tmp, 0, 1), 2))
+                    tmp = ml.ml_set_cow(tmp, ml.ml_neg(ml.ml_get(tmp, ml.ml_colon(2, ml.ml_end(tmp, 0, 1), 2))), ml.ml_colon(2, ml.ml_end(tmp, 0, 1), 2))
                     _out_0, _out_1 = ml.ml_call_nargout(2, ml.max, ml.abs(tmp))
                     loc = _out_1
                     tmp = ml.ml_mtimes(ml.sign(ml.ml_mtimes(ml.sin(ml.ml_sub(ml.ml_mtimes(ml.ml_add(n, lambda_), ml.ml_get(t, loc)), ml.ml_mtimes(ml.ml_mtimes(0.5, lambda_), ml.pi))), ml.ml_get(tmp, loc))), tmp)
-                    sinAlpha = ml.ml_set(sinAlpha, tmp, 1, ml.ML_COLON)
+                    sinAlpha = ml.ml_set_cow(sinAlpha, tmp, 1, ml.ML_COLON)
                     sint = ml.sin(t)
                     cost = ml.cos(t)
                     for kk in ml.ml_iter(ml.ml_colon(2, M)):
-                        cosAlpha = ml.ml_set(cosAlpha, ml.ml_sub(ml.ml_times(ml.ml_get(sinAlpha, ml.ml_sub(kk, 1), ml.ML_COLON), cost), ml.ml_times(ml.ml_get(cosAlpha, ml.ml_sub(kk, 1), ml.ML_COLON), sint)), kk, ml.ML_COLON)
-                        sinAlpha = ml.ml_set(sinAlpha, ml.ml_neg(ml.ml_add(ml.ml_times(ml.ml_get(cosAlpha, ml.ml_sub(kk, 1), ml.ML_COLON), cost), ml.ml_times(ml.ml_get(sinAlpha, ml.ml_sub(kk, 1), ml.ML_COLON), sint))), kk, ml.ML_COLON)
+                        cosAlpha = ml.ml_set_cow(cosAlpha, ml.ml_sub(ml.ml_times(ml.ml_get(sinAlpha, ml.ml_sub(kk, 1), ml.ML_COLON), cost), ml.ml_times(ml.ml_get(cosAlpha, ml.ml_sub(kk, 1), ml.ML_COLON), sint)), kk, ml.ML_COLON)
+                        sinAlpha = ml.ml_set_cow(sinAlpha, ml.ml_neg(ml.ml_add(ml.ml_times(ml.ml_get(cosAlpha, ml.ml_sub(kk, 1), ml.ML_COLON), cost), ml.ml_times(ml.ml_get(sinAlpha, ml.ml_sub(kk, 1), ml.ML_COLON), sint))), kk, ml.ML_COLON)
                 vals = ml.ml_mtimes(c, ml.ml_rdivide(cosAlpha, denom))
                 numer = ml.ml_add(ml.ml_times(MnlamonesT, sinAlpha), ml.ml_times(ml.ml_times(MlamonesT, cosAlpha), onesMcotT))
                 ders = ml.ml_mtimes(ml.ml_neg(c), ml.ml_rdivide(numer, denom))
@@ -450,8 +450,8 @@ def asy1(n: Any = _UNSET, lambda_: Any = _UNSET, nbdy: Any = _UNSET) -> Any:
         w = ml.ml_rdivide(cte, ml.ml_power(ders, 2))
         v = ml.ml_transpose(ml.ml_rdivide(ml.ml_transpose(ml.sin(t)), ders))
         if ml.ml_bool(ml.mod(n, 2)):
-            x = ml.ml_set(x, 0, 1)
-            t = ml.ml_set(t, ml.ml_mrdivide(ml.pi, 2), 1)
+            x = ml.ml_set_cow(x, 0, 1)
+            t = ml.ml_set_cow(t, ml.ml_mrdivide(ml.pi, 2), 1)
             x = ml.ml_vertcat(ml.ml_neg(ml.ml_get(x, ml.ml_colon(ml.ml_end(x, 0, 1), 2, ml.ml_neg(1)))), x)
             w = ml.ml_horzcat(ml.ml_get(w, ml.ml_colon(ml.ml_end(w, 0, 1), 2, ml.ml_neg(1))), w)
             v = ml.ml_neg(ml.ml_vertcat(ml.ml_get(v, ml.ml_colon(ml.ml_end(v, 0, 1), 2, ml.ml_neg(1))), v))
@@ -519,12 +519,12 @@ def asy2(n: Any = _UNSET, lambda_: Any = _UNSET, nbdy: Any = _UNSET) -> Any:
                         Akp = ml.ml_sub(Akp, ml.ml_get(Akp, 1))
                         Akp_t = ml.ml_rdivide(Akp, t)
                         w = ml.ml_sub(ml.ml_mrdivide(ml.pi, 2), ml.ml_get(t, ml.ml_colon(2, ml.ml_end(t, 0, 1))))
-                        w = ml.ml_set(w, ml.ml_neg(ml.ml_get(w, ml.ml_colon(2, ml.ml_end(w, 0, 1), 2))), ml.ml_colon(2, ml.ml_end(w, 0, 1), 2))
-                        w = ml.ml_set(w, ml.ml_mtimes(0.5, ml.ml_get(w, ml.ml_end(w, 0, 1))), ml.ml_end(w, 0, 1))
-                        Akp_t = ml.ml_set(Akp_t, ml.ml_mrdivide(ml.sum(ml.ml_times(w, ml.ml_get(Akp_t, ml.ml_colon(2, ml.ml_end(Akp_t, 0, 1))))), ml.sum(w)), 1)
+                        w = ml.ml_set_cow(w, ml.ml_neg(ml.ml_get(w, ml.ml_colon(2, ml.ml_end(w, 0, 1), 2))), ml.ml_colon(2, ml.ml_end(w, 0, 1), 2))
+                        w = ml.ml_set_cow(w, ml.ml_mtimes(0.5, ml.ml_get(w, ml.ml_end(w, 0, 1))), ml.ml_end(w, 0, 1))
+                        Akp_t = ml.ml_set_cow(Akp_t, ml.ml_mrdivide(ml.sum(ml.ml_times(w, ml.ml_get(Akp_t, ml.ml_colon(2, ml.ml_end(Akp_t, 0, 1))))), ml.sum(w)), 1)
                         tBk = ml.ml_add(ml.ml_sub(ml.ml_mtimes(ml.ml_neg(0.5), Akp), ml.ml_mtimes(ml.ml_add(0.5, alph), ml.ml_mtimes(Cint, Akp_t))), ml.ml_mtimes(ml.ml_mtimes(0.5, Cint), ml.ml_times(f2, Ak)))
                         Bk = ml.ml_rdivide(tBk, t)
-                        Bk = ml.ml_set(Bk, ml.ml_mrdivide(ml.sum(ml.ml_times(w, ml.ml_get(Bk, ml.ml_colon(2, ml.ml_end(Bk, 0, 1))))), ml.sum(w)), 1)
+                        Bk = ml.ml_set_cow(Bk, ml.ml_mrdivide(ml.sum(ml.ml_times(w, ml.ml_get(Bk, ml.ml_colon(2, ml.ml_end(Bk, 0, 1))))), ml.sum(w)), 1)
                         K = ml.ml_mtimes(Cint, ml.ml_times(f2, tBk))
                         Ak1 = ml.ml_sub(ml.ml_sub(ml.ml_mtimes(0.5, ml.ml_mtimes(Dint, tBk)), ml.ml_mtimes(ml.ml_add(0.5, alph), Bk)), ml.ml_mtimes(0.5, K))
                         Ak1 = ml.ml_sub(Ak1, ml.ml_get(Ak1, 1))
@@ -629,19 +629,19 @@ def besselTaylor(t: Any = _UNSET, z: Any = _UNSET, a: Any = _UNSET) -> Any:
     JK = _out_1
     Bjk = ml.besselj(ml.ml_add(a, nu), JK, 0)
     nck = ml.abs(ml.pascal(ml.floor(ml.ml_mtimes(1.25, kmax)), 1))
-    nck = ml.ml_set(nck, ml.ml_empty(), 1, ml.ML_COLON)
+    nck = ml.ml_set_cow(nck, ml.ml_empty(), 1, ml.ML_COLON)
     AA = ml.ml_horzcat(ml.ml_get(Bjk, ml.ML_COLON, ml.ml_add(kmax, 1)), ml.zeros(npts, kmax))
     fact = 1
     for k in ml.ml_iter(ml.ml_colon(1, kmax)):
         sgn = 1
         for l in ml.ml_iter(ml.ml_colon(0, k)):
-            AA = ml.ml_set(AA, ml.ml_add(ml.ml_get(AA, ml.ML_COLON, ml.ml_add(k, 1)), ml.ml_mtimes(ml.ml_mtimes(sgn, ml.ml_get(nck, k, ml.ml_add(l, 1))), ml.ml_get(Bjk, ml.ML_COLON, ml.ml_add(ml.ml_sub(ml.ml_add(kmax, ml.ml_mtimes(2, l)), k), 1)))), ml.ML_COLON, ml.ml_add(k, 1))
+            AA = ml.ml_set_cow(AA, ml.ml_add(ml.ml_get(AA, ml.ML_COLON, ml.ml_add(k, 1)), ml.ml_mtimes(ml.ml_mtimes(sgn, ml.ml_get(nck, k, ml.ml_add(l, 1))), ml.ml_get(Bjk, ml.ML_COLON, ml.ml_add(ml.ml_sub(ml.ml_add(kmax, ml.ml_mtimes(2, l)), k), 1)))), ml.ML_COLON, ml.ml_add(k, 1))
             sgn = ml.ml_neg(sgn)
         fact = ml.ml_mtimes(k, fact)
-        AA = ml.ml_set(AA, ml.ml_mrdivide(ml.ml_mrdivide(ml.ml_get(AA, ml.ML_COLON, ml.ml_add(k, 1)), ml.ml_mpower(2, k)), fact), ml.ML_COLON, ml.ml_add(k, 1))
+        AA = ml.ml_set_cow(AA, ml.ml_mrdivide(ml.ml_mrdivide(ml.ml_get(AA, ml.ML_COLON, ml.ml_add(k, 1)), ml.ml_mpower(2, k)), fact), ml.ML_COLON, ml.ml_add(k, 1))
     Ja = ml.zeros(npts, 1)
     for k in ml.ml_iter(ml.ml_colon(1, npts)):
-        Ja = ml.ml_set(Ja, ml.ml_mtimes(ml.ml_get(AA, k, ml.ML_COLON), ml.ml_get(H, ml.ML_COLON, k)), k, 1)
+        Ja = ml.ml_set_cow(Ja, ml.ml_mtimes(ml.ml_get(AA, k, ml.ML_COLON), ml.ml_get(H, ml.ML_COLON, k)), k, 1)
     return Ja
 
 def asy2_firstterms(alph: Any = _UNSET, bet: Any = _UNSET, theta: Any = _UNSET, n: Any = _UNSET) -> Any:
@@ -678,37 +678,37 @@ def asy2_firstterms(alph: Any = _UNSET, bet: Any = _UNSET, theta: Any = _UNSET, 
         Nm1 = ml.ml_sub(N, 1)
         t = ml.ml_mtimes(ml.ml_mtimes(0.5, c), ml.ml_add(ml.ml_transpose(ml.sin(ml.ml_mrdivide(ml.ml_mtimes(ml.pi, ml.ml_colon(ml.ml_neg(Nm1), Nm1, 2)), ml.ml_mtimes(2, Nm1)))), 1))
         v = ml.ml_vertcat(0.5, ml.ones(Nm1, 1))
-        v = ml.ml_set(v, ml.ml_neg(1), ml.ml_colon(2, ml.ml_end(v, 0, 1), 2))
-        v = ml.ml_set(v, ml.ml_mtimes(0.5, ml.ml_get(v, ml.ml_end(v, 0, 1))), ml.ml_end(v, 0, 1))
+        v = ml.ml_set_cow(v, ml.ml_neg(1), ml.ml_colon(2, ml.ml_end(v, 0, 1), 2))
+        v = ml.ml_set_cow(v, ml.ml_mtimes(0.5, ml.ml_get(v, ml.ml_end(v, 0, 1))), ml.ml_end(v, 0, 1))
         g = ml.ml_sub(ml.ml_mtimes(A, ml.ml_sub(ml.cot(ml.ml_mrdivide(t, 2)), ml.ml_rdivide(2, t))), ml.ml_mtimes(B, ml.tan(ml.ml_mrdivide(t, 2))))
         gp = ml.ml_sub(ml.ml_mtimes(A, ml.ml_sub(ml.ml_rdivide(2, ml.ml_power(t, 2)), ml.ml_mtimes(0.5, ml.ml_power(ml.csc(ml.ml_mrdivide(t, 2)), 2)))), ml.ml_mtimes(ml.ml_mtimes(0.5, ml.ml_sub(0.25, ml.ml_mpower(bet, 2))), ml.ml_power(ml.sec(ml.ml_mrdivide(t, 2)), 2)))
         gpp = ml.ml_sub(ml.ml_mtimes(A, ml.ml_add(ml.ml_rdivide(ml.ml_neg(4), ml.ml_power(t, 3)), ml.ml_times(ml.ml_mtimes(0.25, ml.sin(t)), ml.ml_power(ml.csc(ml.ml_mrdivide(t, 2)), 4)))), ml.ml_times(ml.ml_mtimes(ml.ml_mtimes(4, B), ml.ml_power(ml.sin(ml.ml_mrdivide(t, 2)), 4)), ml.ml_power(ml.csc(t), 3)))
-        g = ml.ml_set(g, 0, 1)
-        gp = ml.ml_set(gp, ml.ml_sub(ml.ml_mrdivide(ml.ml_neg(A), 6), ml.ml_mtimes(0.5, B)), 1)
-        gpp = ml.ml_set(gpp, 0, 1)
+        g = ml.ml_set_cow(g, 0, 1)
+        gp = ml.ml_set_cow(gp, ml.ml_sub(ml.ml_mrdivide(ml.ml_neg(A), 6), ml.ml_mtimes(0.5, B)), 1)
+        gpp = ml.ml_set_cow(gpp, 0, 1)
         B0 = ml.ml_rdivide(ml.ml_mtimes(0.25, g), t)
         B0p = ml.ml_mtimes(0.25, ml.ml_sub(ml.ml_rdivide(gp, t), ml.ml_rdivide(g, ml.ml_power(t, 2))))
-        B0 = ml.ml_set(B0, ml.ml_mtimes(0.25, ml.ml_sub(ml.ml_mrdivide(ml.ml_neg(A), 6), ml.ml_mtimes(0.5, B))), 1)
-        B0p = ml.ml_set(B0p, 0, 1)
+        B0 = ml.ml_set_cow(B0, ml.ml_mtimes(0.25, ml.ml_sub(ml.ml_mrdivide(ml.ml_neg(A), 6), ml.ml_mtimes(0.5, B))), 1)
+        B0p = ml.ml_set_cow(B0p, 0, 1)
         A10 = ml.ml_mrdivide(ml.ml_mtimes(alph, ml.ml_add(A, ml.ml_mtimes(3, B))), 24)
         A1 = ml.ml_sub(ml.ml_sub(ml.ml_sub(ml.ml_mtimes(0.125, gp), ml.ml_mtimes(ml.ml_mrdivide(ml.ml_add(1, ml.ml_mtimes(2, alph)), 2), B0)), ml.ml_mrdivide(ml.ml_power(g, 2), 32)), A10)
         A1p = ml.ml_sub(ml.ml_sub(ml.ml_mtimes(0.125, gpp), ml.ml_mtimes(ml.ml_mrdivide(ml.ml_add(1, ml.ml_mtimes(2, alph)), 2), B0p)), ml.ml_mrdivide(ml.ml_times(gp, g), 16))
         A1p_t = ml.ml_rdivide(A1p, t)
-        A1p_t = ml.ml_set(A1p_t, ml.ml_add(ml.ml_sub(ml.ml_sub(ml.ml_sub(ml.ml_sub(ml.ml_mrdivide(ml.ml_neg(A), 720), ml.ml_mrdivide(ml.ml_mpower(A, 2), 576)), ml.ml_mrdivide(ml.ml_mtimes(A, B), 96)), ml.ml_mrdivide(ml.ml_mpower(B, 2), 64)), ml.ml_mrdivide(B, 48)), ml.ml_mtimes(alph, ml.ml_add(ml.ml_mrdivide(A, 720), ml.ml_mrdivide(B, 48)))), 1)
+        A1p_t = ml.ml_set_cow(A1p_t, ml.ml_add(ml.ml_sub(ml.ml_sub(ml.ml_sub(ml.ml_sub(ml.ml_mrdivide(ml.ml_neg(A), 720), ml.ml_mrdivide(ml.ml_mpower(A, 2), 576)), ml.ml_mrdivide(ml.ml_mtimes(A, B), 96)), ml.ml_mrdivide(ml.ml_mpower(B, 2), 64)), ml.ml_mrdivide(B, 48)), ml.ml_mtimes(alph, ml.ml_add(ml.ml_mrdivide(A, 720), ml.ml_mrdivide(B, 48)))), 1)
         fcos = ml.ml_rdivide(B, ml.ml_power(ml.ml_mtimes(2, ml.cos(ml.ml_mrdivide(t, 2))), 2))
         f = ml.ml_mtimes(ml.ml_neg(A), ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_mrdivide(1, 12), ml.ml_mrdivide(ml.ml_power(t, 2), 240)), ml.ml_mrdivide(ml.ml_power(t, 4), 6048)), ml.ml_mrdivide(ml.ml_power(t, 6), 172800)), ml.ml_mrdivide(ml.ml_power(t, 8), 5322240)), ml.ml_mrdivide(ml.ml_mtimes(691, ml.ml_power(t, 10)), 118879488000)), ml.ml_mrdivide(ml.ml_power(t, 12), 5748019200)), ml.ml_mrdivide(ml.ml_mtimes(3617, ml.ml_power(t, 14)), 711374856192000)), ml.ml_mrdivide(ml.ml_mtimes(43867, ml.ml_power(t, 16)), 300534953951232000)))
         idx = ml.ml_gt(t, 0.5)
         ti = ml.ml_get(t, idx)
-        f = ml.ml_set(f, ml.ml_times(A, ml.ml_sub(ml.ml_rdivide(1, ml.ml_power(ti, 2)), ml.ml_rdivide(1, ml.ml_power(ml.ml_mtimes(2, ml.sin(ml.ml_mrdivide(ti, 2))), 2)))), idx)
+        f = ml.ml_set_cow(f, ml.ml_times(A, ml.ml_sub(ml.ml_rdivide(1, ml.ml_power(ti, 2)), ml.ml_rdivide(1, ml.ml_power(ml.ml_mtimes(2, ml.sin(ml.ml_mrdivide(ti, 2))), 2)))), idx)
         f = ml.ml_sub(f, fcos)
         C = ml.ml_mtimes(chebcolloc2.cumsummat(N), ml.ml_mtimes(0.5, c))
         D = ml.ml_mtimes(chebcolloc2.diffmat(N), ml.ml_mrdivide(2, c))
         I = ml.ml_mtimes(C, A1p_t)
         J = ml.ml_mtimes(C, ml.ml_times(f, A1))
         tB1 = ml.ml_add(ml.ml_sub(ml.ml_mtimes(ml.ml_neg(0.5), A1p), ml.ml_mtimes(ml.ml_add(0.5, alph), I)), ml.ml_mtimes(0.5, J))
-        tB1 = ml.ml_set(tB1, 0, 1)
+        tB1 = ml.ml_set_cow(tB1, 0, 1)
         B1 = ml.ml_rdivide(tB1, t)
-        B1 = ml.ml_set(B1, ml.ml_sub(ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_mrdivide(A, 720), ml.ml_mrdivide(ml.ml_mpower(A, 2), 576)), ml.ml_mrdivide(ml.ml_mtimes(A, B), 96)), ml.ml_mrdivide(ml.ml_mpower(B, 2), 64)), ml.ml_mrdivide(B, 48)), ml.ml_mtimes(alph, ml.ml_add(ml.ml_add(ml.ml_mrdivide(ml.ml_mpower(A, 2), 576), ml.ml_mrdivide(ml.ml_mpower(B, 2), 64)), ml.ml_mrdivide(ml.ml_mtimes(A, B), 96)))), ml.ml_mtimes(ml.ml_mpower(alph, 2), ml.ml_add(ml.ml_mrdivide(A, 720), ml.ml_mrdivide(B, 48)))), 1)
+        B1 = ml.ml_set_cow(B1, ml.ml_sub(ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_mrdivide(A, 720), ml.ml_mrdivide(ml.ml_mpower(A, 2), 576)), ml.ml_mrdivide(ml.ml_mtimes(A, B), 96)), ml.ml_mrdivide(ml.ml_mpower(B, 2), 64)), ml.ml_mrdivide(B, 48)), ml.ml_mtimes(alph, ml.ml_add(ml.ml_add(ml.ml_mrdivide(ml.ml_mpower(A, 2), 576), ml.ml_mrdivide(ml.ml_mpower(B, 2), 64)), ml.ml_mrdivide(ml.ml_mtimes(A, B), 96)))), ml.ml_mtimes(ml.ml_mpower(alph, 2), ml.ml_add(ml.ml_mrdivide(A, 720), ml.ml_mrdivide(B, 48)))), 1)
         K = ml.ml_mtimes(C, ml.ml_times(f, tB1))
         A2 = ml.ml_sub(ml.ml_sub(ml.ml_mtimes(0.5, ml.ml_mtimes(D, tB1)), ml.ml_mtimes(ml.ml_add(0.5, alph), B1)), ml.ml_mtimes(0.5, K))
         A2 = ml.ml_sub(A2, ml.ml_get(A2, 1))
@@ -716,12 +716,12 @@ def asy2_firstterms(alph: Any = _UNSET, bet: Any = _UNSET, theta: Any = _UNSET, 
         A2p = ml.ml_sub(A2p, ml.ml_get(A2p, 1))
         A2p_t = ml.ml_rdivide(A2p, t)
         w = ml.ml_sub(ml.ml_mrdivide(ml.pi, 2), ml.ml_get(t, ml.ml_colon(2, ml.ml_end(t, 0, 1))))
-        w = ml.ml_set(w, ml.ml_neg(ml.ml_get(w, ml.ml_colon(2, ml.ml_end(w, 0, 1), 2))), ml.ml_colon(2, ml.ml_end(w, 0, 1), 2))
-        w = ml.ml_set(w, ml.ml_mtimes(0.5, ml.ml_get(w, ml.ml_end(w, 0, 1))), ml.ml_end(w, 0, 1))
-        A2p_t = ml.ml_set(A2p_t, ml.ml_mrdivide(ml.sum(ml.ml_times(w, ml.ml_get(A2p_t, ml.ml_colon(2, ml.ml_end(A2p_t, 0, 1))))), ml.sum(w)), 1)
+        w = ml.ml_set_cow(w, ml.ml_neg(ml.ml_get(w, ml.ml_colon(2, ml.ml_end(w, 0, 1), 2))), ml.ml_colon(2, ml.ml_end(w, 0, 1), 2))
+        w = ml.ml_set_cow(w, ml.ml_mtimes(0.5, ml.ml_get(w, ml.ml_end(w, 0, 1))), ml.ml_end(w, 0, 1))
+        A2p_t = ml.ml_set_cow(A2p_t, ml.ml_mrdivide(ml.sum(ml.ml_times(w, ml.ml_get(A2p_t, ml.ml_colon(2, ml.ml_end(A2p_t, 0, 1))))), ml.sum(w)), 1)
         tB2 = ml.ml_add(ml.ml_sub(ml.ml_mtimes(ml.ml_neg(0.5), A2p), ml.ml_mtimes(ml.ml_add(0.5, alph), ml.ml_mtimes(C, A2p_t))), ml.ml_mtimes(ml.ml_mtimes(0.5, C), ml.ml_times(f, A2)))
         B2 = ml.ml_rdivide(tB2, t)
-        B2 = ml.ml_set(B2, ml.ml_mrdivide(ml.sum(ml.ml_times(w, ml.ml_get(B2, ml.ml_colon(2, ml.ml_end(B2, 0, 1))))), ml.sum(w)), 1)
+        B2 = ml.ml_set_cow(B2, ml.ml_mrdivide(ml.sum(ml.ml_times(w, ml.ml_get(B2, ml.ml_colon(2, ml.ml_end(B2, 0, 1))))), ml.sum(w)), 1)
         K = ml.ml_mtimes(C, ml.ml_times(f, tB2))
         A3 = ml.ml_sub(ml.ml_sub(ml.ml_mtimes(0.5, ml.ml_mtimes(D, tB2)), ml.ml_mtimes(ml.ml_add(0.5, alph), B2)), ml.ml_mtimes(0.5, K))
         A3 = ml.ml_sub(A3, ml.ml_get(A3, 1))

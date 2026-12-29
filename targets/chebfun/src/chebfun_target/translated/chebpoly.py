@@ -36,7 +36,7 @@ def chebpoly(n: Any = _UNSET, d: Any = _UNSET, kind: Any = _UNSET) -> Any:
     N = ml.ml_add(ml.max(n), 1)
     M = ml.numel(n)
     c = ml.zeros(N, M)
-    c = ml.ml_set(c, ml.eye(M), ml.ml_add(n, 1), ml.ML_COLON)
+    c = ml.ml_set_cow(c, ml.eye(M), ml.ml_add(n, 1), ml.ML_COLON)
     if ml.ml_bool(ml.ml_eq(kind, 2)):
         c = ml.ml_mldivide(ultraS.convertmat(N, 0, 0), c)
     f = chebfun(c, ml.ml_get(d, ml.ml_horzcat(1, ml.ml_end(d, 0, 1))), 'coeffs')

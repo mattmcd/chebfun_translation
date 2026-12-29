@@ -43,13 +43,13 @@ def idlt_direct(c: Any = _UNSET) -> Any:
     Pm1 = ml.ml_add(1, ml.ml_mtimes(0, x))
     P = x
     v = ml.zeros(ml.size(c))
-    v = ml.ml_set(v, ml.sum(c, 1), 1, ml.ML_COLON)
-    v = ml.ml_set(v, ml.ml_mtimes(ml.ml_transpose(x), c), 2, ml.ML_COLON)
+    v = ml.ml_set_cow(v, ml.sum(c, 1), 1, ml.ML_COLON)
+    v = ml.ml_set_cow(v, ml.ml_mtimes(ml.ml_transpose(x), c), 2, ml.ML_COLON)
     for n in ml.ml_iter(ml.ml_colon(1, ml.ml_sub(N, 2))):
         Pp1 = ml.ml_sub(ml.ml_mtimes(ml.ml_sub(2, ml.ml_mrdivide(1, ml.ml_add(n, 1))), ml.ml_times(P, x)), ml.ml_mtimes(ml.ml_sub(1, ml.ml_mrdivide(1, ml.ml_add(n, 1))), Pm1))
         Pm1 = P
         P = Pp1
-        v = ml.ml_set(v, ml.ml_mtimes(ml.ml_transpose(P), c), ml.ml_add(n, 2), ml.ML_COLON)
+        v = ml.ml_set_cow(v, ml.ml_mtimes(ml.ml_transpose(P), c), ml.ml_add(n, 2), ml.ML_COLON)
     v = ml.bsxfun(ml.ml_times, ml.ml_add(ml.ml_transpose(ml.ml_colon(0, ml.ml_sub(N, 1))), 0.5), v)
     return v
 
@@ -68,7 +68,7 @@ def ndct_transpose(f: Any = _UNSET) -> Any:
     f = ml.ml_get(f, ml.ml_colon(ml.ml_end(f, 0, 2), 1, ml.ml_neg(1)), ml.ML_COLON)
     t_cheb = ml.ml_rdivide(ml.ml_mtimes(ml.ml_add(ml.ml_transpose(ml.ml_colon(0, ml.ml_sub(n, 1))), 0.5), ml.pi), n)
     dt = ml.ml_sub(t_leg, t_cheb)
-    dt = ml.ml_set(dt, ml.ml_neg(ml.ml_get(dt, ml.ml_colon(1, ml.ceil(ml.ml_mrdivide(n, 2))))), ml.ml_colon(n, ml.ceil(ml.ml_mrdivide(ml.ml_add(n, 1), 2)), ml.ml_neg(1)))
+    dt = ml.ml_set_cow(dt, ml.ml_neg(ml.ml_get(dt, ml.ml_colon(1, ml.ceil(ml.ml_mrdivide(n, 2))))), ml.ml_colon(n, ml.ceil(ml.ml_mrdivide(ml.ml_add(n, 1), 2)), ml.ml_neg(1)))
     dt = ml.repmat(dt, 1, m)
     nn = ml.repmat(nn, 1, m)
     NN = 1

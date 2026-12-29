@@ -17,7 +17,7 @@ def sptoeplitz(col: Any = _UNSET, row: Any = _UNSET) -> Any:
         row = ml.ml_copy(row)
     T = ml.ml_empty()
     if ml.ml_bool(ml.ml_lt(_nargin, 2)):
-        col = ml.ml_set(col, ml.conj(ml.ml_get(col, 1)), 1)
+        col = ml.ml_set_cow(col, ml.conj(ml.ml_get(col, 1)), 1)
         row = col
         col = ml.conj(col)
     else:
@@ -41,7 +41,7 @@ def sptoeplitz(col: Any = _UNSET, row: Any = _UNSET) -> Any:
         ic = _out_0
         jc = _out_1
         sc = _out_2
-        row = ml.ml_set(row, 0, 1)
+        row = ml.ml_set_cow(row, 0, 1)
         _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.find, ml.ml_get(row, ml.ML_COLON))
         ir = _out_0
         jr = _out_1

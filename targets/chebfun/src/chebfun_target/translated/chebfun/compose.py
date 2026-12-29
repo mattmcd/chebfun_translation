@@ -41,10 +41,10 @@ def compose(f: Any = _UNSET, op: Any = _UNSET, g: Any = _UNSET, pref: Any = _UNS
             g = ml.ml_dispatch('cheb2cell', g)
             if ml.ml_bool(ml.ml_gt(ml.numel(f), 1)):
                 for k in ml.ml_iter(ml.ml_colon(ml.numel(f), 1, ml.ml_neg(1))):
-                    h = ml.ml_set(h, composeTwoChebfuns(ml.ml_cell_get(f, k), ml.ml_cell_get(g, 1), pref), k)
+                    h = ml.ml_set_cow(h, composeTwoChebfuns(ml.ml_cell_get(f, k), ml.ml_cell_get(g, 1), pref), k)
             else:
                 for k in ml.ml_iter(ml.ml_colon(ml.numel(g), 1, ml.ml_neg(1))):
-                    h = ml.ml_set(h, composeTwoChebfuns(ml.ml_cell_get(f, 1), ml.ml_cell_get(g, k), pref), k)
+                    h = ml.ml_set_cow(h, composeTwoChebfuns(ml.ml_cell_get(f, 1), ml.ml_cell_get(g, k), pref), k)
             f = h
     elif ml.ml_bool(ml.isa(op, 'chebfun2')):
         if ml.ml_bool(ml.ml_eq(ml.size(f, 2), 1)):
@@ -99,7 +99,7 @@ def compose(f: Any = _UNSET, op: Any = _UNSET, g: Any = _UNSET, pref: Any = _UNS
             f = ml.ml_dispatch('cheb2cell', f)
             g = ml.ml_dispatch('cheb2cell', g)
             for k in ml.ml_iter(ml.ml_colon(ml.numel(f), 1, ml.ml_neg(1))):
-                h = ml.ml_set(h, columnCompose(ml.ml_cell_get(f, k), op, ml.ml_cell_get(g, k), pref, opIsBinary), k)
+                h = ml.ml_set_cow(h, columnCompose(ml.ml_cell_get(f, k), op, ml.ml_cell_get(g, k), pref, opIsBinary), k)
             f = h
     else:
         if ml.ml_bool(ml.ml_eq(ml.numel(f), 1)):
@@ -107,7 +107,7 @@ def compose(f: Any = _UNSET, op: Any = _UNSET, g: Any = _UNSET, pref: Any = _UNS
         else:
             f = ml.ml_dispatch('cheb2cell', f)
             for k in ml.ml_iter(ml.ml_colon(ml.numel(f), 1, ml.ml_neg(1))):
-                h = ml.ml_set(h, columnCompose(ml.ml_cell_get(f, k), op, g, pref, opIsBinary), k)
+                h = ml.ml_set_cow(h, columnCompose(ml.ml_cell_get(f, k), op, g, pref, opIsBinary), k)
             f = h
     return f
 

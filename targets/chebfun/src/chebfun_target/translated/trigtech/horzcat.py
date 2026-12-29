@@ -19,7 +19,7 @@ def horzcat(*_varargin: Any) -> Any:
         out = ml.ml_cell_get(varargin, 1)
         return out
     else:
-        varargin = ml.ml_set(varargin, ml.ml_empty(), empties)
+        varargin = ml.ml_set_cow(varargin, ml.ml_empty(), empties)
     if ml.ml_bool(ml.ml_not(ml.all(ml.cell2mat(ml.cellfun((lambda f: ml.isa(f, 'trigtech')), varargin, 'UniformOutput', ml.false))))):
         ml.error('CHEBFUN:TRIGTECH:horzcat:typeMismatch', 'Incompatible operation between objects. Make sure functions are of the same type.')
     n = ml.max(ml.cellfun(ml.length, varargin))

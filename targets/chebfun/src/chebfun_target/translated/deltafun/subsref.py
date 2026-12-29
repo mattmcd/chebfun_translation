@@ -33,8 +33,8 @@ def subsref(f: Any = _UNSET, index: Any = _UNSET) -> Any:
         elif ml.ml_switch_match(_switch_val, '.'):
             out = ml.get(f, idx)
             if ml.ml_bool(ml.ml_gt(ml.numel(index), 1)):
-                index = ml.ml_set(index, ml.ml_empty(), 1)
-                out = ml.ml_dispatch('subsref', out, index)
+                index = ml.ml_set_cow(index, ml.ml_empty(), 1)
+                out = ml.subsref(out, index)
         elif ml.ml_switch_match(_switch_val, '{}'):
             if ml.ml_bool(ml.ml_eq(ml.length(idx), 1)):
                 if ml.ml_bool(ml.isequal(ml.ml_cell_get(idx, 1), ':')):

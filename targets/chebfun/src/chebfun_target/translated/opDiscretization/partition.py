@@ -14,6 +14,6 @@ def partition(disc: Any = _UNSET, values: Any = _UNSET) -> Any:
     m = ml.ml_empty()
     isFun = ml.ml_dispatch('isFunVariable', ml.ml_getfield(disc, 'source'))
     m = ml.ones(ml.size(isFun))
-    m = ml.ml_set(m, ml.sum(ml.ml_getfield(disc, 'dimension')), isFun)
+    m = ml.ml_set_cow(m, ml.sum(ml.ml_getfield(disc, 'dimension')), isFun)
     u = ml.mat2cell(values, m, ml.size(values, 2))
     return u

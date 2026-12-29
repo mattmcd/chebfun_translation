@@ -23,8 +23,8 @@ def ellipke(m: Any = _UNSET, pref: Any = _UNSET) -> Any:
         def fudge(x: Any = _UNSET, tol: Any = _UNSET) -> Any:
             if x is not _UNSET:
                 x = ml.ml_copy(x)
-            x = ml.ml_set(x, 0, ml.ml_and(ml.ml_lt(x, 0), ml.ml_gt(x, ml.ml_neg(tol))), ml.ML_COLON)
-            x = ml.ml_set(x, 0, ml.ml_and(ml.ml_gt(x, 1), ml.ml_lt(x, ml.ml_add(1, tol))), ml.ML_COLON)
+            x = ml.ml_set_cow(x, 0, ml.ml_and(ml.ml_lt(x, 0), ml.ml_gt(x, ml.ml_neg(tol))), ml.ML_COLON)
+            x = ml.ml_set_cow(x, 0, ml.ml_and(ml.ml_gt(x, 1), ml.ml_lt(x, ml.ml_add(1, tol))), ml.ML_COLON)
             return x
 
         tol = ml.eps
@@ -41,7 +41,7 @@ def ellipke(m: Any = _UNSET, pref: Any = _UNSET) -> Any:
         for j in ml.ml_iter(ml.ml_colon(ml.numel(m), 1, ml.ml_neg(1))):
             mTol = ml.max(ml.ml_mtimes(ml.eps, ml.ml_dispatch('vscale', ml.ml_get(m, j))), tol)
             try:
-                k = ml.ml_set(k, ml.compose(ml.ml_get(m, j), (lambda mTol=mTol, tol=tol: (lambda m: ml.ellipke(fudge(m, mTol), ml.ml_mtimes(0.1, tol))))(), pref), j)
+                k = ml.ml_set_cow(k, ml.compose(ml.ml_get(m, j), (lambda mTol=mTol, tol=tol: (lambda m: ml.ellipke(fudge(m, mTol), ml.ml_mtimes(0.1, tol))))(), pref), j)
             except Exception as _raw_exc:
                 ME = ml.ml_wrap_exception(_raw_exc)
                 if ml.ml_bool(ml.strcmp(ml.ml_getfield(ME, 'identifier'), 'MATLAB:ellipke:MOutOfRange')):
@@ -49,10 +49,10 @@ def ellipke(m: Any = _UNSET, pref: Any = _UNSET) -> Any:
                 else:
                     ml.rethrow(ME)
         if ml.ml_bool(ml.ml_eq(_nargout, 2)):
-            e = ml.ml_set(e, chebfun(), ml.numel(m))
+            e = ml.ml_set_cow(e, chebfun(), ml.numel(m))
             for j in ml.ml_iter(ml.ml_colon(ml.numel(m), 1, ml.ml_neg(1))):
                 mTol = ml.max(ml.ml_mtimes(ml.eps, ml.ml_dispatch('vscale', ml.ml_get(m, j))), tol)
-                e = ml.ml_set(e, ml.compose(ml.ml_get(m, j), (lambda mTol=mTol, tol=tol: (lambda m: eFun(fudge(m, mTol), tol)))(), pref), j)
+                e = ml.ml_set_cow(e, ml.compose(ml.ml_get(m, j), (lambda mTol=mTol, tol=tol: (lambda m: eFun(fudge(m, mTol), tol)))(), pref), j)
         return ml.ml_return_n(_nargout, k, e)
 
 def eFun(m: Any = _UNSET, tol: Any = _UNSET) -> Any:

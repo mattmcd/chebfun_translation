@@ -32,6 +32,7 @@ class trigtech(smoothfun):
     @staticmethod
     def _matlab_ctor(obj: Any, op: Any = _UNSET, data: Any = _UNSET, pref: Any = _UNSET) -> Any:
         _nargin = len([_a for _a in (op, data, pref) if _a is not _UNSET])
+        vals = ml.ml_empty()
         if ml.ml_bool((ml.ml_bool(ml.ml_eq(_nargin, 0)) or ml.ml_bool(ml.isempty(op)))):
             return obj
         if ml.ml_bool((ml.ml_bool(ml.ml_lt(_nargin, 2)) or ml.ml_bool(ml.isempty(data)))):
@@ -43,7 +44,7 @@ class trigtech(smoothfun):
         data = trigtech.parseDataInputs(data, pref)
         if ml.ml_bool((ml.ml_bool((ml.ml_bool(ml.ml_not((ml.ml_bool(ml.isnumeric(op)) or ml.ml_bool(ml.iscell(op))))) and ml.ml_bool(ml.ml_not(ml.isempty(ml.ml_getfield(pref, 'fixedLength')))))) and ml.ml_bool(ml.ml_not(ml.isnan(ml.ml_getfield(pref, 'fixedLength')))))):
             vals = ml.feval(op, ml.ml_vertcat(trigtech.trigpts(ml.ml_getfield(pref, 'fixedLength')), 1))
-            vals = ml.ml_set(vals, ml.ml_mtimes(0.5, ml.ml_add(ml.ml_get(vals, 1, ml.ML_COLON), ml.ml_get(vals, ml.ml_end(vals, 0, 2), ml.ML_COLON))), 1, ml.ML_COLON)
+            vals = ml.ml_set_cow(vals, ml.ml_mtimes(0.5, ml.ml_add(ml.ml_get(vals, 1, ml.ML_COLON), ml.ml_get(vals, ml.ml_end(vals, 0, 2), ml.ML_COLON))), 1, ml.ML_COLON)
             vals = ml.ml_get(vals, ml.ml_colon(1, ml.ml_sub(ml.ml_end(vals, 0, 2), 1)), ml.ML_COLON)
             op = vals
         obj = ml.ml_dispatch('populate', obj, op, data, pref)

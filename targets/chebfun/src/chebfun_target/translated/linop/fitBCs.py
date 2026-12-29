@@ -38,7 +38,7 @@ def fitBCs(L: Any = _UNSET, prefs: Any = _UNSET) -> Any:
         polyDegree = ml.ml_add(polyDegree, ml.sum(ml.ml_not(ml.ml_dispatch('iszero', ml.ml_getfield(ml.ml_getfield(L, 'constraint'), 'functional'))), 1))
     if ml.ml_bool(ml.ml_not(ml.isempty(ml.ml_getfield(ml.ml_getfield(L, 'continuity'), 'functional')))):
         polyDegree = ml.max(polyDegree, ml.ml_sub(ml.max(ml.ml_getfield(L, 'diffOrder'), ml.ml_empty(), 1), 1))
-    polyDegree = ml.ml_set(polyDegree, 1, ml.ml_not(isFun))
+    polyDegree = ml.ml_set_cow(polyDegree, 1, ml.ml_not(isFun))
     polyDegree = ml.max(polyDegree, 1)
     discType = ml.ml_getfield(prefs, 'discretization')
     dim = ml.zeros(1, numInts)
@@ -55,8 +55,8 @@ def fitBCs(L: Any = _UNSET, prefs: Any = _UNSET) -> Any:
         if ml.ml_bool(ml.ml_not(ml.isempty(ml.ml_getfield(L, 'continuity')))):
             b = ml.ml_vertcat(ml.ml_getfield(ml.ml_getfield(L, 'continuity'), 'values'), b)
         idx = ml.ml_not(ml.any(B, 2))
-        B = ml.ml_set(B, ml.ml_empty(), idx, ml.ML_COLON)
-        b = ml.ml_set(b, ml.ml_empty(), idx)
+        B = ml.ml_set_cow(B, ml.ml_empty(), idx, ml.ML_COLON)
+        b = ml.ml_set_cow(b, ml.ml_empty(), idx)
         dim = ml.ml_add(dim, 1)
         dimCounter = ml.ml_add(dimCounter, 1)
     if ml.ml_bool(ml.ml_eq(dimCounter, dimCounterMax)):
@@ -92,6 +92,6 @@ def mypartition(disc: Any = _UNSET, values: Any = _UNSET, dimAdjust: Any = _UNSE
     if ml.ml_bool(ml.ml_lt(_nargin, 3)):
         dimAdjust = ml.zeros(ml.size(isFun))
     m = ml.ones(ml.size(isFun))
-    m = ml.ml_set(m, ml.ml_add(ml.sum(ml.ml_getfield(disc, 'dimension')), ml.ml_mtimes(ml.ml_get(dimAdjust, isFun), ml.ml_getfield(disc, 'numIntervals'))), isFun)
+    m = ml.ml_set_cow(m, ml.ml_add(ml.sum(ml.ml_getfield(disc, 'dimension')), ml.ml_mtimes(ml.ml_get(dimAdjust, isFun), ml.ml_getfield(disc, 'numIntervals'))), isFun)
     u = ml.mat2cell(values, m, ml.size(values, 2))
     return u

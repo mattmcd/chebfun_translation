@@ -28,5 +28,5 @@ def compose(disc: Any = _UNSET, y: Any = _UNSET) -> Any:
     for i in ml.ml_iter(ml.ml_ctranspose(ml.unique(intnum))):
         j = ml.ml_eq(i, intnum)
         active = ml.ml_add(ml.ml_get(offset, i), ml.ml_colon(1, ml.ml_get(n, i)))
-        E = ml.ml_set(E, barymat(ml.ml_get(y, j), ml.ml_get(x, active), ml.ml_get(v, active)), j, active)
+        E = ml.ml_set_cow(E, barymat(ml.ml_get(y, j), ml.ml_get(x, active), ml.ml_get(v, active)), j, active)
     return E

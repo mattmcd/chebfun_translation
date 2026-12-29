@@ -75,7 +75,7 @@ def norm(f: Any = _UNSET, n: Any = _UNSET) -> Any:
                 f = ml.mat2cell(f)
                 normF = ml.zeros(1, ml.numel(f))
                 for k in ml.ml_iter(ml.ml_colon(1, ml.numel(f))):
-                    normF = ml.ml_set(normF, ml.norm(ml.ml_cell_get(f, k), 1), k)
+                    normF = ml.ml_set_cow(normF, ml.norm(ml.ml_cell_get(f, k), 1), k)
                 _out_0, _out_1 = ml.ml_call_nargout(2, ml.max, normF)
                 normF = _out_0
                 normLoc = _out_1

@@ -29,6 +29,6 @@ def cumsum(disc: Any = _UNSET, m: Any = _UNSET) -> Any:
             cols = ml.ml_add(offset, ml.ml_colon(1, ml.ml_get(n, k)))
             last = ml.ml_get(C, row, cols)
             offset = row
-            C = ml.ml_set(C, ml.repmat(last, ml.ml_horzcat(ml.ml_sub(ml.sum(n), offset), 1)), ml.ml_colon(ml.ml_add(offset, 1), ml.ml_end(C, 0, 2)), cols)
+            C = ml.ml_set_cow(C, ml.repmat(last, ml.ml_horzcat(ml.ml_sub(ml.sum(n), offset), 1)), ml.ml_colon(ml.ml_add(offset, 1), ml.ml_end(C, 0, 2)), cols)
         C = ml.ml_mpower(C, m)
     return C

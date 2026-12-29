@@ -45,7 +45,7 @@ def printTree(tree: Any = _UNSET, varNames: Any = _UNSET, indentStr: Any = _UNSE
     else:
         if ml.ml_bool(ml.ml_ne(ml.ml_get(indentStr, ml.ml_end(indentStr, 0, 1)), '|')):
             indStrTemp = indentStr
-            indStrTemp = ml.ml_set(indStrTemp, '|', ml.ml_end(indStrTemp, 0, 1))
+            indStrTemp = ml.ml_set_cow(indStrTemp, '|', ml.ml_end(indStrTemp, 0, 1))
         else:
             indStrTemp = indentStr
         s = ml.ml_horzcat(s, ml.sprintf('%s--%s\\tdiffOrder: [%s]\\n', indStrTemp, varString, ml.num2str(ml.ml_getfield(tree, 'diffOrder'))))

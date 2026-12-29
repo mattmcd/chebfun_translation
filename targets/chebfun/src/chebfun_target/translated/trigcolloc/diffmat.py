@@ -32,7 +32,7 @@ def diffmat(N: Any = _UNSET, m: Any = _UNSET) -> Any:
             column = ml.ml_ctranspose(ml.ml_horzcat(0, ml.ml_mtimes(0.5, ml.csc(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_colon(1, ml.ml_sub(N, 1)), h), 2)))))
         else:
             column = ml.ml_ctranspose(ml.ml_horzcat(0, ml.ml_mtimes(0.5, ml.cot(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_colon(1, ml.ml_sub(N, 1)), h), 2)))))
-        column = ml.ml_set(column, ml.ml_neg(ml.ml_get(column, ml.ml_colon(2, ml.ml_end(column, 0, 1), 2))), ml.ml_colon(2, ml.ml_end(column, 0, 1), 2))
+        column = ml.ml_set_cow(column, ml.ml_neg(ml.ml_get(column, ml.ml_colon(2, ml.ml_end(column, 0, 1), 2))), ml.ml_colon(2, ml.ml_end(column, 0, 1), 2))
         row = ml.ml_get(column, ml.ml_horzcat(1, ml.ml_colon(N, 2, ml.ml_neg(1))))
         D = ml.toeplitz(column, row)
     elif ml.ml_bool(ml.ml_eq(m, 2)):
@@ -41,7 +41,7 @@ def diffmat(N: Any = _UNSET, m: Any = _UNSET) -> Any:
             column = ml.ml_transpose(ml.ml_horzcat(ml.ml_sub(ml.ml_mrdivide(ml.ml_mrdivide(ml.ml_mpower(ml.pi, 2), 3), ml.ml_mpower(h, 2)), ml.ml_mrdivide(1, 12)), ml.ml_mtimes(0.5, tmp)))
         else:
             column = ml.ml_transpose(ml.ml_horzcat(ml.ml_add(ml.ml_mrdivide(ml.ml_mrdivide(ml.ml_mpower(ml.pi, 2), 3), ml.ml_mpower(h, 2)), ml.ml_mrdivide(1, 6)), ml.ml_mtimes(0.5, ml.ml_power(ml.csc(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_colon(1, ml.ml_sub(N, 1)), h), 2)), 2))))
-        column = ml.ml_set(column, ml.ml_neg(ml.ml_get(column, ml.ml_colon(1, ml.ml_end(column, 0, 1), 2))), ml.ml_colon(1, ml.ml_end(column, 0, 1), 2))
+        column = ml.ml_set_cow(column, ml.ml_neg(ml.ml_get(column, ml.ml_colon(1, ml.ml_end(column, 0, 1), 2))), ml.ml_colon(1, ml.ml_end(column, 0, 1), 2))
         D = ml.toeplitz(column)
     elif ml.ml_bool(ml.ml_eq(m, 3)):
         if ml.ml_bool(ml.mod(N, 2)):
@@ -51,7 +51,7 @@ def diffmat(N: Any = _UNSET, m: Any = _UNSET) -> Any:
         else:
             tmp = ml.ml_times(ml.ml_power(ml.csc(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_colon(1, ml.ml_sub(N, 1)), h), 2)), 2), ml.cot(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_colon(1, ml.ml_sub(N, 1)), h), 2)))
             column = ml.ml_transpose(ml.ml_horzcat(0, ml.ml_sub(ml.ml_mtimes(ml.ml_mrdivide(3, 4), tmp), ml.ml_mtimes(ml.ml_mrdivide(ml.ml_mrdivide(ml.ml_mpower(ml.pi, 2), 2), ml.ml_mpower(h, 2)), ml.cot(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_colon(1, ml.ml_sub(N, 1)), h), 2))))))
-        column = ml.ml_set(column, ml.ml_neg(ml.ml_get(column, ml.ml_colon(2, ml.ml_end(column, 0, 1), 2))), ml.ml_colon(2, ml.ml_end(column, 0, 1), 2))
+        column = ml.ml_set_cow(column, ml.ml_neg(ml.ml_get(column, ml.ml_colon(2, ml.ml_end(column, 0, 1), 2))), ml.ml_colon(2, ml.ml_end(column, 0, 1), 2))
         row = ml.ml_get(column, ml.ml_horzcat(1, ml.ml_colon(N, 2, ml.ml_neg(1))))
         D = ml.toeplitz(column, row)
     elif ml.ml_bool(ml.ml_eq(m, 4)):
@@ -61,7 +61,7 @@ def diffmat(N: Any = _UNSET, m: Any = _UNSET) -> Any:
             column = ml.ml_transpose(ml.ml_horzcat(ml.ml_sub(ml.ml_add(ml.ml_mrdivide(ml.ml_mrdivide(ml.ml_neg(ml.ml_mpower(ml.pi, 4)), 5), ml.ml_mpower(h, 4)), ml.ml_mrdivide(ml.ml_mrdivide(ml.ml_mpower(ml.pi, 2), 6), ml.ml_mpower(h, 2))), ml.ml_mrdivide(7, 240)), ml.ml_sub(ml.ml_add(ml.ml_times(ml.ml_mtimes(ml.ml_mrdivide(5, 4), ml.ml_power(cscc, 3)), cott), ml.ml_times(ml.ml_mtimes(ml.ml_mrdivide(1, 4), cscc), ml.ml_power(cott, 3))), ml.ml_times(ml.ml_mtimes(ml.ml_mrdivide(ml.ml_mpower(ml.pi, 2), ml.ml_mpower(h, 2)), cscc), cott))))
         else:
             column = ml.ml_transpose(ml.ml_horzcat(ml.ml_add(ml.ml_sub(ml.ml_mrdivide(ml.ml_mrdivide(ml.ml_neg(ml.ml_mpower(ml.pi, 4)), 5), ml.ml_mpower(h, 4)), ml.ml_mrdivide(ml.ml_mrdivide(ml.ml_mpower(ml.pi, 2), 3), ml.ml_mpower(h, 2))), ml.ml_mrdivide(1, 30)), ml.ml_sub(ml.ml_add(ml.ml_times(ml.ml_power(cscc, 2), ml.ml_power(cott, 2)), ml.ml_mtimes(0.5, ml.ml_power(cscc, 4))), ml.ml_mtimes(ml.ml_mrdivide(ml.ml_mpower(ml.pi, 2), ml.ml_mpower(h, 2)), ml.ml_power(cscc, 2)))))
-        column = ml.ml_set(column, ml.ml_neg(ml.ml_get(column, ml.ml_colon(1, ml.ml_end(column, 0, 1), 2))), ml.ml_colon(1, ml.ml_end(column, 0, 1), 2))
+        column = ml.ml_set_cow(column, ml.ml_neg(ml.ml_get(column, ml.ml_colon(1, ml.ml_end(column, 0, 1), 2))), ml.ml_colon(1, ml.ml_end(column, 0, 1), 2))
         D = ml.toeplitz(column)
     else:
         if ml.ml_bool(ml.mod(N, 2)):

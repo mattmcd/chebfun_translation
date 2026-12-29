@@ -21,5 +21,5 @@ def sinc(F: Any = _UNSET, pref: Any = _UNSET) -> Any:
 def mysinc(x: Any = _UNSET) -> Any:
     out = ml.ml_empty()
     out = ml.ml_rdivide(ml.sin(x), x)
-    out = ml.ml_set(out, 1, ml.ml_eq(x, 0))
+    out = ml.ml_set_cow(out, 1, ml.ml_eq(x, 0))
     return out

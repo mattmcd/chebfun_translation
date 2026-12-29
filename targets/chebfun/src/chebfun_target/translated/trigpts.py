@@ -24,7 +24,7 @@ def trigpts(n: Any = _UNSET, dom: Any = _UNSET) -> Any:
         x = ml.ml_transpose(ml.linspace(ml.ml_neg(ml.pi), ml.pi, ml.ml_add(n, 1)))
         x = ml.ml_rdivide(x, ml.pi)
         x = ml.ml_mrdivide(ml.ml_sub(x, ml.ml_get(x, ml.ml_colon(ml.ml_end(x, 0, 1), 1, ml.ml_neg(1)))), 2)
-        x = ml.ml_set(x, ml.ml_empty(), ml.ml_end(x, 0, 1))
+        x = ml.ml_set_cow(x, ml.ml_empty(), ml.ml_end(x, 0, 1))
         if ml.ml_bool(ml.ml_gt(_nargout, 1)):
             w = trigtech.quadwts(n)
         if ml.ml_bool(ml.ml_gt(_nargin, 1)):

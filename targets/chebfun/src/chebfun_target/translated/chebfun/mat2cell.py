@@ -50,7 +50,7 @@ def columnMat2cell(f: Any = _UNSET, M: Any = _UNSET, N: Any = _UNSET) -> Any:
     numFuns = ml.numel(ml.ml_getfield(f, 'funs'))
     cellFuns = ml.cell(numFuns, ml.numel(N))
     for k in ml.ml_iter(ml.ml_colon(1, numFuns)):
-        cellFuns = ml.ml_set(cellFuns, ml.mat2cell(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), M, N), k, ml.ML_COLON)
+        cellFuns = ml.ml_set_cow(cellFuns, ml.mat2cell(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), M, N), k, ml.ML_COLON)
     index = ml.mat2cell(ml.ml_colon(1, ml.size(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), 1), 2)), M, N)
     for k in ml.ml_iter(ml.ml_colon(ml.numel(N), 1, ml.ml_neg(1))):
         g = ml.ml_cell_set(g, chebfun(ml.ml_transpose(ml.ml_get(cellFuns, ml.ML_COLON, k))), k)

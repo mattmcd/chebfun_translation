@@ -15,5 +15,5 @@ def iszero(f: Any = _UNSET) -> Any:
     isz = ml.zeros(ml.size(fBlocks))
     for j in ml.ml_iter(ml.ml_colon(1, ml.numel(fBlocks))):
         if ml.ml_bool(ml.isa(ml.ml_cell_get(fBlocks, j), 'linBlock')):
-            isz = ml.ml_set(isz, ml.ml_getfield(ml.ml_cell_get(fBlocks, j), 'iszero'), j)
+            isz = ml.ml_set_cow(isz, ml.ml_getfield(ml.ml_cell_get(fBlocks, j), 'iszero'), j)
     return isz

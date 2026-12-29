@@ -35,7 +35,7 @@ def toFirstOrder(funIn: Any = _UNSET, rhs: Any = _UNSET, domain: Any = _UNSET, n
         args = ml.cell(numArgs, 1)
         argsVec = ml.zeros(1, numArgs)
         for argCount in ml.ml_iter(ml.ml_colon(1, numArgs)):
-            argsVec = ml.ml_set(argsVec, 1, argCount)
+            argsVec = ml.ml_set_cow(argsVec, 1, argCount)
             args = ml.ml_cell_set(args, treeVar(argsVec, domain), argCount)
             argsVec = ml.ml_mtimes(0, argsVec)
         if ml.ml_bool(cellArg):
@@ -81,9 +81,9 @@ def toFirstOrder(funIn: Any = _UNSET, rhs: Any = _UNSET, domain: Any = _UNSET, n
             coeffFun = treeVar.toAnon(infixDer, varArrayDer)
             coeffArg = ml.ml_mtimes(0, coeffArg)
             if ml.ml_bool(ml.ml_eq(maxDerLoc, numArgs)):
-                coeffArg = ml.ml_set(coeffArg, 1, ml.ml_end(coeffArg, 0, 1))
+                coeffArg = ml.ml_set_cow(coeffArg, 1, ml.ml_end(coeffArg, 0, 1))
             else:
-                coeffArg = ml.ml_set(coeffArg, 1, ml.ml_sub(ml.ml_get(indexStartDer, ml.ml_add(maxDerLoc, 1)), 1))
+                coeffArg = ml.ml_set_cow(coeffArg, 1, ml.ml_sub(ml.ml_get(indexStartDer, ml.ml_add(maxDerLoc, 1)), 1))
             coeffs = ml.ml_cell_set(coeffs, ml.ml_get(coeffFun, t, coeffArg), maxDerLoc)
             newTree = ml.struct('method', 'minus', 'numArgs', 2, 'left', ml.ml_cell_get(rhs, wCounter), 'right', newTree)
             isCoeffFun = ml.false

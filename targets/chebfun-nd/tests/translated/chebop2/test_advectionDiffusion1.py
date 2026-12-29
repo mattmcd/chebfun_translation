@@ -1,0 +1,41 @@
+"""Auto-translated from /Users/mattmcd/Work/Projects/chebfun-translation/vendor/chebfun/tests/chebop2/test_advectionDiffusion1.m via matlab-backends (NumPy)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import matlab_runtime_numpy as ml
+from chebfun_nd.translated._lazy import LazySymbol
+chebfun = LazySymbol('chebfun_target.translated.chebfun._class', 'chebfun')
+chebfunpref = LazySymbol('chebfun_target.prefs', 'chebfunpref')
+chebop2 = LazySymbol('chebfun_nd.translated.chebop2._class', 'chebop2')
+pdeset = LazySymbol('chebfun_target.translated.pdeset', 'pdeset')
+
+_UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
+
+def test_advectionDiffusion1(pref: Any = _UNSET) -> Any:
+    _nargin = len([_a for _a in (pref,) if _a is not _UNSET])
+    pass_ = ml.ml_empty()
+    N = ml.ml_empty()
+    bc = ml.ml_empty()
+    if ml.ml_bool(ml.ml_lt(_nargin, 1)):
+        pref = chebfunpref()
+    tol = ml.ml_mtimes(1e10, ml.ml_getfield(ml.ml_getfield(pref, 'cheb2Prefs'), 'chebfun2eps'))
+    N = chebop2((lambda u: ml.ml_sub(ml.ml_sub(ml.diff(u, 1, 1), ml.ml_mtimes(0.1, ml.diff(u, 2, 2))), ml.diff(u, 1, 2))), ml.ml_horzcat(ml.ml_neg(2.5), 3, 0, 6))
+    N = ml.ml_setfield(N, 'dbc', chebfun((lambda x: ml.sin(ml.ml_mtimes(ml.pi, x))), ml.ml_horzcat(ml.ml_neg(2.5), 3)))
+    N = ml.ml_setfield(N, 'lbc', (lambda x, u: ml.diff(u)))
+    N = ml.ml_setfield(N, 'rbc', 0)
+    u = ml.ml_mldivide(N, 0)
+    f = chebfun((lambda x: ml.sin(ml.ml_mtimes(ml.pi, x))), ml.ml_horzcat(ml.ml_neg(2.5), 3))
+    bc = ml.ml_setfield(bc, 'left', (lambda u: ml.diff(u)))
+    bc = ml.ml_setfield(bc, 'right', 0)
+    opts = pdeset('plot', 'off')
+    uu = ml.ml_dispatch('pde15s', (lambda t, x, u: ml.ml_add(ml.ml_mtimes(0.1, ml.diff(u, 2)), ml.diff(u))), ml.ml_colon(0, 6, 0.1), f, bc, opts)
+    k = 1
+    j = 1
+    for t in ml.ml_iter(ml.ml_colon(0, 6, 0.1)):
+        pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(u, ml.ML_COLON, t), ml.ml_transpose(ml.ml_get(uu, ml.ML_COLON, k)))), ml.ml_mtimes(10, tol)), j)
+        j = ml.ml_add(j, 1)
+        k = ml.ml_add(k, 1)
+    return pass_

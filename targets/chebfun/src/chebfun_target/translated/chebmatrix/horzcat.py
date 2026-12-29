@@ -20,7 +20,7 @@ def horzcat(*_varargin: Any) -> Any:
     B = ml.ml_empty()
     blocks = ml.ml_empty()
     isemp = ml.cellfun(ml.isempty, varargin)
-    varargin = ml.ml_set(varargin, ml.ml_empty(), isemp)
+    varargin = ml.ml_set_cow(varargin, ml.ml_empty(), isemp)
     _nargin = ml.length(varargin)
     blocks = ml.cell(1, _nargin)
     for n in ml.ml_iter(ml.ml_colon(1, _nargin)):
@@ -40,7 +40,7 @@ def horzcat(*_varargin: Any) -> Any:
         ml.error('CHEBFUN:CHEBMATRIX:horzcat:sizeMismatch', 'Incompatible row sizes.')
     cs = ml.ml_horzcat(0, ml.cumsum(n))
     for j in ml.ml_iter(ml.ml_colon(1, _nargin)):
-        B = ml.ml_set(B, ml.ml_cell_get(blocks, j), ml.ML_COLON, ml.ml_add(ml.ml_get(cs, j), ml.ml_colon(1, ml.ml_get(n, j))))
+        B = ml.ml_set_cow(B, ml.ml_cell_get(blocks, j), ml.ML_COLON, ml.ml_add(ml.ml_get(cs, j), ml.ml_colon(1, ml.ml_get(n, j))))
     C = chebmatrix(B)
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.ml_dispatch, 'blockSizes', C)
     row = _out_0

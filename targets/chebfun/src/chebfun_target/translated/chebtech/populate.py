@@ -38,7 +38,7 @@ def populate(f: Any = _UNSET, op: Any = _UNSET, data: Any = _UNSET, pref: Any = 
             if ml.ml_bool(giveUp):
                 break
             valuesTemp = values
-            valuesTemp = ml.ml_set(valuesTemp, 0, ml.ml_not(ml.isfinite(values)))
+            valuesTemp = ml.ml_set_cow(valuesTemp, 0, ml.ml_not(ml.isfinite(values)))
             data = ml.ml_setfield(data, 'vscale', ml.max(ml.ml_getfield(data, 'vscale'), ml.max(ml.abs(valuesTemp))))
             _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.ml_dispatch, 'extrapolate', f, values)
             values = _out_0
@@ -52,8 +52,8 @@ def populate(f: Any = _UNSET, op: Any = _UNSET, data: Any = _UNSET, pref: Any = 
             if ml.ml_bool(ishappy):
                 f = ml.ml_dispatch('prolong', f, cutoff)
                 break
-            values = ml.ml_set(values, ml.NaN, maskNaN, ml.ML_COLON)
-            values = ml.ml_set(values, ml.Inf, maskInf, ml.ML_COLON)
+            values = ml.ml_set_cow(values, ml.NaN, maskNaN, ml.ML_COLON)
+            values = ml.ml_set_cow(values, ml.Inf, maskInf, ml.ML_COLON)
         f = ml.ml_setfield(f, 'ishappy', ishappy)
         if ml.ml_bool(ishappy):
             return ml.ml_return_n(_nargout, f, values)

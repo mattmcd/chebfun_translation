@@ -50,7 +50,7 @@ def solveivp(N: Any = _UNSET, rhs: Any = _UNSET, pref: Any = _UNSET, *_varargin:
         solver = ml.ml_getfield(pref, 'ivpSolver')
         if ml.ml_bool((ml.ml_bool((ml.ml_bool(ml.strcmp(solver, 'values')) or ml.ml_bool(ml.strcmp(solver, 'coeffs')))) or ml.ml_bool(ml.isempty(ml.strfind(ml.func2str(solver), 'chebfun.ode'))))):
             _cell_idx = ml.ml_colon(1, _nargout)
-            varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), ml.ml_dispatch, 'solvebvp', N, rhs, pref, *(varargin[0] if varargin else ())), _cell_idx)
+            varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(ml.ml_nargout_count(_cell_idx), ml.ml_dispatch, 'solvebvp', N, rhs, pref, *(varargin[0] if varargin else ())), _cell_idx)
             info = ml.ml_setfield(info, 'solver', 'Global method')
             return ml.ml_unpack_varargout(varargout, _nargout)
         nVars = ml.ml_dispatch('numVars', N)
@@ -69,7 +69,7 @@ def solveivp(N: Any = _UNSET, rhs: Any = _UNSET, pref: Any = _UNSET, *_varargin:
             ME = ml.ml_wrap_exception(_raw_exc)
             if ml.ml_bool(ml.ml_not(ml.isempty(ml.regexp(ml.ml_getfield(ME, 'identifier'), 'CHEBFUN:TREEVAR:.+:notSupported', 'once')))):
                 _cell_idx = ml.ml_colon(1, _nargout)
-                varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), ml.ml_dispatch, 'solvebvp', N, rhs, pref, *(varargin[0] if varargin else ())), _cell_idx)
+                varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(ml.ml_nargout_count(_cell_idx), ml.ml_dispatch, 'solvebvp', N, rhs, pref, *(varargin[0] if varargin else ())), _cell_idx)
                 return ml.ml_unpack_varargout(varargout, _nargout)
             else:
                 ml.rethrow(ME)
@@ -137,10 +137,10 @@ def solveivp(N: Any = _UNSET, rhs: Any = _UNSET, pref: Any = _UNSET, *_varargin:
             varargout = ml.ml_cell_set(varargout, y, 1)
         elif ml.ml_bool(ml.ml_eq(_nargout, ml.size(y, 1))):
             _cell_idx = ml.ml_colon(1, _nargout)
-            varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), ml.deal, y), _cell_idx)
+            varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(ml.ml_nargout_count(_cell_idx), ml.deal, y), _cell_idx)
         elif ml.ml_bool(ml.ml_eq(_nargout, ml.ml_add(ml.size(y, 1), 1))):
             _cell_idx = ml.ml_colon(1, ml.ml_sub(_nargout, 1))
-            varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), ml.deal, y), _cell_idx)
+            varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(ml.ml_nargout_count(_cell_idx), ml.deal, y), _cell_idx)
             varargout = ml.ml_cell_set(varargout, info, _nargout)
         else:
             ml.error('CHEBFUN:CHEBOP:solveivp:numberOfOutputs', 'Incorrect number of outputs.')

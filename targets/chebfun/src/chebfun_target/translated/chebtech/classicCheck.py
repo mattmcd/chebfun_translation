@@ -45,7 +45,7 @@ def classicCheck(f: Any = _UNSET, values: Any = _UNSET, data: Any = _UNSET, pref
             cutoff = n
             return ml.ml_return_n(_nargout, ishappy, cutoff)
         else:
-            _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(data, 'vscale'), 1, ml.ml_not(ml.ml_getfield(data, 'vscale')))
+            _nested_tmp = ml.ml_set_cow(ml.ml_getfield_or_empty(data, 'vscale'), 1, ml.ml_not(ml.ml_getfield(data, 'vscale')))
             data = ml.ml_setfield(data, 'vscale', _nested_tmp)
         ac = ml.bsxfun(ml.ml_rdivide, ml.abs(ml.ml_getfield(f, 'coeffs')), ml.ml_getfield(data, 'vscale'))
         _out_0, _out_1 = ml.ml_call_nargout(2, happinessRequirements, values, ml.ml_getfield(f, 'coeffs'), f.points(), data, epslevel)
@@ -62,9 +62,9 @@ def classicCheck(f: Any = _UNSET, values: Any = _UNSET, data: Any = _UNSET, pref
             ac = ml.ml_get(ac, ml.ml_colon(ml.ml_end(ac, 0, 2), Tloc, ml.ml_neg(1)), ml.ML_COLON)
             for k in ml.ml_iter(ml.ml_colon(1, ml.size(ac, 1))):
                 ind = ml.ml_lt(ml.ml_get(ac, k, ml.ML_COLON), t)
-                ac = ml.ml_set(ac, ml.ml_get(t, ind), k, ind)
+                ac = ml.ml_set_cow(ac, ml.ml_get(t, ind), k, ind)
                 ind = ml.ml_ge(ml.ml_get(ac, k, ml.ML_COLON), t)
-                t = ml.ml_set(t, ml.ml_get(ac, k, ind), ind)
+                t = ml.ml_set_cow(t, ml.ml_get(ac, k, ind), ind)
             bang = ml.log(ml.ml_mtimes(1e3, ml.bsxfun(ml.ml_rdivide, epslevel, ac)))
             buck = ml.ml_transpose(ml.ml_colon(ml.ml_sub(n, 1), ml.ml_sub(Tloc, 1), ml.ml_neg(1)))
             Tbpb = ml.bsxfun(ml.ml_rdivide, bang, buck)

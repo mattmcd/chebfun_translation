@@ -31,7 +31,7 @@ def padeapprox(f: Any = _UNSET, m: Any = _UNSET, n: Any = _UNSET, tol: Any = _UN
             z = ml.ml_mtimes(r, ml.exp(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_mtimes(2j, ml.pi), ml.ml_ctranspose(ml.ml_colon(0, ml.ml_sub(N, 1)))), N)))
             f = ml.ml_mrdivide(ml.fft(ml.ml_get(f, z)), N)
             tc = ml.ml_mtimes(1e-15, ml.norm(f))
-            f = ml.ml_set(f, 0, ml.ml_lt(ml.abs(f), tc))
+            f = ml.ml_set_cow(f, 0, ml.ml_lt(ml.abs(f), tc))
             if ml.ml_bool(ml.ml_lt(ml.norm(ml.imag(f), ml.inf), tc)):
                 f = ml.real(f)
             f = ml.ml_rdivide(f, ml.ml_power(r, ml.ml_ctranspose(ml.ml_colon(0, ml.ml_sub(N, 1)))))

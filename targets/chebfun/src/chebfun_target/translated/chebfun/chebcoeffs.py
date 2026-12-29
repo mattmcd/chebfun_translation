@@ -29,10 +29,10 @@ def chebcoeffs(f: Any = _UNSET, *_varargin: Any) -> Any:
     while ml.ml_bool(ml.ml_not(ml.isempty(varargin))):
         if ml.ml_bool(ml.any(ml.strcmpi(ml.ml_cell_get(varargin, 1), ml.ml_cell(('chebkind', 'kind'))))):
             kind = ml.ml_cell_get(varargin, 2)
-            varargin = ml.ml_set(varargin, ml.ml_empty(), ml.ml_colon(1, 2))
+            varargin = ml.ml_set_cow(varargin, ml.ml_empty(), ml.ml_colon(1, 2))
         else:
             argin = ml.ml_horzcat(argin, ml.ml_cell_get(varargin, 1))
-            varargin = ml.ml_set(varargin, ml.ml_empty(), 1)
+            varargin = ml.ml_set_cow(varargin, ml.ml_empty(), 1)
     if ml.ml_bool(ml.ml_gt(ml.numel(argin), 0)):
         N = ml.ml_cell_get(argin, 1)
     if ml.ml_bool(ml.ml_ne(numFuns, 1)):
@@ -57,8 +57,8 @@ def chebcoeffs(f: Any = _UNSET, *_varargin: Any) -> Any:
         out = ml.zeros(N, numCols)
         for j in ml.ml_iter(ml.ml_colon(1, numCols)):
             fjw = ml.ml_times(ml.ml_dispatch('extractColumns', f, j), w)
-            out = ml.ml_set(out, ml.ml_dispatch('innerProduct', fjw, T), ml.ML_COLON, j)
+            out = ml.ml_set_cow(out, ml.ml_dispatch('innerProduct', fjw, T), ml.ML_COLON, j)
         if ml.ml_bool(ml.ml_eq(kind, 1)):
-            out = ml.ml_set(out, ml.ml_mrdivide(ml.ml_get(out, 1, ml.ML_COLON), 2), 1, ml.ML_COLON)
+            out = ml.ml_set_cow(out, ml.ml_mrdivide(ml.ml_get(out, 1, ml.ML_COLON), 2), 1, ml.ML_COLON)
         out = ml.ml_mtimes(ml.ml_mrdivide(2, ml.pi), out)
     return out

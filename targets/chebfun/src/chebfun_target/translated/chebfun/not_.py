@@ -15,7 +15,7 @@ def not_(f: Any = _UNSET) -> Any:
     vs = ml.ml_empty()
     f = ml.ml_dispatch('addBreaksAtRoots', f)
     vs = ml.ml_dispatch('vscale', f)
-    vs = ml.ml_set(vs, 1, ml.ml_lt(vs, ml.eps))
+    vs = ml.ml_set_cow(vs, 1, ml.ml_lt(vs, ml.eps))
     tol = ml.ml_mtimes(ml.eps, vs)
     for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(f, 'funs')))):
         _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(f, 'funs'), ml.ml_not(ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k)), k)

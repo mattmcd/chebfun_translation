@@ -167,6 +167,9 @@ external_symbols:
   cheboppref:
     module: chebfun_target.prefs
     attr: cheboppref
+  chebfun2:
+    module: chebfun_nd.translated.chebfun2._class
+    attr: chebfun2
 
 # Native Chebfun test suites translated for the Milestone 8 parity scoreboard
 test_suites:

@@ -1,0 +1,59 @@
+name: chebfun_m10
+source_root: vendor/chebfun
+output_src_root: targets/chebfun-nd/src/chebfun_nd/translated
+output_package: chebfun_nd.translated
+output_tests_root: targets/chebfun-nd/tests/translated
+
+# Inherit all 1D classes, root functions, and external prefs symbols from chebfun_m8
+extends:
+  - packages/matlab-backends/manifests/chebfun_m8.yaml
+
+# Multidimensional classes in topological base-first order
+# Stage 1 (M10.1): 2D core + 2D linear PDE operator
+classes:
+  - separableApprox
+  - chebfun2
+  - chebfun2v
+  - adchebfun2
+  - chebop2
+
+# Exclude MATLAB plotting, graphics, and GUI methods (numerical core only)
+exclude_patterns:
+  - "plot*"
+  - "surf*"
+  - "mesh*"
+  - "contour*"
+  - "quiver*"
+  - "waterfall*"
+  - "chebgui*"
+  - "disp"
+  - "display"
+  - "plotcoeffs*"
+  - "movie*"
+  - "comet*"
+  - "stem*"
+  - "area*"
+  - "fill*"
+  - "spy*"
+  - "arrowplot*"
+  - "comet3*"
+  - "cylinder*"
+  - "plot3*"
+  - "plotregion*"
+  - "scribble*"
+  - "sound*"
+  - "soundsc*"
+  - "update"
+
+# Root standalone multidimensional Chebfun functions
+root_functions:
+  - chebfun2eps.m
+  - chebpts2.m
+  - paduapts.m
+  - randnfun2.m
+
+# Native Chebfun multidimensional test suites for parity scoreboard
+test_suites:
+  - tests/chebfun2
+  - tests/chebfun2v
+  - tests/chebop2

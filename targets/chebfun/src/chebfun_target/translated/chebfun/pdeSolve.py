@@ -77,7 +77,7 @@ def pdeSolve(pdeFun: Any = _UNSET, tIn: Any = _UNSET, u0: Any = _UNSET, bc: Any 
                     uCurrent = ml.ml_dispatch('simplify', uCurrent)
                     COUNTER = ml.ml_add(COUNTER, 1)
                     uOut = ml.ml_cell_set(uOut, uCurrent, COUNTER)
-                    tOut = ml.ml_set(tOut, tCurrent, COUNTER)
+                    tOut = ml.ml_set_cow(tOut, tCurrent, COUNTER)
                     if ml.ml_bool(doPlot):
                         plotFun(uCurrent, tCurrent)
                 else:
@@ -92,7 +92,7 @@ def pdeSolve(pdeFun: Any = _UNSET, tIn: Any = _UNSET, u0: Any = _UNSET, bc: Any 
             nonlocal DONE, tt, uOut
             if ml.ml_bool(ml.strcmp(ml.get(solveButton, 'String'), 'Solve')):
                 tt = ml.ml_get(tt, ml.ml_le(tt, tCurrent))
-                uOut = ml.ml_set(uOut, ml.ml_empty(), ml.ml_colon(ml.ml_add(COUNTER, 1), ml.ml_end(uOut, 0, 1)))
+                uOut = ml.ml_set_cow(uOut, ml.ml_empty(), ml.ml_colon(ml.ml_add(COUNTER, 1), ml.ml_end(uOut, 0, 1)))
                 status = ml.true
                 DONE = ml.true
             elif ml.ml_bool(ml.strcmp(ml.get(clearButton, 'String'), 'Continue')):
@@ -135,23 +135,23 @@ def pdeSolve(pdeFun: Any = _UNSET, tIn: Any = _UNSET, u0: Any = _UNSET, bc: Any 
                 ml.set(panelSol, 'Title', ml.sprintf('%s = %.3f', tlabel, t))
             elif ml.ml_bool(ml.ml_gt(_nargin, 1)):
                 ml.title(ml.sprintf('%s = %.3f', tlabel, t))
-            drawnow
+            ml.drawnow()
             return None
 
         def neumannLeft(n: Any = _UNSET) -> Any:
             D = ml.ml_empty()
             x = ml.ml_neg(ml.cos(ml.ml_mrdivide(ml.ml_mtimes(ml.pi, ml.ml_colon(1, ml.ml_sub(n, 2))), ml.ml_sub(n, 1))))
             D = ml.ml_horzcat(0, ml.ml_rdivide(2, ml.ml_add(1, x)), 0.5)
-            D = ml.ml_set(D, ml.ml_neg(ml.ml_get(D, ml.ml_colon(1, ml.ml_end(D, 0, 1), 2))), ml.ml_colon(1, ml.ml_end(D, 0, 1), 2))
-            D = ml.ml_set(D, ml.ml_neg(ml.sum(D)), 1)
+            D = ml.ml_set_cow(D, ml.ml_neg(ml.ml_get(D, ml.ml_colon(1, ml.ml_end(D, 0, 1), 2))), ml.ml_colon(1, ml.ml_end(D, 0, 1), 2))
+            D = ml.ml_set_cow(D, ml.ml_neg(ml.sum(D)), 1)
             return D
 
         def neumannRight(n: Any = _UNSET) -> Any:
             D = ml.ml_empty()
             x = ml.ml_neg(ml.cos(ml.ml_mrdivide(ml.ml_mtimes(ml.pi, ml.ml_colon(1, ml.ml_sub(n, 2))), ml.ml_sub(n, 1))))
             D = ml.ml_horzcat(ml.ml_neg(0.5), ml.ml_rdivide(2, ml.ml_sub(x, 1)), 0)
-            D = ml.ml_set(D, ml.ml_neg(ml.ml_get(D, ml.ml_colon(ml.ml_end(D, 0, 1), 1, ml.ml_neg(2)))), ml.ml_colon(ml.ml_end(D, 0, 1), 1, ml.ml_neg(2)))
-            D = ml.ml_set(D, ml.ml_neg(ml.sum(D)), ml.ml_end(D, 0, 1))
+            D = ml.ml_set_cow(D, ml.ml_neg(ml.ml_get(D, ml.ml_colon(ml.ml_end(D, 0, 1), 1, ml.ml_neg(2)))), ml.ml_colon(ml.ml_end(D, 0, 1), 1, ml.ml_neg(2)))
+            D = ml.ml_set_cow(D, ml.ml_neg(ml.sum(D)), ml.ml_end(D, 0, 1))
             return D
 
         def prepare4output(uIn: Any = _UNSET) -> Any:
@@ -162,7 +162,7 @@ def pdeSolve(pdeFun: Any = _UNSET, tIn: Any = _UNSET, u0: Any = _UNSET, bc: Any 
             else:
                 blocks = ml.cell(SYSSIZE, ml.numel(uIn))
                 for kk in ml.ml_iter(ml.ml_colon(1, SYSSIZE)):
-                    blocks = ml.ml_set(blocks, ml.cellfun((lambda kk=kk: (lambda u: ml.ml_dispatch('extractColumns', u, kk)))(), uIn, 'UniformOutput', ml.false), kk, ml.ML_COLON)
+                    blocks = ml.ml_set_cow(blocks, ml.cellfun((lambda kk=kk: (lambda u: ml.ml_dispatch('extractColumns', u, kk)))(), uIn, 'UniformOutput', ml.false), kk, ml.ML_COLON)
                 uOut = chebmatrix(blocks)
             return uOut
 
@@ -182,26 +182,26 @@ def pdeSolve(pdeFun: Any = _UNSET, tIn: Any = _UNSET, u0: Any = _UNSET, bc: Any 
                 if ml.ml_bool(ml.ml_gt(numLinBCs, 0)):
                     for l in ml.ml_iter(ml.ml_colon(1, numLinBCs)):
                         if ml.ml_bool(ml.isa(ml.ml_cell_get(BCRHS, l), 'function_handle')):
-                            q = ml.ml_set(q, ml.feval(ml.ml_cell_get(BCRHS, l), t), l, 1)
+                            q = ml.ml_set_cow(q, ml.feval(ml.ml_cell_get(BCRHS, l), t), l, 1)
                         else:
-                            q = ml.ml_set(q, ml.ml_cell_get(BCRHS, l), l, 1)
+                            q = ml.ml_set_cow(q, ml.ml_cell_get(BCRHS, l), l, 1)
                     indx = ml.ml_colon(1, numLinBCs)
-                    F = ml.ml_set(F, ml.ml_sub(ml.ml_mtimes(B, ml.ml_get(U, ml.ML_COLON)), ml.ml_get(q, indx)), indx)
+                    F = ml.ml_set_cow(F, ml.ml_sub(ml.ml_mtimes(B, ml.ml_get(U, ml.ML_COLON)), ml.ml_get(q, indx)), indx)
                 else:
                     indx = 0
                 if ml.ml_bool(ml.ml_gt(numLBCs, 0)):
                     indx = ml.ml_add(ml.ml_get(indx, ml.ml_end(indx, 0, 1)), ml.ml_colon(1, numLBCs))
                     fTmp = ml.double(ml.ml_get(opLBC, t, x, myU))
-                    F = ml.ml_set(F, ml.ml_get(fTmp, 1, ml.ML_COLON), indx)
+                    F = ml.ml_set_cow(F, ml.ml_get(fTmp, 1, ml.ML_COLON), indx)
                 if ml.ml_bool(ml.ml_gt(numMBCs, 0)):
                     indx = ml.ml_add(ml.ml_get(indx, ml.ml_end(indx, 0, 1)), ml.ml_colon(1, numMBCs))
-                    F = ml.ml_set(F, ml.double(ml.ml_get(opMBC, t, x, myU)), indx)
+                    F = ml.ml_set_cow(F, ml.double(ml.ml_get(opMBC, t, x, myU)), indx)
                 if ml.ml_bool(ml.ml_gt(numRBCs, 0)):
                     indx = ml.ml_add(ml.ml_get(indx, ml.ml_end(indx, 0, 1)), ml.ml_colon(1, numRBCs))
                     fTmp = ml.double(ml.ml_get(opRBC, t, x, myU))
-                    F = ml.ml_set(F, ml.ml_get(fTmp, ml.ml_end(fTmp, 0, 2), ml.ML_COLON), indx)
+                    F = ml.ml_set_cow(F, ml.ml_get(fTmp, ml.ml_end(fTmp, 0, 2), ml.ML_COLON), indx)
                 indx = ml.ml_colon(1, numBCs)
-                F = ml.ml_set(F, ml.ml_sub(ml.ml_get(F, indx), BCVALOFFSET), indx)
+                F = ml.ml_set_cow(F, ml.ml_sub(ml.ml_get(F, indx), BCVALOFFSET), indx)
                 return F
 
             x = ml.ml_get(points, currentLength, DOMAIN)
@@ -219,7 +219,7 @@ def pdeSolve(pdeFun: Any = _UNSET, tIn: Any = _UNSET, u0: Any = _UNSET, bc: Any 
                 M = ml.cell(1, SYSSIZE)
                 for kk in ml.ml_iter(ml.ml_colon(1, SYSSIZE)):
                     xk = chebpts(ml.ml_add(ml.ml_sub(n, ml.ml_get(DIFFORDER, kk)), 2), DOMAIN, 2)
-                    xk = ml.ml_set(xk, ml.ml_empty(), ml.ml_horzcat(1, ml.ml_end(xk, 0, 1)))
+                    xk = ml.ml_set_cow(xk, ml.ml_empty(), ml.ml_horzcat(1, ml.ml_end(xk, 0, 1)))
                     P = ml.ml_cell_set(P, barymat(xk, x), kk)
                     M = ml.ml_cell_set(M, ml.ml_mtimes(ml.ml_get(pdeFlag, kk), ml.ml_cell_get(P, kk)), kk)
                 P = ml.ml_vertcat(Z, ml.blkdiag(*ml.ml_cell_expand(P)))
@@ -481,7 +481,7 @@ def pdeSolve(pdeFun: Any = _UNSET, tIn: Any = _UNSET, u0: Any = _UNSET, bc: Any 
             u0 = ml.ml_transpose(u0)
         for k in ml.ml_iter(ml.ml_colon(1, ml.numel(u0))):
             if ml.ml_bool(ml.ml_gt(ml.numel(ml.ml_getfield(ml.ml_get(u0, k), 'funs')), 1)):
-                u0 = ml.ml_set(u0, ml.ml_dispatch('merge', ml.ml_get(u0, k), 'all', 1025, tol), k)
+                u0 = ml.ml_set_cow(u0, ml.ml_dispatch('merge', ml.ml_get(u0, k), 'all', 1025, tol), k)
                 if ml.ml_bool(ml.ml_gt(ml.ml_getfield(ml.ml_get(u0, k), 'nfuns'), 1)):
                     ml.error('CHEBFUN:CHEBFUN:pde15s:piecewise', 'Piecewise initial conditions are not supported.')
         if ml.ml_bool(ml.isnan(optN)):
@@ -491,11 +491,11 @@ def pdeSolve(pdeFun: Any = _UNSET, tIn: Any = _UNSET, u0: Any = _UNSET, bc: Any 
                 _nested_tmp = ml.ml_setfield(ml.ml_cell_get(ml.ml_getfield(ml.ml_get(u0, k), 'funs', False), 1), 'onefun', ml.ml_dispatch('prolong', ml.ml_getfield(ml.ml_cell_get(ml.ml_getfield(ml.ml_get(u0, k), 'funs', False), 1), 'onefun'), optN))
                 _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(ml.ml_get(u0, k), 'funs'), _nested_tmp, 1)
                 _nested_tmp = ml.ml_setfield(ml.ml_get(u0, k), 'funs', _nested_tmp)
-                u0 = ml.ml_set(u0, _nested_tmp, k)
+                u0 = ml.ml_set_cow(u0, _nested_tmp, k)
         uCurrent = u0
         uOut = ml.cell(1, ml.numel(tt))
         uOut = ml.ml_cell_set(uOut, uCurrent, 1)
-        tOut = ml.ml_set(tOut, ml.ml_get(tt, 1), 1)
+        tOut = ml.ml_set_cow(tOut, ml.ml_get(tt, 1), 1)
         M = ml.ml_empty()
         P = ml.ml_empty()
         n = ml.ml_empty()
@@ -507,7 +507,7 @@ def pdeSolve(pdeFun: Any = _UNSET, tIn: Any = _UNSET, u0: Any = _UNSET, bc: Any 
             plotFun(u0, ml.ml_get(tt, 1))
             leg = ml.legend(axesSol, varNames)
             ml.set(leg, 'HandleVisibility', 'off')
-            drawnow
+            ml.drawnow()
         DONE = ml.false
         if ml.ml_bool(ml.ml_not(ml.isnan(optN))):
             currentLength = optN
@@ -518,7 +518,7 @@ def pdeSolve(pdeFun: Any = _UNSET, tIn: Any = _UNSET, u0: Any = _UNSET, bc: Any 
             tCurrent = ml.ml_get(tt, 1)
             tSpan = tt
             while ml.ml_bool((ml.ml_bool(ml.ml_lt(tCurrent, ml.ml_get(tt, ml.ml_end(tt, 0, 1)))) and ml.ml_bool(ml.ml_not(DONE)))):
-                tSpan = ml.ml_set(tSpan, ml.ml_empty(), ml.ml_lt(tSpan, tCurrent))
+                tSpan = ml.ml_set_cow(tSpan, ml.ml_empty(), ml.ml_lt(tSpan, tCurrent))
                 solvePDE(tSpan)
         if ml.ml_bool((ml.ml_bool(doPlot) and ml.ml_bool(ml.ml_not(doHold)))):
             # command: hold off
@@ -625,7 +625,7 @@ def backCompat(inFun: Any = _UNSET) -> Any:
         varNames = ml.cell(1, ml.ml_add(ml.numel(commaLoc), 1))
         for k in ml.ml_iter(ml.ml_colon(1, ml.numel(commaLoc))):
             varNames = ml.ml_cell_set(varNames, ml.ml_get(varList, ml.ml_colon(1, ml.ml_sub(ml.ml_get(commaLoc, k), 1))), k)
-            varList = ml.ml_set(varList, ml.ml_empty(), ml.ml_colon(1, ml.ml_get(commaLoc, k)))
+            varList = ml.ml_set_cow(varList, ml.ml_empty(), ml.ml_colon(1, ml.ml_get(commaLoc, k)))
             commaLoc = ml.ml_sub(commaLoc, ml.ml_get(commaLoc, k))
         varNames = ml.ml_cell_set(varNames, varList, ml.ml_add(ml.numel(commaLoc), 1))
         diffLoc = ml.cellfun((lambda v: ml.any(ml.strcmp(v, ml.ml_cell(('diff', 'Diff', 'D'))))), varNames)

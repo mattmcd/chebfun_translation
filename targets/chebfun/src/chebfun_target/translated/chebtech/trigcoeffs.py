@@ -27,6 +27,6 @@ def trigcoeffs(f: Any = _UNSET, N: Any = _UNSET) -> Any:
     coeffsIndex = 1
     for k in ml.ml_iter(modes):
         F = f.make((lambda k=k: (lambda x: ml.exp(ml.ml_mtimes(ml.ml_mtimes(ml.ml_mtimes(ml.ml_neg(1j), ml.pi), k), x))))())
-        out = ml.ml_set(out, ml.ml_mtimes(0.5, ml.sum(ml.ml_times(F, f))), coeffsIndex, ml.ML_COLON)
+        out = ml.ml_set_cow(out, ml.ml_mtimes(0.5, ml.sum(ml.ml_times(F, f))), coeffsIndex, ml.ML_COLON)
         coeffsIndex = ml.ml_add(coeffsIndex, 1)
     return out

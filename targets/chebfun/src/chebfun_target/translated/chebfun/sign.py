@@ -20,7 +20,7 @@ def sign(F: Any = _UNSET, pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_lt(_nargin, 2)):
         pref = chebfunpref()
     for k in ml.ml_iter(ml.ml_colon(1, ml.numel(F))):
-        F = ml.ml_set(F, signColumn(ml.ml_get(F, k), pref), k)
+        F = ml.ml_set_cow(F, signColumn(ml.ml_get(F, k), pref), k)
     return F
 
 def signColumn(f: Any = _UNSET, pref: Any = _UNSET) -> Any:

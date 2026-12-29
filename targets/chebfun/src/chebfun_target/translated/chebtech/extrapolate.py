@@ -34,6 +34,6 @@ def extrapolate(f: Any = _UNSET, values: Any = _UNSET) -> Any:
             newvals = ml.zeros(ml.length(xbad), ml.size(values, 2))
             for k in ml.ml_iter(ml.ml_colon(1, ml.length(xbad))):
                 w2 = ml.ml_rdivide(w, ml.ml_sub(ml.ml_get(xbad, k), xgood))
-                newvals = ml.ml_set(newvals, ml.ml_mrdivide(ml.ml_mtimes(ml.ml_transpose(w2), ml.ml_get(values, ml.ml_not(mask), ml.ML_COLON)), ml.sum(w2)), k, ml.ML_COLON)
-            values = ml.ml_set(values, newvals, mask, ml.ML_COLON)
+                newvals = ml.ml_set_cow(newvals, ml.ml_mrdivide(ml.ml_mtimes(ml.ml_transpose(w2), ml.ml_get(values, ml.ml_not(mask), ml.ML_COLON)), ml.sum(w2)), k, ml.ML_COLON)
+            values = ml.ml_set_cow(values, newvals, mask, ml.ML_COLON)
         return ml.ml_return_n(_nargout, values, maskNaN, maskInf)

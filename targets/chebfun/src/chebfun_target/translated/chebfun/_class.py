@@ -37,6 +37,7 @@ class chebfun(ml.MatlabObject):
     def _matlab_ctor(f: Any, *_varargin: Any) -> Any:
         _nargin = 0 + len(_varargin)
         varargin = [list(_varargin)] if _varargin else []
+        pref = ml.ml_empty()
         if ml.ml_bool((ml.ml_bool(ml.ml_eq(_nargin, 0)) or ml.ml_bool(ml.isempty(ml.ml_cell_get(varargin, 1))))):
             return f
         if ml.ml_bool((ml.ml_bool(ml.iscell(ml.ml_cell_get(varargin, 1))) and ml.ml_bool(ml.all(ml.cellfun((lambda x: ml.isa(x, 'fun')), ml.ml_cell_get(varargin, 1)))))):
@@ -155,11 +156,11 @@ def parseInputs(op: Any = _UNSET, *_varargin: Any) -> Any:
         if ml.ml_bool(ml.ml_not(ml.isempty(args))):
             if ml.ml_bool((ml.ml_bool(ml.isnumeric(ml.ml_cell_get(args, 1))) and ml.ml_bool((ml.ml_bool(ml.ml_ge(ml.length(ml.ml_cell_get(args, 1)), 2)) or ml.ml_bool(ml.isempty(ml.ml_cell_get(args, 1))))))):
                 dom = ml.ml_cell_get(args, 1)
-                args = ml.ml_set(args, ml.ml_empty(), 1)
+                args = ml.ml_set_cow(args, ml.ml_empty(), 1)
                 domainWasPassed = ml.true
             elif ml.ml_bool(ml.isa(ml.ml_cell_get(args, 1), 'domain')):
                 dom = ml.double(ml.ml_cell_get(args, 1))
-                args = ml.ml_set(args, ml.ml_empty(), 1)
+                args = ml.ml_set_cow(args, ml.ml_empty(), 1)
                 domainWasPassed = ml.true
         keywordPrefs = ml.struct()
         prefWasPassed = ml.false
@@ -171,44 +172,44 @@ def parseInputs(op: Any = _UNSET, *_varargin: Any) -> Any:
                 if ml.ml_bool(ml.ml_not(prefWasPassed)):
                     pref = chebfunpref(ml.ml_cell_get(args, 1))
                     prefWasPassed = ml.true
-                    args = ml.ml_set(args, ml.ml_empty(), 1)
+                    args = ml.ml_set_cow(args, ml.ml_empty(), 1)
                 else:
                     ml.error('CHEBFUN:CHEBFUN:parseInputs:twoPrefs', 'Multiple preference inputs are not allowed.')
             elif ml.ml_bool(ml.strcmpi(ml.ml_cell_get(args, 1), 'equi')):
                 keywordPrefs = ml.ml_setfield(keywordPrefs, 'enableFunqui', ml.true)
-                args = ml.ml_set(args, ml.ml_empty(), 1)
+                args = ml.ml_set_cow(args, ml.ml_empty(), 1)
             elif ml.ml_bool((ml.ml_bool(ml.strcmpi(ml.ml_cell_get(args, 1), 'vectorize')) or ml.ml_bool(ml.strcmpi(ml.ml_cell_get(args, 1), 'vectorise')))):
                 vectorize = ml.true
-                args = ml.ml_set(args, ml.ml_empty(), 1)
+                args = ml.ml_set_cow(args, ml.ml_empty(), 1)
             elif ml.ml_bool(ml.strcmpi(ml.ml_cell_get(args, 1), 'novectorcheck')):
                 doVectorCheck = ml.false
-                args = ml.ml_set(args, ml.ml_empty(), 1)
+                args = ml.ml_set_cow(args, ml.ml_empty(), 1)
             elif ml.ml_bool(ml.strcmpi(ml.ml_cell_get(args, 1), 'vectorcheck')):
                 doVectorCheck = ml.strcmpi(ml.ml_cell_get(args, 2), 'on')
-                args = ml.ml_set(args, ml.ml_empty(), ml.ml_colon(1, 2))
+                args = ml.ml_set_cow(args, ml.ml_empty(), ml.ml_colon(1, 2))
             elif ml.ml_bool(ml.strcmpi(ml.ml_cell_get(args, 1), 'doublelength')):
                 flags = ml.ml_setfield(flags, 'doubleLength', ml.true)
-                args = ml.ml_set(args, ml.ml_empty(), 1)
+                args = ml.ml_set_cow(args, ml.ml_empty(), 1)
             elif ml.ml_bool(ml.strcmpi(ml.ml_cell_get(args, 1), 'turbo')):
                 _nested_tmp = ml.ml_setfield(ml.ml_getfield_or_empty(keywordPrefs, 'techPrefs'), 'useTurbo', ml.true)
                 keywordPrefs = ml.ml_setfield(keywordPrefs, 'techPrefs', _nested_tmp)
-                args = ml.ml_set(args, ml.ml_empty(), 1)
+                args = ml.ml_set_cow(args, ml.ml_empty(), 1)
             elif ml.ml_bool((ml.ml_bool(ml.strcmpi(ml.ml_cell_get(args, 1), 'coeffs')) and ml.ml_bool(ml.isnumeric(op)))):
                 op = ml.ml_cell((ml.ml_cell((ml.ml_empty(), op)),))
-                args = ml.ml_set(args, ml.ml_empty(), 1)
+                args = ml.ml_set_cow(args, ml.ml_empty(), 1)
             elif ml.ml_bool((ml.ml_bool(ml.strcmpi(ml.ml_cell_get(args, 1), 'coeffs')) and ml.ml_bool(ml.iscell(op)))):
                 ml.error('CHEBFUN:CHEBFUN:parseInputs:coeffcell', 'Cannot construct CHEBFUN from a cell array of coefficients.')
             elif ml.ml_bool(ml.any(ml.strcmpi(ml.ml_cell_get(args, 1), ml.ml_cell(('periodic', 'trig'))))):
                 isPeriodic = ml.true
-                args = ml.ml_set(args, ml.ml_empty(), 1)
+                args = ml.ml_set_cow(args, ml.ml_empty(), 1)
             elif ml.ml_bool(ml.strncmpi(ml.ml_cell_get(args, 1), 'truncate', 5)):
                 flags = ml.ml_setfield(flags, 'trunc', ml.ml_cell_get(args, 2))
-                args = ml.ml_set(args, ml.ml_empty(), ml.ml_colon(1, 2))
+                args = ml.ml_set_cow(args, ml.ml_empty(), ml.ml_colon(1, 2))
                 keywordPrefs = ml.ml_setfield(keywordPrefs, 'splitting', ml.true)
             elif ml.ml_bool((ml.ml_bool(ml.isnumeric(ml.ml_cell_get(args, 1))) and ml.ml_bool(ml.isscalar(ml.ml_cell_get(args, 1))))):
                 _nested_tmp = ml.ml_setfield(ml.ml_getfield_or_empty(keywordPrefs, 'techPrefs'), 'fixedLength', ml.ml_cell_get(args, 1))
                 keywordPrefs = ml.ml_setfield(keywordPrefs, 'techPrefs', _nested_tmp)
-                args = ml.ml_set(args, ml.ml_empty(), 1)
+                args = ml.ml_set_cow(args, ml.ml_empty(), 1)
             elif ml.ml_bool(ml.strcmpi(ml.ml_cell_get(args, 1), 'splitting')):
                 if ml.ml_bool(ml.strcmpi(ml.ml_cell_get(args, 2), 'on')):
                     keywordPrefs = ml.ml_setfield(keywordPrefs, 'splitting', ml.true)
@@ -216,11 +217,11 @@ def parseInputs(op: Any = _UNSET, *_varargin: Any) -> Any:
                     keywordPrefs = ml.ml_setfield(keywordPrefs, 'splitting', ml.false)
                 else:
                     ml.error('CHEBFUN:CHEBFUN:parseInputs:badSplitting', ml.ml_horzcat("Invalid value for 'splitting' in Chebfun construction.\\n", "Valid options are 'on' or 'off'."))
-                args = ml.ml_set(args, ml.ml_empty(), ml.ml_colon(1, 2))
+                args = ml.ml_set_cow(args, ml.ml_empty(), ml.ml_colon(1, 2))
             elif ml.ml_bool(ml.strcmpi(ml.ml_cell_get(args, 1), 'minsamples')):
                 _nested_tmp = ml.ml_setfield(ml.ml_getfield_or_empty(keywordPrefs, 'techPrefs'), 'minSamples', ml.ml_cell_get(args, 2))
                 keywordPrefs = ml.ml_setfield(keywordPrefs, 'techPrefs', _nested_tmp)
-                args = ml.ml_set(args, ml.ml_empty(), ml.ml_colon(1, 2))
+                args = ml.ml_set_cow(args, ml.ml_empty(), ml.ml_colon(1, 2))
             elif ml.ml_bool(ml.strcmpi(ml.ml_cell_get(args, 1), 'blowup')):
                 if ml.ml_bool(ml.strcmpi(ml.ml_cell_get(args, 2), 'off')):
                     keywordPrefs = ml.ml_setfield(keywordPrefs, 'blowup', 0)
@@ -233,19 +234,19 @@ def parseInputs(op: Any = _UNSET, *_varargin: Any) -> Any:
                         data = ml.ml_setfield(data, 'singType', ml.ml_cell(('sing',)))
                     else:
                         ml.error('CHEBFUN:CHEBFUN:parseInputs:badBlowupOption', "Invalid value for 'blowup' option.")
-                args = ml.ml_set(args, ml.ml_empty(), ml.ml_colon(1, 2))
+                args = ml.ml_set_cow(args, ml.ml_empty(), ml.ml_colon(1, 2))
             elif ml.ml_bool(ml.strcmpi(ml.ml_cell_get(args, 1), 'vscale')):
                 data = ml.ml_setfield(data, 'vscale', ml.ml_cell_get(args, 2))
-                args = ml.ml_set(args, ml.ml_empty(), ml.ml_colon(1, 2))
+                args = ml.ml_set_cow(args, ml.ml_empty(), ml.ml_colon(1, 2))
             elif ml.ml_bool(ml.strcmpi(ml.ml_cell_get(args, 1), 'hscale')):
                 data = ml.ml_setfield(data, 'hscale', ml.ml_cell_get(args, 2))
-                args = ml.ml_set(args, ml.ml_empty(), ml.ml_colon(1, 2))
+                args = ml.ml_set_cow(args, ml.ml_empty(), ml.ml_colon(1, 2))
             elif ml.ml_bool(ml.strcmpi(ml.ml_cell_get(args, 1), 'singType')):
                 data = ml.ml_setfield(data, 'singType', ml.ml_cell_get(args, 2))
-                args = ml.ml_set(args, ml.ml_empty(), ml.ml_colon(1, 2))
+                args = ml.ml_set_cow(args, ml.ml_empty(), ml.ml_colon(1, 2))
             elif ml.ml_bool((ml.ml_bool(ml.strcmpi(ml.ml_cell_get(args, 1), 'exps')) or ml.ml_bool(ml.strcmpi(ml.ml_cell_get(args, 1), 'exponents')))):
                 data = ml.ml_setfield(data, 'exponents', ml.ml_cell_get(args, 2))
-                args = ml.ml_set(args, ml.ml_empty(), ml.ml_colon(1, 2))
+                args = ml.ml_set_cow(args, ml.ml_empty(), ml.ml_colon(1, 2))
             elif ml.ml_bool(ml.any(ml.strcmpi(ml.ml_cell_get(args, 1), 'chebkind'))):
                 if ml.ml_bool((ml.ml_bool((ml.ml_bool(ml.isnumeric(ml.ml_cell_get(args, 2))) and ml.ml_bool(ml.ml_eq(ml.ml_cell_get(args, 2), 1)))) or ml.ml_bool((ml.ml_bool(ml.ischar(ml.ml_cell_get(args, 2))) and ml.ml_bool(ml.strncmpi(ml.ml_cell_get(args, 2), '1st', 1)))))):
                     keywordPrefs = ml.ml_setfield(keywordPrefs, 'tech', chebtech1)
@@ -253,7 +254,7 @@ def parseInputs(op: Any = _UNSET, *_varargin: Any) -> Any:
                     keywordPrefs = ml.ml_setfield(keywordPrefs, 'tech', chebtech2)
                 else:
                     ml.error('CHEBFUN:CHEBFUN:parseInputs:badChebkind', "Invalid value for 'chebkind' option.")
-                args = ml.ml_set(args, ml.ml_empty(), ml.ml_colon(1, 2))
+                args = ml.ml_set_cow(args, ml.ml_empty(), ml.ml_colon(1, 2))
             elif ml.ml_bool(ml.strcmpi(ml.ml_cell_get(args, 1), 'resampling')):
                 if ml.ml_bool(ml.strcmpi(ml.ml_cell_get(args, 2), 'on')):
                     _nested_tmp = ml.ml_setfield(ml.ml_getfield_or_empty(keywordPrefs, 'techPrefs'), 'refinementFunction', 'resampling')
@@ -263,28 +264,28 @@ def parseInputs(op: Any = _UNSET, *_varargin: Any) -> Any:
                     keywordPrefs = ml.ml_setfield(keywordPrefs, 'techPrefs', _nested_tmp)
                 else:
                     ml.error('CHEBFUN:CHEBFUN:parseInputs:badResampling', "Invalid value for 'resampling' option. Must be 'on' or 'off'.")
-                args = ml.ml_set(args, ml.ml_empty(), ml.ml_colon(1, 2))
+                args = ml.ml_set_cow(args, ml.ml_empty(), ml.ml_colon(1, 2))
             elif ml.ml_bool(ml.any(ml.strcmpi(ml.ml_cell_get(args, 1), 'eps'))):
                 _nested_tmp = ml.ml_setfield(ml.ml_getfield_or_empty(keywordPrefs, 'techPrefs'), 'chebfuneps', ml.ml_cell_get(args, 2))
                 keywordPrefs = ml.ml_setfield(keywordPrefs, 'techPrefs', _nested_tmp)
-                args = ml.ml_set(args, ml.ml_empty(), ml.ml_colon(1, 2))
+                args = ml.ml_set_cow(args, ml.ml_empty(), ml.ml_colon(1, 2))
             elif ml.ml_bool(ml.strcmpi(ml.ml_cell_get(args, 1), 'maxdegree')):
                 _nested_tmp = ml.ml_setfield(ml.ml_getfield_or_empty(keywordPrefs, 'techPrefs'), 'maxLength', ml.ml_cell_get(args, 2))
                 keywordPrefs = ml.ml_setfield(keywordPrefs, 'techPrefs', _nested_tmp)
-                args = ml.ml_set(args, ml.ml_empty(), ml.ml_colon(1, 2))
+                args = ml.ml_set_cow(args, ml.ml_empty(), ml.ml_colon(1, 2))
             elif ml.ml_bool(ml.any(ml.strcmpi(ml.ml_cell_get(args, 1), ml.ml_cell(('splitLength', 'splitdegree'))))):
                 _nested_tmp = ml.ml_setfield(ml.ml_getfield_or_empty(keywordPrefs, 'splitPrefs'), 'splitLength', ml.ml_cell_get(args, 2))
                 keywordPrefs = ml.ml_setfield(keywordPrefs, 'splitPrefs', _nested_tmp)
-                args = ml.ml_set(args, ml.ml_empty(), ml.ml_colon(1, 2))
+                args = ml.ml_set_cow(args, ml.ml_empty(), ml.ml_colon(1, 2))
             elif ml.ml_bool(ml.strcmpi(ml.ml_cell_get(args, 1), 'splitMaxLength')):
                 _nested_tmp = ml.ml_setfield(ml.ml_getfield_or_empty(keywordPrefs, 'splitPrefs'), 'splitMaxLength', ml.ml_cell_get(args, 2))
                 keywordPrefs = ml.ml_setfield(keywordPrefs, 'splitPrefs', _nested_tmp)
-                args = ml.ml_set(args, ml.ml_empty(), ml.ml_colon(1, 2))
+                args = ml.ml_set_cow(args, ml.ml_empty(), ml.ml_colon(1, 2))
             elif ml.ml_bool(ml.ischar(ml.ml_cell_get(args, 1))):
                 if ml.ml_bool(ml.ml_lt(ml.length(args), 2)):
                     ml.error('CHEBFUN:CHEBFUN:parseInputs:noPrefValue', ml.ml_horzcat("Value for '", ml.ml_cell_get(args, 1), "' preference was not supplied."))
                 setattr(keywordPrefs, str(ml.ml_cell_get(args, 1)), ml.ml_cell_get(args, 2))
-                args = ml.ml_set(args, ml.ml_empty(), ml.ml_colon(1, 2))
+                args = ml.ml_set_cow(args, ml.ml_empty(), ml.ml_colon(1, 2))
             else:
                 if ml.ml_bool(ml.isnumeric(ml.ml_cell_get(args, 1))):
                     ml.error('CHEBFUN:CHEBFUN:parseInputs:badInputNumeric', ml.ml_horzcat('Could not parse input argument sequence.\\n', '(Perhaps the construction domain is not the second ', 'argument?)'))
@@ -391,7 +392,7 @@ def vec(op: Any = _UNSET, y: Any = _UNSET) -> Any:
         v = ml.ml_empty()
         v = ml.zeros(ml.size(x))
         for j in ml.ml_iter(ml.ml_colon(1, ml.numel(v))):
-            v = ml.ml_set(v, ml.ml_get(op, ml.ml_get(x, j)), j)
+            v = ml.ml_set_cow(v, ml.ml_get(op, ml.ml_get(x, j)), j)
         return v
 
     def loopWrapperArray(x: Any = _UNSET) -> Any:
@@ -400,7 +401,7 @@ def vec(op: Any = _UNSET, y: Any = _UNSET) -> Any:
         numRow = ml.size(x, 1)
         v = ml.zeros(numRow, numCol)
         for j in ml.ml_iter(ml.ml_colon(1, numRow)):
-            v = ml.ml_set(v, ml.ml_get(op, ml.ml_get(x, j)), j, ml.ML_COLON)
+            v = ml.ml_set_cow(v, ml.ml_get(op, ml.ml_get(x, j)), j, ml.ML_COLON)
         return v
 
     opy = ml.ml_get(op, y)

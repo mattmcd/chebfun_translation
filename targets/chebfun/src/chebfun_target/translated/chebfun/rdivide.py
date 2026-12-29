@@ -33,11 +33,11 @@ def rdivide(f: Any = _UNSET, g: Any = _UNSET, pref: Any = _UNSET) -> Any:
             if ml.ml_bool(ml.ml_eq(ml.ml_dispatch('numColumns', f), 1)):
                 h = g
                 for k in ml.ml_iter(ml.ml_colon(1, ml.ml_dispatch('numColumns', g))):
-                    h = ml.ml_set(h, ml.ml_rdivide(f, ml.ml_get(g, k)), k)
+                    h = ml.ml_set_cow(h, ml.ml_rdivide(f, ml.ml_get(g, k)), k)
             elif ml.ml_bool(ml.ml_eq(ml.ml_dispatch('numColumns', g), 1)):
                 h = f
                 for k in ml.ml_iter(ml.ml_colon(1, ml.ml_dispatch('numColumns', f))):
-                    h = ml.ml_set(h, ml.ml_rdivide(ml.ml_get(f, k), g), k)
+                    h = ml.ml_set_cow(h, ml.ml_rdivide(ml.ml_get(f, k), g), k)
             else:
                 ml.error('CHEBFUN:CHEBFUN:rdivide:quasi', 'Chebfun quasimatrix dimensions must agree.')
             return h
@@ -51,7 +51,7 @@ def rdivide(f: Any = _UNSET, g: Any = _UNSET, pref: Any = _UNSET) -> Any:
             f = ml.mat2cell(f)
             g = ml.mat2cell(g)
             for k in ml.ml_iter(ml.ml_colon(ml.numel(f), 1, ml.ml_neg(1))):
-                h = ml.ml_set(h, columnRdivide(ml.ml_cell_get(f, k), ml.ml_cell_get(g, k), pref), k)
+                h = ml.ml_set_cow(h, columnRdivide(ml.ml_cell_get(f, k), ml.ml_cell_get(g, k), pref), k)
     elif ml.ml_bool(ml.isa(f, 'chebfun')):
         numColsF = ml.ml_dispatch('numColumns', f)
         numelF = ml.numel(f)
@@ -60,14 +60,14 @@ def rdivide(f: Any = _UNSET, g: Any = _UNSET, pref: Any = _UNSET) -> Any:
             h = columnRdivide(f, g, pref)
         elif ml.ml_bool(ml.ml_eq(numelG, 1)):
             for k in ml.ml_iter(ml.ml_colon(numelF, 1, ml.ml_neg(1))):
-                h = ml.ml_set(h, columnRdivide(ml.ml_get(f, k), g, pref), k)
+                h = ml.ml_set_cow(h, columnRdivide(ml.ml_get(f, k), g, pref), k)
         elif ml.ml_bool(ml.ml_eq(numelG, numColsF)):
             if ml.ml_bool(ml.ml_eq(ml.numel(f), 1)):
                 h = columnRdivide(f, g, pref)
             else:
                 f = ml.mat2cell(f)
                 for k in ml.ml_iter(ml.ml_colon(numColsF, 1, ml.ml_neg(1))):
-                    h = ml.ml_set(h, columnRdivide(ml.ml_cell_get(f, k), ml.ml_get(g, k), pref), k)
+                    h = ml.ml_set_cow(h, columnRdivide(ml.ml_cell_get(f, k), ml.ml_get(g, k), pref), k)
         else:
             ml.error('CHEBFUN:CHEBFUN:rdivide:dim', 'Chebfun quasimatrix dimensions must agree.')
     else:
@@ -76,12 +76,12 @@ def rdivide(f: Any = _UNSET, g: Any = _UNSET, pref: Any = _UNSET) -> Any:
         numelG = ml.numel(g)
         if ml.ml_bool(ml.ml_eq(numColsG, 1)):
             for k in ml.ml_iter(ml.ml_colon(numelF, 1, ml.ml_neg(1))):
-                h = ml.ml_set(h, columnRdivide(ml.ml_get(f, k), g, pref), k)
+                h = ml.ml_set_cow(h, columnRdivide(ml.ml_get(f, k), g, pref), k)
             h = ml.ml_dispatch('quasi2cheb', h)
         elif ml.ml_bool(ml.ml_eq(numelF, 1)):
             g = ml.mat2cell(g)
             for k in ml.ml_iter(ml.ml_colon(numColsG, 1, ml.ml_neg(1))):
-                h = ml.ml_set(h, columnRdivide(f, ml.ml_cell_get(g, k), pref), k)
+                h = ml.ml_set_cow(h, columnRdivide(f, ml.ml_cell_get(g, k), pref), k)
             try:
                 h = ml.ml_dispatch('quasi2cheb', h)
             except Exception:
@@ -89,7 +89,7 @@ def rdivide(f: Any = _UNSET, g: Any = _UNSET, pref: Any = _UNSET) -> Any:
         elif ml.ml_bool(ml.ml_eq(numelF, numColsG)):
             g = ml.mat2cell(g)
             for k in ml.ml_iter(ml.ml_colon(numColsG, 1, ml.ml_neg(1))):
-                h = ml.ml_set(h, columnRdivide(ml.ml_get(f, k), ml.ml_cell_get(g, k), pref), k)
+                h = ml.ml_set_cow(h, columnRdivide(ml.ml_get(f, k), ml.ml_cell_get(g, k), pref), k)
             try:
                 h = ml.ml_dispatch('quasi2cheb', h)
             except Exception:
@@ -130,7 +130,7 @@ def columnRdivide(f: Any = _UNSET, g: Any = _UNSET, pref: Any = _UNSET) -> Any:
         idx = ml.ml_or(ml.ml_and(ml.isnan(hpv), ml.ml_not(ml.ml_or(ml.isnan(fpv), ml.isnan(gpv)))), ml.ml_and(ml.isinf(hpv), ml.ml_lt(ml.abs(fpv), ml.ml_mtimes(ml.ml_mtimes(100, chebfuneps()), ml.ml_dispatch('vscale', f)))))
         if ml.ml_bool(ml.any(idx)):
             pvavg = ml.ml_mrdivide(ml.ml_add(ml.feval(h, ml.ml_getfield(h, 'domain'), 'left'), ml.feval(h, ml.ml_getfield(h, 'domain'), 'right')), 2)
-            _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(h, 'pointValues'), ml.ml_get(pvavg, idx), idx)
+            _nested_tmp = ml.ml_set_cow(ml.ml_getfield_or_empty(h, 'pointValues'), ml.ml_get(pvavg, idx), idx)
             h = ml.ml_setfield(h, 'pointValues', _nested_tmp)
     else:
         h = g

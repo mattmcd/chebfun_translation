@@ -20,5 +20,5 @@ def ode45(*_varargin: Any) -> Any:
         ml.warning('CHEBFUN:DOMAIN:ode45:deprecated', ml.ml_horzcat('Usage of ODE45 via the @DOMAIN class is deprecated and may be ', 'removed from future releases. Please use chebfun.ode45(...) instead.'))
         varargin = domain.toDouble(*(varargin[0] if varargin else ()))
         _cell_idx = ml.ml_colon(1, _nargout)
-        varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), chebfun.ode45, *(varargin[0] if varargin else ())), _cell_idx)
+        varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(ml.ml_nargout_count(_cell_idx), chebfun.ode45, *(varargin[0] if varargin else ())), _cell_idx)
         return ml.ml_unpack_varargout(varargout, _nargout)

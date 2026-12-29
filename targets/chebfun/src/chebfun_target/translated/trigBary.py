@@ -41,9 +41,9 @@ def trigBary(x: Any = _UNSET, fvals: Any = _UNSET, xk: Any = _UNSET, dom: Any = 
     if ml.ml_bool((ml.ml_bool(ml.ml_gt(xkMax, ml.ml_add(ml.pi, ml.ml_mtimes(10, ml.eps)))) or ml.ml_bool(ml.ml_lt(xkMin, ml.ml_sub(ml.ml_neg(ml.pi), ml.ml_mtimes(10, ml.eps)))))):
         ml.error('CHEBFUN:trigbary:invalidNodes', 'nodes XK must lie within the domain')
     if ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_horzcat(ml.ml_get(xk, 1), ml.ml_get(xk, ml.ml_end(xk, 0, 1))), ml.ml_horzcat(ml.ml_neg(ml.pi), ml.pi))), ml.ml_mtimes(ml.ml_mtimes(2, ml.pi), ml.eps))):
-        xk = ml.ml_set(xk, ml.ml_empty(), ml.ml_end(xk, 0, 1))
-        fvals = ml.ml_set(fvals, ml.ml_mrdivide(ml.ml_add(ml.ml_get(fvals, 1, ml.ML_COLON), ml.ml_get(fvals, ml.ml_end(fvals, 0, 2), ml.ML_COLON)), 2), 1, ml.ML_COLON)
-        fvals = ml.ml_set(fvals, ml.ml_empty(), ml.ml_end(fvals, 0, 2), ml.ML_COLON)
+        xk = ml.ml_set_cow(xk, ml.ml_empty(), ml.ml_end(xk, 0, 1))
+        fvals = ml.ml_set_cow(fvals, ml.ml_mrdivide(ml.ml_add(ml.ml_get(fvals, 1, ml.ML_COLON), ml.ml_get(fvals, ml.ml_end(fvals, 0, 2), ml.ML_COLON)), 2), 1, ml.ML_COLON)
+        fvals = ml.ml_set_cow(fvals, ml.ml_empty(), ml.ml_end(fvals, 0, 2), ml.ML_COLON)
     vk = trigBaryWeights(xk)
     if ml.ml_bool(ml.ml_not(ml.all(sizex))):
         fx = x
@@ -75,7 +75,7 @@ def trigBary(x: Any = _UNSET, fvals: Any = _UNSET, xk: Any = _UNSET, dom: Any = 
     for k in ml.ml_iter(ml.ml_ctranspose(ml.find(ml.isnan(ml.ml_get(fx, ml.ML_COLON, 1))))):
         index = ml.find(ml.ml_eq(ml.ml_get(x, k), xk), 1)
         if ml.ml_bool(ml.ml_not(ml.isempty(index))):
-            fx = ml.ml_set(fx, ml.ml_get(fvals, index, ml.ML_COLON), k, ml.ML_COLON)
+            fx = ml.ml_set_cow(fx, ml.ml_get(fvals, index, ml.ML_COLON), k, ml.ML_COLON)
     if ml.ml_bool((ml.ml_bool(ml.ml_eq(m, 1)) and ml.ml_bool((ml.ml_bool(ml.ml_gt(ndimsx, 2)) or ml.ml_bool(ml.ml_gt(ml.ml_get(sizex, 2), 1)))))):
         fx = ml.reshape(fx, sizex)
     elif ml.ml_bool((ml.ml_bool(ml.ml_gt(m, 1)) and ml.ml_bool((ml.ml_bool(ml.ml_eq(ndimsx, 2)) or ml.ml_bool(ml.ml_gt(ml.ml_get(sizex, 2), 1)))))):

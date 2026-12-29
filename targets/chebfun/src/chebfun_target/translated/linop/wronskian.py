@@ -30,7 +30,7 @@ def wronskian(L: Any = _UNSET, *_varargin: Any) -> Any:
         ml.error('CHEBFUN:LINOP:wronskian:nFuns', 'Number of functions is not the same as the order of the operator.')
     W = ml.zeros(n)
     for i in ml.ml_iter(ml.ml_colon(1, n)):
-        W = ml.ml_set(W, ml.feval(F, a), i, ml.ML_COLON)
+        W = ml.ml_set_cow(W, ml.feval(F, a), i, ml.ML_COLON)
         F = ml.diff(F)
     A = ml.det(W)
     w = ml.ml_mtimes(A, ml.exp(ml.ml_neg(ml.cumsum(p))))

@@ -24,7 +24,7 @@ def dispData(f: Any = _UNSET) -> Any:
                 for k in ml.ml_iter(ml.ml_colon(1, numInfo)):
                     infoJK = ml.ml_cell_get(infoJ, k)
                     if ml.ml_bool(ml.strcmpi('exponents', ml.ml_getfield(infoJK, 'name'))):
-                        exps = ml.ml_set(exps, ml.ml_getfield(infoJK, 'data'), j, ml.ML_COLON)
+                        exps = ml.ml_set_cow(exps, ml.ml_getfield(infoJK, 'data'), j, ml.ML_COLON)
         name = ' '
         data = ml.cell(j, 1)
         if ml.ml_bool(ml.any(ml.ml_get(exps, ml.ML_COLON))):

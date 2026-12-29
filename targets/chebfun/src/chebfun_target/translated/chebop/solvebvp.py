@@ -124,10 +124,10 @@ def solvebvp(N: Any = _UNSET, rhs: Any = _UNSET, *_varargin: Any) -> Any:
             varargout = ml.ml_cell_set(varargout, u, 1)
         elif ml.ml_bool(ml.ml_eq(_nargout, ml.size(u, 1))):
             _cell_idx = ml.ml_colon(1, _nargout)
-            varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), ml.deal, u), _cell_idx)
+            varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(ml.ml_nargout_count(_cell_idx), ml.deal, u), _cell_idx)
         elif ml.ml_bool(ml.ml_eq(_nargout, ml.ml_add(ml.size(u, 1), 1))):
             _cell_idx = ml.ml_colon(1, ml.ml_sub(_nargout, 1))
-            varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), ml.deal, u), _cell_idx)
+            varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(ml.ml_nargout_count(_cell_idx), ml.deal, u), _cell_idx)
             varargout = ml.ml_cell_set(varargout, info, _nargout)
         else:
             ml.error('CHEBFUN:CHEBOP:solvebvp:numberOfOutputs', 'Incorrect number of outputs.')
@@ -146,13 +146,13 @@ def parseInputs(*_varargin: Any) -> Any:
         while ml.ml_bool(ml.ml_not(ml.isempty(varargin))):
             if ml.ml_bool(ml.ischar(ml.ml_cell_get(varargin, 1))):
                 ml.warning('CHEBFUN:CHEBOP:solvebvp:stringInput', 'String inputs to SOLVEBVP are deprecated.')
-                varargin = ml.ml_set(varargin, ml.ml_empty(), 1)
+                varargin = ml.ml_set_cow(varargin, ml.ml_empty(), 1)
             elif ml.ml_bool(ml.isa(ml.ml_cell_get(varargin, 1), 'cheboppref')):
                 pref = ml.ml_cell_get(varargin, 1)
-                varargin = ml.ml_set(varargin, ml.ml_empty(), 1)
+                varargin = ml.ml_set_cow(varargin, ml.ml_empty(), 1)
             elif ml.ml_bool(ml.isa(ml.ml_cell_get(varargin, 1), 'function_handle')):
                 displayInfo = ml.ml_cell_get(varargin, 1)
-                varargin = ml.ml_set(varargin, ml.ml_empty(), 1)
+                varargin = ml.ml_set_cow(varargin, ml.ml_empty(), 1)
             else:
                 ml.error('CHEBFUN:CHEBOP:solvebvp', 'Unknown input of type %s to SOLVEBVP.', ml.class_(ml.ml_cell_get(varargin, 1)))
         if ml.ml_bool(ml.isempty(pref)):

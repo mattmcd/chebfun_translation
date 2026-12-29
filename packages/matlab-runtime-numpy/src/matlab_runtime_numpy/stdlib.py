@@ -14,7 +14,9 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 from scipy import integrate as sp_integrate
+from scipy import interpolate as sp_interpolate
 from scipy import linalg as sp_linalg
+from scipy import optimize as sp_optimize
 from scipy import signal as sp_signal
 from scipy import sparse as sp_sparse
 from scipy import special as sp_special
@@ -330,14 +332,27 @@ def iscellstr(x: Any) -> NDArray[np.bool_]:
     return np.array([[all(isinstance(v, str) for v in flat)]], dtype=np.bool_)
 
 
+def _unwrap_lazy(x: Any) -> Any:
+    if hasattr(x, "_resolve") and callable(x._resolve):
+        return x._resolve()
+    if hasattr(x, "_get") and callable(x._get):
+        return x._get()
+    return x
+
+
 def isequal(*args: Any) -> NDArray[np.bool_]:
     if len(args) < 2:
         return np.array([[True]], dtype=np.bool_)
     ok, res = _obj_dispatch("isequal", args)
     if ok:
         return np.array([[bool(ml_scalar(res))]], dtype=np.bool_)
-    first = args[0]
-    for other in args[1:]:
+    first = _unwrap_lazy(args[0])
+    for other_raw in args[1:]:
+        other = _unwrap_lazy(other_raw)
+        if callable(first) or callable(other):
+            if first != other:
+                return np.array([[False]], dtype=np.bool_)
+            continue
         if isinstance(first, str) and isinstance(other, str):
             if first != other:
                 return np.array([[False]], dtype=np.bool_)
@@ -492,10 +507,27 @@ def str2func(name: Any) -> Any:
         return eval_(sname)
     if hasattr(ml, sname):
         return getattr(ml, sname)
-    # Resolve translated Chebfun classes/functions if chebfun_target is installed
+    # Handle dotted ClassName.methodName references (e.g. 'chebtech2.coeffs2vals')
+    if "." in sname:
+        cls_part, meth_part = sname.split(".", 1)
+        for pkg_root in ("chebfun_target.translated", "chebfun_nd.translated"):
+            for mod_path in (
+                f"{pkg_root}.{cls_part}._class",
+                f"{pkg_root}.{cls_part}",
+            ):
+                try:
+                    mod = importlib.import_module(mod_path)
+                    cls_obj = getattr(mod, cls_part, None)
+                    if cls_obj is not None and hasattr(cls_obj, meth_part):
+                        return getattr(cls_obj, meth_part)
+                except Exception:
+                    pass
+    # Resolve translated Chebfun classes/functions if chebfun_target or chebfun_nd is installed
     for mod_path in (
         f"chebfun_target.translated.{sname}._class",
         f"chebfun_target.translated.{sname}",
+        f"chebfun_nd.translated.{sname}._class",
+        f"chebfun_nd.translated.{sname}",
         "chebfun_target.prefs",
     ):
         try:
@@ -649,7 +681,16 @@ def int2str(x: Any) -> str:
     return str(ml_int(x))
 
 
-def strtrim(s: Any) -> str:
+def strtrim(s: Any) -> Any:
+    if isinstance(s, np.ndarray) and s.dtype.kind in ("U", "S"):
+        if s.size == 1:
+            return str(s.flat[0]).strip()
+        return np.vectorize(lambda x: str(x).strip())(s)
+    if isinstance(s, list):
+        return [
+            [strtrim(el) for el in row] if isinstance(row, list) else strtrim(row)
+            for row in s
+        ]
     return str(s).strip()
 
 
@@ -1580,7 +1621,10 @@ def ipermute(a: Any, order: Any) -> Any:
     return permute(a, inv_axes)
 
 
-def squeeze(a: Any) -> NDArray[Any]:
+def squeeze(a: Any) -> Any:
+    ok, res = _obj_dispatch("squeeze", (a,))
+    if ok:
+        return res
     arr = ml_array(a)
     if arr.ndim <= 2:
         return arr
@@ -1621,7 +1665,11 @@ def cumprod(x: Any, *args: Any) -> Any:
     return np.asarray(np.cumprod(a, axis=axis))
 
 
-def median(x: Any, dim: Any = None) -> NDArray[Any]:
+def median(x: Any, *args: Any) -> Any:
+    ok, res = _obj_dispatch("median", (x, *args))
+    if ok:
+        return res
+    dim = args[0] if args else None
     a = ml_array(x)
     axis = ml_int(dim) - 1 if dim is not None else (0 if a.shape[0] > 1 else 1)
     return ml_array(np.median(a, axis=axis, keepdims=True))
@@ -2202,7 +2250,11 @@ def dot(a: Any, b: Any, dim: Any = None) -> Any:
     return ml_array(np.sum(np.conj(aa) * bb, axis=axis, keepdims=True))
 
 
-def cross(a: Any, b: Any, dim: Any = None) -> NDArray[Any]:
+def cross(a: Any, b: Any, *args: Any) -> Any:
+    ok, res = _obj_dispatch("cross", (a, b, *args))
+    if ok:
+        return res
+    dim = args[0] if args else None
     aa, bb = ml_array(a), ml_array(b)
     axis = ml_int(dim) - 1 if dim is not None else (0 if aa.shape[0] == 3 else 1)
     return ml_array(np.cross(aa, bb, axis=axis))
@@ -2583,8 +2635,12 @@ def join(a: Any, *args: Any) -> Any:
     return str(a)
 
 
-def chol(a: Any, uplo: str = "upper") -> Any:
-    lower = str(uplo).lower() == "lower"
+def chol(a: Any, *args: Any) -> Any:
+    ok, res = _obj_dispatch("chol", (a, *args))
+    if ok:
+        return res
+    uplo = str(args[0]) if args else "upper"
+    lower = uplo.lower() == "lower"
     try:
         r = sp_linalg.cholesky(full(a), lower=lower)
         if nargout() <= 1:
@@ -2594,6 +2650,108 @@ def chol(a: Any, uplo: str = "upper") -> Any:
         if nargout() > 1:
             return ml_return(ml_empty(), ml_array(1.0))
         raise
+
+
+def spalloc(m: Any, n: Any, nzmax: Any = 0) -> Any:
+    """MATLAB ``spalloc(m, n, nzmax)`` creating an empty ``m x n`` sparse matrix."""
+    _ = nzmax
+    return sp_sparse.csc_matrix((ml_int(m), ml_int(n)), dtype=np.float64)
+
+
+def integral(fun: Any, *args: Any) -> Any:
+    """MATLAB ``integral(fun, a, b, ...)`` via OOP dispatch or ``scipy.integrate.quad``."""
+    ok, res = _obj_dispatch("integral", (fun, *args))
+    if ok:
+        return res
+    if len(args) < 2:
+        raise MatlabError("MATLAB:integral:NotEnoughInputs", "integral requires (fun, a, b).")
+    a_val = float(np.real(ml_scalar(args[0])))
+    b_val = float(np.real(ml_scalar(args[1])))
+    rtol = 1e-6
+    atol = 1e-10
+    idx = 2
+    while idx + 1 < len(args):
+        k = str(args[idx]).lower()
+        if k == "reltol":
+            rtol = float(np.real(ml_scalar(args[idx + 1])))
+        elif k == "abstol":
+            atol = float(np.real(ml_scalar(args[idx + 1])))
+        idx += 2
+
+    def _f(xv: float) -> Any:
+        with nargout_context(1):
+            return ml_scalar(fun(ml_array(xv)))
+
+    sample = _f(0.5 * (a_val + b_val))
+    if isinstance(sample, complex) or np.iscomplexobj(sample):
+        re_v, _ = sp_integrate.quad(
+            lambda x: float(np.real(_f(x))), a_val, b_val, epsabs=atol, epsrel=rtol
+        )
+        im_v, _ = sp_integrate.quad(
+            lambda x: float(np.imag(_f(x))), a_val, b_val, epsabs=atol, epsrel=rtol
+        )
+        return ml_array(complex(re_v, im_v))
+    val, _ = sp_integrate.quad(
+        lambda x: float(np.real(_f(x))), a_val, b_val, epsabs=atol, epsrel=rtol
+    )
+    return ml_array(val)
+
+
+def integral2(fun: Any, *args: Any) -> Any:
+    """MATLAB ``integral2(fun, xmin, xmax, ymin, ymax, ...)`` with OOP dispatch first."""
+    ok, res = _obj_dispatch("integral2", (fun, *args))
+    if ok:
+        return res
+    if len(args) < 4:
+        raise MatlabError(
+            "MATLAB:integral2:NotEnoughInputs",
+            "integral2 requires (fun, xmin, xmax, ymin, ymax).",
+        )
+    xmin = float(np.real(ml_scalar(args[0])))
+    xmax = float(np.real(ml_scalar(args[1])))
+    ymin_raw, ymax_raw = args[2], args[3]
+    gfun: Any = (
+        (lambda x: float(np.real(ml_scalar(ymin_raw(ml_array(x))))))
+        if callable(ymin_raw)
+        else float(np.real(ml_scalar(ymin_raw)))
+    )
+    hfun: Any = (
+        (lambda x: float(np.real(ml_scalar(ymax_raw(ml_array(x))))))
+        if callable(ymax_raw)
+        else float(np.real(ml_scalar(ymax_raw)))
+    )
+    rtol = 1e-6
+    atol = 1e-10
+    idx = 4
+    while idx + 1 < len(args):
+        k = str(args[idx]).lower()
+        if k == "reltol":
+            rtol = float(np.real(ml_scalar(args[idx + 1])))
+        elif k == "abstol":
+            atol = float(np.real(ml_scalar(args[idx + 1])))
+        idx += 2
+
+    def _f2(yv: float, xv: float) -> Any:
+        with nargout_context(1):
+            return ml_scalar(fun(ml_array(xv), ml_array(yv)))
+
+    xmid = 0.5 * (xmin + xmax)
+    ymid = 0.5 * (
+        (gfun(xmid) if callable(gfun) else gfun) + (hfun(xmid) if callable(hfun) else hfun)
+    )
+    sample = _f2(ymid, xmid)
+    if isinstance(sample, complex) or np.iscomplexobj(sample):
+        re_v, _ = sp_integrate.dblquad(
+            lambda y, x: float(np.real(_f2(y, x))), xmin, xmax, gfun, hfun, epsabs=atol, epsrel=rtol
+        )
+        im_v, _ = sp_integrate.dblquad(
+            lambda y, x: float(np.imag(_f2(y, x))), xmin, xmax, gfun, hfun, epsabs=atol, epsrel=rtol
+        )
+        return ml_array(complex(re_v, im_v))
+    val, _ = sp_integrate.dblquad(
+        lambda y, x: float(np.real(_f2(y, x))), xmin, xmax, gfun, hfun, epsabs=atol, epsrel=rtol
+    )
+    return ml_array(val)
 
 
 def cond(a: Any, p: Any = 2) -> NDArray[np.float64]:
@@ -2688,11 +2846,17 @@ def rref(a: Any, tol: Any = None) -> Any:
     return ml_return(mat, p_vec)
 
 
-def det(a: Any) -> NDArray[Any]:
+def det(a: Any) -> Any:
+    ok, res = _obj_dispatch("det", (a,))
+    if ok:
+        return res
     return ml_array(sp_linalg.det(full(a)))
 
 
-def trace(a: Any) -> NDArray[Any]:
+def trace(a: Any) -> Any:
+    ok, res = _obj_dispatch("trace", (a,))
+    if ok:
+        return res
     return ml_array(np.trace(full(a)))
 
 
@@ -3062,6 +3226,873 @@ def sylvester(a: Any, b: Any, c: Any) -> NDArray[Any]:
     return ml_array(sp_linalg.solve_sylvester(full(a), full(b), full(c)))
 
 
+def qz(a: Any, b: Any, flag: Any = "complex") -> Any:
+    """MATLAB ``[AA, BB, Q, Z] = qz(A, B[, 'complex'|'real'])`` with ``Q*A*Z = AA, Q*B*Z = BB``."""
+    aa_in = np.asarray(full(a))
+    bb_in = np.asarray(full(b))
+    output = "real" if (flag is not None and str(flag).lower() == "real") else "complex"
+    aa, bb, q_sp, z_sp = sp_linalg.qz(aa_in, bb_in, output=output)
+    q_ml = q_sp.conj().T
+    z_ml = z_sp
+    if (
+        output == "complex"
+        and not np.iscomplexobj(aa_in)
+        and not np.iscomplexobj(bb_in)
+        and np.all(aa.imag == 0)
+        and np.all(bb.imag == 0)
+        and np.all(q_ml.imag == 0)
+        and np.all(z_ml.imag == 0)
+    ):
+        aa = aa.real.copy()
+        bb = bb.real.copy()
+        q_ml = q_ml.real.copy()
+        z_ml = z_ml.real.copy()
+    nout = nargout()
+    if nout <= 1:
+        return ml_array(aa)
+    if nout == 2:
+        return ml_return(ml_array(aa), ml_array(bb))
+    if nout == 3:
+        return ml_return(ml_array(aa), ml_array(bb), ml_array(q_ml))
+    return ml_return(ml_array(aa), ml_array(bb), ml_array(q_ml), ml_array(z_ml))
+
+
+def ordqz(aa: Any, bb: Any, q: Any, z: Any, select: Any) -> Any:
+    """MATLAB ``[AAS, BBS, QS, ZS] = ordqz(AA, BB, Q, Z, select)``."""
+    aa_arr = np.asarray(full(aa))
+    bb_arr = np.asarray(full(bb))
+    q_arr = np.asarray(full(q))
+    z_arr = np.asarray(full(z))
+    is_cplx = any(np.iscomplexobj(x) for x in (aa_arr, bb_arr, q_arr, z_arr))
+    if isinstance(select, str):
+        sort_map = {"lhp": "lhp", "rhp": "rhp", "udi": "iuc", "udo": "ouc"}
+        sort_key = sort_map.get(select.lower(), select.lower())
+        output = "complex" if is_cplx else "real"
+        aas, bbs, _, _, q_inc, z_inc = sp_linalg.ordqz(
+            aa_arr, bb_arr, sort=sort_key, output=output
+        )
+        qs = q_inc.conj().T @ q_arr
+        zs = z_arr @ z_inc
+    else:
+        sel_mask = (ml_array(select).ravel(order="F") != 0).astype(np.int32)
+        if is_cplx:
+            res = sp_linalg.lapack.ztgsen(
+                sel_mask,
+                aa_arr.astype(np.complex128),
+                bb_arr.astype(np.complex128),
+                q_arr.conj().T.astype(np.complex128),
+                z_arr.astype(np.complex128),
+            )
+            aas, bbs, qs_sp, zs = res[0], res[1], res[4], res[5]
+        else:
+            res = sp_linalg.lapack.dtgsen(
+                sel_mask,
+                aa_arr.astype(np.float64),
+                bb_arr.astype(np.float64),
+                q_arr.T.astype(np.float64),
+                z_arr.astype(np.float64),
+            )
+            aas, bbs, qs_sp, zs = res[0], res[1], res[5], res[6]
+        qs = qs_sp.conj().T
+    return ml_return(ml_array(aas), ml_array(bbs), ml_array(qs), ml_array(zs))
+
+
+def ordschur(u: Any, t: Any, select: Any) -> Any:
+    """MATLAB ``[US, TS] = ordschur(U, T, select)``."""
+    u_arr = np.asarray(full(u))
+    t_arr = np.asarray(full(t))
+    is_cplx = np.iscomplexobj(u_arr) or np.iscomplexobj(t_arr)
+    if isinstance(select, str):
+        sort_map = {"lhp": "lhp", "rhp": "rhp", "udi": "iuc", "udo": "ouc"}
+        sort_key = sort_map.get(select.lower(), select.lower())
+        output = "complex" if is_cplx else "real"
+        ts, u_inc, _ = sp_linalg.schur(t_arr, output=output, sort=sort_key)
+        us = u_arr @ u_inc
+    else:
+        sel_mask = (ml_array(select).ravel(order="F") != 0).astype(np.int32)
+        if is_cplx:
+            res = sp_linalg.lapack.ztrsen(
+                sel_mask, t_arr.astype(np.complex128), u_arr.astype(np.complex128)
+            )
+            ts, us = res[0], res[1]
+        else:
+            res = sp_linalg.lapack.dtrsen(
+                sel_mask, t_arr.astype(np.float64), u_arr.astype(np.float64)
+            )
+            ts, us = res[0], res[1]
+    if nargout() <= 1:
+        return ml_array(ts)
+    return ml_return(ml_array(us), ml_array(ts))
+
+
+def rsf2csf(u: Any, t: Any) -> Any:
+    """MATLAB ``[U, T] = rsf2csf(U, T)`` converting real Schur form to complex Schur form."""
+    u_arr = np.asarray(full(u))
+    t_arr = np.asarray(full(t))
+    t_c, u_c = sp_linalg.rsf2csf(t_arr, u_arr)
+    if nargout() <= 1:
+        return ml_array(t_c)
+    return ml_return(ml_array(u_c), ml_array(t_c))
+
+
+def lyap(a: Any, b: Any, c: Any = None, e: Any = None) -> NDArray[Any]:
+    """MATLAB ``lyap`` solving ``A*X + X*A' + Q = 0`` or Sylvester ``A*X + X*B + C = 0``."""
+    aa = np.asarray(full(a))
+    bb = np.asarray(full(b))
+    c_empty = c is None or (ml_array(c).size == 0)
+    e_empty = e is None or (ml_array(e).size == 0)
+    if c_empty and e_empty:
+        # Continuous Lyapunov: A*X + X*A' + Q = 0  =>  A*X + X*A' = -Q
+        if np.iscomplexobj(aa) or np.iscomplexobj(bb):
+            return ml_array(sp_linalg.solve_sylvester(aa, aa.conj().T, -bb))
+        return ml_array(sp_linalg.solve_continuous_lyapunov(aa, -bb))
+    if c_empty and not e_empty:
+        # Generalized Lyapunov: A*X*E' + E*X*A' + Q = 0
+        ee = np.asarray(full(e))
+        a_eff = sp_linalg.solve(ee, aa)
+        q_eff = sp_linalg.solve(ee, bb)
+        q_eff = sp_linalg.solve(ee, q_eff.conj().T).conj().T
+        if np.iscomplexobj(a_eff) or np.iscomplexobj(q_eff):
+            return ml_array(sp_linalg.solve_sylvester(a_eff, a_eff.conj().T, -q_eff))
+        return ml_array(sp_linalg.solve_continuous_lyapunov(a_eff, -q_eff))
+    # 3-argument Sylvester form: A*X + X*B + C = 0  =>  A*X + X*B = -C
+    cc = np.asarray(full(c))
+    return ml_array(sp_linalg.solve_sylvester(aa, bb, -cc))
+
+
+def dlyap(a: Any, b: Any, c: Any = None, e: Any = None) -> NDArray[Any]:
+    """MATLAB ``dlyap`` solving ``A*X*A' - X + Q = 0`` or ``A*X*B - X + C = 0``."""
+    aa = np.asarray(full(a))
+    bb = np.asarray(full(b))
+    c_empty = c is None or (ml_array(c).size == 0)
+    e_empty = e is None or (ml_array(e).size == 0)
+    if c_empty and e_empty:
+        return ml_array(sp_linalg.solve_discrete_lyapunov(aa, bb))
+    if c_empty and not e_empty:
+        ee = np.asarray(full(e))
+        a_eff = sp_linalg.solve(ee, aa)
+        q_eff = sp_linalg.solve(ee, bb)
+        q_eff = sp_linalg.solve(ee, q_eff.conj().T).conj().T
+        return ml_array(sp_linalg.solve_discrete_lyapunov(a_eff, q_eff))
+    # Generalized discrete Sylvester: A*X*B - X + C = 0 => A*X*B - X = -C
+    # Complex Schur reduction: A = U*Ta*U^H, B = V*Tb*V^H => Ta*Y*Tb - Y = -U^H*C*V
+    cc = np.asarray(full(c))
+    ta, ua = sp_linalg.schur(aa, output="complex")
+    tb, vb = sp_linalg.schur(bb, output="complex")
+    rhs = -(ua.conj().T @ cc @ vb)
+    m, n = rhs.shape
+    y = np.zeros((m, n), dtype=np.complex128)
+    eye_m = np.eye(m, dtype=np.complex128)
+    for k in range(n):
+        b_col = rhs[:, k].copy()
+        if k > 0:
+            b_col -= ta @ (y[:, :k] @ tb[:k, k])
+        mat = tb[k, k] * ta - eye_m
+        y[:, k] = sp_linalg.solve_triangular(mat, b_col, lower=False)
+    x = ua @ y @ vb.conj().T
+    if not (np.iscomplexobj(aa) or np.iscomplexobj(bb) or np.iscomplexobj(cc)):
+        x = x.real
+    return ml_array(x)
+
+
+def pol2cart(th: Any, rho: Any, z: Any = None) -> Any:
+    """MATLAB ``[x, y[, z]] = pol2cart(th, rho[, z])`` with OOP dispatch."""
+    args_tuple = (th, rho) if z is None else (th, rho, z)
+    owner = ml_find_method_owner("pol2cart", args_tuple)
+    if owner is not None:
+        cls, attr = owner
+        return getattr(cls, attr)(*args_tuple)
+    th_a = ml_array(th)
+    rho_a = ml_array(rho)
+    x = rho_a * np.cos(th_a)
+    y = rho_a * np.sin(th_a)
+    if z is not None:
+        return ml_return(ml_array(x), ml_array(y), ml_array(z))
+    return ml_return(ml_array(x), ml_array(y))
+
+
+def cart2pol(x: Any, y: Any, z: Any = None) -> Any:
+    """MATLAB ``[th, rho[, z]] = cart2pol(x, y[, z])`` with OOP dispatch."""
+    args_tuple = (x, y) if z is None else (x, y, z)
+    owner = ml_find_method_owner("cart2pol", args_tuple)
+    if owner is not None:
+        cls, attr = owner
+        return getattr(cls, attr)(*args_tuple)
+    x_a = ml_array(x)
+    y_a = ml_array(y)
+    th = np.arctan2(y_a, x_a)
+    rho = np.hypot(x_a, y_a)
+    if z is not None:
+        return ml_return(ml_array(th), ml_array(rho), ml_array(z))
+    return ml_return(ml_array(th), ml_array(rho))
+
+
+def repelem(v: Any, *reps: Any) -> NDArray[Any]:
+    """MATLAB ``repelem(v, n)`` or ``repelem(A, r1, r2, ...)`` (WASM32 int32-safe)."""
+    a = ml_array(v)
+    if len(reps) == 1:
+        r_arr = ml_array(reps[0]).ravel(order="F").astype(np.int32)
+        rep_arg: Any = int(r_arr[0]) if r_arr.size == 1 else r_arr
+        axis = 1 if (a.ndim == 2 and a.shape[0] == 1) else 0
+        return ml_array(np.repeat(a, rep_arg, axis=axis))
+    out = a
+    for ax, r in enumerate(reps):
+        if ax >= out.ndim:
+            out = np.expand_dims(out, axis=ax)
+        r_arr = ml_array(r).ravel(order="F").astype(np.int32)
+        rep_arg = int(r_arr[0]) if r_arr.size == 1 else r_arr
+        out = np.repeat(out, rep_arg, axis=ax)
+    return ml_array(out)
+
+
+def interp1(*args: Any) -> NDArray[Any]:
+    """MATLAB ``interp1(x, v, xq[, method][, extrap])`` supporting real and complex values."""
+    if len(args) < 2:
+        raise MatlabError("MATLAB:interp1:NotEnoughInputs", "interp1 requires at least 2 inputs.")
+    # Determine whether x was omitted: interp1(v, xq, ...)
+    method = "linear"
+    extrap: Any = None
+    num_args: list[Any] = []
+    str_args: list[str] = []
+    for a in args:
+        if isinstance(a, str):
+            str_args.append(a)
+        else:
+            num_args.append(a)
+    if str_args:
+        for s in str_args:
+            low = s.lower()
+            if low == "extrap":
+                extrap = "extrap"
+            else:
+                method = low
+    if len(num_args) == 2:
+        v_raw, xq_raw = num_args[0], num_args[1]
+        v_arr = ml_array(v_raw)
+        n_pts = v_arr.shape[0] if v_arr.shape[0] > 1 else v_arr.shape[1]
+        x_vec = np.arange(1, n_pts + 1, dtype=np.float64)
+    elif len(num_args) >= 3:
+        x_raw, v_raw, xq_raw = num_args[0], num_args[1], num_args[2]
+        if len(num_args) >= 4:
+            extrap = float(np.real(ml_scalar(num_args[3])))
+        x_vec = ml_array(x_raw).ravel(order="F").astype(np.float64)
+        v_arr = ml_array(v_raw)
+    else:
+        raise MatlabError("MATLAB:interp1:InvalidInputs", "Invalid inputs to interp1.")
+
+    xq_arr = ml_array(xq_raw)
+    xq_shape = xq_arr.shape
+    xq_flat = xq_arr.ravel(order="F").astype(np.float64)
+
+    # Normalize v_arr to (n_pts, n_cols)
+    is_row_v = v_arr.ndim == 2 and v_arr.shape[0] == 1 and x_vec.size > 1
+    if is_row_v:
+        v_mat = v_arr.reshape((-1, 1))
+    elif v_arr.ndim == 2 and v_arr.shape[0] == x_vec.size:
+        v_mat = v_arr
+    else:
+        v_mat = v_arr.reshape((x_vec.size, -1), order="F")
+
+    # Ensure x_vec is strictly increasing for SciPy interpolators
+    if x_vec.size > 1 and x_vec[0] > x_vec[-1]:
+        order = np.argsort(x_vec)
+        x_vec = x_vec[order]
+        v_mat = v_mat[order, :]
+
+    def _interp_real_col(y_col: NDArray[np.float64]) -> NDArray[np.float64]:
+        if method in ("spline", "v5cubic", "cubic"):
+            cs = sp_interpolate.CubicSpline(x_vec, y_col, bc_type="not-a-knot", extrapolate=True)
+            out = np.asarray(cs(xq_flat), dtype=np.float64)
+            if extrap is not None and extrap != "extrap":
+                mask = (xq_flat < x_vec[0]) | (xq_flat > x_vec[-1])
+                out[mask] = float(extrap)
+            return out
+        if method == "pchip":
+            fn = sp_interpolate.PchipInterpolator(x_vec, y_col, extrapolate=True)
+            out = np.asarray(fn(xq_flat), dtype=np.float64)
+            if extrap is not None and extrap != "extrap":
+                mask = (xq_flat < x_vec[0]) | (xq_flat > x_vec[-1])
+                out[mask] = float(extrap)
+            return out
+        if method == "makima":
+            fn = sp_interpolate.Akima1DInterpolator(x_vec, y_col, method="makima")
+            out = np.asarray(fn(xq_flat, extrapolate=(extrap == "extrap")), dtype=np.float64)
+            if extrap is not None and extrap != "extrap":
+                mask = (xq_flat < x_vec[0]) | (xq_flat > x_vec[-1])
+                out[mask] = float(extrap)
+            return out
+        kind = method if method in ("linear", "nearest", "previous", "next") else "linear"
+        fill_val: Any = (
+            "extrapolate"
+            if extrap == "extrap"
+            else (np.nan if extrap is None else float(extrap))
+        )
+        f_lin = sp_interpolate.interp1d(
+            x_vec, y_col, kind=kind, bounds_error=False, fill_value=fill_val
+        )
+        return np.asarray(f_lin(xq_flat), dtype=np.float64)
+
+    cols_out: list[NDArray[Any]] = []
+    is_cplx = np.iscomplexobj(v_mat)
+    for j in range(v_mat.shape[1]):
+        if is_cplx:
+            re_c = _interp_real_col(np.asarray(v_mat[:, j].real, dtype=np.float64))
+            im_c = _interp_real_col(np.asarray(v_mat[:, j].imag, dtype=np.float64))
+            cols_out.append(re_c + 1j * im_c)
+        else:
+            cols_out.append(_interp_real_col(np.asarray(v_mat[:, j], dtype=np.float64)))
+
+    if v_mat.shape[1] == 1:
+        return ml_array(cols_out[0].reshape(xq_shape, order="F"))
+    stacked = np.column_stack(cols_out)
+    return ml_array(stacked)
+
+
+def interp2(*args: Any) -> NDArray[Any]:
+    """MATLAB ``interp2(X, Y, V, Xq, Yq[, method][, extrapval])``."""
+    method = "linear"
+    extrapval: float = float(np.nan)
+    num_args: list[Any] = []
+    for a in args:
+        if isinstance(a, str):
+            method = a.lower()
+        else:
+            num_args.append(a)
+    if len(num_args) >= 5:
+        x_raw, y_raw, v_raw, xq_raw, yq_raw = num_args[:5]
+        if len(num_args) >= 6:
+            extrapval = float(np.real(ml_scalar(num_args[5])))
+        x_arr = ml_array(x_raw)
+        y_arr = ml_array(y_raw)
+        v_arr = ml_array(v_raw)
+        x_vec = (
+            x_arr[0, :].astype(np.float64)
+            if (x_arr.ndim == 2 and x_arr.shape[0] > 1 and x_arr.shape[1] > 1)
+            else x_arr.ravel(order="F").astype(np.float64)
+        )
+        y_vec = (
+            y_arr[:, 0].astype(np.float64)
+            if (y_arr.ndim == 2 and y_arr.shape[0] > 1 and y_arr.shape[1] > 1)
+            else y_arr.ravel(order="F").astype(np.float64)
+        )
+    elif len(num_args) >= 3:
+        v_raw, xq_raw, yq_raw = num_args[:3]
+        if len(num_args) >= 4:
+            extrapval = float(np.real(ml_scalar(num_args[3])))
+        v_arr = ml_array(v_raw)
+        x_vec = np.arange(1, v_arr.shape[1] + 1, dtype=np.float64)
+        y_vec = np.arange(1, v_arr.shape[0] + 1, dtype=np.float64)
+    else:
+        raise MatlabError(
+            "MATLAB:interp2:NotEnoughInputs",
+            "interp2 requires (V, Xq, Yq) or (X, Y, V, Xq, Yq).",
+        )
+
+    xq_arr = ml_array(xq_raw)
+    yq_arr = ml_array(yq_raw)
+    xq_b, yq_b = np.broadcast_arrays(xq_arr, yq_arr)
+    out_shape = xq_b.shape
+    pts = np.column_stack(
+        [yq_b.ravel(order="F").astype(np.float64), xq_b.ravel(order="F").astype(np.float64)]
+    )
+
+    # Handle descending axes
+    if y_vec.size > 1 and y_vec[0] > y_vec[-1]:
+        y_vec = y_vec[::-1]
+        v_arr = v_arr[::-1, :]
+    if x_vec.size > 1 and x_vec[0] > x_vec[-1]:
+        x_vec = x_vec[::-1]
+        v_arr = v_arr[:, ::-1]
+
+    sp_method = (
+        "cubic"
+        if method in ("cubic", "spline")
+        else ("nearest" if method == "nearest" else "linear")
+    )
+
+    def _eval_real(mat: NDArray[np.float64]) -> NDArray[np.float64]:
+        rgi = sp_interpolate.RegularGridInterpolator(
+            (y_vec, x_vec),
+            mat,
+            method=sp_method,
+            bounds_error=False,
+            fill_value=extrapval,
+        )
+        return np.asarray(rgi(pts), dtype=np.float64).reshape(out_shape, order="F")
+
+    if np.iscomplexobj(v_arr):
+        res = _eval_real(np.asarray(v_arr.real, dtype=np.float64)) + 1j * _eval_real(
+            np.asarray(v_arr.imag, dtype=np.float64)
+        )
+    else:
+        res = _eval_real(np.asarray(v_arr, dtype=np.float64))
+    return ml_array(res)
+
+
+def optimset(*args: Any) -> MatlabStruct:
+    """MATLAB ``optimset('Name', Value, ...)`` options struct for optimization solvers."""
+    canon = {
+        "display": "Display",
+        "tolx": "TolX",
+        "tolfun": "TolFun",
+        "maxiter": "MaxIter",
+        "maxfunevals": "MaxFunEvals",
+        "funvalcheck": "FunValCheck",
+        "outputfcn": "OutputFcn",
+        "plotfcns": "PlotFcns",
+        "algorithm": "Algorithm",
+    }
+    opts: dict[str, Any] = {
+        "Display": "notify",
+        "TolX": ml_empty(),
+        "TolFun": ml_empty(),
+        "MaxIter": ml_empty(),
+        "MaxFunEvals": ml_empty(),
+    }
+    i = 0
+    if args and isinstance(args[0], MatlabStruct):
+        opts.update(args[0].to_dict())
+        i = 1
+    while i + 1 < len(args):
+        raw_k = str(args[i])
+        key = canon.get(raw_k.lower(), raw_k)
+        opts[key] = args[i + 1]
+        i += 2
+    return MatlabStruct(**opts)
+
+
+def _extract_opt_float(options: Any, name: str, default: float) -> float:
+    if isinstance(options, MatlabStruct) and name in options:
+        val = getattr(options, name)
+        arr = ml_array(val)
+        if arr.size > 0 and np.isfinite(float(np.real(arr.flat[0]))):
+            return float(np.real(arr.flat[0]))
+    elif isinstance(options, dict) and name in options:
+        arr = ml_array(options[name])
+        if arr.size > 0 and np.isfinite(float(np.real(arr.flat[0]))):
+            return float(np.real(arr.flat[0]))
+    return default
+
+
+def _extract_opt_int(options: Any, name: str, default: int | None) -> int | None:
+    if isinstance(options, MatlabStruct) and name in options:
+        val = getattr(options, name)
+        arr = ml_array(val)
+        if arr.size > 0 and np.isfinite(float(np.real(arr.flat[0]))):
+            return int(np.real(arr.flat[0]))
+    elif isinstance(options, dict) and name in options:
+        arr = ml_array(options[name])
+        if arr.size > 0 and np.isfinite(float(np.real(arr.flat[0]))):
+            return int(np.real(arr.flat[0]))
+    return default
+
+
+def fzero(fun: Any, x0: Any, options: Any = None) -> Any:
+    """MATLAB ``[x, fval, exitflag, output] = fzero(fun, x0[, options])``."""
+    tolx = max(_extract_opt_float(options, "TolX", 2.0 * float(np.finfo(np.float64).eps)), 1e-15)
+    f_evals = 0
+
+    def _f(xv: float) -> float:
+        nonlocal f_evals
+        f_evals += 1
+        with nargout_context(1):
+            return float(np.real(ml_scalar(fun(ml_array(xv)))))
+
+    x0_arr = ml_array(x0).ravel(order="F").astype(np.float64)
+    exitflag = 1
+    if x0_arr.size >= 2:
+        a, b = float(x0_arr[0]), float(x0_arr[1])
+        fa, fb = _f(a), _f(b)
+        if fa == 0.0:
+            root, fval = a, 0.0
+        elif fb == 0.0:
+            root, fval = b, 0.0
+        elif fa * fb < 0.0:
+            root = float(
+                sp_optimize.brentq(
+                    _f, a, b, xtol=tolx, rtol=4.0 * float(np.finfo(np.float64).eps)
+                )
+            )
+            fval = _f(root)
+        else:
+            raise MatlabError(
+                "MATLAB:fzero:ValuesAtEndPtsSameSign",
+                "Function values at interval endpoints must differ in sign.",
+            )
+    else:
+        x_start = float(x0_arr[0])
+        fx = _f(x_start)
+        if fx == 0.0:
+            root, fval = x_start, 0.0
+        else:
+            dx = x_start / 50.0 if x_start != 0.0 else 1.0 / 50.0
+            a, b = x_start, x_start
+            fa, fb = fx, fx
+            bracketed = False
+            for _ in range(80):
+                dx *= math.sqrt(2.0)
+                a = x_start - dx
+                fa = _f(a)
+                if not np.isfinite(fa):
+                    break
+                if fa * fb <= 0.0:
+                    bracketed = True
+                    break
+                b = x_start + dx
+                fb = _f(b)
+                if not np.isfinite(fb):
+                    break
+                if fa * fb <= 0.0:
+                    bracketed = True
+                    break
+            if bracketed:
+                if fa == 0.0:
+                    root, fval = a, 0.0
+                elif fb == 0.0:
+                    root, fval = b, 0.0
+                else:
+                    root = float(
+                        sp_optimize.brentq(
+                            _f, a, b, xtol=tolx, rtol=4.0 * float(np.finfo(np.float64).eps)
+                        )
+                    )
+                    fval = _f(root)
+            else:
+                x1_sec = x_start + (1e-4 if x_start == 0 else 1e-4 * x_start)
+                res = sp_optimize.root_scalar(
+                    _f, x0=x_start, x1=x1_sec, method="secant", xtol=tolx
+                )
+                root = float(res.root) if res.converged else float(np.nan)
+                fval = _f(root) if np.isfinite(root) else float(np.nan)
+                exitflag = 1 if res.converged else -3
+
+    out_struct = MatlabStruct(funcCount=ml_array(f_evals), algorithm="brentq")
+    return ml_return(ml_array(root), ml_array(fval), ml_array(exitflag), out_struct)
+
+
+def fminbnd(fun: Any, x1: Any, x2: Any, options: Any = None) -> Any:
+    """MATLAB ``[x, fval, exitflag, output] = fminbnd(fun, x1, x2[, options])``."""
+    a = float(np.real(ml_scalar(x1)))
+    b = float(np.real(ml_scalar(x2)))
+    tolx = max(_extract_opt_float(options, "TolX", 1e-4), 1e-15)
+    maxiter = _extract_opt_int(options, "MaxIter", 500) or 500
+
+    def _f(xv: float) -> float:
+        with nargout_context(1):
+            return float(np.real(ml_scalar(fun(ml_array(xv)))))
+
+    res = sp_optimize.minimize_scalar(
+        _f, bounds=(a, b), method="bounded", options={"xatol": tolx, "maxiter": maxiter}
+    )
+    x_opt = float(res.x)
+    fval = float(res.fun)
+    exitflag = 1 if res.success else 0
+    out_struct = MatlabStruct(
+        iterations=ml_array(int(getattr(res, "nit", 0))),
+        funcCount=ml_array(int(getattr(res, "nfev", 0))),
+        algorithm="golden section search, parabolic interpolation",
+    )
+    return ml_return(ml_array(x_opt), ml_array(fval), ml_array(exitflag), out_struct)
+
+
+def fminsearch(fun: Any, x0: Any, options: Any = None) -> Any:
+    """MATLAB ``[x, fval, exitflag, output] = fminsearch(fun, x0[, options])`` (Nelder-Mead)."""
+    x0_arr = ml_array(x0).astype(np.float64)
+    orig_shape = x0_arr.shape
+    x0_flat = x0_arr.ravel(order="F")
+    n_vars = max(1, int(x0_flat.size))
+    tolx = max(_extract_opt_float(options, "TolX", 1e-4), 1e-15)
+    tolf = max(_extract_opt_float(options, "TolFun", 1e-4), 1e-15)
+    maxiter = _extract_opt_int(options, "MaxIter", 200 * n_vars)
+    maxfev = _extract_opt_int(options, "MaxFunEvals", 200 * n_vars)
+
+    def _f(vec: NDArray[np.float64]) -> float:
+        x_in = np.asarray(vec, dtype=np.float64).reshape(orig_shape, order="F")
+        with nargout_context(1):
+            return float(np.real(ml_scalar(fun(x_in))))
+
+    res = sp_optimize.minimize(
+        _f,
+        x0_flat,
+        method="Nelder-Mead",
+        options={
+            "xatol": tolx,
+            "fatol": tolf,
+            "maxiter": maxiter,
+            "maxfev": maxfev,
+            "adaptive": n_vars > 2,
+        },
+    )
+    x_opt = np.asarray(res.x, dtype=np.float64).reshape(orig_shape, order="F")
+    fval = float(res.fun)
+    exitflag = 1 if res.success else 0
+    out_struct = MatlabStruct(
+        iterations=ml_array(int(res.nit)),
+        funcCount=ml_array(int(res.nfev)),
+        algorithm="Nelder-Mead simplex direct search",
+    )
+    return ml_return(ml_array(x_opt), ml_array(fval), ml_array(exitflag), out_struct)
+
+
+# Marching Squares edge connectivity table (edges: 0=bottom, 1=right, 2=top, 3=left)
+# Bit order: b0=(i,j), b1=(i,j+1), b2=(i+1,j+1), b3=(i+1,j)
+_MS_SEGMENTS: dict[int, tuple[tuple[int, int], ...]] = {
+    0: (),
+    1: ((3, 0),),
+    2: ((0, 1),),
+    3: ((3, 1),),
+    4: ((1, 2),),
+    5: ((3, 2), (0, 1)),  # saddle (disambiguated by center value)
+    6: ((0, 2),),
+    7: ((3, 2),),
+    8: ((2, 3),),
+    9: ((2, 0),),
+    10: ((0, 3), (2, 1)),  # saddle (disambiguated by center value)
+    11: ((2, 1),),
+    12: ((1, 3),),
+    13: ((1, 0),),
+    14: ((0, 3),),
+    15: (),
+}
+
+
+def _contourc_single_level(
+    x: NDArray[np.float64], y: NDArray[np.float64], z: NDArray[np.float64], level: float
+) -> list[NDArray[np.float64]]:
+    """Extract ordered contour polylines for a single scalar *level* using pure NumPy."""
+    ny, nx = z.shape
+    if ny < 2 or nx < 2:
+        return []
+    w = z - level
+    # Nudge exact zeros slightly positive so contour crossings never degenerate onto vertices
+    if np.any(w == 0.0):
+        w = w.copy()
+        w[w == 0.0] = 1e-300
+
+    # Corner values for all (ny-1, nx-1) cells
+    w00 = w[:-1, :-1]  # bottom-left  (iy, ix)
+    w01 = w[:-1, 1:]   # bottom-right (iy, ix+1)
+    w11 = w[1:, 1:]    # top-right    (iy+1, ix+1)
+    w10 = w[1:, :-1]   # top-left     (iy+1, ix)
+
+    code = (
+        (w00 >= 0.0).astype(np.int32)
+        | ((w01 >= 0.0).astype(np.int32) << 1)
+        | ((w11 >= 0.0).astype(np.int32) << 2)
+        | ((w10 >= 0.0).astype(np.int32) << 3)
+    )
+    active_iy, active_ix = np.nonzero((code != 0) & (code != 15))
+    if active_iy.size == 0:
+        return []
+
+    # Build adjacency graph over canonical integer edge keys:
+    # horizontal edge between (iy, ix) and (iy, ix+1) -> key = (0, iy, ix)
+    # vertical   edge between (iy, ix) and (iy+1, ix) -> key = (1, iy, ix)
+    # Pack key into a single Python int for fast dict lookups: ((etype * ny + iy) * nx + ix)
+    stride_y = nx
+    stride_t = ny * nx
+
+    def _edge_point(iy: int, ix: int, edge: int) -> tuple[int, float, float]:
+        if edge == 0:  # bottom: (iy, ix) -> (iy, ix+1)
+            v0 = float(w[iy, ix])
+            v1 = float(w[iy, ix + 1])
+            t = v0 / (v0 - v1)
+            px = float(x[ix] + t * (x[ix + 1] - x[ix]))
+            py = float(y[iy])
+            key = iy * stride_y + ix
+            return key, px, py
+        if edge == 2:  # top: (iy+1, ix) -> (iy+1, ix+1)
+            v0 = float(w[iy + 1, ix])
+            v1 = float(w[iy + 1, ix + 1])
+            t = v0 / (v0 - v1)
+            px = float(x[ix] + t * (x[ix + 1] - x[ix]))
+            py = float(y[iy + 1])
+            key = (iy + 1) * stride_y + ix
+            return key, px, py
+        if edge == 3:  # left: (iy, ix) -> (iy+1, ix)
+            v0 = float(w[iy, ix])
+            v1 = float(w[iy + 1, ix])
+            t = v0 / (v0 - v1)
+            px = float(x[ix])
+            py = float(y[iy] + t * (y[iy + 1] - y[iy]))
+            key = stride_t + iy * stride_y + ix
+            return key, px, py
+        # edge == 1: right: (iy, ix+1) -> (iy+1, ix+1)
+        v0 = float(w[iy, ix + 1])
+        v1 = float(w[iy + 1, ix + 1])
+        t = v0 / (v0 - v1)
+        px = float(x[ix + 1])
+        py = float(y[iy] + t * (y[iy + 1] - y[iy]))
+        key = stride_t + iy * stride_y + (ix + 1)
+        return key, px, py
+
+    coords: dict[int, tuple[float, float]] = {}
+    adj: dict[int, list[int]] = {}
+
+    for k_idx in range(active_iy.size):
+        iy = int(active_iy[k_idx])
+        ix = int(active_ix[k_idx])
+        c = int(code[iy, ix])
+        if c == 5:
+            center = 0.25 * (
+                float(w[iy, ix])
+                + float(w[iy, ix + 1])
+                + float(w[iy + 1, ix + 1])
+                + float(w[iy + 1, ix])
+            )
+            segs: tuple[tuple[int, int], ...] = (
+                ((3, 0), (1, 2)) if center < 0.0 else ((3, 2), (0, 1))
+            )
+        elif c == 10:
+            center = 0.25 * (
+                float(w[iy, ix])
+                + float(w[iy, ix + 1])
+                + float(w[iy + 1, ix + 1])
+                + float(w[iy + 1, ix])
+            )
+            segs = ((0, 1), (2, 3)) if center < 0.0 else ((0, 3), (2, 1))
+        else:
+            segs = _MS_SEGMENTS[c]
+
+        for e_a, e_b in segs:
+            ka, xa, ya = _edge_point(iy, ix, e_a)
+            kb, xb, yb = _edge_point(iy, ix, e_b)
+            if ka not in coords:
+                coords[ka] = (xa, ya)
+            if kb not in coords:
+                coords[kb] = (xb, yb)
+            adj.setdefault(ka, []).append(kb)
+            adj.setdefault(kb, []).append(ka)
+
+    # Trace open polylines first (starting from degree-1 boundary nodes), then closed loops
+    visited_edges: set[tuple[int, int]] = set()
+    polylines: list[NDArray[np.float64]] = []
+
+    def _edge_id(u: int, v: int) -> tuple[int, int]:
+        return (u, v) if u < v else (v, u)
+
+    def _trace_from(start: int) -> None:
+        for nxt in adj[start]:
+            eid = _edge_id(start, nxt)
+            if eid in visited_edges:
+                continue
+            visited_edges.add(eid)
+            chain = [start, nxt]
+            cur = nxt
+            while True:
+                moved = False
+                for cand in adj[cur]:
+                    ceid = _edge_id(cur, cand)
+                    if ceid not in visited_edges:
+                        visited_edges.add(ceid)
+                        chain.append(cand)
+                        cur = cand
+                        moved = True
+                        break
+                if not moved or cur == start:
+                    break
+            pts = np.empty((2, len(chain)), dtype=np.float64)
+            for idx_p, node in enumerate(chain):
+                px, py = coords[node]
+                pts[0, idx_p] = px
+                pts[1, idx_p] = py
+            polylines.append(pts)
+
+    for node, nbrs in adj.items():
+        if len(nbrs) == 1:
+            _trace_from(node)
+    for node in adj:
+        _trace_from(node)
+
+    return polylines
+
+
+def contourc(*args: Any) -> NDArray[np.float64]:
+    """Pure-NumPy MATLAB ``C = contourc([x, y,] Z[, v_or_n])`` (Pyodide-safe, no matplotlib)."""
+    if len(args) == 0:
+        raise MatlabError("MATLAB:contourc:NotEnoughInputs", "contourc requires at least 1 input.")
+    if len(args) == 1:
+        z = np.asarray(ml_array(args[0]), dtype=np.float64)
+        x = np.arange(1, z.shape[1] + 1, dtype=np.float64)
+        y = np.arange(1, z.shape[0] + 1, dtype=np.float64)
+        v_spec: Any = None
+    elif len(args) == 2:
+        z = np.asarray(ml_array(args[0]), dtype=np.float64)
+        x = np.arange(1, z.shape[1] + 1, dtype=np.float64)
+        y = np.arange(1, z.shape[0] + 1, dtype=np.float64)
+        v_spec = args[1]
+    elif len(args) == 3:
+        x_in = ml_array(args[0])
+        y_in = ml_array(args[1])
+        z = np.asarray(ml_array(args[2]), dtype=np.float64)
+        x = (
+            x_in[0, :].astype(np.float64)
+            if (x_in.ndim == 2 and x_in.shape[0] > 1 and x_in.shape[1] > 1)
+            else x_in.ravel(order="F").astype(np.float64)
+        )
+        y = (
+            y_in[:, 0].astype(np.float64)
+            if (y_in.ndim == 2 and y_in.shape[0] > 1 and y_in.shape[1] > 1)
+            else y_in.ravel(order="F").astype(np.float64)
+        )
+        v_spec = None
+    else:
+        x_in = ml_array(args[0])
+        y_in = ml_array(args[1])
+        z = np.asarray(ml_array(args[2]), dtype=np.float64)
+        x = (
+            x_in[0, :].astype(np.float64)
+            if (x_in.ndim == 2 and x_in.shape[0] > 1 and x_in.shape[1] > 1)
+            else x_in.ravel(order="F").astype(np.float64)
+        )
+        y = (
+            y_in[:, 0].astype(np.float64)
+            if (y_in.ndim == 2 and y_in.shape[0] > 1 and y_in.shape[1] > 1)
+            else y_in.ravel(order="F").astype(np.float64)
+        )
+        v_spec = args[3]
+
+    if z.size == 0 or not np.any(np.isfinite(z)):
+        return np.zeros((2, 0), dtype=np.float64)
+
+    zmin = float(np.nanmin(z))
+    zmax = float(np.nanmax(z))
+    if v_spec is None:
+        levels = (
+            np.linspace(zmin, zmax, 12)[1:-1] if zmax > zmin else np.array([], dtype=np.float64)
+        )
+    else:
+        v_arr = ml_array(v_spec).ravel(order="F").astype(np.float64)
+        if v_arr.size == 0:
+            levels = np.array([], dtype=np.float64)
+        elif v_arr.size == 1:
+            n_lev = max(0, int(v_arr[0]))
+            levels = (
+                np.linspace(zmin, zmax, n_lev + 2)[1:-1]
+                if (n_lev > 0 and zmax > zmin)
+                else np.array([], dtype=np.float64)
+            )
+        elif v_arr.size == 2 and v_arr[0] == v_arr[1]:
+            levels = np.array([float(v_arr[0])], dtype=np.float64)
+        else:
+            levels = v_arr
+
+    blocks: list[NDArray[np.float64]] = []
+    for lev in levels:
+        lev_f = float(lev)
+        if lev_f < zmin or lev_f > zmax:
+            continue
+        lines = _contourc_single_level(x, y, z, lev_f)
+        for pts in lines:
+            hdr = np.array([[lev_f], [float(pts.shape[1])]], dtype=np.float64)
+            blocks.append(hdr)
+            blocks.append(pts)
+
+    if not blocks:
+        return np.zeros((2, 0), dtype=np.float64)
+    return np.hstack(blocks)
+
+
 def dct(x: Any, n: Any = None) -> NDArray[Any]:
     a = ml_array(x)
     axis = 0 if a.shape[0] > 1 else 1
@@ -3307,19 +4338,43 @@ shg = _plot_noop
 drawnow = _plot_noop
 
 
-def ode45(odefun: Any, tspan: Any, y0: Any, options: Any = None) -> Any:
+def ode45(odefun: Any, *args: Any) -> Any:
+    ok, res = _obj_dispatch("ode45", (odefun, *args))
+    if ok:
+        return res
+    tspan = args[0]
+    y0 = args[1]
+    options = args[2] if len(args) >= 3 else None
     return _run_ode_ivp("RK45", odefun, tspan, y0, options)
 
 
-def ode23(odefun: Any, tspan: Any, y0: Any, options: Any = None) -> Any:
+def ode23(odefun: Any, *args: Any) -> Any:
+    ok, res = _obj_dispatch("ode23", (odefun, *args))
+    if ok:
+        return res
+    tspan = args[0]
+    y0 = args[1]
+    options = args[2] if len(args) >= 3 else None
     return _run_ode_ivp("RK23", odefun, tspan, y0, options)
 
 
-def ode113(odefun: Any, tspan: Any, y0: Any, options: Any = None) -> Any:
+def ode113(odefun: Any, *args: Any) -> Any:
+    ok, res = _obj_dispatch("ode113", (odefun, *args))
+    if ok:
+        return res
+    tspan = args[0]
+    y0 = args[1]
+    options = args[2] if len(args) >= 3 else None
     return _run_ode_ivp("DOP853", odefun, tspan, y0, options)
 
 
-def ode15s(odefun: Any, tspan: Any, y0: Any, options: Any = None) -> Any:
+def ode15s(odefun: Any, *args: Any) -> Any:
+    ok, res = _obj_dispatch("ode15s", (odefun, *args))
+    if ok:
+        return res
+    tspan = args[0]
+    y0 = args[1]
+    options = args[2] if len(args) >= 3 else None
     return _run_ode_ivp("Radau", odefun, tspan, y0, options)
 
 

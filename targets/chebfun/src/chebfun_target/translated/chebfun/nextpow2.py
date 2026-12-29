@@ -36,7 +36,7 @@ def nextpow2(f: Any = _UNSET, pref: Any = _UNSET) -> Any:
         rk = ml.roots(ml.ml_sub(absf, ml.ml_get(pows, k)))
         r = ml.ml_vertcat(r, ml.ml_get(rk, ml.ML_COLON))
     r = ml.unique(r)
-    r = ml.ml_set(r, ml.ml_empty(), ml.isnan(r))
+    r = ml.ml_set_cow(r, ml.ml_empty(), ml.isnan(r))
     f = ml.ml_dispatch('addBreaks', f, ml.ml_transpose(r))
     pref = ml.ml_setfield(pref, 'extrapolate', ml.true)
     g = ml.compose(f, (lambda mynextpow2=mynextpow2: (lambda n: ml.ml_get(mynextpow2, n)))(), ml.ml_empty(), pref)
@@ -47,5 +47,5 @@ def nextpow2Vectorized(x: Any = _UNSET) -> Any:
     y = ml.ml_empty()
     y = ml.zeros(ml.size(x))
     for n in ml.ml_iter(ml.ml_colon(1, ml.numel(x), 1)):
-        y = ml.ml_set(y, ml.nextpow2(ml.ml_get(x, n)), n)
+        y = ml.ml_set_cow(y, ml.nextpow2(ml.ml_get(x, n)), n)
     return y

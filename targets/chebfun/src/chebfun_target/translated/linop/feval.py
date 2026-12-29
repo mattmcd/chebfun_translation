@@ -48,8 +48,8 @@ def feval(L: Any = _UNSET, n: Any = _UNSET, flag: Any = _UNSET) -> Any:
             except Exception:
                 ml.error('CHEBFUN:LINOP:feval:oldschool', 'oldschool does not support this problem')
             if ml.ml_bool(ml.ml_gt(k2, 0)):
-                A = ml.ml_set(A, ml.ml_get(B, ml.ml_colon(1, k2), ml.ML_COLON), ml.ml_colon(1, k2), ml.ML_COLON)
+                A = ml.ml_set_cow(A, ml.ml_get(B, ml.ml_colon(1, k2), ml.ML_COLON), ml.ml_colon(1, k2), ml.ML_COLON)
                 krem = ml.ml_sub(k, k2)
-                A = ml.ml_set(A, ml.ml_get(B, ml.ml_colon(ml.ml_add(k2, 1), ml.ml_end(B, 0, 2)), ml.ML_COLON), ml.ml_colon(ml.ml_add(ml.ml_sub(ml.ml_end(A, 0, 2), krem), 1), ml.ml_end(A, 0, 2)), ml.ML_COLON)
+                A = ml.ml_set_cow(A, ml.ml_get(B, ml.ml_colon(ml.ml_add(k2, 1), ml.ml_end(B, 0, 2)), ml.ML_COLON), ml.ml_colon(ml.ml_add(ml.ml_sub(ml.ml_end(A, 0, 2), krem), 1), ml.ml_end(A, 0, 2)), ml.ML_COLON)
             M = A
     return M

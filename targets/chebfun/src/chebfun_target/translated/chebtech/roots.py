@@ -77,18 +77,18 @@ def roots_scalar(f: Any = _UNSET, *_varargin: Any) -> Any:
         elif ml.ml_bool((ml.ml_bool(ml.ml_not(ml.ml_getfield(rootsPref, 'recurse'))) or ml.ml_bool(ml.ml_le(n, maxEigSize)))):
             cOld = ml.ml_get(c, ml.ML_COLON)
             c = ml.ml_mrdivide(ml.ml_mtimes(ml.ml_neg(0.5), ml.ml_get(c, ml.ml_colon(1, ml.ml_sub(ml.ml_end(c, 0, 1), 1)))), ml.ml_get(c, ml.ml_end(c, 0, 1)))
-            c = ml.ml_set(c, ml.ml_add(ml.ml_get(c, ml.ml_sub(ml.ml_end(c, 0, 1), 1)), 0.5), ml.ml_sub(ml.ml_end(c, 0, 1), 1))
+            c = ml.ml_set_cow(c, ml.ml_add(ml.ml_get(c, ml.ml_sub(ml.ml_end(c, 0, 1), 1)), 0.5), ml.ml_sub(ml.ml_end(c, 0, 1), 1))
             oh = ml.ml_mtimes(0.5, ml.ones(ml.ml_sub(ml.length(c), 1), 1))
             A = ml.ml_add(ml.diag(oh, 1), ml.diag(oh, ml.ml_neg(1)))
-            A = ml.ml_set(A, 1, ml.ml_sub(ml.ml_end(A, 0, 2), 1), ml.ml_end(A, 1, 2))
-            A = ml.ml_set(A, ml.flipud(c), ml.ML_COLON, 1)
+            A = ml.ml_set_cow(A, 1, ml.ml_sub(ml.ml_end(A, 0, 2), 1), ml.ml_end(A, 1, 2))
+            A = ml.ml_set_cow(A, ml.flipud(c), ml.ML_COLON, 1)
             if ml.ml_bool((ml.ml_bool(ml.isfield(rootsPref, 'qz')) and ml.ml_bool(ml.ml_getfield(rootsPref, 'qz')))):
                 B = ml.eye(ml.size(A))
                 cOld = ml.ml_mrdivide(cOld, ml.norm(cOld, ml.inf))
-                B = ml.ml_set(B, ml.ml_get(cOld, ml.ml_end(cOld, 0, 1)), 1, 1)
+                B = ml.ml_set_cow(B, ml.ml_get(cOld, ml.ml_end(cOld, 0, 1)), 1, 1)
                 cOld = ml.ml_mtimes(ml.ml_neg(0.5), ml.ml_get(cOld, ml.ml_colon(1, ml.ml_sub(ml.ml_end(cOld, 0, 1), 1))))
-                cOld = ml.ml_set(cOld, ml.ml_add(ml.ml_get(cOld, ml.ml_sub(ml.ml_end(cOld, 0, 1), 1)), ml.ml_mtimes(0.5, ml.ml_get(B, 1, 1))), ml.ml_sub(ml.ml_end(cOld, 0, 1), 1))
-                A = ml.ml_set(A, ml.flipud(cOld), ml.ML_COLON, 1)
+                cOld = ml.ml_set_cow(cOld, ml.ml_add(ml.ml_get(cOld, ml.ml_sub(ml.ml_end(cOld, 0, 1), 1)), ml.ml_mtimes(0.5, ml.ml_get(B, 1, 1))), ml.ml_sub(ml.ml_end(cOld, 0, 1), 1))
+                A = ml.ml_set_cow(A, ml.flipud(cOld), ml.ML_COLON, 1)
                 r = ml.eig(A, B)
             else:
                 r = ml.eig(A)
@@ -97,22 +97,22 @@ def roots_scalar(f: Any = _UNSET, *_varargin: Any) -> Any:
                 r = ml.real(ml.ml_get(r, mask))
                 r = ml.sort(ml.ml_get(r, ml.ml_le(ml.abs(r), ml.ml_add(1, htol))))
                 if ml.ml_bool(ml.ml_not(ml.isempty(r))):
-                    r = ml.ml_set(r, ml.max(ml.ml_get(r, 1), ml.ml_neg(1)), 1)
-                    r = ml.ml_set(r, ml.min(ml.ml_get(r, ml.ml_end(r, 0, 1)), 1), ml.ml_end(r, 0, 1))
+                    r = ml.ml_set_cow(r, ml.max(ml.ml_get(r, 1), ml.ml_neg(1)), 1)
+                    r = ml.ml_set_cow(r, ml.min(ml.ml_get(r, ml.ml_end(r, 0, 1)), 1), ml.ml_end(r, 0, 1))
             elif ml.ml_bool(ml.ml_getfield(rootsPref, 'prune')):
                 rho = ml.ml_mpower(ml.sqrt(ml.eps), ml.ml_mrdivide(ml.ml_neg(1), n))
                 rho_roots = ml.abs(ml.ml_add(r, ml.sqrt(ml.ml_sub(ml.ml_power(r, 2), 1))))
-                rho_roots = ml.ml_set(rho_roots, ml.ml_rdivide(1, ml.ml_get(rho_roots, ml.ml_lt(rho_roots, 1))), ml.ml_lt(rho_roots, 1))
+                rho_roots = ml.ml_set_cow(rho_roots, ml.ml_rdivide(1, ml.ml_get(rho_roots, ml.ml_lt(rho_roots, 1))), ml.ml_lt(rho_roots, 1))
                 r = ml.ml_get(r, ml.ml_le(rho_roots, rho))
         elif ml.ml_bool(ml.ml_le(n, 513)):
             if ml.ml_bool(ml.isempty(TLeft)):
                 x = chebptsAB(513, ml.ml_horzcat(ml.ml_neg(1), splitPoint))
                 TLeft = ml.ones(513)
                 _PERSIST['roots_scalar.roots_main:TLeft'] = TLeft
-                TLeft = ml.ml_set(TLeft, x, ml.ML_COLON, 2)
+                TLeft = ml.ml_set_cow(TLeft, x, ml.ML_COLON, 2)
                 _PERSIST['roots_scalar.roots_main:TLeft'] = TLeft
                 for k in ml.ml_iter(ml.ml_colon(3, 513)):
-                    TLeft = ml.ml_set(TLeft, ml.ml_sub(ml.ml_times(ml.ml_mtimes(2, x), ml.ml_get(TLeft, ml.ML_COLON, ml.ml_sub(k, 1))), ml.ml_get(TLeft, ml.ML_COLON, ml.ml_sub(k, 2))), ml.ML_COLON, k)
+                    TLeft = ml.ml_set_cow(TLeft, ml.ml_sub(ml.ml_times(ml.ml_mtimes(2, x), ml.ml_get(TLeft, ml.ML_COLON, ml.ml_sub(k, 1))), ml.ml_get(TLeft, ml.ML_COLON, ml.ml_sub(k, 2))), ml.ML_COLON, k)
                     _PERSIST['roots_scalar.roots_main:TLeft'] = TLeft
                 TLeft = ml.ml_vertcat(ml.ml_get(TLeft, ml.ml_colon(513, 2, ml.ml_neg(1)), ml.ML_COLON), ml.ml_get(TLeft, ml.ml_colon(1, 512), ml.ML_COLON))
                 _PERSIST['roots_scalar.roots_main:TLeft'] = TLeft
@@ -123,10 +123,10 @@ def roots_scalar(f: Any = _UNSET, *_varargin: Any) -> Any:
                 x = chebptsAB(513, ml.ml_horzcat(splitPoint, 1))
                 TRight = ml.ones(513)
                 _PERSIST['roots_scalar.roots_main:TRight'] = TRight
-                TRight = ml.ml_set(TRight, x, ml.ML_COLON, 2)
+                TRight = ml.ml_set_cow(TRight, x, ml.ML_COLON, 2)
                 _PERSIST['roots_scalar.roots_main:TRight'] = TRight
                 for k in ml.ml_iter(ml.ml_colon(3, 513)):
-                    TRight = ml.ml_set(TRight, ml.ml_sub(ml.ml_times(ml.ml_mtimes(2, x), ml.ml_get(TRight, ml.ML_COLON, ml.ml_sub(k, 1))), ml.ml_get(TRight, ml.ML_COLON, ml.ml_sub(k, 2))), ml.ML_COLON, k)
+                    TRight = ml.ml_set_cow(TRight, ml.ml_sub(ml.ml_times(ml.ml_mtimes(2, x), ml.ml_get(TRight, ml.ML_COLON, ml.ml_sub(k, 1))), ml.ml_get(TRight, ml.ML_COLON, ml.ml_sub(k, 2))), ml.ML_COLON, k)
                     _PERSIST['roots_scalar.roots_main:TRight'] = TRight
                 TRight = ml.ml_vertcat(ml.ml_get(TRight, ml.ml_colon(513, 2, ml.ml_neg(1)), ml.ML_COLON), ml.ml_get(TRight, ml.ml_colon(1, 512), ml.ML_COLON))
                 _PERSIST['roots_scalar.roots_main:TRight'] = TRight
@@ -157,7 +157,7 @@ def roots_scalar(f: Any = _UNSET, *_varargin: Any) -> Any:
     splitPoint = ml.ml_neg(0.004849834917525)
     if ml.ml_bool((ml.ml_bool(ml.ml_gt(_nargin, 1)) and ml.ml_bool(ml.isa(ml.ml_cell_get(varargin, 1), 'struct')))):
         rootsPref = ml.ml_cell_get(varargin, 1)
-        varargin = ml.ml_set(varargin, ml.ml_empty(), 1)
+        varargin = ml.ml_set_cow(varargin, ml.ml_empty(), 1)
     j = 1
     while ml.ml_bool(ml.ml_lt(j, ml.length(varargin))):
         if ml.ml_bool((ml.ml_bool(ml.strcmpi(ml.ml_cell_get(varargin, j), 'complex')) and ml.ml_bool(ml.ml_cell_get(varargin, ml.ml_add(j, 1))))):
@@ -197,7 +197,7 @@ def roots_scalar(f: Any = _UNSET, *_varargin: Any) -> Any:
     if ml.ml_bool((ml.ml_bool(ml.ml_getfield(rootsPref, 'prune')) and ml.ml_bool(ml.ml_not(ml.ml_getfield(rootsPref, 'recurse'))))):
         rho = ml.ml_mpower(ml.sqrt(ml.eps), ml.ml_mrdivide(ml.ml_neg(1), ml.length(f)))
         rho_roots = ml.abs(ml.ml_add(r, ml.sqrt(ml.ml_sub(ml.ml_power(r, 2), 1))))
-        rho_roots = ml.ml_set(rho_roots, ml.ml_rdivide(1, ml.ml_get(rho_roots, ml.ml_lt(rho_roots, 1))), ml.ml_lt(rho_roots, 1))
+        rho_roots = ml.ml_set_cow(rho_roots, ml.ml_rdivide(1, ml.ml_get(rho_roots, ml.ml_lt(rho_roots, 1))), ml.ml_lt(rho_roots, 1))
         out = ml.ml_get(r, ml.ml_le(rho_roots, rho))
     else:
         out = r

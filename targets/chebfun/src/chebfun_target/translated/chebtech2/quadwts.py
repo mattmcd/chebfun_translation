@@ -19,5 +19,5 @@ def quadwts(n: Any = _UNSET) -> Any:
         c = ml.ml_rdivide(2, ml.ml_horzcat(1, ml.ml_sub(1, ml.ml_power(ml.ml_colon(2, ml.ml_sub(n, 1), 2), 2))))
         c = ml.ml_horzcat(c, ml.ml_get(c, ml.ml_colon(ml.floor(ml.ml_mrdivide(n, 2)), 2, ml.ml_neg(1))))
         w = ml.ifft(c)
-        w = ml.ml_set(w, ml.ml_mrdivide(ml.ml_get(w, 1), 2), ml.ml_horzcat(1, n))
+        w = ml.ml_set_cow(w, ml.ml_mrdivide(ml.ml_get(w, 1), 2), ml.ml_horzcat(1, n))
     return w

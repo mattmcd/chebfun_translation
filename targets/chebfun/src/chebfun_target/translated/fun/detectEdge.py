@@ -142,12 +142,12 @@ def findMaxDer(op: Any = _UNSET, dom: Any = _UNSET, numTestDers: Any = _UNSET, g
             x = ml.ml_mrdivide(ml.ml_add(ml.ml_get(x, ml.ml_colon(1, ml.ml_sub(ml.ml_end(x, 0, 1), 1))), ml.ml_get(x, ml.ml_colon(2, ml.ml_end(x, 0, 1)))), 2)
             dydH = ml.max(ml.abs(ml.bsxfun(ml.ml_rdivide, dy, ml.ml_get(derHandle, x))), ml.ml_empty(), 2)
             _out_0, _out_1 = ml.ml_call_nargout(2, ml.max, dydH)
-            maxDer = ml.ml_set(maxDer, _out_0, j)
+            maxDer = ml.ml_set_cow(maxDer, _out_0, j)
             ind = _out_1
             if ml.ml_bool(ml.ml_gt(ind, 1)):
-                na = ml.ml_set(na, ml.ml_get(x, ml.ml_sub(ind, 1)), j)
+                na = ml.ml_set_cow(na, ml.ml_get(x, ml.ml_sub(ind, 1)), j)
             if ml.ml_bool(ml.ml_lt(ind, ml.ml_sub(ml.length(x), 1))):
-                nb = ml.ml_set(nb, ml.ml_get(x, ml.ml_add(ind, 1)), j)
+                nb = ml.ml_set_cow(nb, ml.ml_get(x, ml.ml_add(ind, 1)), j)
         if ml.ml_bool(ml.ml_le(ml.ml_mpower(dx, numTestDers), ml.ml_eps(0))):
             maxDer = ml.ml_add(ml.inf, maxDer)
         else:

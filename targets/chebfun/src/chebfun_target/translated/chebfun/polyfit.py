@@ -30,7 +30,7 @@ def polyfit(y: Any = _UNSET, n: Any = _UNSET) -> Any:
     cleg = ml.ml_dispatch('legcoeffs', y, ml.ml_add(n, 1))
     c = ml.zeros(ml.size(cleg))
     for k in ml.ml_iter(ml.ml_colon(1, ml.size(c, 2))):
-        c = ml.ml_set(c, leg2cheb(ml.ml_get(cleg, ml.ML_COLON, k)), ml.ML_COLON, k)
+        c = ml.ml_set_cow(c, leg2cheb(ml.ml_get(cleg, ml.ML_COLON, k)), ml.ML_COLON, k)
     f = chebfun(c, domain(y, 'ends'), 'coeffs')
     if ml.ml_bool(ml.ml_getfield(y, 'isTransposed')):
         f = ml.ml_transpose(f)

@@ -36,10 +36,10 @@ def lobpts(n: Any = _UNSET, alp: Any = _UNSET, bet: Any = _UNSET) -> Any:
         w = ml.ml_horzcat(ml.ml_neg(1), w, 1)
         w = ml.ml_rdivide(w, ml.ml_transpose(ml.ml_sub(1, ml.ml_power(x, 2))))
         if ml.ml_bool((ml.ml_bool(ml.ml_eq(alp, 0)) and ml.ml_bool(ml.ml_eq(bet, 0)))):
-            w = ml.ml_set(w, ml.ml_mrdivide(2, ml.ml_mtimes(n, ml.ml_sub(n, 1))), ml.ml_horzcat(1, n))
+            w = ml.ml_set_cow(w, ml.ml_mrdivide(2, ml.ml_mtimes(n, ml.ml_sub(n, 1))), ml.ml_horzcat(1, n))
         else:
-            w = ml.ml_set(w, ml.ml_mtimes(ml.ml_mtimes(ml.ml_mtimes(ml.ml_mpower(2, ml.ml_add(ml.ml_add(1, alp), bet)), ml.beta(ml.ml_add(bet, 1), ml.ml_add(alp, n))), ml.beta(ml.ml_add(bet, 2), ml.ml_sub(n, 2))), ml.ml_sub(n, 2)), 1)
-            w = ml.ml_set(w, ml.ml_mtimes(ml.ml_mtimes(ml.ml_mtimes(ml.ml_mpower(2, ml.ml_add(ml.ml_add(1, alp), bet)), ml.beta(ml.ml_add(alp, 1), ml.ml_add(bet, n))), ml.beta(ml.ml_add(alp, 2), ml.ml_sub(n, 2))), ml.ml_sub(n, 2)), n)
+            w = ml.ml_set_cow(w, ml.ml_mtimes(ml.ml_mtimes(ml.ml_mtimes(ml.ml_mpower(2, ml.ml_add(ml.ml_add(1, alp), bet)), ml.beta(ml.ml_add(bet, 1), ml.ml_add(alp, n))), ml.beta(ml.ml_add(bet, 2), ml.ml_sub(n, 2))), ml.ml_sub(n, 2)), 1)
+            w = ml.ml_set_cow(w, ml.ml_mtimes(ml.ml_mtimes(ml.ml_mtimes(ml.ml_mpower(2, ml.ml_add(ml.ml_add(1, alp), bet)), ml.beta(ml.ml_add(alp, 1), ml.ml_add(bet, n))), ml.beta(ml.ml_add(alp, 2), ml.ml_sub(n, 2))), ml.ml_sub(n, 2)), n)
         v = ml.ml_rdivide(v, ml.ml_sub(1, ml.ml_power(xi, 2)))
         v = ml.ml_mrdivide(v, ml.max(ml.abs(v)))
         rhs = ml.ml_neg(ml.ml_vertcat(ml.sum(v), ml.sum(ml.ml_times(v, xi))))

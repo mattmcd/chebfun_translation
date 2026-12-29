@@ -27,7 +27,7 @@ def vals2coeffs(values: Any = _UNSET) -> Any:
     else:
         coeffs = ml.ifft(tmp)
     coeffs = ml.ml_get(coeffs, ml.ml_colon(1, n), ml.ML_COLON)
-    coeffs = ml.ml_set(coeffs, ml.ml_mtimes(2, ml.ml_get(coeffs, ml.ml_colon(2, ml.ml_sub(n, 1)), ml.ML_COLON)), ml.ml_colon(2, ml.ml_sub(n, 1)), ml.ML_COLON)
-    coeffs = ml.ml_set(coeffs, 0, ml.ml_colon(2, ml.ml_end(coeffs, 0, 2), 2), isEven)
-    coeffs = ml.ml_set(coeffs, 0, ml.ml_colon(1, ml.ml_end(coeffs, 0, 2), 2), isOdd)
+    coeffs = ml.ml_set_cow(coeffs, ml.ml_mtimes(2, ml.ml_get(coeffs, ml.ml_colon(2, ml.ml_sub(n, 1)), ml.ML_COLON)), ml.ml_colon(2, ml.ml_sub(n, 1)), ml.ML_COLON)
+    coeffs = ml.ml_set_cow(coeffs, 0, ml.ml_colon(2, ml.ml_end(coeffs, 0, 2), 2), isEven)
+    coeffs = ml.ml_set_cow(coeffs, 0, ml.ml_colon(1, ml.ml_end(coeffs, 0, 2), 2), isOdd)
     return coeffs

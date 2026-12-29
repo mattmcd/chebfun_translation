@@ -25,5 +25,5 @@ def sum(f: Any = _UNSET, dim: Any = _UNSET) -> Any:
         out = ml.ml_empty()
     else:
         out = ml.ml_mtimes(2, ml.ml_get(ml.ml_getfield(f, 'coeffs', False), ml.floor(ml.ml_mrdivide(ml.ml_add(n, 2), 2)), ml.ML_COLON))
-    out = ml.ml_set(out, ml.real(ml.ml_get(out, ml.ML_COLON, ml.ml_getfield(f, 'isReal'))), ml.ML_COLON, ml.ml_getfield(f, 'isReal'))
+    out = ml.ml_set_cow(out, ml.real(ml.ml_get(out, ml.ML_COLON, ml.ml_getfield(f, 'isReal'))), ml.ML_COLON, ml.ml_getfield(f, 'isReal'))
     return out

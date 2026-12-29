@@ -41,12 +41,12 @@ def lu(A: Any = _UNSET, *_varargin: Any) -> Any:
             Arow = ml.feval(A, pos)
             if ml.ml_bool(ml.ismember(pos, p)):
                 ml.error('CHEBFUN:CHEBFUN:lu:pivot', 'Duplicated pivot location, likely due to ill-conditioning.')
-            U = ml.ml_set(U, Arow, j, ml.ML_COLON)
+            U = ml.ml_set_cow(U, Arow, j, ml.ML_COLON)
             if ml.ml_bool(ml.ml_eq(j, 1)):
                 L = ml.ml_mrdivide(Acol, mx)
             else:
                 L = ml.ml_horzcat(L, ml.ml_mrdivide(Acol, mx))
             A = ml.ml_sub(A, ml.ml_mrdivide(ml.ml_mtimes(Acol, Arow), mx))
-            p = ml.ml_set(p, pos, j)
+            p = ml.ml_set_cow(p, pos, j)
         U = ml.triu(U)
         return ml.ml_return_n(_nargout, L, U, p)

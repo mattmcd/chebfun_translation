@@ -57,7 +57,7 @@ def mergeColumn(f: Any = _UNSET, index: Any = _UNSET, pref: Any = _UNSET) -> Any
             index = ml.ml_colon(2, ml.numel(ml.ml_getfield(f, 'funs')))
         else:
             index = ml.unique(index)
-            index = ml.ml_set(index, ml.ml_empty(), ml.ml_or(ml.ml_le(index, 1), ml.ml_gt(index, ml.numel(ml.ml_getfield(f, 'funs')))))
+            index = ml.ml_set_cow(index, ml.ml_empty(), ml.ml_or(ml.ml_le(index, 1), ml.ml_gt(index, ml.numel(ml.ml_getfield(f, 'funs')))))
             if ml.ml_bool(ml.isempty(index)):
                 mergedPts = ml.ml_empty()
                 return ml.ml_return_n(_nargout, f, mergedPts)
@@ -97,7 +97,7 @@ def mergeColumn(f: Any = _UNSET, index: Any = _UNSET, pref: Any = _UNSET) -> Any
                 continue
             mergedPts = ml.ml_horzcat(mergedPts, k)
             newFuns = ml.ml_cell_set(newFuns, mergedFun, ml.ml_sub(j, 1))
-            newFuns = ml.ml_set(newFuns, ml.ml_empty(), j)
+            newFuns = ml.ml_set_cow(newFuns, ml.ml_empty(), j)
             newDom = ml.ml_horzcat(ml.ml_get(newDom, ml.ml_colon(1, ml.ml_sub(j, 1))), ml.ml_get(newDom, ml.ml_colon(ml.ml_add(j, 1), ml.ml_end(newDom, 0, 1))))
             newPointVals = ml.ml_vertcat(ml.ml_get(newPointVals, ml.ml_colon(1, ml.ml_sub(j, 1)), ml.ML_COLON), ml.ml_get(newPointVals, ml.ml_colon(ml.ml_add(j, 1), ml.ml_end(newPointVals, 0, 2)), ml.ML_COLON))
         f = ml.ml_setfield(f, 'domain', newDom)

@@ -29,7 +29,7 @@ def convertOperator(disc: Any = _UNSET, item: Any = _UNSET) -> Any:
             M = ml.real(M)
         elif ml.ml_bool(ml.ml_lt(ml.norm(ml.real(M_flat), ml.inf), ml.ml_mtimes(10, tol))):
             M = ml.imag(M)
-        M = ml.ml_set(M, 0, ml.ml_lt(ml.abs(M), tol))
+        M = ml.ml_set_cow(M, 0, ml.ml_lt(ml.abs(M), tol))
         if ml.ml_bool(ml.ml_lt(ml.ml_mrdivide(ml.nnz(M), ml.numel(M)), 0.1)):
             M = ml.sparse(M)
         return ml.ml_return_n(_nargout, M, S)

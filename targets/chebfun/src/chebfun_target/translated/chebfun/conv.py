@@ -90,7 +90,7 @@ def conv(f: Any = _UNSET, g: Any = _UNSET, *_varargin: Any) -> Any:
                 h = myplus(h, chebfun(hjk))
         dom = domain(h)
         intDom = ml.ml_get(dom, ml.ml_colon(2, ml.ml_sub(ml.ml_end(dom, 0, 1), 1)))
-        _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(h, 'pointValues'), ml.ml_mtimes(ml.ml_mrdivide(1, 2), ml.ml_add(ml.feval(h, ml.ml_transpose(intDom), 'left'), ml.feval(h, ml.ml_transpose(intDom), 'right'))), ml.ml_colon(2, ml.ml_sub(ml.ml_end(ml.ml_getfield_or_empty(h, 'pointValues'), 0, 1), 1)))
+        _nested_tmp = ml.ml_set_cow(ml.ml_getfield_or_empty(h, 'pointValues'), ml.ml_mtimes(ml.ml_mrdivide(1, 2), ml.ml_add(ml.feval(h, ml.ml_transpose(intDom), 'left'), ml.feval(h, ml.ml_transpose(intDom), 'right'))), ml.ml_colon(2, ml.ml_sub(ml.ml_end(ml.ml_getfield_or_empty(h, 'pointValues'), 0, 1), 1)))
         h = ml.ml_setfield(h, 'pointValues', _nested_tmp)
     if ml.ml_bool(same):
         h = ml.ml_dispatch('restrict', h, ml.ml_horzcat(a, b))
@@ -122,8 +122,8 @@ def oldConv(f: Any = _UNSET, g: Any = _UNSET) -> Any:
     A = _out_0
     B = _out_1
     dom = ml.ml_transpose(ml.unique(ml.ml_add(ml.ml_get(A, ml.ML_COLON), ml.ml_get(B, ml.ML_COLON))))
-    dom = ml.ml_set(dom, ml.ml_empty(), ml.ml_lt(ml.diff(dom), ml.ml_mtimes(ml.ml_mtimes(10, ml.eps), ml.max(ml.abs(ml.ml_get(dom, ml.ml_horzcat(1, ml.ml_end(dom, 0, 1))))))))
-    dom = ml.ml_set(dom, ml.ml_empty(), ml.isnan(dom))
+    dom = ml.ml_set_cow(dom, ml.ml_empty(), ml.ml_lt(ml.diff(dom), ml.ml_mtimes(ml.ml_mtimes(10, ml.eps), ml.max(ml.abs(ml.ml_get(dom, ml.ml_horzcat(1, ml.ml_end(dom, 0, 1))))))))
+    dom = ml.ml_set_cow(dom, ml.ml_empty(), ml.isnan(dom))
     hs = ml.max(ml.ml_dispatch('hscale', f), ml.ml_dispatch('hscale', g))
     vs = ml.ml_mtimes(2, ml.max(ml.ml_horzcat(ml.ml_dispatch('vscale', f), ml.ml_dispatch('vscale', g))))
     p = chebfunpref()
@@ -163,7 +163,7 @@ def convIntegral(x: Any = _UNSET, f: Any = _UNSET, g: Any = _UNSET) -> Any:
             for j in ml.ml_iter(ml.ml_colon(1, ml.ml_sub(ml.length(dom), 1))):
                 integrand = (lambda f=f, g=g, k=k, x=x: (lambda t: ml.ml_times(ml.feval(f, t), ml.feval(g, ml.ml_sub(ml.ml_get(x, k), t)))))()
                 if ml.ml_bool(ml.verLessThan('matlab', '7.14')):
-                    out = ml.ml_set(out, ml.ml_add(ml.ml_get(out, k), ml.quadgk(integrand, ml.ml_get(dom, j), ml.ml_get(dom, ml.ml_add(j, 1)), 'AbsTol', 1e-15, 'RelTol', ml.ml_mtimes(100, ml.eps))), k)
+                    out = ml.ml_set_cow(out, ml.ml_add(ml.ml_get(out, k), ml.quadgk(integrand, ml.ml_get(dom, j), ml.ml_get(dom, ml.ml_add(j, 1)), 'AbsTol', 1e-15, 'RelTol', ml.ml_mtimes(100, ml.eps))), k)
                 else:
-                    out = ml.ml_set(out, ml.ml_add(ml.ml_get(out, k), ml.integral(integrand, ml.ml_get(dom, j), ml.ml_get(dom, ml.ml_add(j, 1)), 'AbsTol', 1e-15, 'RelTol', 1e-15)), k)
+                    out = ml.ml_set_cow(out, ml.ml_add(ml.ml_get(out, k), ml.integral(integrand, ml.ml_get(dom, j), ml.ml_get(dom, ml.ml_add(j, 1)), 'AbsTol', 1e-15, 'RelTol', 1e-15)), k)
     return out

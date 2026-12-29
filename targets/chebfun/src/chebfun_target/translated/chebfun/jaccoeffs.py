@@ -24,7 +24,7 @@ def jaccoeffs(f: Any = _UNSET, n: Any = _UNSET, a: Any = _UNSET, b: Any = _UNSET
         out = ml.zeros(n, ml.numel(f))
         f = ml.ml_dispatch('cheb2cell', f)
         for k in ml.ml_iter(ml.ml_colon(1, ml.numel(f))):
-            out = ml.ml_set(out, ml.ml_dispatch('jaccoeffs', ml.ml_cell_get(f, k), n, a, b), ml.ML_COLON, k)
+            out = ml.ml_set_cow(out, ml.ml_dispatch('jaccoeffs', ml.ml_cell_get(f, k), n, a, b), ml.ML_COLON, k)
         return out
     if ml.ml_bool((ml.ml_bool(ml.ml_eq(a, 0)) and ml.ml_bool(ml.ml_eq(b, 0)))):
         out = ml.ml_dispatch('legcoeffs', f, n)

@@ -1,0 +1,144 @@
+"""Auto-translated from /Users/mattmcd/Work/Projects/chebfun-translation/vendor/chebfun/tests/chebfun2/test_mixed_tech.m via matlab-backends (NumPy)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import matlab_runtime_numpy as ml
+from chebfun_nd.translated._lazy import LazySymbol
+chebfun2 = LazySymbol('chebfun_nd.translated.chebfun2._class', 'chebfun2')
+chebfunpref = LazySymbol('chebfun_target.prefs', 'chebfunpref')
+chebpts2 = LazySymbol('chebfun_nd.translated.chebpts2', 'chebpts2')
+chebtech2 = LazySymbol('chebfun_target.translated.chebtech2._class', 'chebtech2')
+trigpts = LazySymbol('chebfun_target.translated.trigpts', 'trigpts')
+trigtech = LazySymbol('chebfun_target.translated.trigtech._class', 'trigtech')
+
+_UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
+
+def test_mixed_tech(pref: Any = _UNSET) -> Any:
+    _nargin = len([_a for _a in (pref,) if _a is not _UNSET])
+    if pref is not _UNSET:
+        pref = ml.ml_copy(pref)
+    pass_ = ml.ml_empty()
+    p = ml.ml_empty()
+    prefx = ml.ml_empty()
+    if ml.ml_bool(ml.ml_lt(_nargin, 1)):
+        pref = chebfunpref()
+    tol = ml.ml_mtimes(1e2, ml.ml_getfield(ml.ml_getfield(pref, 'cheb2Prefs'), 'chebfun2eps'))
+    pass_ = ml.ml_empty()
+    u = (lambda x, y: ml.ml_times(ml.sin(ml.ml_mtimes(ml.ml_mtimes(2, ml.pi), x)), ml.cos(ml.ml_mtimes(ml.ml_mtimes(2, ml.pi), y))))
+    f1 = chebfun2(u, 'trigx')
+    f2 = chebfun2(u, 'periodicy')
+    f3 = chebfun2(u, 'trig')
+    f4 = chebfun2(u)
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f1, f2)), tol), ml.ml_add(ml.ml_end(pass_, 0, 1), 1))
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f2, f3)), tol), ml.ml_add(ml.ml_end(pass_, 0, 1), 1))
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f3, f4)), tol), ml.ml_add(ml.ml_end(pass_, 0, 1), 1))
+    m = 31
+    n = 32
+    u = (lambda x, y: ml.ml_times(ml.sin(ml.ml_mtimes(ml.ml_mtimes(2, ml.pi), x)), ml.cos(ml.ml_mtimes(ml.ml_mtimes(2, ml.pi), y))))
+    _out_0, _out_1 = ml.ml_call_nargout(2, chebpts2, n, m)
+    xc = _out_0
+    yc = _out_1
+    _out_0, _out_1 = ml.ml_call_nargout(2, ml.meshgrid, trigpts(n), trigpts(m))
+    xt = _out_0
+    yt = _out_1
+    f1 = chebfun2(ml.ml_get(u, xt, yc), 'trigx')
+    f2 = chebfun2(ml.ml_get(u, xc, yt), 'periodicy')
+    f3 = chebfun2(ml.ml_get(u, xt, yt), 'trig')
+    f4 = chebfun2(ml.ml_get(u, xc, yc))
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f1, f2)), tol), ml.ml_add(ml.ml_end(pass_, 0, 1), 1))
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f2, f3)), tol), ml.ml_add(ml.ml_end(pass_, 0, 1), 1))
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f3, f4)), tol), ml.ml_add(ml.ml_end(pass_, 0, 1), 1))
+    m = 31
+    n = 32
+    u = (lambda x, y: ml.sin(ml.ml_times(x, y)))
+    _out_0, _out_1 = ml.ml_call_nargout(2, chebpts2, n, m)
+    xc = _out_0
+    yc = _out_1
+    _out_0, _out_1 = ml.ml_call_nargout(2, ml.meshgrid, ml.linspace(ml.ml_neg(1), 1, n), ml.linspace(ml.ml_neg(1), 1, m))
+    xe = _out_0
+    ye = _out_1
+    f1 = chebfun2(ml.ml_get(u, xe, yc), 'equix')
+    f2 = chebfun2(ml.ml_get(u, xc, ye), 'equiy')
+    f3 = chebfun2(ml.ml_get(u, xe, ye), 'equi')
+    f4 = chebfun2(ml.ml_get(u, xc, yc))
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f1, f2)), tol), ml.ml_add(ml.ml_end(pass_, 0, 1), 1))
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f2, f3)), tol), ml.ml_add(ml.ml_end(pass_, 0, 1), 1))
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f3, f4)), tol), ml.ml_add(ml.ml_end(pass_, 0, 1), 1))
+    m = 31
+    n = 32
+    u = (lambda x, y: ml.sin(ml.ml_times(x, y)))
+    _out_0, _out_1 = ml.ml_call_nargout(2, chebpts2, n, m)
+    xc = _out_0
+    yc = _out_1
+    vals_vals = ml.ml_get(u, xc, yc)
+    vals_coeffs = chebtech2.vals2coeffs(vals_vals)
+    coeffs_vals = ml.ml_transpose(chebtech2.vals2coeffs(ml.ml_transpose(vals_vals)))
+    coeffs_coeffs = ml.ml_transpose(chebtech2.vals2coeffs(ml.ml_transpose(vals_coeffs)))
+    f1 = chebfun2(u)
+    f2 = chebfun2(coeffs_vals, 'coeffsx')
+    f3 = chebfun2(vals_coeffs, 'coeffsy')
+    f4 = chebfun2(coeffs_coeffs, 'coeffs')
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f1, f2)), tol), ml.ml_add(ml.ml_end(pass_, 0, 1), 1))
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f2, f3)), tol), ml.ml_add(ml.ml_end(pass_, 0, 1), 1))
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f3, f4)), tol), ml.ml_add(ml.ml_end(pass_, 0, 1), 1))
+    m = 31
+    n = 32
+    u = (lambda x, y: ml.ml_times(ml.sin(ml.ml_mtimes(ml.ml_mtimes(2, ml.pi), x)), ml.cos(ml.ml_mtimes(ml.ml_mtimes(2, ml.pi), y))))
+    _out_0, _out_1 = ml.ml_call_nargout(2, chebpts2, n, m)
+    xc = _out_0
+    yc = _out_1
+    _out_0, _out_1 = ml.ml_call_nargout(2, ml.meshgrid, trigpts(n), trigpts(m))
+    xt = _out_0
+    yt = _out_1
+    trigvals_chebvals = ml.ml_get(u, xt, yc)
+    chebvals_trigvals = ml.ml_get(u, xc, yt)
+    trigvals_trigvals = ml.ml_get(u, xt, yt)
+    trigvals_chebcoeffs = chebtech2.vals2coeffs(trigvals_chebvals)
+    trigcoeffs_trigvals = ml.ml_transpose(trigtech.vals2coeffs(ml.ml_transpose(trigvals_trigvals)))
+    trigcoeffs_chebvals = ml.ml_transpose(trigtech.vals2coeffs(ml.ml_transpose(trigvals_chebvals)))
+    trigcoeffs_chebcoeffs = ml.ml_transpose(trigtech.vals2coeffs(ml.ml_transpose(trigvals_chebcoeffs)))
+    chebvals_trigcoeffs = trigtech.vals2coeffs(chebvals_trigvals)
+    f1 = chebfun2(u)
+    f2 = chebfun2(trigcoeffs_chebvals, 'coeffsx', 'trigx')
+    f3 = chebfun2(trigvals_chebcoeffs, 'coeffsy', 'trigx')
+    f4 = chebfun2(trigcoeffs_chebcoeffs, 'coeffs', 'trigx')
+    f5 = chebfun2(trigcoeffs_trigvals, 'trig', 'coeffsx')
+    f6 = chebfun2(chebvals_trigcoeffs, 'trigy', 'coeffsy')
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f1, f2)), tol), ml.ml_add(ml.ml_end(pass_, 0, 1), 1))
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f2, f3)), tol), ml.ml_add(ml.ml_end(pass_, 0, 1), 1))
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f3, f4)), tol), ml.ml_add(ml.ml_end(pass_, 0, 1), 1))
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f4, f5)), tol), ml.ml_add(ml.ml_end(pass_, 0, 1), 1))
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f5, f6)), tol), ml.ml_add(ml.ml_end(pass_, 0, 1), 1))
+    p = pref
+    p = ml.ml_setfield(p, 'tech', trigtech)
+    f = chebfun2((lambda x, y: ml.ml_times(ml.sin(ml.ml_mtimes(ml.ml_mtimes(2, ml.pi), x)), y)), ml.ml_cell((p, ml.ml_empty())))
+    g = chebfun2((lambda x, y: ml.ml_times(ml.sin(ml.ml_mtimes(ml.ml_mtimes(2, ml.pi), x)), y)))
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f, g)), tol), ml.ml_add(ml.ml_end(pass_, 0, 1), 1))
+    f = chebfun2((lambda x, y: ml.ml_times(ml.sin(ml.ml_mtimes(ml.ml_mtimes(2, ml.pi), y)), x)), ml.ml_cell((ml.ml_empty(), p)))
+    g = chebfun2((lambda x, y: ml.ml_times(ml.sin(ml.ml_mtimes(ml.ml_mtimes(2, ml.pi), y)), x)))
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f, g)), tol), ml.ml_add(ml.ml_end(pass_, 0, 1), 1))
+    f = chebfun2((lambda x, y: ml.ml_times(ml.sin(ml.ml_mtimes(ml.ml_mtimes(2, ml.pi), x)), ml.sin(ml.ml_mtimes(ml.ml_mtimes(2, ml.pi), y)))), ml.ml_cell((p, p)))
+    g = chebfun2((lambda x, y: ml.ml_times(ml.sin(ml.ml_mtimes(ml.ml_mtimes(2, ml.pi), x)), ml.sin(ml.ml_mtimes(ml.ml_mtimes(2, ml.pi), y)))))
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f, g)), tol), ml.ml_add(ml.ml_end(pass_, 0, 1), 1))
+    f = chebfun2((lambda x, y: ml.ml_times(ml.sin(ml.ml_mtimes(ml.ml_mtimes(2, ml.pi), x)), y)), 'trig', 'trigx')
+    g = chebfun2((lambda x, y: ml.ml_times(ml.sin(ml.ml_mtimes(ml.ml_mtimes(2, ml.pi), x)), y)), 'trigx')
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f, g)), tol), ml.ml_add(ml.ml_end(pass_, 0, 1), 1))
+    m = 31
+    n = 32
+    u = (lambda x, y: ml.sin(ml.ml_times(x, y)))
+    _out_0, _out_1 = ml.ml_call_nargout(2, ml.meshgrid, ml.linspace(ml.ml_neg(1), 1, n), ml.linspace(ml.ml_neg(1), 1, m))
+    xx = _out_0
+    yy = _out_1
+    uu = ml.ml_get(u, xx, yy)
+    f = chebfun2(uu, 'equix', 'equi')
+    g = chebfun2(uu, 'equi')
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f, g)), tol), ml.ml_add(ml.ml_end(pass_, 0, 1), 1))
+    prefx = pref
+    prefx = ml.ml_setfield(prefx, 'tech', trigtech)
+    f = chebfun2((lambda x, y: x), ml.ml_cell((prefx, ml.ml_empty())), pref)
+    g = chebfun2((lambda x, y: x), pref)
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f, g)), tol), ml.ml_add(ml.ml_end(pass_, 0, 1), 1))
+    return pass_

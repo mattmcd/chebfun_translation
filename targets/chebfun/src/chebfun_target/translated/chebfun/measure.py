@@ -98,26 +98,26 @@ def sortAndMerge(ra: Any = _UNSET, rb: Any = _UNSET) -> Any:
         while ml.ml_bool((ml.ml_bool(ml.ml_le(m, lenA)) or ml.ml_bool(ml.ml_le(n, lenB)))):
             if ml.ml_bool(ml.ml_gt(m, lenA)):
                 while ml.ml_bool(ml.ml_le(n, lenB)):
-                    r = ml.ml_set(r, ml.ml_get(rb, n), i)
-                    t = ml.ml_set(t, 'b', i)
+                    r = ml.ml_set_cow(r, ml.ml_get(rb, n), i)
+                    t = ml.ml_set_cow(t, 'b', i)
                     n = ml.ml_add(n, 1)
                     i = ml.ml_add(i, 1)
                 break
             if ml.ml_bool(ml.ml_gt(n, lenB)):
                 while ml.ml_bool(ml.ml_le(m, lenA)):
-                    r = ml.ml_set(r, ml.ml_get(ra, m), i)
-                    t = ml.ml_set(t, 'a', i)
+                    r = ml.ml_set_cow(r, ml.ml_get(ra, m), i)
+                    t = ml.ml_set_cow(t, 'a', i)
                     m = ml.ml_add(m, 1)
                     i = ml.ml_add(i, 1)
                 break
             if ml.ml_bool(ml.ml_lt(ml.ml_get(ra, m), ml.ml_get(rb, n))):
-                r = ml.ml_set(r, ml.ml_get(ra, m), i)
-                t = ml.ml_set(t, 'a', i)
+                r = ml.ml_set_cow(r, ml.ml_get(ra, m), i)
+                t = ml.ml_set_cow(t, 'a', i)
                 i = ml.ml_add(i, 1)
                 m = ml.ml_add(m, 1)
             else:
-                r = ml.ml_set(r, ml.ml_get(rb, n), i)
-                t = ml.ml_set(t, 'b', i)
+                r = ml.ml_set_cow(r, ml.ml_get(rb, n), i)
+                t = ml.ml_set_cow(t, 'b', i)
                 i = ml.ml_add(i, 1)
                 n = ml.ml_add(n, 1)
         if ml.ml_bool(ml.ml_ne(ml.length(r), ml.ml_add(lenA, lenB))):

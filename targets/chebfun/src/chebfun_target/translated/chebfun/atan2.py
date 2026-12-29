@@ -25,7 +25,7 @@ def atan2(y: Any = _UNSET, x: Any = _UNSET, pref: Any = _UNSET) -> Any:
     y = ml.num2cell(y)
     x = ml.num2cell(x)
     for k in ml.ml_iter(ml.ml_colon(ml.numel(y), 1, ml.ml_neg(1))):
-        p = ml.ml_set(p, columnAtan(ml.ml_cell_get(y, k), ml.ml_cell_get(x, k), pref), k)
+        p = ml.ml_set_cow(p, columnAtan(ml.ml_cell_get(y, k), ml.ml_cell_get(x, k), pref), k)
     return p
 
 def columnAtan(y: Any = _UNSET, x: Any = _UNSET, pref: Any = _UNSET) -> Any:
@@ -41,7 +41,7 @@ def columnAtan(y: Any = _UNSET, x: Any = _UNSET, pref: Any = _UNSET) -> Any:
     x = _out_0
     y = _out_1
     ry = ml.roots(y)
-    ry = ml.ml_set(ry, ml.ml_empty(), ml.ml_gt(ml.feval(x, ry), tol))
+    ry = ml.ml_set_cow(ry, ml.ml_empty(), ml.ml_gt(ml.feval(x, ry), tol))
     rx = ml.ml_empty()
     for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(y, 'funs')))):
         if ml.ml_bool(ml.ml_dispatch('iszero', ml.ml_cell_get(ml.ml_getfield(y, 'funs', False), k))):
@@ -50,7 +50,7 @@ def columnAtan(y: Any = _UNSET, x: Any = _UNSET, pref: Any = _UNSET) -> Any:
     nr = ml.ml_add(ml.numel(r), 1)
     while ml.ml_bool(ml.ml_ne(nr, ml.numel(r))):
         nr = ml.numel(r)
-        r = ml.ml_set(r, ml.ml_empty(), ml.ml_vertcat(ml.ml_lt(ml.diff(r), tol), ml.false))
+        r = ml.ml_set_cow(r, ml.ml_empty(), ml.ml_vertcat(ml.ml_lt(ml.diff(r), tol), ml.false))
     if ml.ml_bool(ml.ml_not(ml.isempty(r))):
         newDom = ml.union(ml.ml_getfield(x, 'domain'), ml.ml_transpose(r))
         x = ml.ml_dispatch('restrict', x, newDom)
@@ -58,6 +58,6 @@ def columnAtan(y: Any = _UNSET, x: Any = _UNSET, pref: Any = _UNSET) -> Any:
     p = ml.compose(x, (lambda x, y: ml.atan2(y, x)), y, pref)
     if ml.ml_bool(ml.ml_not(ml.isempty(r))):
         idx = ml.ml_and(ml.ml_lt(ml.abs(ml.ml_getfield(x, 'pointValues')), tol), ml.ml_lt(ml.abs(ml.ml_getfield(y, 'pointValues')), tol))
-        _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(p, 'pointValues'), 0, idx)
+        _nested_tmp = ml.ml_set_cow(ml.ml_getfield_or_empty(p, 'pointValues'), 0, idx)
         p = ml.ml_setfield(p, 'pointValues', _nested_tmp)
     return p

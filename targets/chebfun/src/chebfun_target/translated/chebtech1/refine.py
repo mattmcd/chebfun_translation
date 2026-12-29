@@ -86,9 +86,9 @@ def refineNested(op: Any = _UNSET, values: Any = _UNSET, pref: Any = _UNSET) -> 
                 x1 = ml.ml_get(x, ml.ml_colon(1, ml.ml_sub(ml.ml_end(x, 0, 1), 2), 3))
                 x3 = ml.ml_get(x, ml.ml_colon(3, ml.ml_end(x, 0, 1), 3))
                 oldValues = values
-                values = ml.ml_set(values, ml.feval(op, x1), ml.ml_colon(1, n, 3), ml.ML_COLON)
-                values = ml.ml_set(values, ml.feval(op, x3), ml.ml_colon(3, n, 3), ml.ML_COLON)
-                values = ml.ml_set(values, oldValues, ml.ml_colon(2, n, 3), ml.ML_COLON)
+                values = ml.ml_set_cow(values, ml.feval(op, x1), ml.ml_colon(1, n, 3), ml.ML_COLON)
+                values = ml.ml_set_cow(values, ml.feval(op, x3), ml.ml_colon(3, n, 3), ml.ML_COLON)
+                values = ml.ml_set_cow(values, oldValues, ml.ml_colon(2, n, 3), ml.ML_COLON)
                 giveUp = ml.false
             else:
                 giveUp = ml.true

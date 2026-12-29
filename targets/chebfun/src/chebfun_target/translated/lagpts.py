@@ -154,8 +154,8 @@ def lag_rec(n: Any = _UNSET, alpha: Any = _UNSET, flag: Any = _UNSET) -> Any:
                 p2 = p1
                 p1 = ml.ml_mrdivide(ml.ml_sub(ml.ml_mtimes(ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_neg(z), alpha), ml.ml_mtimes(2, j)), 1), p2), ml.ml_mtimes(ml.ml_add(alpha, j), p3)), ml.ml_add(j, 1))
             pp = ml.ml_mrdivide(ml.ml_sub(ml.ml_mtimes(n, p1), ml.ml_mtimes(ml.ml_add(n, alpha), p2)), z)
-            x = ml.ml_set(x, z, i)
-            w = ml.ml_set(w, ml.ml_mrdivide(gammaratio(ml.ml_add(n, 1), alpha), ml.ml_mtimes(z, ml.ml_power(pp, 2))), i)
+            x = ml.ml_set_cow(x, z, i)
+            w = ml.ml_set_cow(w, ml.ml_mrdivide(gammaratio(ml.ml_add(n, 1), alpha), ml.ml_mtimes(z, ml.ml_power(pp, 2))), i)
             if ml.ml_bool((ml.ml_bool(ml.ml_eq(ml.ml_get(w, i), 0)) and ml.ml_bool(flag))):
                 x = ml.ml_get(x, ml.ml_colon(1, i))
                 w = ml.ml_get(w, ml.ml_colon(1, i))
@@ -187,8 +187,8 @@ def alg0_Lag(n: Any = _UNSET) -> Any:
         for k in ml.ml_iter(ml.ml_colon(1, n1)):
             _out_0, _out_1 = ml.ml_call_nargout(2, alg3_Lag, n, xs)
             xs = _out_0
-            ders = ml.ml_set(ders, _out_1, k)
-            x = ml.ml_set(x, xs, k)
+            ders = ml.ml_set_cow(ders, _out_1, k)
+            x = ml.ml_set_cow(x, xs, k)
             xs = ml.ml_mtimes(1.1, xs)
         _out_0, _out_1 = ml.ml_call_nargout(2, alg1_Lag, x, ders, n, n1)
         x = _out_0
@@ -219,18 +219,18 @@ def alg1_Lag(roots: Any = _UNSET, ders: Any = _UNSET, n: Any = _UNSET, n1: Any =
             M4 = ml.ml_mpower(M, 4)
             r = ml.ml_mtimes(x, ml.ml_sub(ml.ml_add(n, 0.5), ml.ml_mtimes(0.25, x)))
             p = ml.ml_mpower(x, 2)
-            u = ml.ml_set(u, ml.ml_vertcat(0, ml.ml_mrdivide(ml.ml_get(ders, j), M)), ml.ml_colon(1, 2))
-            u = ml.ml_set(u, ml.ml_sub(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_neg(0.5), ml.ml_get(u, 2)), ml.ml_mtimes(M, x)), ml.ml_mrdivide(ml.ml_mtimes(ml.ml_sub(ml.ml_add(n, 0.5), ml.ml_mtimes(0.25, x)), ml.ml_get(u, 1)), ml.ml_mtimes(x, M2))), 3)
-            u = ml.ml_set(u, ml.ml_add(ml.ml_mrdivide(ml.ml_neg(ml.ml_get(u, 3)), ml.ml_mtimes(M, x)), ml.ml_mrdivide(ml.ml_sub(ml.ml_mrdivide(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_neg(ml.ml_add(1, r)), ml.ml_get(u, 2)), 6), M2), ml.ml_mrdivide(ml.ml_mtimes(ml.ml_sub(ml.ml_add(n, 0.5), ml.ml_mtimes(0.5, x)), ml.ml_get(u, 1)), M3)), p)), 4)
-            up = ml.ml_set(up, ml.ml_vertcat(ml.ml_get(u, 2), ml.ml_mtimes(ml.ml_mtimes(2, ml.ml_get(u, 3)), M), ml.ml_mtimes(ml.ml_mtimes(3, ml.ml_get(u, 4)), M)), ml.ml_colon(1, 3))
+            u = ml.ml_set_cow(u, ml.ml_vertcat(0, ml.ml_mrdivide(ml.ml_get(ders, j), M)), ml.ml_colon(1, 2))
+            u = ml.ml_set_cow(u, ml.ml_sub(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_neg(0.5), ml.ml_get(u, 2)), ml.ml_mtimes(M, x)), ml.ml_mrdivide(ml.ml_mtimes(ml.ml_sub(ml.ml_add(n, 0.5), ml.ml_mtimes(0.25, x)), ml.ml_get(u, 1)), ml.ml_mtimes(x, M2))), 3)
+            u = ml.ml_set_cow(u, ml.ml_add(ml.ml_mrdivide(ml.ml_neg(ml.ml_get(u, 3)), ml.ml_mtimes(M, x)), ml.ml_mrdivide(ml.ml_sub(ml.ml_mrdivide(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_neg(ml.ml_add(1, r)), ml.ml_get(u, 2)), 6), M2), ml.ml_mrdivide(ml.ml_mtimes(ml.ml_sub(ml.ml_add(n, 0.5), ml.ml_mtimes(0.5, x)), ml.ml_get(u, 1)), M3)), p)), 4)
+            up = ml.ml_set_cow(up, ml.ml_vertcat(ml.ml_get(u, 2), ml.ml_mtimes(ml.ml_mtimes(2, ml.ml_get(u, 3)), M), ml.ml_mtimes(ml.ml_mtimes(3, ml.ml_get(u, 4)), M)), ml.ml_colon(1, 3))
             for k in ml.ml_iter(ml.ml_colon(2, ml.ml_sub(m, 2))):
-                u = ml.ml_set(u, ml.ml_mrdivide(ml.ml_add(ml.ml_sub(ml.ml_sub(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_mtimes(ml.ml_mtimes(ml.ml_neg(x), ml.ml_add(ml.ml_mtimes(2, k), 1)), ml.ml_add(k, 1)), ml.ml_get(u, ml.ml_add(k, 2))), M), ml.ml_mrdivide(ml.ml_mtimes(ml.ml_add(ml.ml_mtimes(k, k), r), ml.ml_get(u, ml.ml_add(k, 1))), M2)), ml.ml_mrdivide(ml.ml_mtimes(ml.ml_sub(ml.ml_add(n, 0.5), ml.ml_mtimes(0.5, x)), ml.ml_get(u, k)), M3)), ml.ml_mrdivide(ml.ml_mtimes(0.25, ml.ml_get(u, ml.ml_sub(k, 1))), M4)), ml.ml_mtimes(ml.ml_mtimes(p, ml.ml_add(k, 2)), ml.ml_add(k, 1))), ml.ml_add(k, 3))
-                up = ml.ml_set(up, ml.ml_mtimes(ml.ml_mtimes(ml.ml_add(k, 2), ml.ml_get(u, ml.ml_add(k, 3))), M), ml.ml_add(k, 2))
-            up = ml.ml_set(up, 0, ml.ml_add(m, 1))
+                u = ml.ml_set_cow(u, ml.ml_mrdivide(ml.ml_add(ml.ml_sub(ml.ml_sub(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_mtimes(ml.ml_mtimes(ml.ml_neg(x), ml.ml_add(ml.ml_mtimes(2, k), 1)), ml.ml_add(k, 1)), ml.ml_get(u, ml.ml_add(k, 2))), M), ml.ml_mrdivide(ml.ml_mtimes(ml.ml_add(ml.ml_mtimes(k, k), r), ml.ml_get(u, ml.ml_add(k, 1))), M2)), ml.ml_mrdivide(ml.ml_mtimes(ml.ml_sub(ml.ml_add(n, 0.5), ml.ml_mtimes(0.5, x)), ml.ml_get(u, k)), M3)), ml.ml_mrdivide(ml.ml_mtimes(0.25, ml.ml_get(u, ml.ml_sub(k, 1))), M4)), ml.ml_mtimes(ml.ml_mtimes(p, ml.ml_add(k, 2)), ml.ml_add(k, 1))), ml.ml_add(k, 3))
+                up = ml.ml_set_cow(up, ml.ml_mtimes(ml.ml_mtimes(ml.ml_add(k, 2), ml.ml_get(u, ml.ml_add(k, 3))), M), ml.ml_add(k, 2))
+            up = ml.ml_set_cow(up, 0, ml.ml_add(m, 1))
             u = ml.ml_get(u, ml.ml_colon(ml.ml_add(m, 1), 1, ml.ml_neg(1)))
             up = ml.ml_get(up, ml.ml_colon(ml.ml_add(m, 1), 1, ml.ml_neg(1)))
             hh = hh1
-            hh = ml.ml_set(hh, M, ml.ml_end(hh, 0, 1))
+            hh = ml.ml_set_cow(hh, M, ml.ml_end(hh, 0, 1))
             step = ml.inf
             l = 0
             if ml.ml_bool(ml.ml_eq(M, 1)):
@@ -245,8 +245,8 @@ def alg1_Lag(roots: Any = _UNSET, ders: Any = _UNSET, n: Any = _UNSET, n1: Any =
                 hh = ml.ml_vertcat(M, ml.cumprod(Mhzz))
                 hh = ml.ml_get(hh, ml.ml_colon(ml.ml_end(hh, 0, 1), 1, ml.ml_neg(1)))
             x = ml.ml_add(x, h)
-            roots = ml.ml_set(roots, x, ml.ml_add(j, 1))
-            ders = ml.ml_set(ders, ml.ml_mtimes(up, hh), ml.ml_add(j, 1))
+            roots = ml.ml_set_cow(roots, x, ml.ml_add(j, 1))
+            ders = ml.ml_set_cow(ders, ml.ml_mtimes(up, hh), ml.ml_add(j, 1))
         return ml.ml_return_n(_nargout, roots, ders)
 
 def alg3_Lag(n: Any = _UNSET, xs: Any = _UNSET) -> Any:
@@ -328,11 +328,11 @@ def newton(n: Any = _UNSET, compRepr: Any = _UNSET, alpha: Any = _UNSET) -> Any:
         fact = ml.zeros(2, 1)
         for k in ml.ml_iter(ml.ml_colon(1, 2)):
             a = ml.ml_sub(ml.ml_add(alpha, k), 1)
-            fact = ml.ml_set(fact, ml.ml_add(ml.ml_get(fact, k), ml.ml_mrdivide(ml.ml_add(ml.ml_add(ml.ml_sub(ml.ml_sub(ml.ml_add(ml.ml_add(ml.ml_sub(ml.ml_add(ml.ml_add(ml.ml_sub(ml.ml_mtimes(ml.ml_mrdivide(1, 3840), ml.ml_mpower(a, 10)), ml.ml_mtimes(ml.ml_mrdivide(5, 2304), ml.ml_mpower(a, 9))), ml.ml_mtimes(ml.ml_mrdivide(11, 2304), ml.ml_mpower(a, 8))), ml.ml_mtimes(ml.ml_mrdivide(7, 1920), ml.ml_mpower(a, 7))), ml.ml_mtimes(ml.ml_mrdivide(229, 11520), ml.ml_mpower(a, 6))), ml.ml_mtimes(ml.ml_mrdivide(107, 34560), ml.ml_mpower(a, 5))), ml.ml_mtimes(ml.ml_mrdivide(2653, 103680), ml.ml_mpower(a, 4))), ml.ml_mtimes(ml.ml_mrdivide(989, 155520), ml.ml_mpower(a, 3))), ml.ml_mtimes(ml.ml_mrdivide(3481, 311040), ml.ml_mpower(a, 2))), ml.ml_mtimes(ml.ml_mrdivide(139, 103680), a)), ml.ml_mrdivide(9871, 6531840)), ml.ml_mpower(ml.ml_add(ml.ml_sub(n, k), 1), 5))), k)
-            fact = ml.ml_set(fact, ml.ml_add(ml.ml_get(fact, k), ml.ml_mrdivide(ml.ml_sub(ml.ml_add(ml.ml_add(ml.ml_sub(ml.ml_sub(ml.ml_add(ml.ml_add(ml.ml_sub(ml.ml_mtimes(ml.ml_mrdivide(1, 384), ml.ml_mpower(a, 8)), ml.ml_mtimes(ml.ml_mrdivide(1, 96), ml.ml_mpower(a, 7))), ml.ml_mtimes(ml.ml_mrdivide(1, 576), ml.ml_mpower(a, 6))), ml.ml_mtimes(ml.ml_mrdivide(43, 1440), ml.ml_mpower(a, 5))), ml.ml_mtimes(ml.ml_mrdivide(5, 384), ml.ml_mpower(a, 4))), ml.ml_mtimes(ml.ml_mrdivide(23, 864), ml.ml_mpower(a, 3))), ml.ml_mtimes(ml.ml_mrdivide(163, 25920), ml.ml_mpower(a, 2))), ml.ml_mtimes(ml.ml_mrdivide(31, 6480), a)), ml.ml_mrdivide(139, 155520)), ml.ml_mpower(ml.ml_add(ml.ml_sub(n, k), 1), 4))), k)
-            fact = ml.ml_set(fact, ml.ml_add(ml.ml_get(fact, k), ml.ml_mrdivide(ml.ml_sub(ml.ml_sub(ml.ml_add(ml.ml_add(ml.ml_sub(ml.ml_sub(ml.ml_mtimes(ml.ml_mrdivide(1, 48), ml.ml_mpower(a, 6)), ml.ml_mtimes(ml.ml_mrdivide(1, 48), ml.ml_mpower(a, 5))), ml.ml_mtimes(ml.ml_mrdivide(1, 24), ml.ml_mpower(a, 4))), ml.ml_mtimes(ml.ml_mrdivide(5, 144), ml.ml_mpower(a, 3))), ml.ml_mtimes(ml.ml_mrdivide(1, 36), ml.ml_mpower(a, 2))), ml.ml_mtimes(ml.ml_mrdivide(1, 144), a)), ml.ml_mrdivide(31, 6480)), ml.ml_mpower(ml.ml_add(ml.ml_sub(n, k), 1), 3))), k)
-            fact = ml.ml_set(fact, ml.ml_add(ml.ml_get(fact, k), ml.ml_mrdivide(ml.ml_add(ml.ml_sub(ml.ml_add(ml.ml_mtimes(ml.ml_mrdivide(1, 8), ml.ml_mpower(a, 4)), ml.ml_mtimes(ml.ml_mrdivide(1, 12), ml.ml_mpower(a, 3))), ml.ml_mtimes(ml.ml_mrdivide(1, 24), ml.ml_mpower(a, 2))), ml.ml_mrdivide(1, 72)), ml.ml_mpower(ml.ml_add(ml.ml_sub(n, k), 1), 2))), k)
-            fact = ml.ml_set(fact, ml.ml_add(ml.ml_add(ml.ml_get(fact, k), ml.ml_mrdivide(ml.ml_add(ml.ml_add(ml.ml_mtimes(ml.ml_mrdivide(1, 2), ml.ml_mpower(a, 2)), ml.ml_mtimes(ml.ml_mrdivide(1, 2), a)), ml.ml_mrdivide(1, 6)), ml.ml_mpower(ml.ml_add(ml.ml_sub(n, k), 1), 1))), 1), k)
+            fact = ml.ml_set_cow(fact, ml.ml_add(ml.ml_get(fact, k), ml.ml_mrdivide(ml.ml_add(ml.ml_add(ml.ml_sub(ml.ml_sub(ml.ml_add(ml.ml_add(ml.ml_sub(ml.ml_add(ml.ml_add(ml.ml_sub(ml.ml_mtimes(ml.ml_mrdivide(1, 3840), ml.ml_mpower(a, 10)), ml.ml_mtimes(ml.ml_mrdivide(5, 2304), ml.ml_mpower(a, 9))), ml.ml_mtimes(ml.ml_mrdivide(11, 2304), ml.ml_mpower(a, 8))), ml.ml_mtimes(ml.ml_mrdivide(7, 1920), ml.ml_mpower(a, 7))), ml.ml_mtimes(ml.ml_mrdivide(229, 11520), ml.ml_mpower(a, 6))), ml.ml_mtimes(ml.ml_mrdivide(107, 34560), ml.ml_mpower(a, 5))), ml.ml_mtimes(ml.ml_mrdivide(2653, 103680), ml.ml_mpower(a, 4))), ml.ml_mtimes(ml.ml_mrdivide(989, 155520), ml.ml_mpower(a, 3))), ml.ml_mtimes(ml.ml_mrdivide(3481, 311040), ml.ml_mpower(a, 2))), ml.ml_mtimes(ml.ml_mrdivide(139, 103680), a)), ml.ml_mrdivide(9871, 6531840)), ml.ml_mpower(ml.ml_add(ml.ml_sub(n, k), 1), 5))), k)
+            fact = ml.ml_set_cow(fact, ml.ml_add(ml.ml_get(fact, k), ml.ml_mrdivide(ml.ml_sub(ml.ml_add(ml.ml_add(ml.ml_sub(ml.ml_sub(ml.ml_add(ml.ml_add(ml.ml_sub(ml.ml_mtimes(ml.ml_mrdivide(1, 384), ml.ml_mpower(a, 8)), ml.ml_mtimes(ml.ml_mrdivide(1, 96), ml.ml_mpower(a, 7))), ml.ml_mtimes(ml.ml_mrdivide(1, 576), ml.ml_mpower(a, 6))), ml.ml_mtimes(ml.ml_mrdivide(43, 1440), ml.ml_mpower(a, 5))), ml.ml_mtimes(ml.ml_mrdivide(5, 384), ml.ml_mpower(a, 4))), ml.ml_mtimes(ml.ml_mrdivide(23, 864), ml.ml_mpower(a, 3))), ml.ml_mtimes(ml.ml_mrdivide(163, 25920), ml.ml_mpower(a, 2))), ml.ml_mtimes(ml.ml_mrdivide(31, 6480), a)), ml.ml_mrdivide(139, 155520)), ml.ml_mpower(ml.ml_add(ml.ml_sub(n, k), 1), 4))), k)
+            fact = ml.ml_set_cow(fact, ml.ml_add(ml.ml_get(fact, k), ml.ml_mrdivide(ml.ml_sub(ml.ml_sub(ml.ml_add(ml.ml_add(ml.ml_sub(ml.ml_sub(ml.ml_mtimes(ml.ml_mrdivide(1, 48), ml.ml_mpower(a, 6)), ml.ml_mtimes(ml.ml_mrdivide(1, 48), ml.ml_mpower(a, 5))), ml.ml_mtimes(ml.ml_mrdivide(1, 24), ml.ml_mpower(a, 4))), ml.ml_mtimes(ml.ml_mrdivide(5, 144), ml.ml_mpower(a, 3))), ml.ml_mtimes(ml.ml_mrdivide(1, 36), ml.ml_mpower(a, 2))), ml.ml_mtimes(ml.ml_mrdivide(1, 144), a)), ml.ml_mrdivide(31, 6480)), ml.ml_mpower(ml.ml_add(ml.ml_sub(n, k), 1), 3))), k)
+            fact = ml.ml_set_cow(fact, ml.ml_add(ml.ml_get(fact, k), ml.ml_mrdivide(ml.ml_add(ml.ml_sub(ml.ml_add(ml.ml_mtimes(ml.ml_mrdivide(1, 8), ml.ml_mpower(a, 4)), ml.ml_mtimes(ml.ml_mrdivide(1, 12), ml.ml_mpower(a, 3))), ml.ml_mtimes(ml.ml_mrdivide(1, 24), ml.ml_mpower(a, 2))), ml.ml_mrdivide(1, 72)), ml.ml_mpower(ml.ml_add(ml.ml_sub(n, k), 1), 2))), k)
+            fact = ml.ml_set_cow(fact, ml.ml_add(ml.ml_add(ml.ml_get(fact, k), ml.ml_mrdivide(ml.ml_add(ml.ml_add(ml.ml_mtimes(ml.ml_mrdivide(1, 2), ml.ml_mpower(a, 2)), ml.ml_mtimes(ml.ml_mrdivide(1, 2), a)), ml.ml_mrdivide(1, 6)), ml.ml_mpower(ml.ml_add(ml.ml_sub(n, k), 1), 1))), 1), k)
         factorx = ml.ml_mrdivide(ml.ml_mrdivide(ml.sqrt(ml.ml_mrdivide(ml.ml_get(fact, 1), ml.ml_get(fact, 2))), 2), ml.ml_mpower(ml.ml_sub(1, ml.ml_mrdivide(1, n)), ml.ml_add(1, ml.ml_mrdivide(alpha, 2))))
         factorw = ml.ml_mtimes(ml.ml_mtimes(ml.ml_mtimes(ml.ml_mtimes(ml.ml_mtimes(ml.ml_mtimes(ml.ml_mtimes(ml.ml_neg(ml.ml_mpower(ml.ml_sub(1, ml.ml_mrdivide(1, ml.ml_add(n, 1))), ml.ml_add(ml.ml_add(n, 1), ml.ml_mrdivide(alpha, 2)))), ml.ml_mpower(ml.ml_sub(1, ml.ml_mrdivide(1, n)), ml.ml_add(1, ml.ml_mrdivide(alpha, 2)))), ml.exp(ml.ml_add(1, ml.ml_mtimes(2, ml.log(2))))), ml.ml_mpower(4, ml.ml_add(1, alpha))), ml.pi), ml.ml_mpower(n, alpha)), ml.sqrt(ml.prod(fact))), ml.ml_mpower(ml.ml_add(1, ml.ml_mrdivide(1, n)), ml.ml_mrdivide(alpha, 2)))
         T = ml.ceil(ml.ml_mrdivide(34, ml.log(n)))
@@ -341,7 +341,7 @@ def newton(n: Any = _UNSET, compRepr: Any = _UNSET, alpha: Any = _UNSET) -> Any:
         noUnderflow = 1
         for k in ml.ml_iter(ml.ml_colon(1, mn)):
             if ml.ml_bool(ml.ml_eq(ml.ml_get(x, k), 0)):
-                x = ml.ml_set(x, ml.ml_mtimes(ml.ml_horzcat(7, ml.ml_neg(21), 35, ml.ml_neg(35), 21, ml.ml_neg(7), 1), ml.ml_get(x, ml.ml_sub(k, ml.ml_colon(1, 7)))), k)
+                x = ml.ml_set_cow(x, ml.ml_mtimes(ml.ml_horzcat(7, ml.ml_neg(21), 35, ml.ml_neg(35), 21, ml.ml_neg(7), 1), ml.ml_get(x, ml.ml_sub(k, ml.ml_colon(1, 7)))), k)
             step = ml.ml_get(x, k)
             l = 0
             ov = ml.inf
@@ -351,15 +351,15 @@ def newton(n: Any = _UNSET, compRepr: Any = _UNSET, alpha: Any = _UNSET) -> Any:
                 pe = polyAsyRH(n, ml.ml_get(x, k), alpha, T)
                 step = ml.ml_mrdivide(pe, ml.ml_sub(ml.ml_mtimes(polyAsyRH(ml.ml_sub(n, 1), ml.ml_get(x, k), ml.ml_add(alpha, 1), T), factorx), ml.ml_mrdivide(pe, 2)))
                 if ml.ml_bool(ml.ml_ge(ml.abs(pe), ml.ml_mtimes(ml.abs(ov), ml.ml_sub(1, ml.ml_mtimes(500, ml.eps))))):
-                    x = ml.ml_set(x, ox, k)
+                    x = ml.ml_set_cow(x, ox, k)
                     break
                 ox = ml.ml_get(x, k)
-                x = ml.ml_set(x, ml.ml_sub(ml.ml_get(x, k), step), k)
+                x = ml.ml_set_cow(x, ml.ml_sub(ml.ml_get(x, k), step), k)
                 ov = pe
             if ml.ml_bool((ml.ml_bool((ml.ml_bool((ml.ml_bool(ml.ml_lt(ml.ml_get(x, k), 0)) or ml.ml_bool(ml.ml_gt(ml.ml_get(x, k), ml.ml_add(ml.ml_add(ml.ml_mtimes(4, n), ml.ml_mtimes(2, alpha)), 2))))) or ml.ml_bool(ml.ml_eq(l, 9)))) or ml.ml_bool((ml.ml_bool(ml.ml_ne(k, 1)) and ml.ml_bool(ml.ml_ge(ml.ml_get(x, ml.ml_sub(k, 1)), ml.ml_get(x, k))))))):
                 ml.error('CHEBFUN:lagpts:converge', 'Newton method may not have converged.')
             if ml.ml_bool(noUnderflow):
-                w = ml.ml_set(w, ml.ml_mrdivide(ml.ml_mtimes(ml.exp(ml.ml_neg(ml.ml_get(x, k))), factorw), ml.ml_mtimes(polyAsyRH(ml.ml_sub(n, 1), ml.ml_get(x, k), ml.ml_add(alpha, 1), T), polyAsyRH(ml.ml_add(n, 1), ml.ml_get(x, k), alpha, T))), k)
+                w = ml.ml_set_cow(w, ml.ml_mrdivide(ml.ml_mtimes(ml.exp(ml.ml_neg(ml.ml_get(x, k))), factorw), ml.ml_mtimes(polyAsyRH(ml.ml_sub(n, 1), ml.ml_get(x, k), ml.ml_add(alpha, 1), T), polyAsyRH(ml.ml_add(n, 1), ml.ml_get(x, k), alpha, T))), k)
             if ml.ml_bool((ml.ml_bool((ml.ml_bool((ml.ml_bool(noUnderflow) and ml.ml_bool(ml.ml_eq(ml.ml_get(w, k), 0)))) and ml.ml_bool(ml.ml_gt(k, 1)))) and ml.ml_bool(ml.ml_gt(ml.ml_get(w, ml.ml_sub(k, 1)), 0)))):
                 if ml.ml_bool(compRepr):
                     w = ml.ml_get(w, ml.ml_colon(1, ml.ml_sub(k, 1)))

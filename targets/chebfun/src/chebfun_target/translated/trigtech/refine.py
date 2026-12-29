@@ -55,7 +55,7 @@ def refineResampling(op: Any = _UNSET, values: Any = _UNSET, pref: Any = _UNSET)
             giveUp = ml.false
         x = ml.ml_vertcat(trigpts(n), 1)
         values = ml.feval(op, x)
-        values = ml.ml_set(values, ml.ml_mtimes(0.5, ml.ml_add(ml.ml_get(values, 1, ml.ML_COLON), ml.ml_get(values, ml.ml_end(values, 0, 2), ml.ML_COLON))), 1, ml.ML_COLON)
+        values = ml.ml_set_cow(values, ml.ml_mtimes(0.5, ml.ml_add(ml.ml_get(values, 1, ml.ML_COLON), ml.ml_get(values, ml.ml_end(values, 0, 2), ml.ML_COLON))), 1, ml.ML_COLON)
         values = ml.ml_get(values, ml.ml_colon(1, ml.ml_sub(ml.ml_end(values, 0, 2), 1)), ml.ML_COLON)
         return ml.ml_return_n(_nargout, values, giveUp)
 
@@ -78,6 +78,6 @@ def refineNested(op: Any = _UNSET, values: Any = _UNSET, pref: Any = _UNSET) -> 
                 giveUp = ml.false
             x = trigpts(n)
             x = ml.ml_get(x, ml.ml_colon(2, n, 2))
-            values = ml.ml_set(values, values, ml.ml_colon(1, n, 2), ml.ML_COLON)
-            values = ml.ml_set(values, ml.feval(op, x), ml.ml_colon(2, n, 2), ml.ML_COLON)
+            values = ml.ml_set_cow(values, values, ml.ml_colon(1, n, 2), ml.ML_COLON)
+            values = ml.ml_set_cow(values, ml.feval(op, x), ml.ml_colon(2, n, 2), ml.ML_COLON)
         return ml.ml_return_n(_nargout, values, giveUp)

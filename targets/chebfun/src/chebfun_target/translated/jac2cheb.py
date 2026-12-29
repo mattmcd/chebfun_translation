@@ -39,8 +39,8 @@ def jac2cheb_direct(c_jac: Any = _UNSET, a: Any = _UNSET, b: Any = _UNSET) -> An
     aa = ml.ml_mtimes(a, a)
     bb = ml.ml_mtimes(b, b)
     P = ml.zeros(ml.ml_add(N, 1))
-    P = ml.ml_set(P, 1, ml.ML_COLON, 1)
-    P = ml.ml_set(P, ml.ml_mtimes(0.5, ml.ml_add(ml.ml_mtimes(2, ml.ml_add(a, 1)), ml.ml_mtimes(ml.ml_add(apb, 2), ml.ml_sub(x, 1)))), ml.ML_COLON, 2)
+    P = ml.ml_set_cow(P, 1, ml.ML_COLON, 1)
+    P = ml.ml_set_cow(P, ml.ml_mtimes(0.5, ml.ml_add(ml.ml_mtimes(2, ml.ml_add(a, 1)), ml.ml_mtimes(ml.ml_add(apb, 2), ml.ml_sub(x, 1)))), ml.ML_COLON, 2)
     for k in ml.ml_iter(ml.ml_colon(2, N)):
         k2 = ml.ml_mtimes(2, k)
         k2apb = ml.ml_add(k2, apb)
@@ -48,7 +48,7 @@ def jac2cheb_direct(c_jac: Any = _UNSET, a: Any = _UNSET, b: Any = _UNSET) -> An
         q2 = ml.ml_mtimes(ml.ml_sub(k2apb, 1), ml.ml_sub(aa, bb))
         q3 = ml.ml_mtimes(ml.ml_mtimes(ml.ml_sub(k2apb, 2), ml.ml_sub(k2apb, 1)), k2apb)
         q4 = ml.ml_mtimes(ml.ml_mtimes(ml.ml_mtimes(2, ml.ml_sub(ml.ml_add(k, a), 1)), ml.ml_sub(ml.ml_add(k, b), 1)), k2apb)
-        P = ml.ml_set(P, ml.ml_mrdivide(ml.ml_sub(ml.ml_times(ml.ml_add(q2, ml.ml_mtimes(q3, x)), ml.ml_get(P, ml.ML_COLON, k)), ml.ml_mtimes(q4, ml.ml_get(P, ml.ML_COLON, ml.ml_sub(k, 1)))), q1), ml.ML_COLON, ml.ml_add(k, 1))
+        P = ml.ml_set_cow(P, ml.ml_mrdivide(ml.ml_sub(ml.ml_times(ml.ml_add(q2, ml.ml_mtimes(q3, x)), ml.ml_get(P, ml.ML_COLON, k)), ml.ml_mtimes(q4, ml.ml_get(P, ml.ML_COLON, ml.ml_sub(k, 1)))), q1), ml.ML_COLON, ml.ml_add(k, 1))
     v_cheb = ml.ml_mtimes(P, c_jac)
     c_cheb = tech.vals2coeffs(v_cheb)
     return c_cheb

@@ -49,9 +49,9 @@ def odesol(sol: Any = _UNSET, dom: Any = _UNSET, opt: Any = _UNSET) -> Any:
                 else:
                     absTol = ml.ml_getfield(opt, 'AbsTol')
         idx = ml.ml_eq(vscale, 0)
-        relTol = ml.ml_set(relTol, ml.ml_empty(), idx)
-        absTol = ml.ml_set(absTol, ml.ml_empty(), idx)
-        vscale = ml.ml_set(vscale, ml.ml_empty(), idx)
+        relTol = ml.ml_set_cow(relTol, ml.ml_empty(), idx)
+        absTol = ml.ml_set_cow(absTol, ml.ml_empty(), idx)
+        vscale = ml.ml_set_cow(vscale, ml.ml_empty(), idx)
         relTol = ml.max(ml.ml_get(relTol, ml.ML_COLON), ml.ml_rdivide(ml.ml_get(absTol, ml.ML_COLON), ml.ml_get(vscale, ml.ML_COLON)))
         if ml.ml_bool(ml.isempty(relTol)):
             relTol = ml.eps

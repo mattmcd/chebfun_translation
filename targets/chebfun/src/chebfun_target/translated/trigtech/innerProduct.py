@@ -22,7 +22,7 @@ def innerProduct(f: Any = _UNSET, g: Any = _UNSET) -> Any:
     w = f.quadwts(n)
     out = ml.ml_mtimes(ml.ml_ctranspose(ml.bsxfun(ml.ml_times, ml.ml_transpose(w), ml.ml_getfield(f, 'values'))), ml.ml_getfield(g, 'values'))
     id = ml.logical(ml.ml_mtimes(ml.ml_ctranspose(ml.double(ml.ml_getfield(f, 'isReal'))), ml.double(ml.ml_getfield(g, 'isReal'))))
-    out = ml.ml_set(out, ml.real(ml.ml_get(out, id)), id)
+    out = ml.ml_set_cow(out, ml.real(ml.ml_get(out, id)), id)
     if ml.ml_bool(ml.isequal(f, g)):
         dout = ml.diag(ml.diag(out))
         out = ml.ml_add(ml.ml_sub(out, dout), ml.abs(dout))

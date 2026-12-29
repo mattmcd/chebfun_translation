@@ -61,8 +61,8 @@ def coeff_times_main(f: Any = _UNSET, g: Any = _UNSET) -> Any:
         _out_0, _out_1 = ml.ml_call_nargout(2, ml.size, g)
         gn = _out_0
         gm = _out_1
-        f = ml.ml_set(f, 0, ml.ml_colon(ml.ml_add(fn, 1), ml.ml_sub(ml.ml_add(fn, gn), 1)), ml.ML_COLON)
-        g = ml.ml_set(g, 0, ml.ml_colon(ml.ml_add(gn, 1), ml.ml_sub(ml.ml_add(fn, gn), 1)), ml.ML_COLON)
+        f = ml.ml_set_cow(f, 0, ml.ml_colon(ml.ml_add(fn, 1), ml.ml_sub(ml.ml_add(fn, gn), 1)), ml.ML_COLON)
+        g = ml.ml_set_cow(g, 0, ml.ml_colon(ml.ml_add(gn, 1), ml.ml_sub(ml.ml_add(fn, gn), 1)), ml.ML_COLON)
         if ml.ml_bool(ml.ml_ne(fm, gm)):
             if ml.ml_bool(ml.ml_eq(fm, 1)):
                 f = ml.repmat(f, 1, gm)

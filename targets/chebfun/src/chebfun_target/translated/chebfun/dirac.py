@@ -84,11 +84,11 @@ def dirac(f: Any = _UNSET, *_varargin: Any) -> Any:
         deltaMag = ml.ml_rdivide(1, ml.abs(fpVals))
     pointValues = ml.ml_vertcat(0, 0)
     if ml.ml_bool(rootA):
-        deltaMag = ml.ml_set(deltaMag, ml.ml_mrdivide(ml.ml_get(deltaMag, 1), 2), 1)
-        pointValues = ml.ml_set(pointValues, ml.ml_mtimes(ml.sign(ml.ml_get(deltaMag, 1)), ml.inf), 1)
+        deltaMag = ml.ml_set_cow(deltaMag, ml.ml_mrdivide(ml.ml_get(deltaMag, 1), 2), 1)
+        pointValues = ml.ml_set_cow(pointValues, ml.ml_mtimes(ml.sign(ml.ml_get(deltaMag, 1)), ml.inf), 1)
     if ml.ml_bool(rootB):
-        deltaMag = ml.ml_set(deltaMag, ml.ml_mrdivide(ml.ml_get(deltaMag, ml.ml_end(deltaMag, 0, 1)), 2), ml.ml_end(deltaMag, 0, 1))
-        pointValues = ml.ml_set(pointValues, ml.ml_mtimes(ml.sign(ml.ml_get(deltaMag, ml.ml_end(deltaMag, 0, 1))), ml.inf), 2)
+        deltaMag = ml.ml_set_cow(deltaMag, ml.ml_mrdivide(ml.ml_get(deltaMag, ml.ml_end(deltaMag, 0, 1)), 2), ml.ml_end(deltaMag, 0, 1))
+        pointValues = ml.ml_set_cow(pointValues, ml.ml_mtimes(ml.sign(ml.ml_get(deltaMag, ml.ml_end(deltaMag, 0, 1))), ml.inf), 2)
     data = ml.ml_setfield(data, 'deltaMag', ml.ml_transpose(deltaMag))
     data = ml.ml_setfield(data, 'deltaLoc', ml.ml_transpose(r))
     _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(d, 'funs'), deltafun(ml.ml_cell_get(ml.ml_getfield(d, 'funs', False), 1), data), 1)

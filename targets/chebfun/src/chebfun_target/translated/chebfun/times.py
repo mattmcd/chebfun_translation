@@ -39,7 +39,7 @@ def times(f: Any = _UNSET, g: Any = _UNSET) -> Any:
             if ml.ml_bool(ml.ml_not(ml.isscalar(g))):
                 ml.error('CHEBFUN:CHEBFUN:times:dim', 'Matrix dimensions must agree.')
             for k in ml.ml_iter(ml.ml_colon(1, numCols)):
-                f = ml.ml_set(f, ml.ml_times(ml.ml_get(f, k), g), k)
+                f = ml.ml_set_cow(f, ml.ml_times(ml.ml_get(f, k), g), k)
     elif ml.ml_bool(ml.ml_not(ml.isa(g, 'chebfun'))):
         ml.error('CHEBFUN:CHEBFUN:times:unknown', ml.ml_horzcat("Undefined function 'times' for input arguments of type ", '%s and %s.'), ml.class_(f), ml.class_(g))
     else:
@@ -63,13 +63,13 @@ def times(f: Any = _UNSET, g: Any = _UNSET) -> Any:
             g = ml.ml_dispatch('cheb2cell', g)
             if ml.ml_bool(ml.ml_eq(ml.numel(f), 1)):
                 for k in ml.ml_iter(ml.ml_colon(ml.numel(g), 1, ml.ml_neg(1))):
-                    h = ml.ml_set(h, ml.ml_times(ml.ml_cell_get(f, 1), ml.ml_cell_get(g, k)), k)
+                    h = ml.ml_set_cow(h, ml.ml_times(ml.ml_cell_get(f, 1), ml.ml_cell_get(g, k)), k)
             elif ml.ml_bool(ml.ml_eq(ml.numel(g), 1)):
                 for k in ml.ml_iter(ml.ml_colon(ml.numel(f), 1, ml.ml_neg(1))):
-                    h = ml.ml_set(h, ml.ml_times(ml.ml_cell_get(f, k), ml.ml_cell_get(g, 1)), k)
+                    h = ml.ml_set_cow(h, ml.ml_times(ml.ml_cell_get(f, k), ml.ml_cell_get(g, 1)), k)
             else:
                 for k in ml.ml_iter(ml.ml_colon(ml.numel(f), 1, ml.ml_neg(1))):
-                    h = ml.ml_set(h, ml.ml_times(ml.ml_cell_get(f, k), ml.ml_cell_get(g, k)), k)
+                    h = ml.ml_set_cow(h, ml.ml_times(ml.ml_cell_get(f, k), ml.ml_cell_get(g, k)), k)
             f = h
     f = ml.ml_dispatch('thresholdBreakpointValues', f)
     return f

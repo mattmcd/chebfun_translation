@@ -39,8 +39,8 @@ def standardCheck(f: Any = _UNSET, values: Any = _UNSET, data: Any = _UNSET, pre
         ishappy = ml.ml_false(1, m)
         cutoff = ml.zeros(1, m)
         for k in ml.ml_iter(ml.ml_colon(1, m)):
-            cutoff = ml.ml_set(cutoff, standardChop(ml.ml_get(coeffs, ml.ML_COLON, k), ml.ml_get(tol, k)), k)
-            ishappy = ml.ml_set(ishappy, ml.ml_lt(ml.ml_get(cutoff, k), n), k)
+            cutoff = ml.ml_set_cow(cutoff, standardChop(ml.ml_get(coeffs, ml.ML_COLON, k), ml.ml_get(tol, k)), k)
+            ishappy = ml.ml_set_cow(ishappy, ml.ml_lt(ml.ml_get(cutoff, k), n), k)
             if ml.ml_bool(ml.ml_not(ml.ml_get(ishappy, k))):
                 break
         ishappy = ml.all(ishappy)

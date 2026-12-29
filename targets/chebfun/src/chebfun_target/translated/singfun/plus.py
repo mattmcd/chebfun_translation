@@ -56,7 +56,7 @@ def plus(f: Any = _UNSET, g: Any = _UNSET) -> Any:
             _out_0, _out_1 = ml.ml_call_nargout(2, ml.sort, ml.ml_horzcat(ml.ml_get(fExps, side), ml.ml_get(gExps, side)))
             e = _out_0
             k = _out_1
-            newExps = ml.ml_set(newExps, ml.ml_get(e, 1), side)
+            newExps = ml.ml_set_cow(newExps, ml.ml_get(e, 1), side)
             if ml.ml_bool(ml.ml_eq(side, 1)):
                 newFactor = (lambda e=e: (lambda x: ml.ml_power(ml.ml_add(1, x), ml.diff(e))))()
             else:

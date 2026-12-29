@@ -17,5 +17,5 @@ def ode89(*_varargin: Any) -> Any:
         varargin = [list(_varargin)] if _varargin else []
         varargout = ml.ml_cell()
         _cell_idx = ml.ml_colon(1, _nargout)
-        varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), chebfun.constructODEsol, ml.ode89, *(varargin[0] if varargin else ())), _cell_idx)
+        varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(ml.ml_nargout_count(_cell_idx), chebfun.constructODEsol, ml.ode89, *(varargin[0] if varargin else ())), _cell_idx)
         return ml.ml_unpack_varargout(varargout, _nargout)

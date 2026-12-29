@@ -29,7 +29,7 @@ def standardChop(coeffs: Any = _UNSET, tol: Any = _UNSET) -> Any:
     b = ml.abs(coeffs)
     m = ml.ml_mtimes(ml.ml_get(b, ml.ml_end(b, 0, 1)), ml.ones(n, 1))
     for j in ml.ml_iter(ml.ml_colon(ml.ml_sub(n, 1), 1, ml.ml_neg(1))):
-        m = ml.ml_set(m, ml.max(ml.ml_get(b, j), ml.ml_get(m, ml.ml_add(j, 1))), j)
+        m = ml.ml_set_cow(m, ml.max(ml.ml_get(b, j), ml.ml_get(m, ml.ml_add(j, 1))), j)
     if ml.ml_bool(ml.ml_eq(ml.ml_get(m, 1), 0)):
         cutoff = 1
         return cutoff
@@ -51,7 +51,7 @@ def standardChop(coeffs: Any = _UNSET, tol: Any = _UNSET) -> Any:
         j3 = ml.sum(ml.ml_ge(envelope, ml.ml_mpower(tol, ml.ml_mrdivide(7, 6))))
         if ml.ml_bool(ml.ml_lt(j3, j2)):
             j2 = ml.ml_add(j3, 1)
-            envelope = ml.ml_set(envelope, ml.ml_mpower(tol, ml.ml_mrdivide(7, 6)), j2)
+            envelope = ml.ml_set_cow(envelope, ml.ml_mpower(tol, ml.ml_mrdivide(7, 6)), j2)
         cc = ml.log10(ml.ml_get(envelope, ml.ml_colon(1, j2)))
         cc = ml.ml_get(cc, ml.ML_COLON)
         cc = ml.ml_add(cc, ml.ml_ctranspose(ml.linspace(0, ml.ml_mtimes(ml.ml_mrdivide(ml.ml_neg(1), 3), ml.log10(tol)), j2)))

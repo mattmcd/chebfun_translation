@@ -88,7 +88,7 @@ def legpts(n: Any = _UNSET, int: Any = _UNSET, meth: Any = _UNSET) -> Any:
         if ml.ml_bool(ml.ml_gt(_nargout, 2)):
             v = ml.abs(v)
             v = ml.ml_rdivide(v, ml.max(v))
-            v = ml.ml_set(v, ml.ml_neg(ml.ml_get(v, ml.ml_colon(2, ml.ml_end(v, 0, 1), 2))), ml.ml_colon(2, ml.ml_end(v, 0, 1), 2))
+            v = ml.ml_set_cow(v, ml.ml_neg(ml.ml_get(v, ml.ml_colon(2, ml.ml_end(v, 0, 1), 2))), ml.ml_colon(2, ml.ml_end(v, 0, 1), 2))
         if ml.ml_bool((ml.ml_bool(ml.ml_eq(_nargout, 4)) and ml.ml_bool(ml.isempty(t)))):
             t = ml.acos(x)
         if ml.ml_bool(ml.ml_not(ml.all(ml.ml_eq(interval, ml.ml_horzcat(ml.ml_neg(1), 1))))):
@@ -287,7 +287,7 @@ def asy(n: Any = _UNSET, nout: Any = _UNSET) -> Any:
 def bessel12atj0k(m: Any = _UNSET) -> Any:
     Jk2 = ml.ml_empty()
     Jk2 = ml.zeros(m, 1)
-    Jk2 = ml.ml_set(Jk2, ml.ml_vertcat(0.2695141239419169, 0.1157801385822037, 0.07368635113640822, 0.05403757319811628, 0.04266142901724309, 0.03524210349099610, 0.03002107010305467, 0.02614739149530809, 0.02315912182469139, 0.02078382912226786), ml.ml_colon(1, 10))
+    Jk2 = ml.ml_set_cow(Jk2, ml.ml_vertcat(0.2695141239419169, 0.1157801385822037, 0.07368635113640822, 0.05403757319811628, 0.04266142901724309, 0.03524210349099610, 0.03002107010305467, 0.02614739149530809, 0.02315912182469139, 0.02078382912226786), ml.ml_colon(1, 10))
     if ml.ml_bool(ml.ml_le(m, 10)):
         Jk2 = ml.ml_get(Jk2, ml.ml_colon(1, m))
         return Jk2
@@ -295,5 +295,5 @@ def bessel12atj0k(m: Any = _UNSET) -> Any:
     ak = ml.ml_mtimes(ml.pi, ml.ml_sub(k, 0.25))
     ak2inv = ml.ml_power(ml.ml_rdivide(1, ak), 2)
     c = ml.ml_horzcat(ml.ml_mrdivide(ml.ml_neg(171497088497), 15206400), ml.ml_mrdivide(461797, 1152), ml.ml_mrdivide(ml.ml_neg(172913), 8064), ml.ml_mrdivide(151, 80), ml.ml_mrdivide(ml.ml_neg(7), 24), 0, 2)
-    Jk2 = ml.ml_set(Jk2, ml.ml_times(ml.ml_rdivide(1, ml.ml_mtimes(ml.pi, ak)), ml.ml_add(ml.ml_get(c, 7), ml.ml_times(ml.ml_power(ak2inv, 2), ml.ml_add(ml.ml_get(c, 5), ml.ml_times(ak2inv, ml.ml_add(ml.ml_get(c, 4), ml.ml_times(ak2inv, ml.ml_add(ml.ml_get(c, 3), ml.ml_times(ak2inv, ml.ml_add(ml.ml_get(c, 2), ml.ml_times(ak2inv, ml.ml_get(c, 1)))))))))))), k)
+    Jk2 = ml.ml_set_cow(Jk2, ml.ml_times(ml.ml_rdivide(1, ml.ml_mtimes(ml.pi, ak)), ml.ml_add(ml.ml_get(c, 7), ml.ml_times(ml.ml_power(ak2inv, 2), ml.ml_add(ml.ml_get(c, 5), ml.ml_times(ak2inv, ml.ml_add(ml.ml_get(c, 4), ml.ml_times(ak2inv, ml.ml_add(ml.ml_get(c, 3), ml.ml_times(ak2inv, ml.ml_add(ml.ml_get(c, 2), ml.ml_times(ak2inv, ml.ml_get(c, 1)))))))))))), k)
     return Jk2

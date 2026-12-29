@@ -48,7 +48,7 @@ def deriveContinuity(L: Any = _UNSET, dom: Any = _UNSET, makePeriodic: Any = _UN
             B = Z
             for m in ml.ml_iter(ml.ml_colon(0, ml.ml_sub(ml.ml_get(diffOrd, var), 1))):
                 for k in ml.ml_iter(ml.ml_colon(1, ml.length(left))):
-                    B = ml.ml_set(B, ml.ml_cell_get(C, ml.ml_add(m, 1), k), var)
+                    B = ml.ml_set_cow(B, ml.ml_cell_get(C, ml.ml_add(m, 1), k), var)
                     cont = cont.append(B, 0)
     L = ml.ml_setfield(L, 'continuity', cont)
     return L
@@ -62,5 +62,5 @@ def domainContinuity(dom: Any = _UNSET, maxorder: Any = _UNSET, left: Any = _UNS
     for m in ml.ml_iter(ml.ml_colon(1, maxorder)):
         Dm = operatorBlock.diff(dom, m)
         Dm_rep = ml.repmat(ml.ml_cell((Dm,)), 1, numIntervals)
-        C = ml.ml_set(C, ml.cellfun(ml.ml_mtimes, ml.ml_get(C, 1, ml.ML_COLON), Dm_rep, 'uniformOutput', ml.false), ml.ml_add(m, 1), ml.ML_COLON)
+        C = ml.ml_set_cow(C, ml.cellfun(ml.ml_mtimes, ml.ml_get(C, 1, ml.ML_COLON), Dm_rep, 'uniformOutput', ml.false), ml.ml_add(m, 1), ml.ML_COLON)
     return C

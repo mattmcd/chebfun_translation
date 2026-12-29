@@ -6,6 +6,7 @@ from typing import Any
 
 import matlab_runtime_numpy as ml
 from chebfun_target.translated._lazy import LazySymbol
+chebfun2 = LazySymbol('chebfun_nd.translated.chebfun2._class', 'chebfun2')
 quasimatrix = LazySymbol('chebfun_target.translated.quasimatrix', 'quasimatrix')
 
 _UNSET: Any = object()

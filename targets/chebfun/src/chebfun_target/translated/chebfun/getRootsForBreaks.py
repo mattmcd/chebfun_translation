@@ -19,7 +19,7 @@ def getRootsForBreaks(f: Any = _UNSET, tol: Any = _UNSET) -> Any:
             tol = 0
         rAll = ml.roots(f, 'nozerofun', 'nojump', 'nobreaks')
         rBreaks = ml.sort(ml.ml_get(rAll, ml.ML_COLON))
-        rBreaks = ml.ml_set(rBreaks, ml.ml_empty(), ml.isnan(rBreaks))
+        rBreaks = ml.ml_set_cow(rBreaks, ml.ml_empty(), ml.isnan(rBreaks))
         rootTol = ml.max(ml.ml_mtimes(ml.eps, ml.ml_dispatch('hscale', f)), tol)
-        rBreaks = ml.ml_set(rBreaks, ml.ml_empty(), ml.ml_vertcat(ml.false, ml.ml_lt(ml.diff(rBreaks), rootTol)))
+        rBreaks = ml.ml_set_cow(rBreaks, ml.ml_empty(), ml.ml_vertcat(ml.false, ml.ml_lt(ml.diff(rBreaks), rootTol)))
         return ml.ml_return_n(_nargout, rBreaks, rAll)

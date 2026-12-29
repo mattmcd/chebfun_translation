@@ -106,14 +106,14 @@ def constructorSplit(op: Any = _UNSET, dom: Any = _UNSET, data: Any = _UNSET, pr
                 data = getSingInfo(exps, singTypes, ml.ml_colon(ml.ml_sub(ml.ml_mtimes(2, k), 1), ml.ml_mtimes(2, k)), data)
             _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, getFun, opk, ml.ml_get(ends, ml.ml_colon(k, ml.ml_add(k, 1))), data, pref)
             funs = ml.ml_cell_set(funs, _out_0, k)
-            ishappy = ml.ml_set(ishappy, _out_1, k)
+            ishappy = ml.ml_set_cow(ishappy, _out_1, k)
             data = ml.ml_setfield(data, 'vscale', _out_2)
             if ml.ml_bool(ml.isinf(ml.ml_getfield(data, 'vscale'))):
                 data = ml.ml_setfield(data, 'vscale', 0)
         sad = ml.ml_not(ishappy)
         while ml.ml_bool(ml.any(sad)):
             diffEnds = ml.diff(ends)
-            diffEnds = ml.ml_set(diffEnds, 0, ml.ml_not(sad))
+            diffEnds = ml.ml_set_cow(diffEnds, 0, ml.ml_not(sad))
             _out_0, _out_1 = ml.ml_call_nargout(2, ml.max, diffEnds)
             ignored = _out_0
             k = _out_1

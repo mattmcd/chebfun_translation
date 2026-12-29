@@ -28,9 +28,9 @@ def restrict(f: Any = _UNSET, s: Any = _UNSET) -> Any:
     pref = chebfunpref()
     tol = ml.ml_getfield(ml.ml_getfield(pref, 'deltaPrefs'), 'proximityTol')
     if ml.ml_bool(ml.ml_lt(ml.abs(ml.ml_sub(ml.ml_get(s, 1), a)), tol)):
-        s = ml.ml_set(s, a, 1)
+        s = ml.ml_set_cow(s, a, 1)
     if ml.ml_bool(ml.ml_lt(ml.abs(ml.ml_sub(ml.ml_get(s, ml.ml_end(s, 0, 1)), b)), tol)):
-        s = ml.ml_set(s, b, ml.ml_end(s, 0, 1))
+        s = ml.ml_set_cow(s, b, ml.ml_end(s, 0, 1))
     if ml.ml_bool((ml.ml_bool((ml.ml_bool(ml.ml_lt(ml.ml_get(s, 1), a)) or ml.ml_bool(ml.ml_gt(ml.ml_get(s, ml.ml_end(s, 0, 1)), b)))) or ml.ml_bool(ml.any(ml.ml_le(ml.diff(s), 0))))):
         ml.error('CHEBFUN:DELTAFUN:restrict:badInterval', 'Not a valid subinterval.')
     elif ml.ml_bool((ml.ml_bool(ml.ml_eq(ml.numel(s), 2)) and ml.ml_bool(ml.all(ml.ml_eq(s, ml.ml_horzcat(a, b)))))):
@@ -49,10 +49,10 @@ def restrict(f: Any = _UNSET, s: Any = _UNSET) -> Any:
         if ml.ml_bool(ml.ml_not(ml.isempty(deltaLoc))):
             if ml.ml_bool(ml.ml_eq(ml.ml_get(deltaLoc, 1), ml.ml_get(s, k))):
                 if ml.ml_bool(ml.ml_ne(k, 1)):
-                    deltaMag = ml.ml_set(deltaMag, ml.ml_mrdivide(ml.ml_get(deltaMag, ml.ML_COLON, 1), 2), ml.ML_COLON, 1)
+                    deltaMag = ml.ml_set_cow(deltaMag, ml.ml_mrdivide(ml.ml_get(deltaMag, ml.ML_COLON, 1), 2), ml.ML_COLON, 1)
             if ml.ml_bool(ml.ml_eq(ml.ml_get(deltaLoc, ml.ml_end(deltaLoc, 0, 1)), ml.ml_get(s, ml.ml_add(k, 1)))):
                 if ml.ml_bool(ml.ml_ne(k, numFuns)):
-                    deltaMag = ml.ml_set(deltaMag, ml.ml_mrdivide(ml.ml_get(deltaMag, ml.ML_COLON, ml.ml_end(deltaMag, 1, 2)), 2), ml.ML_COLON, ml.ml_end(deltaMag, 1, 2))
+                    deltaMag = ml.ml_set_cow(deltaMag, ml.ml_mrdivide(ml.ml_get(deltaMag, ml.ML_COLON, ml.ml_end(deltaMag, 1, 2)), 2), ml.ML_COLON, ml.ml_end(deltaMag, 1, 2))
         if ml.ml_bool(ml.isempty(deltaLoc)):
             deltaLoc = ml.ml_empty()
             deltaMag = ml.ml_empty()

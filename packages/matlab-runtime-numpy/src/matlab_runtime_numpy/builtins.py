@@ -10,6 +10,7 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 from scipy import linalg as sp_linalg
+from scipy import sparse as sp_sparse
 
 from matlab_runtime_numpy.array import (
     ml_array,
@@ -26,6 +27,7 @@ from matlab_runtime_numpy.context import (
     ml_object_class,
     ml_return,
     nargout,
+    nargout_context,
 )
 
 # Constants
@@ -82,6 +84,50 @@ def ifft(x: Any, *args: Any) -> NDArray[Any]:
     )
     n_int = ml_int(n) if n is not None and ml_array(n).size > 0 else None
     res = np.asarray(np.fft.ifft(a, n=n_int, axis=axis))
+    if symmetric:
+        return res.real.copy()
+    if np.iscomplexobj(res) and np.all(res.imag == 0):
+        return res.real.copy()
+    return res
+
+
+def fft2(x: Any, m: Any = None, n: Any = None) -> NDArray[Any]:
+    """MATLAB ``fft2(X[, M, N])`` 2D discrete Fourier transform along axes 0 and 1."""
+    a = ml_array(x)
+    s: tuple[int, int] | None = None
+    if m is not None or n is not None:
+        m_int = ml_int(m) if (m is not None and ml_array(m).size > 0) else int(a.shape[0])
+        n_int = ml_int(n) if (n is not None and ml_array(n).size > 0) else int(a.shape[1])
+        s = (m_int, n_int)
+    return np.asarray(np.fft.fft2(a, s=s, axes=(0, 1)))
+
+
+def ifft2(x: Any, *args: Any) -> NDArray[Any]:
+    """MATLAB ``ifft2(X[, M, N][, 'symmetric'|'nonsymmetric'])`` 2D inverse DFT."""
+    a = ml_array(x)
+    symmetric = False
+    num_args: list[Any] = []
+    for arg in args:
+        if isinstance(arg, str):
+            low = arg.lower()
+            if low == "symmetric":
+                symmetric = True
+            elif low == "nonsymmetric":
+                symmetric = False
+        else:
+            num_args.append(arg)
+    s: tuple[int, int] | None = None
+    if len(num_args) >= 1:
+        m_arg = num_args[0]
+        n_arg = num_args[1] if len(num_args) >= 2 else None
+        m_int = (
+            ml_int(m_arg) if (m_arg is not None and ml_array(m_arg).size > 0) else int(a.shape[0])
+        )
+        n_int = (
+            ml_int(n_arg) if (n_arg is not None and ml_array(n_arg).size > 0) else int(a.shape[1])
+        )
+        s = (m_int, n_int)
+    res = np.asarray(np.fft.ifft2(a, s=s, axes=(0, 1)))
     if symmetric:
         return res.real.copy()
     if np.iscomplexobj(res) and np.all(res.imag == 0):
@@ -151,11 +197,13 @@ def svd(a: Any, *args: Any) -> Any:
     return ml_return(ml_array(u), s_mat, ml_array(vh.conj().T))
 
 
-def norm(x: Any, p: Any = 2) -> NDArray[np.float64]:
-    """MATLAB ``norm(X, p)``."""
+def norm(x: Any, *args: Any) -> NDArray[np.float64]:
+    """MATLAB ``norm(X[, p])``."""
     cls = ml_object_class(x)
     if cls is not None and hasattr(cls, "norm"):
-        return ml_array(cls.norm(x, p))
+        with nargout_context(1):
+            return ml_array(cls.norm(x, *args))
+    p: Any = args[0] if args else 2
     a = ml_array(x)
     if a.size == 0:
         return ml_array(0.0)
@@ -871,7 +919,8 @@ def isempty(x: Any) -> NDArray[np.bool_]:
         return true
     cls = ml_object_class(x)
     if cls is not None and hasattr(cls, "isempty"):
-        return np.array([[bool(ml_scalar(cls.isempty(x)))]], dtype=np.bool_)
+        with nargout_context(1):
+            return np.array([[bool(ml_scalar(cls.isempty(x)))]], dtype=np.bool_)
     if isinstance(x, (list, tuple, str)):
         return np.array([[len(x) == 0]], dtype=np.bool_)
     return np.array([[ml_array(x).size == 0]], dtype=np.bool_)
@@ -910,6 +959,8 @@ def isreal(x: Any) -> Any:
 
 def isnumeric(x: Any) -> NDArray[np.bool_]:
     if isinstance(x, (int, float, complex, np.number)):
+        return true
+    if sp_sparse.issparse(x):
         return true
     if isinstance(x, np.ndarray) and (
         np.issubdtype(x.dtype, np.number) or np.issubdtype(x.dtype, np.complexfloating)
@@ -1015,6 +1066,17 @@ def get(obj: Any, prop: Any, *extra: Any) -> Any:
     if cls is not None and hasattr(cls, "get"):
         return cls.get(obj, str(prop), *extra)
     return getattr(obj, str(prop))
+
+
+def set(obj: Any, *args: Any) -> Any:
+    """MATLAB ``set(obj, prop, val, ...)`` property setter with OOP dispatch."""
+    cls = ml_object_class(obj)
+    if cls is not None and hasattr(cls, "set"):
+        return cls.set(obj, *args)
+    if isinstance(obj, (MatlabObject, MatlabStruct)):
+        for i in range(0, len(args) - 1, 2):
+            setattr(obj, str(args[i]), args[i + 1])
+    return obj
 
 
 _LAST_WARNING: tuple[str, str] = ("", "")

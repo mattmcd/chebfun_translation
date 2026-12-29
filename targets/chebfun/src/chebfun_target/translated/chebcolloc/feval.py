@@ -23,5 +23,5 @@ def feval(disc: Any = _UNSET, location: Any = _UNSET, direction: Any = _UNSET) -
     E = ml.zeros(1, N)
     intnum = disc.whichInterval(location, direction)
     active = ml.ml_add(ml.ml_get(offset, intnum), ml.ml_colon(1, ml.ml_get(n, intnum)))
-    E = ml.ml_set(E, barymat(location, ml.ml_get(x, active), ml.ml_get(v, active)), 1, active)
+    E = ml.ml_set_cow(E, barymat(location, ml.ml_get(x, active), ml.ml_get(v, active)), 1, active)
     return E

@@ -51,7 +51,7 @@ def tweakDomain(f: Any = _UNSET, g: Any = _UNSET, tol: Any = _UNSET, side: Any =
             newBreaksLocF = ml.cell(1, ml.numel(f))
             for k in ml.ml_iter(ml.ml_colon(1, ml.numel(f))):
                 _out_0, _out_1, _out_2, _out_3 = ml.ml_call_nargout(4, ml.ml_dispatch, 'tweakDomain', ml.ml_get(f, k), dummy, tol, 1)
-                f = ml.ml_set(f, _out_0, k)
+                f = ml.ml_set_cow(f, _out_0, k)
                 dummy = _out_1
                 newBreaksLocF = ml.ml_cell_set(newBreaksLocF, _out_2, k)
                 ignored = _out_3
@@ -68,9 +68,9 @@ def tweakDomain(f: Any = _UNSET, g: Any = _UNSET, tol: Any = _UNSET, side: Any =
         fDom = ml.ml_getfield(f, 'domain')
         gDom = ml.ml_getfield(g, 'domain')
         tinyIntsF = ml.ml_lt(ml.diff(fDom), ml.ml_mtimes(2, tol))
-        fDom = ml.ml_set(fDom, ml.NaN, ml.ml_or(ml.ml_horzcat(tinyIntsF, 0), ml.ml_horzcat(0, tinyIntsF)))
+        fDom = ml.ml_set_cow(fDom, ml.NaN, ml.ml_or(ml.ml_horzcat(tinyIntsF, 0), ml.ml_horzcat(0, tinyIntsF)))
         tinyIntsG = ml.ml_lt(ml.diff(gDom), ml.ml_mtimes(2, tol))
-        gDom = ml.ml_set(gDom, ml.NaN, ml.ml_or(ml.ml_horzcat(tinyIntsG, 0), ml.ml_horzcat(0, tinyIntsG)))
+        gDom = ml.ml_set_cow(gDom, ml.NaN, ml.ml_or(ml.ml_horzcat(tinyIntsG, 0), ml.ml_horzcat(0, tinyIntsG)))
         diffDomains = ml.bsxfun((lambda a, b: ml.abs(ml.ml_sub(a, b))), fDom, ml.ml_transpose(gDom))
         idx = ml.ml_and(ml.ml_gt(diffDomains, 0), ml.ml_lt(diffDomains, tol))
         newBreaksLocF = ml.max(idx, ml.ml_empty(), 1)
@@ -82,10 +82,10 @@ def tweakDomain(f: Any = _UNSET, g: Any = _UNSET, tol: Any = _UNSET, side: Any =
         else:
             newBreaks = ml.ml_get(ml.ml_getfield(g, 'domain', False), newBreaksLocG)
         rndIdx = ml.ml_lt(ml.abs(ml.ml_sub(ml.round(newBreaks), newBreaks)), tol)
-        newBreaks = ml.ml_set(newBreaks, ml.round(ml.ml_get(newBreaks, rndIdx)), rndIdx)
-        _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(f, 'domain'), newBreaks, newBreaksLocF)
+        newBreaks = ml.ml_set_cow(newBreaks, ml.round(ml.ml_get(newBreaks, rndIdx)), rndIdx)
+        _nested_tmp = ml.ml_set_cow(ml.ml_getfield_or_empty(f, 'domain'), newBreaks, newBreaksLocF)
         f = ml.ml_setfield(f, 'domain', _nested_tmp)
-        _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(g, 'domain'), newBreaks, newBreaksLocG)
+        _nested_tmp = ml.ml_set_cow(ml.ml_getfield_or_empty(g, 'domain'), newBreaks, newBreaksLocG)
         g = ml.ml_setfield(g, 'domain', _nested_tmp)
         newBreaksLocF = ml.find(newBreaksLocF)
         newBreaksLocG = ml.find(newBreaksLocG)

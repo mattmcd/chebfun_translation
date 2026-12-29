@@ -42,10 +42,10 @@ def cf(f: Any = _UNSET, m: Any = _UNSET, n: Any = _UNSET, M: Any = _UNSET) -> An
                     qk = _out_1
                     rk = _out_2
                     sk = _out_3
-                    p = ml.ml_set(p, pk, k)
-                    q = ml.ml_set(q, qk, k)
+                    p = ml.ml_set_cow(p, pk, k)
+                    q = ml.ml_set_cow(q, qk, k)
                     r = ml.ml_cell_set(r, rk, k)
-                    s = ml.ml_set(s, sk, k)
+                    s = ml.ml_set_cow(s, sk, k)
                 if ml.ml_bool(ml.ml_getfield(ml.ml_get(f, 1), 'isTransposed')):
                     p = ml.ml_transpose(p)
                     q = ml.ml_transpose(q)
@@ -160,7 +160,7 @@ def rationalCF(f: Any = _UNSET, a: Any = _UNSET, m: Any = _UNSET, n: Any = _UNSE
         maxnfft = ml.ml_mpower(2, 17)
         tolCond = 1e13
         tolCondG = 1e3
-        a = ml.ml_set(a, ml.ml_mtimes(2, ml.ml_get(a, ml.ml_end(a, 0, 1))), ml.ml_end(a, 0, 1))
+        a = ml.ml_set_cow(a, ml.ml_mtimes(2, ml.ml_get(a, ml.ml_end(a, 0, 1))), ml.ml_end(a, 0, 1))
         if ml.ml_bool(ml.ml_lt(ml.ml_mrdivide(ml.max(ml.abs(ml.ml_get(a, ml.ml_colon(ml.ml_sub(ml.ml_end(a, 0, 1), 1), 1, ml.ml_neg(2))))), ml.ml_dispatch('vscale', f)), ml.eps)):
             if ml.ml_bool(ml.ml_not((ml.ml_bool(ml.mod(m, 2)) or ml.ml_bool(ml.mod(n, 2))))):
                 m = ml.ml_add(m, 1)
@@ -226,7 +226,7 @@ def rationalCF(f: Any = _UNSET, a: Any = _UNSET, m: Any = _UNSET, n: Any = _UNSE
         ac = ml.real(ac)
         b = ml.ones(1, ml.ml_add(n, 1))
         for j in ml.ml_iter(ml.ml_colon(1, n)):
-            b = ml.ml_set(b, ml.ml_mrdivide(ml.ml_neg(ml.ml_mtimes(ml.ml_get(b, ml.ml_colon(1, j)), ml.ml_get(ac, ml.ml_colon(ml.ml_sub(ml.ml_end(ac, 0, 1), j), ml.ml_sub(ml.ml_end(ac, 0, 1), 1))))), j), ml.ml_add(j, 1))
+            b = ml.ml_set_cow(b, ml.ml_mrdivide(ml.ml_neg(ml.ml_mtimes(ml.ml_get(b, ml.ml_colon(1, j)), ml.ml_get(ac, ml.ml_colon(ml.ml_sub(ml.ml_end(ac, 0, 1), j), ml.ml_sub(ml.ml_end(ac, 0, 1), 1))))), j), ml.ml_add(j, 1))
         z = ml.roots(b)
         if ml.ml_bool(ml.any(ml.ml_gt(ml.abs(z), 1))):
             ml.warning('CHEBFUN:CHEBFUN:cf:illConditioned', 'Ill-conditioning detected. Results may be inaccurate.')
@@ -252,7 +252,7 @@ def rationalCF(f: Any = _UNSET, a: Any = _UNSET, m: Any = _UNSET, n: Any = _UNSE
         gam = ml.ml_transpose(gam)
         gam = ml.ml_horzcat(ml.zeros(1, ml.ml_sub(ml.ml_add(ml.ml_mtimes(2, m), 1), ml.length(gam))), gam)
         gam = ml.ml_get(gam, ml.ml_colon(ml.ml_end(gam, 0, 1), ml.ml_sub(ml.ml_end(gam, 0, 1), ml.ml_mtimes(2, m)), ml.ml_neg(1)))
-        gam = ml.ml_set(gam, ml.ml_mtimes(2, ml.ml_get(gam, 1)), 1)
+        gam = ml.ml_set_cow(gam, ml.ml_mtimes(2, ml.ml_get(gam, 1)), 1)
         gam = ml.toeplitz(gam)
         A = ml.ml_get(gam, ml.ml_colon(1, m), ml.ml_colon(1, m))
         B = ml.ml_get(gam, ml.ml_colon(1, m), ml.ml_add(m, 1))

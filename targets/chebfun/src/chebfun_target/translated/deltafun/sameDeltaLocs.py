@@ -38,8 +38,8 @@ def sameDeltaLocs(f: Any = _UNSET, g: Any = _UNSET, tol: Any = _UNSET) -> Any:
                 maxLoc = ml.max(ml.abs(ml.ml_horzcat(ml.ml_get(loc1, i), ml.ml_get(loc2, j))))
                 p = ml.ml_or(p, ml.ml_lt(ml.ml_mrdivide(ml.abs(ml.ml_sub(ml.ml_get(loc1, i), ml.ml_get(loc2, j))), maxLoc), tol))
                 if ml.ml_bool(p):
-                    idx1 = ml.ml_set(idx1, 1, i)
-                    idx2 = ml.ml_set(idx2, 1, j)
+                    idx1 = ml.ml_set_cow(idx1, 1, i)
+                    idx2 = ml.ml_set_cow(idx2, 1, j)
         idx1 = ml.logical(idx1)
         idx2 = ml.logical(idx2)
         if ml.ml_bool(ml.ml_eq(_nargout, 2)):

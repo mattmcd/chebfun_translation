@@ -34,11 +34,11 @@ def multmat(n: Any = _UNSET, f: Any = _UNSET, lambda_: Any = _UNSET) -> Any:
         H = ultraS.sphankel(ml.ml_get(a, ml.ml_colon(2, ml.ml_end(a, 0, 1))))
         sub1 = ml.ml_colon(2, ml.length(a))
         sub2 = ml.ml_colon(1, ml.ml_sub(ml.length(a), 1))
-        M = ml.ml_set(M, ml.ml_add(ml.ml_get(M, sub1, sub2), H), sub1, sub2)
+        M = ml.ml_set_cow(M, ml.ml_add(ml.ml_get(M, sub1, sub2), H), sub1, sub2)
     elif ml.ml_bool(ml.ml_eq(lambda_, 1)):
         M = ml.ml_mrdivide(ultraS.sptoeplitz(ml.ml_vertcat(ml.ml_mtimes(2, ml.ml_get(a, 1)), ml.ml_get(a, ml.ml_colon(2, ml.ml_end(a, 0, 1)))), ml.ml_vertcat(ml.ml_mtimes(2, ml.ml_get(a, 1)), ml.ml_get(a, ml.ml_colon(2, ml.ml_end(a, 0, 1))))), 2)
         sub = ml.ml_colon(1, ml.ml_sub(ml.length(a), 2))
-        M = ml.ml_set(M, ml.ml_sub(ml.ml_get(M, sub, sub), ultraS.sphankel(ml.ml_mrdivide(ml.ml_get(a, ml.ml_colon(3, ml.ml_end(a, 0, 1))), 2))), sub, sub)
+        M = ml.ml_set_cow(M, ml.ml_sub(ml.ml_get(M, sub, sub), ultraS.sphankel(ml.ml_mrdivide(ml.ml_get(a, ml.ml_colon(3, ml.ml_end(a, 0, 1))), 2))), sub, sub)
     else:
         a = ml.ml_mtimes(ultraS.convertmat(n, 0, ml.ml_sub(lambda_, 1)), a)
         m = ml.ml_mtimes(2, n)

@@ -27,7 +27,7 @@ def trigpoly(n: Any = _UNSET, d: Any = _UNSET) -> Any:
     N = ml.ml_add(ml.max(ml.abs(n)), 1)
     c = ml.zeros(ml.ml_sub(ml.ml_mtimes(2, N), 1), ml.numel(n))
     for k in ml.ml_iter(ml.ml_colon(1, ml.numel(n))):
-        c = ml.ml_set(c, 1, ml.ml_sub(N, ml.ml_get(n, k)), k)
+        c = ml.ml_set_cow(c, 1, ml.ml_sub(N, ml.ml_get(n, k)), k)
     f = chebfun(c, ml.ml_get(d, ml.ml_horzcat(1, ml.ml_end(d, 0, 1))), 'periodic', 'coeffs')
     if ml.ml_bool(ml.ml_gt(ml.size(n, 1), 1)):
         f = ml.ml_transpose(f)

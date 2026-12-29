@@ -29,11 +29,11 @@ def minandmax(f: Any = _UNSET) -> Any:
             posIdx = ml.find(ml.ml_gt(deltaFuns, 0))
             negIdx = ml.find(ml.ml_lt(deltaFuns, 0))
             if ml.ml_bool(ml.ml_not(ml.isempty(posIdx))):
-                vals = ml.ml_set(vals, ml.Inf, 2)
+                vals = ml.ml_set_cow(vals, ml.Inf, 2)
                 loc = ml.ml_get(deltaLoc, posIdx)
-                pos = ml.ml_set(pos, ml.ml_get(loc, 1), 2)
+                pos = ml.ml_set_cow(pos, ml.ml_get(loc, 1), 2)
             if ml.ml_bool(ml.ml_not(ml.isempty(negIdx))):
-                vals = ml.ml_set(vals, ml.ml_neg(ml.Inf), 1)
+                vals = ml.ml_set_cow(vals, ml.ml_neg(ml.Inf), 1)
                 loc = ml.ml_get(deltaLoc, negIdx)
-                pos = ml.ml_set(pos, ml.ml_get(loc, 1), 1)
+                pos = ml.ml_set_cow(pos, ml.ml_get(loc, 1), 1)
         return ml.ml_return_n(_nargout, vals, pos)

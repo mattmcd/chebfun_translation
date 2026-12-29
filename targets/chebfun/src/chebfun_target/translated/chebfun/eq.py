@@ -30,7 +30,7 @@ def eq(f: Any = _UNSET, g: Any = _UNSET) -> Any:
             h = ml.ml_setfield(h, 'funs', _nested_tmp)
     nanMask = ml.isnan(ml.ml_getfield(h, 'pointValues'))
     ind = ml.ml_not(nanMask)
-    _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(h, 'pointValues'), ml.ml_not(ml.ml_get(ml.ml_getfield(h, 'pointValues', False), ind)), ind)
+    _nested_tmp = ml.ml_set_cow(ml.ml_getfield_or_empty(h, 'pointValues'), ml.ml_not(ml.ml_get(ml.ml_getfield(h, 'pointValues', False), ind)), ind)
     h = ml.ml_setfield(h, 'pointValues', _nested_tmp)
     h = ml.ml_dispatch('merge', h)
     return h

@@ -16,5 +16,5 @@ def resetPointValues(f: Any = _UNSET) -> Any:
         f = ml.ml_copy(f)
     for k in ml.ml_iter(ml.ml_colon(1, ml.numel(f))):
         _nested_tmp = ml.ml_setfield(ml.ml_get(f, k), 'pointValues', chebfun.getValuesAtBreakpoints(ml.ml_getfield(ml.ml_get(f, k), 'funs')))
-        f = ml.ml_set(f, _nested_tmp, k)
+        f = ml.ml_set_cow(f, _nested_tmp, k)
     return f

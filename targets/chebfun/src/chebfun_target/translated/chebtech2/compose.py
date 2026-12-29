@@ -128,8 +128,8 @@ def composeNested1(op: Any = _UNSET, values: Any = _UNSET, pref: Any = _UNSET, f
             f = ml.ml_dispatch('prolong', f, n)
             fvalues = f.coeffs2vals(ml.ml_getfield(f, 'coeffs'))
             v1 = ml.ml_get(fvalues, ml.ml_colon(2, ml.ml_sub(ml.ml_end(fvalues, 0, 2), 1), 2), ml.ML_COLON)
-            values = ml.ml_set(values, values, ml.ml_colon(1, n, 2), ml.ML_COLON)
-            values = ml.ml_set(values, ml.feval(op, v1), ml.ml_colon(2, ml.ml_sub(ml.ml_end(values, 0, 2), 1), 2), ml.ML_COLON)
+            values = ml.ml_set_cow(values, values, ml.ml_colon(1, n, 2), ml.ML_COLON)
+            values = ml.ml_set_cow(values, ml.feval(op, v1), ml.ml_colon(2, ml.ml_sub(ml.ml_end(values, 0, 2), 1), 2), ml.ML_COLON)
         return ml.ml_return_n(_nargout, values, giveUp)
 
 def composeNested2(op: Any = _UNSET, values: Any = _UNSET, pref: Any = _UNSET, f: Any = _UNSET, g: Any = _UNSET) -> Any:
@@ -155,6 +155,6 @@ def composeNested2(op: Any = _UNSET, values: Any = _UNSET, pref: Any = _UNSET, f
             g = ml.ml_dispatch('prolong', g, n)
             gvalues = g.coeffs2vals(ml.ml_getfield(g, 'coeffs'))
             v2 = ml.ml_get(gvalues, ml.ml_colon(2, ml.ml_sub(ml.ml_end(gvalues, 0, 2), 1), 2), ml.ML_COLON)
-            values = ml.ml_set(values, values, ml.ml_colon(1, n, 2), ml.ML_COLON)
-            values = ml.ml_set(values, ml.feval(op, v1, v2), ml.ml_colon(2, ml.ml_sub(ml.ml_end(values, 0, 2), 1), 2), ml.ML_COLON)
+            values = ml.ml_set_cow(values, values, ml.ml_colon(1, n, 2), ml.ML_COLON)
+            values = ml.ml_set_cow(values, ml.feval(op, v1, v2), ml.ml_colon(2, ml.ml_sub(ml.ml_end(values, 0, 2), 1), 2), ml.ML_COLON)
         return ml.ml_return_n(_nargout, values, giveUp)

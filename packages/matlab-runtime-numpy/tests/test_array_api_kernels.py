@@ -23,6 +23,8 @@ from matlab_runtime_numpy.array_api_compat import (
     vals2coeffs_xp,
 )
 
+jax.config.update("jax_enable_x64", True)
+
 
 def _make_strict_array_api_ns() -> Any:
     """Construct a minimal Python Array API 2023.12 namespace (no NumPy-only extensions).

@@ -19,7 +19,7 @@ def mat2fun(disc: Any = _UNSET, values: Any = _UNSET, cutoff: Any = _UNSET) -> A
     if ml.ml_bool(ml.iscell(values)):
         values = ml.cell2mat(values)
     componentLength = ml.ones(1, numVar)
-    componentLength = ml.ml_set(componentLength, ml.sum(n), isFun)
+    componentLength = ml.ml_set_cow(componentLength, ml.sum(n), isFun)
     values = ml.mat2cell(values, componentLength, ml.size(values, 2))
     f = ml.cell(numVar, 1)
     for j in ml.ml_iter(ml.ml_colon(1, numVar)):

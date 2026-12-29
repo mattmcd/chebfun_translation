@@ -14,5 +14,5 @@ def transpose(F: Any = _UNSET) -> Any:
         F = ml.ml_copy(F)
     for k in ml.ml_iter(ml.ml_colon(1, ml.numel(F))):
         _nested_tmp = ml.ml_setfield(ml.ml_get(F, k), 'isTransposed', ml.ml_not(ml.ml_getfield(ml.ml_get(F, k), 'isTransposed')))
-        F = ml.ml_set(F, _nested_tmp, k)
+        F = ml.ml_set_cow(F, _nested_tmp, k)
     return F

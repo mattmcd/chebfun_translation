@@ -20,7 +20,7 @@ def chebpolyvalm(p: Any = _UNSET, A: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_not(ml.isvector(p))):
         ml.error('CHEBFUN:chebpolyvalm:vector', 'P must be a vector.')
     p = ml.flipud(ml.ml_get(p, ml.ML_COLON))
-    p = ml.ml_set(p, ml.ml_mtimes(2, ml.ml_get(p, 1)), 1)
+    p = ml.ml_set_cow(p, ml.ml_mtimes(2, ml.ml_get(p, 1)), 1)
     n = ml.length(p)
     BOld = ml.zeros(m)
     B = ml.zeros(m)

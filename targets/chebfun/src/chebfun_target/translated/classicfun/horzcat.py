@@ -19,7 +19,7 @@ def horzcat(*_varargin: Any) -> Any:
         out = ml.ml_cell_get(varargin, 1)
         return out
     else:
-        varargin = ml.ml_set(varargin, ml.ml_empty(), empties)
+        varargin = ml.ml_set_cow(varargin, ml.ml_empty(), empties)
     out = ml.ml_cell_get(varargin, 1)
     onefuns = ml.cellfun((lambda f: ml.ml_getfield(f, 'onefun')), varargin, 'UniformOutput', ml.false)
     out = ml.ml_setfield(out, 'onefun', ml.ml_horzcat(*ml.ml_cell_expand(onefuns)))

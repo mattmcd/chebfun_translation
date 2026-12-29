@@ -65,7 +65,7 @@ def ratinterp(*_varargin: Any) -> Any:
                 residues = ml.ml_get(residues, ind)
                 for j in ml.ml_iter(ml.ml_colon(1, ml.ml_sub(ml.length(poles), 1))):
                     if ml.ml_bool(ml.ml_eq(ml.ml_get(poles, ml.ml_add(j, 1)), ml.ml_get(poles, j))):
-                        residues = ml.ml_set(residues, ml.ml_get(residues, j), ml.ml_add(j, 1))
+                        residues = ml.ml_set_cow(residues, ml.ml_get(residues, j), ml.ml_add(j, 1))
             else:
                 poles = ml.roots(q, 'all')
         outArgs = ml.ml_cell((p, q, r, mu, nu, poles, residues))
@@ -73,7 +73,7 @@ def ratinterp(*_varargin: Any) -> Any:
             varargout = ml.ml_cell_set(varargout, r, 1)
         elif ml.ml_bool(ml.ml_le(_nargout, 7)):
             _cell_idx = ml.ml_colon(1, _nargout)
-            varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), ml.ml_cell_get, outArgs, ml.ml_colon(1, _nargout)), _cell_idx)
+            varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(ml.ml_nargout_count(_cell_idx), ml.ml_cell_get, outArgs, ml.ml_colon(1, _nargout)), _cell_idx)
         else:
             ml.error('CHEBFUN:CHEBFUN:ratinterp:nargout', 'Incorrect number of output arguments.')
         return ml.ml_unpack_varargout(varargout, _nargout)
@@ -99,14 +99,14 @@ def parseInputs(*_varargin: Any) -> Any:
             ml.error('CHEBFUN:ratinterp:tooManyArgs', 'Too many input arguments.')
         if ml.ml_bool(ml.ml_eq(_nargin, 7)):
             dom = ml.ml_cell_get(varargin, 1)
-            varargin = ml.ml_set(varargin, ml.ml_empty(), 1)
+            varargin = ml.ml_set_cow(varargin, ml.ml_empty(), 1)
             if ml.ml_bool((ml.ml_bool(ml.ml_not(ml.isempty(dom))) and ml.ml_bool((ml.ml_bool(ml.ml_not(ml.isfloat(dom))) or ml.ml_bool(ml.ml_not(ml.isequal(ml.size(dom), ml.ml_horzcat(1, 2)))))))):
                 ml.error('CHEBFUN:ratinterp:badDom1', 'Domain should be a 1 x 2 row vector of endpoints.')
             if ml.ml_bool(ml.ml_le(ml.diff(dom), 0)):
                 ml.error('CHEBFUN:ratinterp:badDom2', 'Invalid domain.')
         elif ml.ml_bool((ml.ml_bool(ml.isempty(ml.ml_cell_get(varargin, 1))) or ml.ml_bool((ml.ml_bool(ml.isfloat(ml.ml_cell_get(varargin, 1))) and ml.ml_bool(ml.isequal(ml.size(ml.ml_cell_get(varargin, 1)), ml.ml_horzcat(1, 2))))))):
             dom = ml.ml_cell_get(varargin, 1)
-            varargin = ml.ml_set(varargin, ml.ml_empty(), 1)
+            varargin = ml.ml_set_cow(varargin, ml.ml_empty(), 1)
         else:
             dom = ml.ml_empty()
         varargin = ml.ml_horzcat(varargin, ml.repmat(ml.ml_cell((ml.ml_empty(),)), ml.ml_horzcat(1, ml.ml_sub(6, ml.length(varargin)))))
@@ -219,7 +219,7 @@ def assembleMatrices(f: Any = _UNSET, n: Any = _UNSET, xi: Any = _UNSET, xi_type
             if ml.ml_bool(ml.ml_eq(ml.ml_get(xi_type, 5), '0')):
                 row = ml.ml_mrdivide(ml.conj(ml.fft(ml.conj(f))), N1)
                 col = ml.ml_mrdivide(ml.fft(f), N1)
-                col = ml.ml_set(col, ml.ml_get(row, 1), 1)
+                col = ml.ml_set_cow(col, ml.ml_get(row, 1), 1)
                 Z = ml.toeplitz(col, ml.ml_get(row, ml.ml_colon(1, ml.ml_add(n, 1))))
             elif ml.ml_bool(ml.ml_eq(ml.ml_get(xi_type, 5), '1')):
                 D = chebtech1.coeffs2vals(ml.eye(N1))
@@ -230,9 +230,9 @@ def assembleMatrices(f: Any = _UNSET, n: Any = _UNSET, xi: Any = _UNSET, xi_type
             R = ml.ml_empty()
         else:
             C = ml.ones(N1)
-            C = ml.ml_set(C, xi, ml.ML_COLON, 2)
+            C = ml.ml_set_cow(C, xi, ml.ML_COLON, 2)
             for k in ml.ml_iter(ml.ml_colon(3, N1)):
-                C = ml.ml_set(C, ml.ml_sub(ml.ml_times(ml.ml_mtimes(2, xi), ml.ml_get(C, ml.ML_COLON, ml.ml_sub(k, 1))), ml.ml_get(C, ml.ML_COLON, ml.ml_sub(k, 2))), ml.ML_COLON, k)
+                C = ml.ml_set_cow(C, ml.ml_sub(ml.ml_times(ml.ml_mtimes(2, xi), ml.ml_get(C, ml.ML_COLON, ml.ml_sub(k, 1))), ml.ml_get(C, ml.ML_COLON, ml.ml_sub(k, 2))), ml.ML_COLON, k)
             _out_0, _out_1 = ml.ml_call_nargout(2, ml.qr, C)
             C = _out_0
             R = _out_1
@@ -260,7 +260,7 @@ def computeDenominatorCoeffs(Z: Any = _UNSET, m: Any = _UNSET, n: Any = _UNSET, 
                     V = _out_2
                     ns = ml.floor(ml.ml_mrdivide(n, 2))
                     b = ml.zeros(ml.ml_add(n, 1), 1)
-                    b = ml.ml_set(b, ml.ml_get(V, ml.ML_COLON, ml.ml_end(V, 1, 2)), ml.ml_colon(1, ml.ml_end(b, 0, 1), 2))
+                    b = ml.ml_set_cow(b, ml.ml_get(V, ml.ML_COLON, ml.ml_end(V, 1, 2)), ml.ml_colon(1, ml.ml_end(b, 0, 1), 2))
                 ssv = ml.ml_get(S, ns, ns)
                 if ml.ml_bool(ml.ml_gt(ssv, ts)):
                     break
@@ -306,9 +306,9 @@ def computeNumeratorCoeffs(f: Any = _UNSET, m: Any = _UNSET, n: Any = _UNSET, xi
     else:
         a = ml.ml_mtimes(ml.ml_get(Z, ml.ml_colon(1, ml.ml_add(m, 1)), ml.ml_colon(1, ml.ml_add(n, 1))), b)
     if ml.ml_bool(fEven):
-        a = ml.ml_set(a, 0, ml.ml_colon(2, ml.ml_end(a, 0, 1), 2))
+        a = ml.ml_set_cow(a, 0, ml.ml_colon(2, ml.ml_end(a, 0, 1), 2))
     elif ml.ml_bool(fOdd):
-        a = ml.ml_set(a, 0, ml.ml_colon(1, ml.ml_end(a, 0, 1), 2))
+        a = ml.ml_set_cow(a, 0, ml.ml_colon(1, ml.ml_end(a, 0, 1), 2))
     return a
 
 def trimCoeffs(a: Any = _UNSET, b: Any = _UNSET, tol: Any = _UNSET, ts: Any = _UNSET) -> Any:
@@ -401,10 +401,10 @@ def constructRatApproxCheb1(a: Any = _UNSET, b: Any = _UNSET, mu: Any = _UNSET, 
         if ml.ml_bool(ml.ml_gt(nu, 0)):
             qx = chebtech1.coeffs2vals(b)
             wp = ml.sin(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_add(ml.ml_mtimes(2, ml.ml_colon(0, mu)), 1), ml.pi), ml.ml_mtimes(2, ml.ml_add(mu, 1))))
-            wp = ml.ml_set(wp, ml.ml_neg(ml.ml_get(wp, ml.ml_colon(2, ml.ml_end(wp, 0, 1), 2))), ml.ml_colon(2, ml.ml_end(wp, 0, 1), 2))
+            wp = ml.ml_set_cow(wp, ml.ml_neg(ml.ml_get(wp, ml.ml_colon(2, ml.ml_end(wp, 0, 1), 2))), ml.ml_colon(2, ml.ml_end(wp, 0, 1), 2))
             wp = ml.ml_mtimes(ml.ml_mrdivide(ml.ml_mtimes(wp, ml.ml_mpower(2, ml.ml_sub(mu, nu))), ml.ml_add(mu, 1)), ml.ml_add(nu, 1))
             wq = ml.sin(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_add(ml.ml_mtimes(2, ml.ml_colon(0, nu)), 1), ml.pi), ml.ml_mtimes(2, ml.ml_add(nu, 1))))
-            wq = ml.ml_set(wq, ml.ml_neg(ml.ml_get(wq, ml.ml_colon(2, ml.ml_end(wq, 0, 1), 2))), ml.ml_colon(2, ml.ml_end(wq, 0, 1), 2))
+            wq = ml.ml_set_cow(wq, ml.ml_neg(ml.ml_get(wq, ml.ml_colon(2, ml.ml_end(wq, 0, 1), 2))), ml.ml_colon(2, ml.ml_end(wq, 0, 1), 2))
             q = chebfun(qx, dom, 'tech', tech)
             r = (lambda ihd=ihd, md=md, mu=mu, nu=nu, px=px, qx=qx, wp=wp, wq=wq: (lambda x: ratbary(ml.ml_mtimes(ihd, ml.ml_sub(x, md)), px, qx, chebpts(ml.ml_add(mu, 1), 1), chebpts(ml.ml_add(nu, 1), 1), wp, wq)))()
         else:
@@ -428,14 +428,14 @@ def constructRatApproxCheb2(a: Any = _UNSET, b: Any = _UNSET, mu: Any = _UNSET, 
             px = chebtech2.coeffs2vals(a)
             qx = chebtech2.coeffs2vals(b)
             wp = ml.ones(1, ml.ml_add(mu, 1))
-            wp = ml.ml_set(wp, ml.ml_neg(1), ml.ml_colon(2, ml.ml_end(wp, 0, 1), 2))
-            wp = ml.ml_set(wp, 0.5, 1)
-            wp = ml.ml_set(wp, ml.ml_mtimes(0.5, ml.ml_get(wp, ml.ml_end(wp, 0, 1))), ml.ml_end(wp, 0, 1))
+            wp = ml.ml_set_cow(wp, ml.ml_neg(1), ml.ml_colon(2, ml.ml_end(wp, 0, 1), 2))
+            wp = ml.ml_set_cow(wp, 0.5, 1)
+            wp = ml.ml_set_cow(wp, ml.ml_mtimes(0.5, ml.ml_get(wp, ml.ml_end(wp, 0, 1))), ml.ml_end(wp, 0, 1))
             wp = ml.ml_mtimes(ml.ml_mrdivide(ml.ml_mtimes(wp, ml.ml_mpower(ml.ml_neg(2), ml.ml_sub(mu, nu))), mu), nu)
             wq = ml.ones(1, ml.ml_add(nu, 1))
-            wq = ml.ml_set(wq, ml.ml_neg(1), ml.ml_colon(2, ml.ml_end(wq, 0, 1), 2))
-            wq = ml.ml_set(wq, 0.5, 1)
-            wq = ml.ml_set(wq, ml.ml_mtimes(0.5, ml.ml_get(wq, ml.ml_end(wq, 0, 1))), ml.ml_end(wq, 0, 1))
+            wq = ml.ml_set_cow(wq, ml.ml_neg(1), ml.ml_colon(2, ml.ml_end(wq, 0, 1), 2))
+            wq = ml.ml_set_cow(wq, 0.5, 1)
+            wq = ml.ml_set_cow(wq, ml.ml_mtimes(0.5, ml.ml_get(wq, ml.ml_end(wq, 0, 1))), ml.ml_end(wq, 0, 1))
             r = (lambda ihd=ihd, md=md, mu=mu, nu=nu, px=px, qx=qx, wp=wp, wq=wq: (lambda x: ratbary(ml.ml_mtimes(ihd, ml.ml_sub(x, md)), px, qx, chebpts(ml.ml_add(mu, 1), 2), chebpts(ml.ml_add(nu, 1), 2), wp, wq)))()
         else:
             q = chebfun(b, dom, 'tech', chebtech2)
@@ -450,16 +450,16 @@ def constructRatApproxArb(R: Any = _UNSET, a: Any = _UNSET, b: Any = _UNSET, mu:
         r = ml.ml_empty()
         Cf = ml.ml_empty()
         Cf = ml.ones(ml.ml_add(mu, 1))
-        Cf = ml.ml_set(Cf, chebpts(ml.ml_add(mu, 1)), ml.ML_COLON, 2)
+        Cf = ml.ml_set_cow(Cf, chebpts(ml.ml_add(mu, 1)), ml.ML_COLON, 2)
         for k in ml.ml_iter(ml.ml_colon(3, ml.ml_add(mu, 1))):
-            Cf = ml.ml_set(Cf, ml.ml_sub(ml.ml_times(ml.ml_mtimes(2, ml.ml_get(Cf, ml.ML_COLON, 2)), ml.ml_get(Cf, ml.ML_COLON, ml.ml_sub(k, 1))), ml.ml_get(Cf, ml.ML_COLON, ml.ml_sub(k, 2))), ml.ML_COLON, k)
+            Cf = ml.ml_set_cow(Cf, ml.ml_sub(ml.ml_times(ml.ml_mtimes(2, ml.ml_get(Cf, ml.ML_COLON, 2)), ml.ml_get(Cf, ml.ML_COLON, ml.ml_sub(k, 1))), ml.ml_get(Cf, ml.ML_COLON, ml.ml_sub(k, 2))), ml.ML_COLON, k)
         Cf = ml.ml_mrdivide(Cf, ml.ml_get(R, ml.ml_colon(1, ml.ml_add(mu, 1)), ml.ml_colon(1, ml.ml_add(mu, 1))))
         p = chebfun(ml.ml_mtimes(ml.ml_get(Cf, ml.ML_COLON, ml.ml_colon(1, ml.ml_add(mu, 1))), a), dom, 'tech', chebtech2)
         if ml.ml_bool(ml.ml_gt(nu, 0)):
             Cf = ml.ones(ml.ml_add(nu, 1))
-            Cf = ml.ml_set(Cf, chebpts(ml.ml_add(nu, 1)), ml.ML_COLON, 2)
+            Cf = ml.ml_set_cow(Cf, chebpts(ml.ml_add(nu, 1)), ml.ML_COLON, 2)
             for k in ml.ml_iter(ml.ml_colon(3, ml.ml_add(nu, 1))):
-                Cf = ml.ml_set(Cf, ml.ml_sub(ml.ml_times(ml.ml_mtimes(2, ml.ml_get(Cf, ml.ML_COLON, 2)), ml.ml_get(Cf, ml.ML_COLON, ml.ml_sub(k, 1))), ml.ml_get(Cf, ml.ML_COLON, ml.ml_sub(k, 2))), ml.ML_COLON, k)
+                Cf = ml.ml_set_cow(Cf, ml.ml_sub(ml.ml_times(ml.ml_mtimes(2, ml.ml_get(Cf, ml.ML_COLON, 2)), ml.ml_get(Cf, ml.ML_COLON, ml.ml_sub(k, 1))), ml.ml_get(Cf, ml.ML_COLON, ml.ml_sub(k, 2))), ml.ML_COLON, k)
             Cf = ml.ml_mrdivide(Cf, ml.ml_get(R, ml.ml_colon(1, ml.ml_add(nu, 1)), ml.ml_colon(1, ml.ml_add(nu, 1))))
             q = chebfun(ml.ml_mtimes(ml.ml_get(Cf, ml.ML_COLON, ml.ml_colon(1, ml.ml_add(nu, 1))), b), dom, 'tech', chebtech2)
             r = (lambda p=p, q=q: (lambda x: ml.ml_rdivide(ml.ml_get(p, x), ml.ml_get(q, x))))()
@@ -475,7 +475,7 @@ def ratbary(x: Any = _UNSET, px: Any = _UNSET, qx: Any = _UNSET, xp: Any = _UNSE
     y = ml.zeros(ml.size(x))
     if ml.ml_bool((ml.ml_bool(ml.ml_gt(ml.size(x, 1), 1)) and ml.ml_bool(ml.ml_gt(ml.size(x, 2), 1)))):
         for k in ml.ml_iter(ml.ml_colon(1, ml.size(x, 2))):
-            y = ml.ml_set(y, ratbary(ml.ml_get(x, ml.ML_COLON, k), px, qx, xp, xq, wp, wq), ml.ML_COLON, k)
+            y = ml.ml_set_cow(y, ratbary(ml.ml_get(x, ml.ML_COLON, k), px, qx, xp, xq, wp, wq), ml.ML_COLON, k)
         return y
     np = ml.length(px)
     nq = ml.length(qx)
@@ -485,24 +485,24 @@ def ratbary(x: Any = _UNSET, px: Any = _UNSET, qx: Any = _UNSET, xp: Any = _UNSE
         dxpinv = ml.ml_rdivide(1.0, ml.ml_sub(ml.ml_get(x, i), ml.ml_get(xp, ml.ML_COLON)))
         ind = ml.find(ml.ml_not(ml.isfinite(dxpinv)))
         if ml.ml_bool(ml.ml_not(ml.isempty(ind))):
-            y = ml.ml_set(y, ml.ml_get(px, ind), i)
+            y = ml.ml_set_cow(y, ml.ml_get(px, ind), i)
         else:
-            y = ml.ml_set(y, ml.ml_mtimes(pxw, dxpinv), i)
+            y = ml.ml_set_cow(y, ml.ml_mtimes(pxw, dxpinv), i)
         dxqinv = ml.ml_rdivide(1.0, ml.ml_sub(ml.ml_get(x, i), ml.ml_get(xq, ml.ML_COLON)))
         ind = ml.find(ml.ml_not(ml.isfinite(dxqinv)))
         if ml.ml_bool(ml.ml_not(ml.isempty(ind))):
-            y = ml.ml_set(y, ml.ml_mrdivide(ml.ml_get(y, i), ml.ml_get(qx, ind)), i)
+            y = ml.ml_set_cow(y, ml.ml_mrdivide(ml.ml_get(y, i), ml.ml_get(qx, ind)), i)
         else:
-            y = ml.ml_set(y, ml.ml_mrdivide(ml.ml_get(y, i), ml.ml_mtimes(qxw, dxqinv)), i)
+            y = ml.ml_set_cow(y, ml.ml_mrdivide(ml.ml_get(y, i), ml.ml_mtimes(qxw, dxqinv)), i)
     llp = ml.ml_sub(ml.repmat(ml.ml_get(x, ml.ML_COLON), 1, np), ml.repmat(ml.ml_ctranspose(xp), ml.length(x), 1))
     lp = ml.prod(llp, 2)
     if ml.ml_bool(ml.ml_not(ml.isfinite(lp))):
         lp = ml.exp(ml.sum(ml.log(llp), 2))
-    lp = ml.ml_set(lp, 1, ml.ml_eq(lp, 0))
+    lp = ml.ml_set_cow(lp, 1, ml.ml_eq(lp, 0))
     llq = ml.ml_sub(ml.repmat(ml.ml_get(x, ml.ML_COLON), 1, nq), ml.repmat(ml.ml_ctranspose(xq), ml.length(x), 1))
     lq = ml.prod(llq, 2)
     if ml.ml_bool(ml.ml_not(ml.isfinite(lq))):
         lq = ml.exp(ml.sum(ml.log(llq), 2))
-    lq = ml.ml_set(lq, 1, ml.ml_eq(lq, 0))
+    lq = ml.ml_set_cow(lq, 1, ml.ml_eq(lq, 0))
     y = ml.reshape(ml.ml_rdivide(ml.ml_times(ml.ml_get(y, ml.ML_COLON), lp), lq), ml.size(x))
     return y

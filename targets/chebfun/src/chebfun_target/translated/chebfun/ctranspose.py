@@ -13,5 +13,5 @@ def ctranspose(F: Any = _UNSET) -> Any:
     if F is not _UNSET:
         F = ml.ml_copy(F)
     for k in ml.ml_iter(ml.ml_colon(1, ml.numel(F))):
-        F = ml.ml_set(F, ml.ml_transpose(ml.conj(ml.ml_get(F, k))), k)
+        F = ml.ml_set_cow(F, ml.ml_transpose(ml.conj(ml.ml_get(F, k))), k)
     return F

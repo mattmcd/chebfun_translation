@@ -30,31 +30,31 @@ def power(f: Any = _UNSET, b: Any = _UNSET, pref: Any = _UNSET) -> Any:
             b = ml.mat2cell(b)
             if ml.ml_bool(ml.ml_eq(ml.numel(f), 1)):
                 for k in ml.ml_iter(ml.ml_colon(ml.numel(b), 1, ml.ml_neg(1))):
-                    g = ml.ml_set(g, columnPower(ml.ml_cell_get(f, 1), ml.ml_cell_get(b, k), pref), k)
+                    g = ml.ml_set_cow(g, columnPower(ml.ml_cell_get(f, 1), ml.ml_cell_get(b, k), pref), k)
             elif ml.ml_bool(ml.ml_eq(ml.numel(b), 1)):
                 for k in ml.ml_iter(ml.ml_colon(ml.numel(f), 1, ml.ml_neg(1))):
-                    g = ml.ml_set(g, columnPower(ml.ml_cell_get(f, k), ml.ml_cell_get(b, 1), pref), k)
+                    g = ml.ml_set_cow(g, columnPower(ml.ml_cell_get(f, k), ml.ml_cell_get(b, 1), pref), k)
             else:
                 for k in ml.ml_iter(ml.ml_colon(ml.numel(f), 1, ml.ml_neg(1))):
-                    g = ml.ml_set(g, columnPower(ml.ml_cell_get(f, k), ml.ml_cell_get(b, k), pref), k)
+                    g = ml.ml_set_cow(g, columnPower(ml.ml_cell_get(f, k), ml.ml_cell_get(b, k), pref), k)
     elif ml.ml_bool(ml.isa(f, 'chebfun')):
         numColsF = ml.ml_dispatch('numColumns', f)
         numelF = ml.numel(f)
         numelB = ml.numel(b)
         if ml.ml_bool(ml.ml_eq(numColsF, 1)):
             for k in ml.ml_iter(ml.ml_colon(numelB, 1, ml.ml_neg(1))):
-                g = ml.ml_set(g, columnPower(f, ml.ml_get(b, k), pref), k)
+                g = ml.ml_set_cow(g, columnPower(f, ml.ml_get(b, k), pref), k)
             g = ml.ml_dispatch('quasi2cheb', g)
         elif ml.ml_bool(ml.ml_eq(numelB, 1)):
             if ml.ml_bool(ml.ml_eq(ml.numel(f), 1)):
                 g = columnPower(f, b, pref)
             else:
                 for k in ml.ml_iter(ml.ml_colon(numelF, 1, ml.ml_neg(1))):
-                    g = ml.ml_set(g, columnPower(ml.ml_get(f, k), b, pref), k)
+                    g = ml.ml_set_cow(g, columnPower(ml.ml_get(f, k), b, pref), k)
         elif ml.ml_bool(ml.ml_eq(numelB, numColsF)):
             f = ml.mat2cell(f)
             for k in ml.ml_iter(ml.ml_colon(numColsF, 1, ml.ml_neg(1))):
-                g = ml.ml_set(g, columnPower(ml.ml_cell_get(f, k), ml.ml_get(b, k), pref), k)
+                g = ml.ml_set_cow(g, columnPower(ml.ml_cell_get(f, k), ml.ml_get(b, k), pref), k)
         else:
             ml.error('CHEBFUN:CHEBFUN:power:dim', 'Chebfun quasimatrix dimensions must agree.')
     else:
@@ -63,7 +63,7 @@ def power(f: Any = _UNSET, b: Any = _UNSET, pref: Any = _UNSET) -> Any:
         numelB = ml.numel(b)
         if ml.ml_bool(ml.ml_eq(numColsB, 1)):
             for k in ml.ml_iter(ml.ml_colon(numelF, 1, ml.ml_neg(1))):
-                g = ml.ml_set(g, columnPower(ml.ml_get(f, k), b, pref), k)
+                g = ml.ml_set_cow(g, columnPower(ml.ml_get(f, k), b, pref), k)
             g = ml.ml_dispatch('quasi2cheb', g)
         elif ml.ml_bool(ml.ml_eq(numelF, 1)):
             if ml.ml_bool(ml.ml_eq(numelB, 1)):
@@ -71,11 +71,11 @@ def power(f: Any = _UNSET, b: Any = _UNSET, pref: Any = _UNSET) -> Any:
             else:
                 b = ml.mat2cell(b)
                 for k in ml.ml_iter(ml.ml_colon(numelB, 1, ml.ml_neg(1))):
-                    g = ml.ml_set(g, columnPower(f, ml.ml_cell_get(b, k), pref), k)
+                    g = ml.ml_set_cow(g, columnPower(f, ml.ml_cell_get(b, k), pref), k)
         elif ml.ml_bool(ml.ml_eq(numelF, numColsB)):
             b = ml.mat2cell(b)
             for k in ml.ml_iter(ml.ml_colon(numColsB, 1, ml.ml_neg(1))):
-                g = ml.ml_set(g, columnPower(ml.ml_get(f, k), ml.ml_cell_get(b, k), pref), k)
+                g = ml.ml_set_cow(g, columnPower(ml.ml_get(f, k), ml.ml_cell_get(b, k), pref), k)
             if ml.ml_bool(ml.ml_eq(numelB, 1)):
                 g = ml.ml_dispatch('quasi2cheb', g)
         else:

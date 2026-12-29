@@ -36,7 +36,7 @@ def ndct(x: Any = _UNSET, coeffs: Any = _UNSET, th: Any = _UNSET) -> Any:
         ml.warning('CHEBFUN:CHEBTECH:fastChebyshevEval:xDim', 'Evaluation points should be a column vector.')
         th = ml.ml_get(th, ml.ML_COLON)
     c = coeffs
-    c = ml.ml_set(c, ml.ml_mrdivide(ml.ml_get(c, ml.ml_colon(2, ml.ml_end(c, 0, 2)), ml.ML_COLON), 2), ml.ml_colon(2, ml.ml_end(c, 0, 2)), ml.ML_COLON)
+    c = ml.ml_set_cow(c, ml.ml_mrdivide(ml.ml_get(c, ml.ml_colon(2, ml.ml_end(c, 0, 2)), ml.ML_COLON), 2), ml.ml_colon(2, ml.ml_end(c, 0, 2)), ml.ML_COLON)
     c = ml.ml_vertcat(ml.ml_get(c, ml.ml_colon(ml.ml_end(c, 0, 2), 2, ml.ml_neg(1)), ml.ML_COLON), c)
     N = ml.ml_sub(ml.ml_mtimes(2, n), 1)
     K = 16
@@ -51,7 +51,7 @@ def ndct(x: Any = _UNSET, coeffs: Any = _UNSET, th: Any = _UNSET) -> Any:
         C = ml.repmat(ml.ml_get(c, ml.ML_COLON, l), 1, K)
         tmp1 = ml.ifftshift(ml.ml_times(C, V), 1)
         tmp2 = ml.fft(tmp1, ml.ml_empty(), 1)
-        vals = ml.ml_set(vals, ml.sum(ml.ml_times(U, ml.ml_get(tmp2, t, ml.ML_COLON)), 2), ml.ML_COLON, l)
+        vals = ml.ml_set_cow(vals, ml.sum(ml.ml_times(U, ml.ml_get(tmp2, t, ml.ML_COLON)), 2), ml.ML_COLON, l)
     if ml.ml_bool(ml.isreal(coeffs)):
         vals = ml.real(vals)
     elif ml.ml_bool(ml.isreal(ml.ml_mtimes(1j, coeffs))):
@@ -62,13 +62,13 @@ def ChebP(n: Any = _UNSET, x: Any = _UNSET) -> Any:
     T = ml.ml_empty()
     N = ml.size(x, 1)
     T = ml.zeros(N, ml.ml_add(n, 1))
-    T = ml.ml_set(T, 1, ml.ML_COLON, 1)
+    T = ml.ml_set_cow(T, 1, ml.ML_COLON, 1)
     if ml.ml_bool(ml.ml_eq(n, 0)):
         return T
-    T = ml.ml_set(T, x, ml.ML_COLON, 2)
+    T = ml.ml_set_cow(T, x, ml.ML_COLON, 2)
     twoX = ml.ml_mtimes(2, x)
     for k in ml.ml_iter(ml.ml_colon(2, n)):
-        T = ml.ml_set(T, ml.ml_sub(ml.ml_times(twoX, ml.ml_get(T, ml.ML_COLON, k)), ml.ml_get(T, ml.ML_COLON, ml.ml_sub(k, 1))), ml.ML_COLON, ml.ml_add(k, 1))
+        T = ml.ml_set_cow(T, ml.ml_sub(ml.ml_times(twoX, ml.ml_get(T, ml.ML_COLON, k)), ml.ml_get(T, ml.ML_COLON, ml.ml_sub(k, 1))), ml.ML_COLON, ml.ml_add(k, 1))
     return T
 
 def besselCoeffs(K: Any = _UNSET) -> Any:

@@ -61,7 +61,7 @@ def conv(f: Any = _UNSET, g: Any = _UNSET) -> Any:
     deltaTol = ml.ml_getfield(ml.ml_getfield(pref, 'deltaPrefs'), 'deltaTol')
     h = ml.conv(funF, funG)
     zeroIndices = ml.cellfun((lambda hk: ml.ml_dispatch('iszero', hk)), h)
-    h = ml.ml_set(h, ml.ml_empty(), zeroIndices)
+    h = ml.ml_set_cow(h, ml.ml_empty(), zeroIndices)
     h = convDeltas(deltaMagF, deltaLocF, g, c, d, deltaTol, h)
     h = convDeltas(deltaMagG, deltaLocG, f, a, b, deltaTol, h)
     if ml.ml_bool(ml.isempty(h)):
@@ -74,7 +74,7 @@ def conv(f: Any = _UNSET, g: Any = _UNSET) -> Any:
     else:
         tol = ml.ml_mtimes(ml.ml_mtimes(2, ml.eps), ml.norm(breakPoints, ml.Inf))
     closeBreaks = ml.ml_lt(ml.abs(ml.diff(breakPoints)), tol)
-    breakPoints = ml.ml_set(breakPoints, ml.ml_empty(), closeBreaks)
+    breakPoints = ml.ml_set_cow(breakPoints, ml.ml_empty(), closeBreaks)
     nFuns = ml.length(h)
     H = ml.ml_cell()
     deltaTol = ml.ml_getfield(ml.ml_getfield(pref, 'deltaPrefs'), 'proximityTol')
@@ -89,9 +89,9 @@ def conv(f: Any = _UNSET, g: Any = _UNSET) -> Any:
             domk = ml.ml_getfield(hk, 'domain')
             if ml.ml_bool(ml.ml_not(ml.isempty(deltaLoc))):
                 if ml.ml_bool(ml.ml_lt(ml.abs(ml.ml_sub(ml.ml_get(deltaLoc, 1), ml.ml_get(domk, 1))), deltaTol)):
-                    deltaLoc = ml.ml_set(deltaLoc, ml.ml_get(domk, 1), 1)
+                    deltaLoc = ml.ml_set_cow(deltaLoc, ml.ml_get(domk, 1), 1)
                 if ml.ml_bool(ml.ml_lt(ml.abs(ml.ml_sub(ml.ml_get(deltaLoc, ml.ml_end(deltaLoc, 0, 1)), ml.ml_get(domk, 2))), deltaTol)):
-                    deltaLoc = ml.ml_set(deltaLoc, ml.ml_get(domk, 2), ml.ml_end(deltaLoc, 0, 1))
+                    deltaLoc = ml.ml_set_cow(deltaLoc, ml.ml_get(domk, 2), ml.ml_end(deltaLoc, 0, 1))
                 hk = ml.ml_setfield(hk, 'deltaLoc', deltaLoc)
         hk = ml.ml_dispatch('restrict', hk, ml.ml_get(breakPoints, ml.ml_colon(idx1, idx2)))
         if ml.ml_bool(ml.ml_not(ml.isa(hk, 'cell'))):

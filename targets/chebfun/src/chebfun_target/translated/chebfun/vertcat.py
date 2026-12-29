@@ -22,7 +22,7 @@ def vertcat(*_varargin: Any) -> Any:
     if ml.ml_bool(ml.ml_not(ml.all(ml.ml_eq(ml.ml_getfield(ml.ml_get(chebfun1, 1), 'isTransposed'), ml.cellfun((lambda f: ml.double(ml.ml_getfield(ml.ml_get(f, 1), 'isTransposed'))), ml.ml_get(varargin, isCheb)))))):
         ml.error('CHEBFUN:CHEBFUN:vertcat:transpose', 'Dimensions of matrices being concatenated are not consistent. ')
     numElements = ml.cellfun((lambda u: ml.numel(u)), varargin)
-    numElements = ml.ml_set(numElements, ml.cellfun((lambda u: ml.min(ml.size(u))), ml.ml_get(varargin, isCheb)), isCheb)
+    numElements = ml.ml_set_cow(numElements, ml.cellfun((lambda u: ml.min(ml.size(u))), ml.ml_get(varargin, isCheb)), isCheb)
     if ml.ml_bool(ml.any(ml.ml_gt(numElements, 1))):
         for k in ml.ml_iter(ml.ml_colon(1, ml.numel(varargin))):
             varargin = ml.ml_cell_set(varargin, chebmatrix(ml.num2cell(ml.ml_cell_get(varargin, k))), k)

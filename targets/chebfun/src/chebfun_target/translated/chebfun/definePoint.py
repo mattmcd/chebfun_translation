@@ -22,7 +22,7 @@ def definePoint(f: Any = _UNSET, s: Any = _UNSET, v: Any = _UNSET) -> Any:
         if ml.ml_bool(ml.ml_getfield(ml.ml_get(f, 1), 'isTransposed')):
             v = ml.ml_transpose(v)
         for k in ml.ml_iter(ml.numel(f)):
-            f = ml.ml_set(f, columnDefinePoint(ml.ml_get(f, k), s, ml.ml_get(v, ml.ML_COLON, k)), k)
+            f = ml.ml_set_cow(f, columnDefinePoint(ml.ml_get(f, k), s, ml.ml_get(v, ml.ML_COLON, k)), k)
     return f
 
 def columnDefinePoint(f: Any = _UNSET, s: Any = _UNSET, v: Any = _UNSET) -> Any:
@@ -53,6 +53,6 @@ def columnDefinePoint(f: Any = _UNSET, s: Any = _UNSET, v: Any = _UNSET) -> Any:
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.ismember, s, ml.ml_getfield(f, 'domain'))
     mem = _out_0
     loc = _out_1
-    _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(f, 'pointValues'), ml.ml_get(v, mem, ml.ML_COLON), loc, ml.ML_COLON)
+    _nested_tmp = ml.ml_set_cow(ml.ml_getfield_or_empty(f, 'pointValues'), ml.ml_get(v, mem, ml.ML_COLON), loc, ml.ML_COLON)
     f = ml.ml_setfield(f, 'pointValues', _nested_tmp)
     return f

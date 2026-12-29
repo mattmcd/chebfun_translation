@@ -83,7 +83,7 @@ def columnFeval(f: Any = _UNSET, x: Any = _UNSET, *_varargin: Any) -> Any:
         for k in ml.ml_iter(ml.ml_colon(1, numFuns)):
             I = ml.ml_and(ml.ml_ge(xReal, ml.ml_get(domInf, k)), ml.ml_lt(xReal, ml.ml_get(domInf, ml.ml_add(k, 1))))
             if ml.ml_bool(ml.any(ml.ml_get(I, ml.ML_COLON))):
-                out = ml.ml_set(out, ml.feval(ml.ml_cell_get(funs, k), ml.ml_get(x, I), *(varargin[0] if varargin else ())), I, ml.ML_COLON)
+                out = ml.ml_set_cow(out, ml.feval(ml.ml_cell_get(funs, k), ml.ml_get(x, I), *(varargin[0] if varargin else ())), I, ml.ML_COLON)
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.ismember, x, dom)
     xAtBreaks = _out_0
     domIndices = _out_1
@@ -100,9 +100,9 @@ def columnFeval(f: Any = _UNSET, x: Any = _UNSET, *_varargin: Any) -> Any:
             pointValues = ml.ml_vertcat(lvals, ml.ml_get(ml.ml_getfield(f, 'pointValues', False), ml.ml_end(ml.ml_getfield(f, 'pointValues', False), 0, 2), ml.ML_COLON))
         else:
             pointValues = ml.ml_getfield(f, 'pointValues')
-        out = ml.ml_set(out, ml.ml_get(pointValues, ml.ml_get(domIndices, xAtBreaks), ml.ML_COLON), xAtBreaks, ml.ML_COLON)
+        out = ml.ml_set_cow(out, ml.ml_get(pointValues, ml.ml_get(domIndices, xAtBreaks), ml.ML_COLON), xAtBreaks, ml.ML_COLON)
     sizefx = sizex
-    sizefx = ml.ml_set(sizefx, ml.ml_mtimes(numCols, ml.ml_get(sizex, 2)), 2)
+    sizefx = ml.ml_set_cow(sizefx, ml.ml_mtimes(numCols, ml.ml_get(sizex, 2)), 2)
     if ml.ml_bool(ml.ml_eq(ndimsx, 2)):
         out = ml.reshape(out, sizefx)
     else:

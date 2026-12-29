@@ -32,7 +32,7 @@ def hermpts(n: Any = _UNSET, *_varargin: Any) -> Any:
             return ml.ml_return_n(_nargout, x, w, v)
         while ml.ml_bool(ml.ml_not(ml.isempty(varargin))):
             s = ml.ml_cell_get(varargin, 1)
-            varargin = ml.ml_set(varargin, ml.ml_empty(), 1)
+            varargin = ml.ml_set_cow(varargin, ml.ml_empty(), 1)
             if ml.ml_bool(ml.strcmpi(s, 'GW')):
                 method = 'GW'
             elif ml.ml_bool(ml.strcmpi(s, 'glr')):
@@ -65,7 +65,7 @@ def hermpts(n: Any = _UNSET, *_varargin: Any) -> Any:
             w = ml.ml_mtimes(ml.sqrt(ml.pi), ml.ml_power(ml.ml_get(V, 1, indx), 2))
             v = ml.ml_transpose(ml.abs(ml.ml_get(V, 1, indx)))
             v = ml.ml_rdivide(v, ml.max(v))
-            v = ml.ml_set(v, ml.ml_neg(ml.ml_get(v, ml.ml_colon(2, n, 2))), ml.ml_colon(2, n, 2))
+            v = ml.ml_set_cow(v, ml.ml_neg(ml.ml_get(v, ml.ml_colon(2, n, 2))), ml.ml_colon(2, n, 2))
             ii = ml.ml_colon(1, ml.floor(ml.ml_mrdivide(n, 2)))
             x = ml.ml_get(x, ii)
             w = ml.ml_get(w, ii)
@@ -88,7 +88,7 @@ def hermpts(n: Any = _UNSET, *_varargin: Any) -> Any:
             v = ml.ml_rdivide(v, ml.max(ml.abs(v)))
             if ml.ml_bool(ml.ml_not(ml.mod(n, 2))):
                 ii = ml.ml_colon(ml.ml_add(ml.ml_mrdivide(n, 2), 1), n)
-                v = ml.ml_set(v, ml.ml_neg(ml.ml_get(v, ii)), ii)
+                v = ml.ml_set_cow(v, ml.ml_neg(ml.ml_get(v, ii)), ii)
         elif ml.ml_bool(ml.strcmpi(method, 'LAG')):
             if ml.ml_bool(ml.mod(n, 2)):
                 nh = ml.ml_mrdivide(ml.ml_sub(n, 1), 2)
@@ -146,12 +146,12 @@ def alg0_Herm(n: Any = _UNSET) -> Any:
         roots = ml.zeros(n, 1)
         ders = ml.zeros(n, 1)
         if ml.ml_bool(ml.mod(n, 2)):
-            roots = ml.ml_set(roots, 0, ml.ml_mrdivide(ml.ml_sub(n, 1), 2))
-            ders = ml.ml_set(ders, Hp, ml.ml_mrdivide(ml.ml_add(n, 1), 2))
+            roots = ml.ml_set_cow(roots, 0, ml.ml_mrdivide(ml.ml_sub(n, 1), 2))
+            ders = ml.ml_set_cow(ders, Hp, ml.ml_mrdivide(ml.ml_add(n, 1), 2))
         else:
             _out_0, _out_1 = ml.ml_call_nargout(2, alg2_Herm, H, n)
-            roots = ml.ml_set(roots, _out_0, ml.ml_add(ml.ml_mrdivide(n, 2), 1))
-            ders = ml.ml_set(ders, _out_1, ml.ml_add(ml.ml_mrdivide(n, 2), 1))
+            roots = ml.ml_set_cow(roots, _out_0, ml.ml_add(ml.ml_mrdivide(n, 2), 1))
+            ders = ml.ml_set_cow(ders, _out_1, ml.ml_add(ml.ml_mrdivide(n, 2), 1))
         _out_0, _out_1 = ml.ml_call_nargout(2, alg1_Herm, roots, ders)
         roots = _out_0
         ders = _out_1
@@ -181,21 +181,21 @@ def alg1_Herm(roots: Any = _UNSET, ders: Any = _UNSET) -> Any:
             c1 = ml.ml_mrdivide(ml.ml_neg(ml.ml_sub(ml.ml_add(ml.ml_mtimes(2, n), 1), ml.ml_mpower(x, 2))), ml.ml_mpower(M, 2))
             c2 = ml.ml_rdivide(ml.ml_mtimes(2, x), ml.ml_mpower(M, 3))
             c3 = ml.ml_rdivide(1, ml.ml_mpower(M, 4))
-            u = ml.ml_set(u, 0, 1)
-            u = ml.ml_set(u, ml.ml_mrdivide(ml.ml_get(ders, j), M), 2)
-            u = ml.ml_set(u, ml.ml_mtimes(ml.ml_mtimes(0.5, c1), ml.ml_get(u, 1)), 3)
-            u = ml.ml_set(u, ml.ml_mrdivide(ml.ml_add(ml.ml_mtimes(c1, ml.ml_get(u, 2)), ml.ml_mtimes(c2, ml.ml_get(u, 1))), 6), 4)
-            up = ml.ml_set(up, ml.ml_get(u, 2), 1)
-            up = ml.ml_set(up, ml.ml_mtimes(ml.ml_mtimes(2, ml.ml_get(u, 3)), M), 2)
-            up = ml.ml_set(up, ml.ml_mtimes(ml.ml_mtimes(3, ml.ml_get(u, 4)), M), 3)
-            up = ml.ml_set(up, 0, ml.ml_add(m, 1))
+            u = ml.ml_set_cow(u, 0, 1)
+            u = ml.ml_set_cow(u, ml.ml_mrdivide(ml.ml_get(ders, j), M), 2)
+            u = ml.ml_set_cow(u, ml.ml_mtimes(ml.ml_mtimes(0.5, c1), ml.ml_get(u, 1)), 3)
+            u = ml.ml_set_cow(u, ml.ml_mrdivide(ml.ml_add(ml.ml_mtimes(c1, ml.ml_get(u, 2)), ml.ml_mtimes(c2, ml.ml_get(u, 1))), 6), 4)
+            up = ml.ml_set_cow(up, ml.ml_get(u, 2), 1)
+            up = ml.ml_set_cow(up, ml.ml_mtimes(ml.ml_mtimes(2, ml.ml_get(u, 3)), M), 2)
+            up = ml.ml_set_cow(up, ml.ml_mtimes(ml.ml_mtimes(3, ml.ml_get(u, 4)), M), 3)
+            up = ml.ml_set_cow(up, 0, ml.ml_add(m, 1))
             for k in ml.ml_iter(ml.ml_colon(2, ml.ml_sub(m, 2))):
-                u = ml.ml_set(u, ml.ml_mrdivide(ml.ml_add(ml.ml_add(ml.ml_mtimes(c1, ml.ml_get(u, ml.ml_add(k, 1))), ml.ml_mtimes(c2, ml.ml_get(u, k))), ml.ml_mtimes(c3, ml.ml_get(u, ml.ml_sub(k, 1)))), ml.ml_mtimes(ml.ml_add(k, 1), ml.ml_add(k, 2))), ml.ml_add(k, 3))
-                up = ml.ml_set(up, ml.ml_mtimes(ml.ml_mtimes(ml.ml_add(k, 2), ml.ml_get(u, ml.ml_add(k, 3))), M), ml.ml_add(k, 2))
+                u = ml.ml_set_cow(u, ml.ml_mrdivide(ml.ml_add(ml.ml_add(ml.ml_mtimes(c1, ml.ml_get(u, ml.ml_add(k, 1))), ml.ml_mtimes(c2, ml.ml_get(u, k))), ml.ml_mtimes(c3, ml.ml_get(u, ml.ml_sub(k, 1)))), ml.ml_mtimes(ml.ml_add(k, 1), ml.ml_add(k, 2))), ml.ml_add(k, 3))
+                up = ml.ml_set_cow(up, ml.ml_mtimes(ml.ml_mtimes(ml.ml_add(k, 2), ml.ml_get(u, ml.ml_add(k, 3))), M), ml.ml_add(k, 2))
             u = ml.ml_get(u, ml.ml_colon(ml.ml_add(m, 1), 1, ml.ml_neg(1)))
             up = ml.ml_get(up, ml.ml_colon(ml.ml_add(m, 1), 1, ml.ml_neg(1)))
             hh = hh1
-            hh = ml.ml_set(hh, M, ml.ml_end(hh, 0, 1))
+            hh = ml.ml_set_cow(hh, M, ml.ml_end(hh, 0, 1))
             step = ml.inf
             l = 0
             z = ml.zeros(m, 1)
@@ -205,10 +205,10 @@ def alg1_Herm(roots: Any = _UNSET, ders: Any = _UNSET) -> Any:
                 h = ml.ml_sub(h, step)
                 hh = ml.ml_vertcat(M, ml.cumprod(ml.ml_add(ml.ml_mtimes(M, h), z)))
                 hh = ml.ml_get(hh, ml.ml_colon(ml.ml_end(hh, 0, 1), 1, ml.ml_neg(1)))
-            roots = ml.ml_set(roots, ml.ml_add(x, h), ml.ml_add(j, 1))
-            ders = ml.ml_set(ders, ml.ml_mtimes(up, hh), ml.ml_add(j, 1))
-        roots = ml.ml_set(roots, ml.ml_neg(ml.ml_get(roots, ml.ml_colon(n, ml.ml_add(N, 1), ml.ml_neg(1)))), ml.ml_colon(1, ml.ml_add(N, s)))
-        ders = ml.ml_set(ders, ml.ml_get(ders, ml.ml_colon(n, ml.ml_add(N, 1), ml.ml_neg(1))), ml.ml_colon(1, ml.ml_add(N, s)))
+            roots = ml.ml_set_cow(roots, ml.ml_add(x, h), ml.ml_add(j, 1))
+            ders = ml.ml_set_cow(ders, ml.ml_mtimes(up, hh), ml.ml_add(j, 1))
+        roots = ml.ml_set_cow(roots, ml.ml_neg(ml.ml_get(roots, ml.ml_colon(n, ml.ml_add(N, 1), ml.ml_neg(1)))), ml.ml_colon(1, ml.ml_add(N, s)))
+        ders = ml.ml_set_cow(ders, ml.ml_get(ders, ml.ml_colon(n, ml.ml_add(N, 1), ml.ml_neg(1))), ml.ml_colon(1, ml.ml_add(N, s)))
         return ml.ml_return_n(_nargout, roots, ders)
 
 def alg2_Herm(Hn0: Any = _UNSET, n: Any = _UNSET) -> Any:
@@ -223,13 +223,13 @@ def alg2_Herm(Hn0: Any = _UNSET, n: Any = _UNSET) -> Any:
         M = ml.ml_mrdivide(1, x1)
         u = ml.zeros(1, ml.ml_add(m, 1))
         up = ml.zeros(1, ml.ml_add(m, 1))
-        u = ml.ml_set(u, Hn0, 1)
-        u = ml.ml_set(u, ml.ml_mrdivide(ml.ml_mtimes(ml.ml_mtimes(ml.ml_neg(0.5), ml.ml_add(ml.ml_mtimes(2, n), 1)), ml.ml_get(u, 1)), ml.ml_mpower(M, 2)), 3)
-        up = ml.ml_set(up, 0, 1)
-        up = ml.ml_set(up, ml.ml_mtimes(ml.ml_mtimes(2, ml.ml_get(u, 3)), M), 2)
+        u = ml.ml_set_cow(u, Hn0, 1)
+        u = ml.ml_set_cow(u, ml.ml_mrdivide(ml.ml_mtimes(ml.ml_mtimes(ml.ml_neg(0.5), ml.ml_add(ml.ml_mtimes(2, n), 1)), ml.ml_get(u, 1)), ml.ml_mpower(M, 2)), 3)
+        up = ml.ml_set_cow(up, 0, 1)
+        up = ml.ml_set_cow(up, ml.ml_mtimes(ml.ml_mtimes(2, ml.ml_get(u, 3)), M), 2)
         for k in ml.ml_iter(ml.ml_colon(2, ml.ml_sub(m, 2), 2)):
-            u = ml.ml_set(u, ml.ml_mrdivide(ml.ml_add(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_neg(ml.ml_add(ml.ml_mtimes(2, n), 1)), ml.ml_get(u, ml.ml_add(k, 1))), ml.ml_mpower(M, 2)), ml.ml_mrdivide(ml.ml_get(u, ml.ml_sub(k, 1)), ml.ml_mpower(M, 4))), ml.ml_mtimes(ml.ml_add(k, 1), ml.ml_add(k, 2))), ml.ml_add(k, 3))
-            up = ml.ml_set(up, ml.ml_mtimes(ml.ml_mtimes(ml.ml_add(k, 2), ml.ml_get(u, ml.ml_add(k, 3))), M), ml.ml_add(k, 2))
+            u = ml.ml_set_cow(u, ml.ml_mrdivide(ml.ml_add(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_neg(ml.ml_add(ml.ml_mtimes(2, n), 1)), ml.ml_get(u, ml.ml_add(k, 1))), ml.ml_mpower(M, 2)), ml.ml_mrdivide(ml.ml_get(u, ml.ml_sub(k, 1)), ml.ml_mpower(M, 4))), ml.ml_mtimes(ml.ml_add(k, 1), ml.ml_add(k, 2))), ml.ml_add(k, 3))
+            up = ml.ml_set_cow(up, ml.ml_mtimes(ml.ml_mtimes(ml.ml_add(k, 2), ml.ml_get(u, ml.ml_add(k, 3))), M), ml.ml_add(k, 2))
         u = ml.ml_get(u, ml.ml_colon(ml.ml_add(m, 1), 1, ml.ml_neg(1)))
         up = ml.ml_get(up, ml.ml_colon(ml.ml_add(m, 1), 1, ml.ml_neg(1)))
         z = ml.zeros(m, 1)
@@ -373,7 +373,7 @@ def HermiteInitialGuesses(n: Any = _UNSET) -> Any:
     T = (lambda t: ml.ml_times(ml.ml_power(t, ml.ml_mrdivide(2, 3)), ml.ml_add(ml.ml_sub(ml.ml_add(ml.ml_sub(ml.ml_add(1, ml.ml_mtimes(ml.ml_mrdivide(5, 48), ml.ml_power(t, ml.ml_neg(2)))), ml.ml_mtimes(ml.ml_mrdivide(5, 36), ml.ml_power(t, ml.ml_neg(4)))), ml.ml_mtimes(ml.ml_mrdivide(77125, 82944), ml.ml_power(t, ml.ml_neg(6)))), ml.ml_mtimes(ml.ml_mrdivide(108056875, 6967296), ml.ml_power(t, ml.ml_neg(8)))), ml.ml_mtimes(ml.ml_mrdivide(162375596875, 334430208), ml.ml_power(t, ml.ml_neg(10))))))
     airyrts = ml.ml_neg(ml.ml_get(T, ml.ml_mtimes(ml.ml_mtimes(ml.ml_mrdivide(3, 8), ml.pi), ml.ml_sub(ml.ml_mtimes(4, ml.ml_ctranspose(ml.ml_colon(1, m))), 1))))
     airyrts_exact = ml.ml_vertcat(ml.ml_neg(2.338107410459762), ml.ml_neg(4.087949444130970), ml.ml_neg(5.520559828095555), ml.ml_neg(6.786708090071765), ml.ml_neg(7.944133587120863), ml.ml_neg(9.022650853340979), ml.ml_neg(10.040174341558084), ml.ml_neg(11.008524303733260), ml.ml_neg(11.936015563236262), ml.ml_neg(12.828776752865757))
-    airyrts = ml.ml_set(airyrts, airyrts_exact, ml.ml_colon(1, 10))
+    airyrts = ml.ml_set_cow(airyrts, airyrts_exact, ml.ml_colon(1, 10))
     x_init = ml.sqrt(ml.ml_sub(ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_add(nu, ml.ml_mtimes(ml.ml_mtimes(ml.ml_mpower(2, ml.ml_mrdivide(2, 3)), airyrts), ml.ml_mpower(nu, ml.ml_mrdivide(1, 3)))), ml.ml_mtimes(ml.ml_mtimes(ml.ml_mtimes(ml.ml_mrdivide(1, 5), ml.ml_mpower(2, ml.ml_mrdivide(4, 3))), ml.ml_power(airyrts, 2)), ml.ml_mpower(nu, ml.ml_mrdivide(ml.ml_neg(1), 3)))), ml.ml_mrdivide(ml.ml_sub(ml.ml_sub(ml.ml_mrdivide(11, 35), ml.ml_mpower(a, 2)), ml.ml_mtimes(ml.ml_mrdivide(12, 175), ml.ml_power(airyrts, 3))), nu)), ml.ml_mtimes(ml.ml_mtimes(ml.ml_add(ml.ml_mtimes(ml.ml_mrdivide(16, 1575), airyrts), ml.ml_mtimes(ml.ml_mrdivide(92, 7875), ml.ml_power(airyrts, 4))), ml.ml_mpower(2, ml.ml_mrdivide(2, 3))), ml.ml_mpower(nu, ml.ml_mrdivide(ml.ml_neg(5), 3)))), ml.ml_mtimes(ml.ml_mtimes(ml.ml_add(ml.ml_mtimes(ml.ml_mrdivide(15152, 3031875), ml.ml_power(airyrts, 5)), ml.ml_mtimes(ml.ml_mrdivide(1088, 121275), ml.ml_power(airyrts, 2))), ml.ml_mpower(2, ml.ml_mrdivide(1, 3))), ml.ml_mpower(nu, ml.ml_mrdivide(ml.ml_neg(7), 3)))))
     x_init_airy = ml.real(ml.ml_get(x_init, ml.ml_colon(ml.ml_end(x_init, 0, 1), 1, ml.ml_neg(1))))
     Tnk0 = ml.ml_mtimes(ml.ml_mrdivide(ml.pi, 2), ml.ones(m, 1))
@@ -409,7 +409,7 @@ def hermpts_rec(n: Any = _UNSET) -> Any:
             val = _out_0
             dval = _out_1
             dx = ml.ml_rdivide(val, dval)
-            dx = ml.ml_set(dx, 0, ml.isnan(dx))
+            dx = ml.ml_set_cow(dx, 0, ml.isnan(dx))
             x0 = ml.ml_sub(x0, dx)
             if ml.ml_bool(ml.ml_lt(ml.norm(dx, ml.inf), ml.sqrt(ml.eps))):
                 break

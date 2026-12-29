@@ -25,8 +25,8 @@ def mldivide(N: Any = _UNSET, rhs: Any = _UNSET, *_varargin: Any) -> Any:
         ivpSolver = ml.func2str(ml.ml_getfield(pref, 'ivpSolver'))
         if ml.ml_bool((ml.ml_bool(isIVP) and ml.ml_bool(ml.ml_not(ml.isempty(ml.strfind(ivpSolver, 'chebfun.ode')))))):
             _cell_idx = ml.ml_colon(1, _nargout)
-            varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), ml.ml_dispatch, 'solveivp', N, rhs, pref, *(varargin[0] if varargin else ())), _cell_idx)
+            varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(ml.ml_nargout_count(_cell_idx), ml.ml_dispatch, 'solveivp', N, rhs, pref, *(varargin[0] if varargin else ())), _cell_idx)
         else:
             _cell_idx = ml.ml_colon(1, _nargout)
-            varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), ml.ml_dispatch, 'solvebvp', N, rhs, *(varargin[0] if varargin else ())), _cell_idx)
+            varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(ml.ml_nargout_count(_cell_idx), ml.ml_dispatch, 'solvebvp', N, rhs, *(varargin[0] if varargin else ())), _cell_idx)
         return ml.ml_unpack_varargout(varargout, _nargout)

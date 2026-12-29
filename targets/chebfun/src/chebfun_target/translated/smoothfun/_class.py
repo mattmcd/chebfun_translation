@@ -70,11 +70,11 @@ def funqui(vals: Any = _UNSET) -> Any:
         rmIndex = ml.ml_horzcat(2, ml.ml_sub(n, 1))
     else:
         rmIndex = ml.ml_empty()
-    xrm = ml.ml_set(xrm, ml.ml_empty(), rmIndex)
+    xrm = ml.ml_set_cow(xrm, ml.ml_empty(), rmIndex)
     linComb = ml.sin(ml.ml_transpose(ml.ml_colon(1, ml.size(vals, 2))))
     fvals = ml.ml_mtimes(vals, linComb)
     fvalsrm = fvals
-    fvalsrm = ml.ml_set(fvalsrm, ml.ml_empty(), rmIndex)
+    fvalsrm = ml.ml_set_cow(fvalsrm, ml.ml_empty(), rmIndex)
     if ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_get(fvals, rmIndex), ml.inf), ml.ml_mtimes(ml.ml_mtimes(2, ml.eps), ml.norm(fvals, ml.inf)))):
         dOpt = ml.min(4, n)
     else:
@@ -83,13 +83,13 @@ def funqui(vals: Any = _UNSET) -> Any:
                 wl = ml.abs(fhBaryWts(xrm, d, ml.ml_add(d, 2)))
                 wr = ml.flipud(ml.abs(fhBaryWts(ml.flipud(xrm), d, ml.ml_add(d, 2))))
                 w = ml.ml_vertcat(wl, ml.ml_mtimes(ml.ml_get(wl, ml.ml_end(wl, 0, 1)), ml.ones(ml.ml_sub(ml.ml_sub(n, 5), ml.ml_mtimes(2, d)), 1)), wr)
-                w = ml.ml_set(w, ml.ml_neg(ml.ml_get(w, ml.ml_colon(1, ml.ml_end(w, 0, 1), 2))), ml.ml_colon(1, ml.ml_end(w, 0, 1), 2))
+                w = ml.ml_set_cow(w, ml.ml_neg(ml.ml_get(w, ml.ml_colon(1, ml.ml_end(w, 0, 1), 2))), ml.ml_colon(1, ml.ml_end(w, 0, 1), 2))
             else:
                 w = fhBaryWts(xrm, d)
             yyrm = bary(ml.ml_get(x, rmIndex), fvalsrm, xrm, w)
-            errs = ml.ml_set(errs, ml.max(ml.abs(ml.ml_sub(yyrm, ml.ml_get(fvals, rmIndex)))), ml.ml_add(d, 1))
+            errs = ml.ml_set_cow(errs, ml.max(ml.abs(ml.ml_sub(yyrm, ml.ml_get(fvals, rmIndex)))), ml.ml_add(d, 1))
             if ml.ml_bool(ml.ml_gt(ml.ml_get(errs, ml.ml_add(d, 1)), ml.ml_mtimes(1000, ml.min(ml.ml_get(errs, ml.ml_colon(1, ml.ml_add(d, 1))))))):
-                errs = ml.ml_set(errs, ml.ml_empty(), ml.ml_colon(ml.ml_add(d, 2), ml.ml_end(errs, 0, 1)))
+                errs = ml.ml_set_cow(errs, ml.ml_empty(), ml.ml_colon(ml.ml_add(d, 2), ml.ml_end(errs, 0, 1)))
                 break
         _out_0, _out_1 = ml.ml_call_nargout(2, ml.min, errs)
         ignored = _out_0
@@ -104,7 +104,7 @@ def funqui(vals: Any = _UNSET) -> Any:
             w = ml.ml_vertcat(w, ml.flipud(w))
         else:
             w = ml.ml_vertcat(ml.ml_get(w, ml.ml_colon(1, ml.ml_sub(ml.ml_end(w, 0, 1), 1))), ml.flipud(w))
-        w = ml.ml_set(w, ml.ml_neg(ml.ml_get(w, ml.ml_colon(1, ml.ml_end(w, 0, 1), 2))), ml.ml_colon(1, ml.ml_end(w, 0, 1), 2))
+        w = ml.ml_set_cow(w, ml.ml_neg(ml.ml_get(w, ml.ml_colon(1, ml.ml_end(w, 0, 1), 2))), ml.ml_colon(1, ml.ml_end(w, 0, 1), 2))
     else:
         w = fhBaryWts(x, dOpt)
     f = (lambda vals=vals, w=w, x=x: (lambda zz: bary(zz, vals, x, w)))()
@@ -124,7 +124,7 @@ def fhBaryWts(x: Any = _UNSET, d: Any = _UNSET, maxind: Any = _UNSET) -> Any:
             for j in ml.ml_iter(ml.ml_colon(i, ml.min(n, ml.ml_add(i, d)))):
                 if ml.ml_bool(ml.ml_ne(j, k)):
                     s = ml.ml_mrdivide(s, ml.ml_sub(ml.ml_get(x, ml.ml_add(k, 1)), ml.ml_get(x, ml.ml_add(j, 1))))
-            w = ml.ml_set(w, ml.ml_add(ml.ml_get(w, ml.ml_add(k, 1)), ml.ml_mtimes(ml.ml_mpower(ml.ml_neg(1), i), s)), ml.ml_add(k, 1))
+            w = ml.ml_set_cow(w, ml.ml_add(ml.ml_get(w, ml.ml_add(k, 1)), ml.ml_mtimes(ml.ml_mpower(ml.ml_neg(1), i), s)), ml.ml_add(k, 1))
     return w
 
 # --- Bound standalone @ClassName/*.m methods ---

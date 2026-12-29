@@ -30,7 +30,7 @@ def expm(disc: Any = _UNSET, t: Any = _UNSET) -> Any:
             mRed = _out_0
             mOrig = _out_1
             Q = ml.ml_mldivide(ml.ml_vertcat(B, P), ml.ml_vertcat(ml.zeros(ml.ml_sub(mOrig, mRed), mRed), ml.eye(mRed)))
-            PA = ml.ml_set(PA, ml.ml_empty(), ml.ml_colon(1, ml.size(B, 1)), ml.ML_COLON)
+            PA = ml.ml_set_cow(PA, ml.ml_empty(), ml.ml_colon(1, ml.size(B, 1)), ml.ML_COLON)
             E = ml.expm(ml.ml_mtimes(ml.ml_mtimes(t, PA), Q))
             E = ml.ml_mtimes(ml.ml_mtimes(Q, E), P)
         return ml.ml_return_n(_nargout, E, P)
