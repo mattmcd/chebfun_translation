@@ -16,7 +16,7 @@ Extracted across **11** Antigravity session(s) (scopes: `codegen, ir, parser, ru
 | `973bcba1` | 2026-12-29T13:45 → 14:15 | `gemini-4-neon-medium` | 71 | 254,897 | 7,029,059 | 54,782 | 22 | Implement milestone 10.2 from @doc/llm/20261229_01_implementation_plan_milestone10.md |
 | `35022dbe` | 2026-12-29T14:26 → 15:01 | `gemini-4-neon-high` | 70 | 387,235 | 8,503,019 | 88,529 | 24 | Implement Milestone 10.3 from @doc/llm/20261229_01_implementation_plan_milestone10.md Please create m10_3 specific parity_scoreboards as for |
 | `20817c8a` | 2026-12-29T15:07 → 15:07 | `gemini-4-neon-high` | 1 | 15,973 | 0 | 572 | 0 | Implement Milestone 10.3 from @doc/llm/20261229_01_implementation_plan_milestone10.md Please create m10_4 specific parity_scoreboards as for |
-| `12dca00b` | 2026-12-29T15:08 → 15:55 | `gemini-4-neon-high` | 133 | 963,096 | 19,594,413 | 153,380 | 21 | Implement Milestone 10.4 from @doc/llm/20261229_01_implementation_plan_milestone10.md Please create m10_4 specific parity_scoreboards as for |
+| `12dca00b` | 2026-12-29T15:08 → 16:31 | `gemini-4-neon-high` | 148 | 1,053,632 | 21,759,178 | 164,249 | 21 | Implement Milestone 10.4 from @doc/llm/20261229_01_implementation_plan_milestone10.md Please create m10_4 specific parity_scoreboards as for |
 
 ## 2. Repository Git Commits Touching Compiler Packages
 
@@ -40,6 +40,7 @@ Extracted across **11** Antigravity session(s) (scopes: `codegen, ir, parser, ru
 | `84f66f3` | 2026-12-29 | 13 | feat(m10.1): translate 2D core (chebfun2, chebfun2v, chebop2) and 2D runtime stdlib (#23) |
 | `2fc1d25` | 2026-12-29 | 9 | feat(m10.2): translate spherefun/diskfun geometry and spherical runtime stdlib (#24) |
 | `a45a0ec` | 2026-12-29 | 8 | feat(m10.3): translate chebfun3/ballfun 3D subsystems and 3D runtime stdlib (#25) |
+| `d228d3c` | 2026-12-29 | 10 | Milestone 10.4: @spin* PDE solvers (14/14) & 2D/3D WebGL Pyodide playground (#26) |
 
 ## 3. Triggering MATLAB Subsystems, Files & Chebfun Authors
 
