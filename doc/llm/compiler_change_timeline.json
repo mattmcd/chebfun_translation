@@ -160,14 +160,14 @@
       "conversation_id": "12dca00b-3766-4d5c-8829-e7e55f53cc8e",
       "transcript_path": "/Users/mattmcd/.gemini/antigravity-cli/brain/12dca00b-3766-4d5c-8829-e7e55f53cc8e/.system_generated/logs/transcript_full.jsonl",
       "first_timestamp": "2026-12-29T15:08:28Z",
-      "last_timestamp": "2026-12-29T15:55:40Z",
+      "last_timestamp": "2026-12-29T16:31:29Z",
       "models": [
         "gemini-4-neon-high"
       ],
-      "turns": 133,
-      "uncached_input_tokens": 963096,
-      "cache_read_tokens": 19594413,
-      "output_tokens": 153380,
+      "turns": 148,
+      "uncached_input_tokens": 1053632,
+      "cache_read_tokens": 21759178,
+      "output_tokens": 164249,
       "compiler_edits": 21,
       "first_prompt": "Implement Milestone 10.4 from @doc/llm/20261229_01_implementation_plan_milestone10.md Please create m10_4 specific parity_scoreboards as for"
     }
@@ -473,6 +473,23 @@
       "subject": "feat(m10.3): translate chebfun3/ballfun 3D subsystems and 3D runtime stdlib (#25)",
       "files": [
         "packages/matlab-backends/manifests/chebfun_m10.yaml",
+        "packages/matlab-backends/src/matlab_backends/numpy_visitor.py",
+        "packages/matlab-runtime-numpy/pyproject.toml",
+        "packages/matlab-runtime-numpy/src/matlab_runtime_numpy/__init__.py",
+        "packages/matlab-runtime-numpy/src/matlab_runtime_numpy/_version.py",
+        "packages/matlab-runtime-numpy/src/matlab_runtime_numpy/array.py",
+        "packages/matlab-runtime-numpy/src/matlab_runtime_numpy/builtins.py",
+        "packages/matlab-runtime-numpy/src/matlab_runtime_numpy/stdlib.py"
+      ]
+    },
+    {
+      "sha": "d228d3c",
+      "date": "2026-12-29",
+      "subject": "Milestone 10.4: @spin* PDE solvers (14/14) & 2D/3D WebGL Pyodide playground (#26)",
+      "files": [
+        "packages/matlab-backends/manifests/chebfun_m10.yaml",
+        "packages/matlab-backends/pyproject.toml",
+        "packages/matlab-backends/src/matlab_backends/_version.py",
         "packages/matlab-backends/src/matlab_backends/numpy_visitor.py",
         "packages/matlab-runtime-numpy/pyproject.toml",
         "packages/matlab-runtime-numpy/src/matlab_runtime_numpy/__init__.py",
