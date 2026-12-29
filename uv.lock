@@ -125,7 +125,7 @@ requires-dist = [
 
 [[package]]
 name = "chebfun-nd"
-version = "0.3.0"
+version = "0.4.0"
 source = { editable = "targets/chebfun-nd" }
 dependencies = [
     { name = "chebfun-target" },
@@ -389,7 +389,7 @@ provides-extras = ["matlab"]
 
 [[package]]
 name = "matlab-runtime-numpy"
-version = "0.11.0"
+version = "0.12.0"
 source = { editable = "packages/matlab-runtime-numpy" }
 dependencies = [
     { name = "numpy" },

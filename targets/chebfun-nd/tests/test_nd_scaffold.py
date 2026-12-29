@@ -9,8 +9,8 @@ import chebfun_target as cb
 from chebfun_target import chebfunpref
 
 
-def test_chebfun_nd_version_and_m10_2_exports() -> None:
-    assert chebfun_nd.__version__ == "0.3.0"
+def test_chebfun_nd_version_and_m10_3_exports() -> None:
+    assert chebfun_nd.__version__ == "0.4.0"
     avail = chebfun_nd.available_nd_classes()
     assert isinstance(avail, tuple)
     for cls_name in (
@@ -23,6 +23,11 @@ def test_chebfun_nd_version_and_m10_2_exports() -> None:
         "spherefunv",
         "diskfun",
         "diskfunv",
+        "chebfun3",
+        "chebfun3t",
+        "chebfun3v",
+        "ballfun",
+        "ballfunv",
     ):
         assert cls_name in avail
         assert chebfun_nd.has_nd_translated(cls_name)
@@ -30,7 +35,9 @@ def test_chebfun_nd_version_and_m10_2_exports() -> None:
         assert isinstance(cls_obj, type)
     for fn_name in (
         "chebfun2eps",
+        "chebfun3eps",
         "chebpts2",
+        "chebpts3",
         "paduapts",
         "randnfun2",
         "randnfunsphere",
@@ -56,8 +63,8 @@ def test_chebfunpref_includes_cheb2_and_cheb3_defaults() -> None:
 
 
 def test_untranslated_nd_symbol_fails_cleanly() -> None:
-    if not chebfun_nd.has_nd_translated("chebfun3"):
-        with pytest.raises(ModuleNotFoundError, match="chebfun3"):
-            _ = chebfun_nd.chebfun3
+    if not chebfun_nd.has_nd_translated("spinop"):
+        with pytest.raises(ModuleNotFoundError, match="spinop"):
+            _ = chebfun_nd.spinop
     with pytest.raises(AttributeError, match="nonexistent_nd_symbol"):
         _ = chebfun_nd.nonexistent_nd_symbol

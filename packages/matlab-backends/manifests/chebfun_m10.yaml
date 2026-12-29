@@ -11,6 +11,7 @@ extends:
 # Multidimensional classes in topological base-first order
 # Stage 1 (M10.1): 2D core + 2D linear PDE operator
 # Stage 2 (M10.2): Spherical & disk geometry
+# Stage 3 (M10.3): 3D cuboids & unit ball
 classes:
   - separableApprox
   - chebfun2
@@ -21,6 +22,11 @@ classes:
   - spherefunv
   - diskfun
   - diskfunv
+  - chebfun3
+  - chebfun3t
+  - chebfun3v
+  - ballfun
+  - ballfunv
 
 # Exclude MATLAB plotting, graphics, and GUI methods (numerical core only)
 exclude_patterns:
@@ -49,15 +55,28 @@ exclude_patterns:
   - "sound*"
   - "soundsc*"
   - "update"
+  - "slice*"
+  - "isosurface*"
+  - "scan*"
+  - "coreplot*"
 
 # Root standalone multidimensional Chebfun functions
 root_functions:
   - chebfun2eps.m
+  - chebfun3eps.m
   - chebpts2.m
+  - chebpts3.m
+  - outerProd.m
   - paduapts.m
   - randnfun2.m
   - randnfunsphere.m
   - randnfundisk.m
+
+# External Python shims referenced by translated multidimensional code/tests
+external_symbols:
+  cheb:
+    module: chebfun_nd.cheb
+    attr: cheb
 
 # Native Chebfun multidimensional test suites for parity scoreboard
 test_suites:
@@ -68,3 +87,8 @@ test_suites:
   - tests/spherefunv
   - tests/diskfun
   - tests/diskfunv
+  - tests/chebfun3
+  - tests/chebfun3t
+  - tests/chebfun3v
+  - tests/ballfun
+  - tests/ballfunv

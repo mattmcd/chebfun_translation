@@ -6,6 +6,7 @@ from typing import Any
 
 import matlab_runtime_numpy as ml
 from chebfun_nd.translated._lazy import LazySymbol
+cheb = LazySymbol('chebfun_nd.cheb', 'cheb')
 chebfun2 = LazySymbol('chebfun_nd.translated.chebfun2._class', 'chebfun2')
 chebfunpref = LazySymbol('chebfun_target.prefs', 'chebfunpref')
 

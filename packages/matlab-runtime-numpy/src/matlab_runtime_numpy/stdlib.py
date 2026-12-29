@@ -25,6 +25,7 @@ from scipy.fft import idct as sp_idct
 from scipy.sparse import linalg as sp_sparse_linalg
 
 from matlab_runtime_numpy.array import (
+    _squeeze_trailing_singletons,
     ml_array,
     ml_bool,
     ml_empty,
@@ -74,8 +75,12 @@ def _shape_from_args(args: tuple[Any, ...]) -> tuple[int, ...]:
         if a.size == 1:
             n = _py_builtins.max(0, ml_int(a))
             return (n, n)
-        return tuple(_py_builtins.max(0, ml_int(v)) for v in a.ravel(order="F"))
-    return tuple(_py_builtins.max(0, ml_int(a)) for a in filtered)
+        shape_list = [_py_builtins.max(0, ml_int(v)) for v in a.ravel(order="F")]
+    else:
+        shape_list = [_py_builtins.max(0, ml_int(a)) for a in filtered]
+    while len(shape_list) > 2 and shape_list[-1] == 1:
+        shape_list.pop()
+    return tuple(shape_list)
 
 
 def ml_nan(*args: Any) -> NDArray[np.float64]:
@@ -1315,10 +1320,21 @@ def arrayfun(fn: Callable[..., Any], *args: Any) -> Any:
 
 def cat(dim: Any, *arrays: Any) -> Any:
     d = ml_int(dim) - 1
-    owner = ml_find_method_owner("horzcat" if d == 1 else "vertcat", arrays)
-    if owner is not None:
-        cls, attr = owner
-        return getattr(cls, attr)(*arrays)
+    if d == 0:
+        owner = ml_find_method_owner("vertcat", arrays)
+        if owner is not None:
+            cls, attr = owner
+            return getattr(cls, attr)(*arrays)
+    elif d == 1:
+        owner = ml_find_method_owner("horzcat", arrays)
+        if owner is not None:
+            cls, attr = owner
+            return getattr(cls, attr)(*arrays)
+    else:
+        owner = ml_find_method_owner("cat", arrays)
+        if owner is not None:
+            cls, attr = owner
+            return getattr(cls, attr)(dim, *arrays)
     arrs = [
         ml_array(a)
         for a in arrays
@@ -1328,7 +1344,7 @@ def cat(dim: Any, *arrays: Any) -> Any:
         return ml_empty()
     max_ndim = _py_builtins.max(d + 1, _py_builtins.max(a.ndim for a in arrs))
     padded = [a.reshape(a.shape + (1,) * (max_ndim - a.ndim)) for a in arrs]
-    return np.concatenate(padded, axis=d)
+    return _squeeze_trailing_singletons(np.concatenate(padded, axis=d))
 
 
 def unique(a: Any, *opts: Any) -> Any:
@@ -1491,24 +1507,47 @@ def accumarray(
 
 
 def sub2ind(sz: Any, *subs: Any) -> NDArray[np.float64]:
-    dims = tuple(ml_int(d) for d in ml_array(sz).ravel(order="F"))
+    raw_dims = [ml_int(d) for d in ml_array(sz).ravel(order="F")]
+    n_subs = len(subs)
+    if n_subs == 0:
+        return ml_empty()
+    if len(raw_dims) < n_subs:
+        dims = tuple(raw_dims + [1] * (n_subs - len(raw_dims)))
+    elif len(raw_dims) > n_subs:
+        tail = 1
+        for d in raw_dims[n_subs - 1 :]:
+            tail *= d
+        dims = tuple(raw_dims[: n_subs - 1] + [tail])
+    else:
+        dims = tuple(raw_dims)
     idx_arrays = [np.rint(ml_array(s)).astype(np.intp) - 1 for s in subs]
     lin = np.ravel_multi_index(tuple(idx_arrays), dims, order="F") + 1
     return ml_array(lin.astype(np.float64))
 
 
 def ind2sub(sz: Any, ind: Any) -> Any:
-    dims = tuple(ml_int(d) for d in ml_array(sz).ravel(order="F"))
+    raw_dims = [ml_int(d) for d in ml_array(sz).ravel(order="F")]
+    req = _py_builtins.max(1, nargout())
+    if len(raw_dims) < req:
+        eff_dims = tuple(raw_dims + [1] * (req - len(raw_dims)))
+    elif len(raw_dims) > req:
+        tail = 1
+        for d in raw_dims[req - 1 :]:
+            tail *= d
+        eff_dims = tuple(raw_dims[: req - 1] + [tail])
+    else:
+        eff_dims = tuple(raw_dims)
     lin = np.rint(ml_array(ind)).astype(np.intp) - 1
-    subs = np.unravel_index(lin, dims, order="F")
-    outs = tuple(ml_array((s + 1).astype(np.float64)) for s in subs)
+    subs = np.unravel_index(lin, eff_dims, order="F")
+    outs = tuple(ml_array((np.asarray(s) + 1).astype(np.float64)) for s in subs)
     return ml_return(*outs)
 
 
 def ndgrid(*vecs: Any) -> Any:
     arrs = [ml_array(v).ravel(order="F") for v in vecs]
     if len(arrs) == 1:
-        arrs = [arrs[0], arrs[0]]
+        n_out = _py_builtins.max(2, nargout())
+        arrs = [arrs[0]] * n_out
     grids = np.meshgrid(*arrs, indexing="ij")
     return ml_return(*(ml_array(g) for g in grids))
 
@@ -1516,7 +1555,8 @@ def ndgrid(*vecs: Any) -> Any:
 def meshgrid(*vecs: Any) -> Any:
     arrs = [ml_array(v).ravel(order="F") for v in vecs]
     if len(arrs) == 1:
-        arrs = [arrs[0], arrs[0]]
+        n_out = _py_builtins.max(2, nargout())
+        arrs = [arrs[0]] * n_out
     grids = np.meshgrid(*arrs, indexing="xy")
     return ml_return(*(ml_array(g) for g in grids))
 
@@ -1600,7 +1640,10 @@ def circshift(a: Any, k: Any, dim: Any = None) -> Any:
         return res
     arr = ml_array(a)
     if dim is not None:
-        return np.roll(arr, ml_int(k), axis=ml_int(dim) - 1)
+        axis = ml_int(dim) - 1
+        if axis >= arr.ndim:
+            return arr.copy()
+        return np.roll(arr, ml_int(k), axis=axis)
     k_arr = ml_array(k).ravel(order="F")
     if k_arr.size == 1:
         axis = 0 if arr.shape[0] > 1 else 1
@@ -1612,18 +1655,23 @@ def circshift(a: Any, k: Any, dim: Any = None) -> Any:
     return out
 
 
-def permute(a: Any, order: Any) -> Any:
-    ok, res = _obj_dispatch("permute", (a, order))
+def permute(a: Any, order: Any = None) -> Any:
+    ok, res = _obj_dispatch("permute", (a,) if order is None else (a, order))
     if ok:
         return res
+    if order is None:
+        raise MatlabError("MATLAB:minrhs", "Not enough input arguments to permute.")
     arr = ml_array(a)
     axes = [ml_int(o) - 1 for o in ml_array(order).ravel(order="F")]
     while arr.ndim < len(axes):
         arr = arr[..., np.newaxis]
-    return np.transpose(arr, axes=axes)
+    return _squeeze_trailing_singletons(np.transpose(arr, axes=axes))
 
 
 def ipermute(a: Any, order: Any) -> Any:
+    ok, res = _obj_dispatch("ipermute", (a, order))
+    if ok:
+        return res
     axes = [ml_int(o) - 1 for o in ml_array(order).ravel(order="F")]
     inv_axes = [0] * len(axes)
     for i, ax in enumerate(axes):
@@ -1638,7 +1686,12 @@ def squeeze(a: Any) -> Any:
     arr = ml_array(a)
     if arr.ndim <= 2:
         return arr
-    return ml_array(np.squeeze(arr))
+    kept = [s for s in arr.shape if s != 1]
+    if len(kept) == 0:
+        return arr.reshape((1, 1))
+    if len(kept) == 1:
+        return arr.reshape((kept[0], 1))
+    return arr.reshape(tuple(kept))
 
 
 def rot90(a: Any, k: Any = 1) -> NDArray[Any]:
@@ -1650,8 +1703,9 @@ def shiftdim(a: Any, n: Any = None) -> Any:
     if n is not None:
         nn = ml_int(n)
         if nn > 0:
-            axes = list(range(nn, arr.ndim)) + list(range(nn))
-            return np.transpose(arr, axes)
+            shift = nn % arr.ndim
+            axes = list(range(shift, arr.ndim)) + list(range(shift))
+            return _squeeze_trailing_singletons(np.transpose(arr, axes))
         if nn < 0:
             return arr.reshape((1,) * (-nn) + arr.shape)
         return arr
@@ -1661,8 +1715,11 @@ def shiftdim(a: Any, n: Any = None) -> Any:
             leading += 1
         else:
             break
-    out = arr.reshape(arr.shape[leading:]) if leading < arr.ndim else arr
-    return ml_return(ml_array(out), ml_array(float(leading)))
+    if leading == arr.ndim:
+        return ml_return(arr, ml_array(0.0))
+    rem = arr.shape[leading:]
+    out: NDArray[Any] = arr.reshape((rem[0], 1)) if len(rem) == 1 else arr.reshape(rem)
+    return ml_return(_squeeze_trailing_singletons(out), ml_array(float(leading)))
 
 
 def cumprod(x: Any, *args: Any) -> Any:
@@ -3758,6 +3815,113 @@ def interp2(*args: Any) -> NDArray[Any]:
     return ml_array(res)
 
 
+def interp3(*args: Any) -> NDArray[Any]:
+    """MATLAB ``interp3(X, Y, Z, V, Xq, Yq, Zq[, method][, extrapval])``."""
+    method = "linear"
+    extrapval: float = float(np.nan)
+    num_args: list[Any] = []
+    for a in args:
+        if isinstance(a, str):
+            method = a.lower()
+        else:
+            num_args.append(a)
+    if len(num_args) >= 7:
+        x_raw, y_raw, z_raw, v_raw, xq_raw, yq_raw, zq_raw = num_args[:7]
+        if len(num_args) >= 8:
+            extrapval = float(np.real(ml_scalar(num_args[7])))
+        x_arr = ml_array(x_raw)
+        y_arr = ml_array(y_raw)
+        z_arr = ml_array(z_raw)
+        v_arr = ml_array(v_raw)
+        if v_arr.ndim < 3:
+            v_arr = v_arr.reshape(v_arr.shape + (1,) * (3 - v_arr.ndim))
+        x_vec = (
+            x_arr[0, :, 0].astype(np.float64)
+            if x_arr.ndim >= 3
+            else (
+                x_arr[0, :].astype(np.float64)
+                if (x_arr.ndim == 2 and x_arr.shape[0] > 1 and x_arr.shape[1] > 1)
+                else x_arr.ravel(order="F").astype(np.float64)
+            )
+        )
+        y_vec = (
+            y_arr[:, 0, 0].astype(np.float64)
+            if y_arr.ndim >= 3
+            else (
+                y_arr[:, 0].astype(np.float64)
+                if (y_arr.ndim == 2 and y_arr.shape[0] > 1 and y_arr.shape[1] > 1)
+                else y_arr.ravel(order="F").astype(np.float64)
+            )
+        )
+        z_vec = (
+            z_arr[0, 0, :].astype(np.float64)
+            if z_arr.ndim >= 3
+            else z_arr.ravel(order="F").astype(np.float64)
+        )
+    elif len(num_args) >= 4:
+        v_raw, xq_raw, yq_raw, zq_raw = num_args[:4]
+        if len(num_args) >= 5:
+            extrapval = float(np.real(ml_scalar(num_args[4])))
+        v_arr = ml_array(v_raw)
+        if v_arr.ndim < 3:
+            v_arr = v_arr.reshape(v_arr.shape + (1,) * (3 - v_arr.ndim))
+        y_vec = np.arange(1, v_arr.shape[0] + 1, dtype=np.float64)
+        x_vec = np.arange(1, v_arr.shape[1] + 1, dtype=np.float64)
+        z_vec = np.arange(1, v_arr.shape[2] + 1, dtype=np.float64)
+    else:
+        raise MatlabError(
+            "MATLAB:interp3:NotEnoughInputs",
+            "interp3 requires (V, Xq, Yq, Zq) or (X, Y, Z, V, Xq, Yq, Zq).",
+        )
+
+    xq_arr = ml_array(xq_raw)
+    yq_arr = ml_array(yq_raw)
+    zq_arr = ml_array(zq_raw)
+    xq_b, yq_b, zq_b = np.broadcast_arrays(xq_arr, yq_arr, zq_arr)
+    out_shape = xq_b.shape
+    pts = np.column_stack(
+        [
+            yq_b.ravel(order="F").astype(np.float64),
+            xq_b.ravel(order="F").astype(np.float64),
+            zq_b.ravel(order="F").astype(np.float64),
+        ]
+    )
+
+    if y_vec.size > 1 and y_vec[0] > y_vec[-1]:
+        y_vec = y_vec[::-1]
+        v_arr = v_arr[::-1, :, :]
+    if x_vec.size > 1 and x_vec[0] > x_vec[-1]:
+        x_vec = x_vec[::-1]
+        v_arr = v_arr[:, ::-1, :]
+    if z_vec.size > 1 and z_vec[0] > z_vec[-1]:
+        z_vec = z_vec[::-1]
+        v_arr = v_arr[:, :, ::-1]
+
+    sp_method = (
+        "cubic"
+        if method in ("cubic", "spline")
+        else ("nearest" if method == "nearest" else "linear")
+    )
+
+    def _eval_real(vol: NDArray[np.float64]) -> NDArray[np.float64]:
+        rgi = sp_interpolate.RegularGridInterpolator(
+            (y_vec, x_vec, z_vec),
+            vol,
+            method=sp_method,
+            bounds_error=False,
+            fill_value=extrapval,
+        )
+        return np.asarray(rgi(pts), dtype=np.float64).reshape(out_shape, order="F")
+
+    if np.iscomplexobj(v_arr):
+        res = _eval_real(np.asarray(v_arr.real, dtype=np.float64)) + 1j * _eval_real(
+            np.asarray(v_arr.imag, dtype=np.float64)
+        )
+    else:
+        res = _eval_real(np.asarray(v_arr, dtype=np.float64))
+    return ml_array(res)
+
+
 def optimset(*args: Any) -> MatlabStruct:
     """MATLAB ``optimset('Name', Value, ...)`` options struct for optimization solvers."""
     canon = {
@@ -4238,14 +4402,22 @@ def idct(x: Any, n: Any = None) -> NDArray[Any]:
 
 def fftshift(x: Any, dim: Any = None) -> NDArray[Any]:
     a = ml_array(x)
-    axes = ml_int(dim) - 1 if dim is not None else None
-    return np.asarray(np.fft.fftshift(a, axes=axes))
+    if dim is not None:
+        axis = ml_int(dim) - 1
+        if axis >= a.ndim:
+            return a.copy()
+        return np.asarray(np.fft.fftshift(a, axes=axis))
+    return np.asarray(np.fft.fftshift(a))
 
 
 def ifftshift(x: Any, dim: Any = None) -> NDArray[Any]:
     a = ml_array(x)
-    axes = ml_int(dim) - 1 if dim is not None else None
-    return np.asarray(np.fft.ifftshift(a, axes=axes))
+    if dim is not None:
+        axis = ml_int(dim) - 1
+        if axis >= a.ndim:
+            return a.copy()
+        return np.asarray(np.fft.ifftshift(a, axes=axis))
+    return np.asarray(np.fft.ifftshift(a))
 
 
 # =========================================================================

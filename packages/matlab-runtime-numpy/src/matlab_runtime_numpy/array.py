@@ -625,6 +625,22 @@ def ml_get(arr: Any, *indices: Any) -> Any:
 
     # General N-D indexing (MATLAB allows trailing singleton dimensions and collapses extra dims)
     nd = len(indices)
+    if nd == 3 and a.ndim == 3 and a.dtype.kind in ("b", "i", "u", "f", "c"):
+        p0 = _try_scalar_pos(indices[0])
+        p1 = _try_scalar_pos(indices[1])
+        p2 = _try_scalar_pos(indices[2])
+        if p0 is not None and p1 is not None and p2 is not None:
+            if (
+                p0 < 0
+                or p0 >= a.shape[0]
+                or p1 < 0
+                or p1 >= a.shape[1]
+                or p2 < 0
+                or p2 >= a.shape[2]
+            ):
+                msg = f"Index ({p0 + 1}, {p1 + 1}, {p2 + 1}) exceeds array dimensions {a.shape}"
+                raise IndexError(msg)
+            return np.array([[a[p0, p1, p2]]], dtype=a.dtype)
     if a.ndim < nd:
         a = a.reshape(a.shape + (1,) * (nd - a.ndim))
     elif a.ndim > nd:
@@ -633,7 +649,14 @@ def ml_get(arr: Any, *indices: Any) -> Any:
         _normalize_1d_index(idx, a.shape[d])[0]
         for d, idx in enumerate(indices)
     ]
-    return _squeeze_trailing_singletons(a[np.ix_(*norm)])
+    sub_nd = _squeeze_trailing_singletons(a[np.ix_(*norm)])
+    if (
+        sub_nd.dtype == object
+        and sub_nd.size == 1
+        and isinstance(sub_nd.flat[0], (MatlabObject, MatlabStruct))
+    ):
+        return sub_nd.flat[0]
+    return sub_nd
 
 
 def _promote_dtype_for_set(arr: NDArray[Any], val: NDArray[Any]) -> NDArray[Any]:
@@ -784,6 +807,22 @@ def ml_set_cow(arr: Any, value: Any, *indices: Any) -> Any:
                 if ok:
                     arr[r_pos, c_pos] = sval
                     return arr
+    elif can_mutate and arr.ndim == 3 and len(indices) == 3:
+        p0 = _try_scalar_pos(indices[0])
+        p1 = _try_scalar_pos(indices[1])
+        p2 = _try_scalar_pos(indices[2])
+        if (
+            p0 is not None
+            and p1 is not None
+            and p2 is not None
+            and 0 <= p0 < arr.shape[0]
+            and 0 <= p1 < arr.shape[1]
+            and 0 <= p2 < arr.shape[2]
+        ):
+            ok, sval = _try_scalar_val(value, arr.dtype)
+            if ok:
+                arr[p0, p1, p2] = sval
+                return arr
     return _ml_set_impl(arr, value, indices, can_mutate=can_mutate)
 
 
@@ -956,16 +995,17 @@ def _ml_set_impl(
             return kept.reshape((1, kept.size))
         if len(indices) == 2:
             row_idx, col_idx = indices
+            a2 = a.reshape((a.shape[0], -1), order="F") if a.ndim > 2 else a
             if isinstance(col_idx, slice) and col_idx == ML_COLON:
-                rows, _ = _normalize_1d_index(row_idx, a.shape[0])
-                keep_r = np.ones(a.shape[0], dtype=bool)
+                rows, _ = _normalize_1d_index(row_idx, a2.shape[0])
+                keep_r = np.ones(a2.shape[0], dtype=bool)
                 keep_r[rows] = False
-                return a[keep_r, :].copy()
+                return a2[keep_r, :].copy()
             if isinstance(row_idx, slice) and row_idx == ML_COLON:
-                cols, _ = _normalize_1d_index(col_idx, a.shape[1])
-                keep_c = np.ones(a.shape[1], dtype=bool)
+                cols, _ = _normalize_1d_index(col_idx, a2.shape[1])
+                keep_c = np.ones(a2.shape[1], dtype=bool)
                 keep_c[cols] = False
-                return a[:, keep_c].copy()
+                return a2[:, keep_c].copy()
         if len(indices) >= 3:
             nd = len(indices)
             if a.ndim < nd:
@@ -1013,7 +1053,11 @@ def _ml_set_impl(
             a = np.zeros((1, req), dtype=a.dtype)
             can_mutate = True
         elif req > a.size:
-            if a.shape[0] <= 1:
+            if a.ndim > 2:
+                grown_1d = np.zeros((1, req), dtype=a.dtype)
+                grown_1d[0, : a.size] = a.ravel(order="F")
+                a = grown_1d
+            elif a.shape[0] <= 1:
                 a = _grow_2d(a, 1, req)
             elif a.shape[1] <= 1:
                 a = _grow_2d(a, req, 1)
@@ -1043,6 +1087,9 @@ def _ml_set_impl(
 
     if len(indices) == 2:
         row_idx, col_idx = indices
+        orig_nd_shape = a.shape if a.ndim > 2 else None
+        if orig_nd_shape is not None:
+            a = a.reshape((a.shape[0], -1), order="F")
         cur_r, cur_c = a.shape
         # Handle `a(:, j) = v` when `a` is empty
         if cur_r == 0 and isinstance(row_idx, slice) and row_idx == ML_COLON:
@@ -1053,18 +1100,23 @@ def _ml_set_impl(
         rows, req_r = _extract_1d_write_positions(row_idx, cur_r)
         cols, req_c = _extract_1d_write_positions(col_idx, cur_c)
         grown = _grow_2d(a, req_r, req_c)
-        if grown is not a:
+        did_grow = grown is not a
+        if did_grow:
             a = grown
         elif not can_mutate:
             a = a.copy()
 
         if rows.size == 0 or cols.size == 0:
+            if orig_nd_shape is not None and not did_grow:
+                return a.reshape(orig_nd_shape, order="F")
             return a
 
         if val.size == 1:
             a[np.ix_(rows, cols)] = val.reshape(-1)[0]
         else:
             a[np.ix_(rows, cols)] = val.reshape((rows.size, cols.size), order="F")
+        if orig_nd_shape is not None and not did_grow:
+            return a.reshape(orig_nd_shape, order="F")
         return a
 
     # General N-D indexed assignment (3D+ with MATLAB auto-growth / deletion)
@@ -1078,12 +1130,18 @@ def _ml_set_impl(
                 pos_del, _ = _extract_1d_write_positions(indices[ax], a.shape[ax])
                 valid = pos_del[(pos_del >= 0) & (pos_del < a.shape[ax])]
                 if valid.size > 0:
-                    return np.delete(a, valid.astype(np.int32), axis=ax)
+                    return _squeeze_trailing_singletons(
+                        np.delete(a, valid.astype(np.int32), axis=ax)
+                    )
             return a.copy()
         return a.copy()
     nd = len(indices)
+    orig_higher_shape: tuple[int, ...] | None = None
     if a.ndim < nd:
         a = a.reshape(a.shape + (1,) * (nd - a.ndim))
+    elif a.ndim > nd:
+        orig_higher_shape = a.shape
+        a = a.reshape(a.shape[: nd - 1] + (-1,), order="F")
     cur_shape = list(a.shape)
     val_padded = val.shape + (1,) * max(0, nd - val.ndim)
     pos_list: list[NDArray[np.intp]] = []
@@ -1096,22 +1154,27 @@ def _ml_set_impl(
         pos_list.append(pos_d)
         req_shape.append(max(cur_shape[d], req_d))
     new_shape = tuple(req_shape) + a.shape[nd:]
-    if new_shape != a.shape:
+    did_grow_nd = new_shape != a.shape
+    if did_grow_nd:
         grown = np.zeros(new_shape, dtype=a.dtype)
         if a.size > 0:
             slices = tuple(slice(0, s) for s in a.shape)
             grown[slices] = a
         a = grown
-    else:
+    elif not can_mutate:
         a = a.copy()
     if any(p.size == 0 for p in pos_list):
-        return a
+        if orig_higher_shape is not None and not did_grow_nd:
+            return _squeeze_trailing_singletons(a.reshape(orig_higher_shape, order="F"))
+        return _squeeze_trailing_singletons(a)
     if val.size == 1:
         a[np.ix_(*pos_list)] = val.reshape(-1)[0]
     else:
         target_shape = tuple(p.size for p in pos_list)
         a[np.ix_(*pos_list)] = val.reshape(target_shape, order="F")
-    return a
+    if orig_higher_shape is not None and not did_grow_nd:
+        return _squeeze_trailing_singletons(a.reshape(orig_higher_shape, order="F"))
+    return _squeeze_trailing_singletons(a)
 
 
 def ml_cell(*rows: tuple[Any, ...]) -> list[list[Any]]:
@@ -1311,6 +1374,15 @@ def _complex_div_fixup(
     return out
 
 
+def _align_nd(a: NDArray[Any], b: NDArray[Any]) -> tuple[NDArray[Any], NDArray[Any]]:
+    """Align two arrays for MATLAB left-aligned implicit expansion (trailing singletons)."""
+    if a.ndim == b.ndim:
+        return a, b
+    if a.ndim < b.ndim:
+        return a.reshape(a.shape + (1,) * (b.ndim - a.ndim)), b
+    return a, b.reshape(b.shape + (1,) * (a.ndim - b.ndim))
+
+
 def ml_add(a: Any, b: Any) -> Any:
     ta, tb = type(a), type(b)
     if ta is np.ndarray and a.ndim == 2 and a.dtype.kind in ("f", "c"):
@@ -1337,8 +1409,10 @@ def ml_add(a: Any, b: Any) -> Any:
             return (a + b).tocsc()
         da = a.toarray() if sp_sparse.issparse(a) else ml_array(a)
         db = b.toarray() if sp_sparse.issparse(b) else ml_array(b)
+        da, db = _align_nd(da, db)
         return np.asarray(da + db)
-    return ml_array(a) + ml_array(b)
+    aa, bb = _align_nd(ml_array(a), ml_array(b))
+    return aa + bb
 
 
 def ml_sub(a: Any, b: Any) -> Any:
@@ -1367,8 +1441,10 @@ def ml_sub(a: Any, b: Any) -> Any:
             return (a - b).tocsc()
         da = a.toarray() if sp_sparse.issparse(a) else ml_array(a)
         db = b.toarray() if sp_sparse.issparse(b) else ml_array(b)
+        da, db = _align_nd(da, db)
         return np.asarray(da - db)
-    return ml_array(a) - ml_array(b)
+    aa, bb = _align_nd(ml_array(a), ml_array(b))
+    return aa - bb
 
 
 def ml_neg(a: Any) -> Any:
@@ -1437,7 +1513,8 @@ def ml_times(a: Any, b: Any) -> Any:
         if _is_scalar_array(aa):
             return (b * aa.reshape(-1)[0]).tocsc()
         return np.asarray(b.multiply(aa))
-    return ml_array(a) * ml_array(b)
+    aa, bb = _align_nd(ml_array(a), ml_array(b))
+    return aa * bb
 
 
 def ml_mtimes(a: Any, b: Any) -> Any:
@@ -1487,7 +1564,7 @@ def ml_rdivide(a: Any, b: Any) -> Any:
         if ok:
             return res
         return a / b
-    aa, bb = ml_array(a), ml_array(b)
+    aa, bb = _align_nd(ml_array(a), ml_array(b))
     with np.errstate(divide="ignore", invalid="ignore"):
         res = aa / bb
     if np.iscomplexobj(res) and np.isnan(res).any():
@@ -1501,7 +1578,7 @@ def ml_ldivide(a: Any, b: Any) -> Any:
         if ok:
             return res
         return b / a
-    aa, bb = ml_array(a), ml_array(b)
+    aa, bb = _align_nd(ml_array(a), ml_array(b))
     with np.errstate(divide="ignore", invalid="ignore"):
         res = bb / aa
     if np.iscomplexobj(res) and np.isnan(res).any():
@@ -1546,7 +1623,14 @@ def ml_mldivide(a: Any, b: Any, *extra: Any) -> Any:
         with np.errstate(divide="ignore", invalid="ignore"):
             return np.asarray(bb / aa)
     if aa.shape[0] == aa.shape[1]:
-        return np.asarray(sp_linalg.solve(aa, bb))
+        try:
+            return np.asarray(sp_linalg.solve(aa, bb))
+        except sp_linalg.LinAlgError:
+            from matlab_runtime_numpy.builtins import warning
+
+            warning("MATLAB:singularMatrix", "Matrix is singular to working precision.")
+            out_dtype = np.result_type(aa.dtype, bb.dtype, np.float64)
+            return np.full((aa.shape[1], bb.shape[1]), np.nan, dtype=out_dtype)
     sol, *_ = np.linalg.lstsq(aa, bb, rcond=None)
     return ml_array(sol)
 
@@ -1557,7 +1641,7 @@ def ml_power(a: Any, b: Any, *extra: Any) -> Any:
         if ok:
             return res
         return a**b
-    aa, bb = ml_array(a), ml_array(b)
+    aa, bb = _align_nd(ml_array(a), ml_array(b))
     if not (np.iscomplexobj(aa) or np.iscomplexobj(bb)):
         with np.errstate(invalid="ignore"):
             neg_base = bool(np.any(aa < 0))
@@ -1634,7 +1718,8 @@ def ml_eq(a: Any, b: Any) -> Any:
         return np.array([[any(b == str(el) for el in flat)]], dtype=np.bool_)
     if isinstance(a, str) or isinstance(b, str):
         return np.array([[str(a) == str(b)]], dtype=np.bool_)
-    return np.asarray(ml_array(a) == ml_array(b), dtype=np.bool_)
+    aa, bb = _align_nd(ml_array(a), ml_array(b))
+    return np.asarray(aa == bb, dtype=np.bool_)
 
 
 def ml_switch_match(val: Any, case_expr: Any) -> bool:
@@ -1652,7 +1737,8 @@ def ml_ne(a: Any, b: Any) -> Any:
             return res
     if isinstance(a, str) or isinstance(b, str):
         return np.array([[str(a) != str(b)]], dtype=np.bool_)
-    return np.asarray(ml_array(a) != ml_array(b), dtype=np.bool_)
+    aa, bb = _align_nd(ml_array(a), ml_array(b))
+    return np.asarray(aa != bb, dtype=np.bool_)
 
 
 def ml_lt(a: Any, b: Any) -> Any:
@@ -1660,7 +1746,8 @@ def ml_lt(a: Any, b: Any) -> Any:
         ok, res = _dispatch_binop("lt", a, b)
         if ok:
             return res
-    return np.asarray(ml_array(a) < ml_array(b), dtype=np.bool_)
+    aa, bb = _align_nd(ml_array(a), ml_array(b))
+    return np.asarray(aa < bb, dtype=np.bool_)
 
 
 def ml_le(a: Any, b: Any) -> Any:
@@ -1668,7 +1755,8 @@ def ml_le(a: Any, b: Any) -> Any:
         ok, res = _dispatch_binop("le", a, b)
         if ok:
             return res
-    return np.asarray(ml_array(a) <= ml_array(b), dtype=np.bool_)
+    aa, bb = _align_nd(ml_array(a), ml_array(b))
+    return np.asarray(aa <= bb, dtype=np.bool_)
 
 
 def ml_gt(a: Any, b: Any) -> Any:
@@ -1676,7 +1764,8 @@ def ml_gt(a: Any, b: Any) -> Any:
         ok, res = _dispatch_binop("gt", a, b)
         if ok:
             return res
-    return np.asarray(ml_array(a) > ml_array(b), dtype=np.bool_)
+    aa, bb = _align_nd(ml_array(a), ml_array(b))
+    return np.asarray(aa > bb, dtype=np.bool_)
 
 
 def ml_ge(a: Any, b: Any) -> Any:
@@ -1684,7 +1773,8 @@ def ml_ge(a: Any, b: Any) -> Any:
         ok, res = _dispatch_binop("ge", a, b)
         if ok:
             return res
-    return np.asarray(ml_array(a) >= ml_array(b), dtype=np.bool_)
+    aa, bb = _align_nd(ml_array(a), ml_array(b))
+    return np.asarray(aa >= bb, dtype=np.bool_)
 
 
 def ml_and(a: Any, b: Any) -> Any:
@@ -1692,7 +1782,8 @@ def ml_and(a: Any, b: Any) -> Any:
         ok, res = _dispatch_binop("and", a, b)
         if ok:
             return res
-    return np.asarray(np.logical_and(ml_array(a) != 0, ml_array(b) != 0), dtype=np.bool_)
+    aa, bb = _align_nd(ml_array(a), ml_array(b))
+    return np.asarray(np.logical_and(aa != 0, bb != 0), dtype=np.bool_)
 
 
 def ml_or(a: Any, b: Any) -> Any:
@@ -1700,7 +1791,8 @@ def ml_or(a: Any, b: Any) -> Any:
         ok, res = _dispatch_binop("or", a, b)
         if ok:
             return res
-    return np.asarray(np.logical_or(ml_array(a) != 0, ml_array(b) != 0), dtype=np.bool_)
+    aa, bb = _align_nd(ml_array(a), ml_array(b))
+    return np.asarray(np.logical_or(aa != 0, bb != 0), dtype=np.bool_)
 
 
 def ml_not(a: Any) -> Any:
