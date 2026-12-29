@@ -9,6 +9,8 @@ from chebfun_nd.translated._lazy import LazySymbol
 chebfun = LazySymbol('chebfun_target.translated.chebfun._class', 'chebfun')
 chebfun2 = LazySymbol('chebfun_nd.translated.chebfun2._class', 'chebfun2')
 chebfun2v = LazySymbol('chebfun_nd.translated.chebfun2v._class', 'chebfun2v')
+chebfun3 = LazySymbol('chebfun_nd.translated.chebfun3._class', 'chebfun3')
+chebfun3v = LazySymbol('chebfun_nd.translated.chebfun3v._class', 'chebfun3v')
 chebfunpref = LazySymbol('chebfun_target.prefs', 'chebfunpref')
 diskfun = LazySymbol('chebfun_nd.translated.diskfun._class', 'diskfun')
 diskfunv = LazySymbol('chebfun_nd.translated.diskfunv._class', 'diskfunv')

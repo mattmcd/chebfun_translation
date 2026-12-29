@@ -107,13 +107,14 @@ _RUNTIME_BUILTINS: frozenset[str] = frozenset(
         "coth", "cross", "csc", "cscd", "csch", "cumprod", "cumsum", "dct", "deal", "deconv",
         "det", "deval", "diag", "diff", "disp", "dlyap", "dot", "double", "eig", "eigs",
         "ellipj", "ellipke", "eps", "erf", "erfc", "erfcinv", "erfcx", "erfinv", "error", "eval",
-        "exist", "exp", "expm", "expm1", "eye", "factorial", "feval", "fft", "fft2", "fftshift",
+        "exist", "exp", "expm", "expm1", "eye", "factorial", "feval", "fft", "fft2", "fftn",
+        "fftshift",
         "fieldnames", "filter", "find", "fix", "flip", "fliplr", "flipud", "floor", "fminbnd",
         "fminsearch", "fprintf", "full", "func2str", "functions", "fzero", "gamma", "gammaln",
-        "get", "getfield", "gmres", "hankel", "hess", "hypot", "idct", "ifft", "ifft2",
+        "get", "getfield", "gmres", "hankel", "hess", "hypot", "idct", "ifft", "ifft2", "ifftn",
         "ifftshift", "imag", "ind2sub", "inline", "inputParser", "int16", "int2str", "int32",
-        "int64", "int8", "integral", "integral2", "interp1", "interp2", "intersect", "intmax",
-        "intmin", "inv", "ipermute", "isa", "iscell", "iscellstr", "ischar", "isclass",
+        "int64", "int8", "integral", "integral2", "interp1", "interp2", "interp3", "intersect",
+        "intmax", "intmin", "inv", "ipermute", "isa", "iscell", "iscellstr", "ischar", "isclass",
         "iscolumn", "isempty", "isequal", "isequaln", "isfield", "isfinite", "isfloat", "ishold",
         "isinf", "isinteger", "islogical", "ismatrix", "ismember", "ismethod", "isnan",
         "isnumeric", "isobject", "isprop", "isreal", "isrow", "isscalar", "issparse", "isstring",
@@ -124,7 +125,8 @@ _RUNTIME_BUILTINS: frozenset[str] = frozenset(
         "nargin", "narginchk", "nargout", "nargoutchk", "nchoosek", "ndgrid", "ndims",
         "nextpow2", "nnz", "nonzeros", "norm", "nthroot", "null", "num2cell", "num2str", "numel",
         "ode113", "ode15s", "ode23", "ode45", "ode78", "ode89", "odeset", "onCleanup", "ones",
-        "optimset", "ordqz", "ordschur", "orth", "parse", "pascal", "pcg", "permute", "pinv",
+        "optimset", "ordqz", "ordschur", "orth", "pagectranspose", "pagemtimes", "pagetranspose",
+        "parse", "pascal", "pcg", "permute", "pinv",
         "pol2cart", "polyder", "polyfit", "polyint", "polyval", "pow2", "prod", "psi", "qr",
         "qz", "rand", "randi", "randn", "randperm", "rank", "rcond", "real", "reallog",
         "realpow", "realsqrt", "regexp", "regexprep", "rem", "repelem", "repmat", "reshape",
@@ -1081,6 +1083,7 @@ class NumpyBackendVisitor:
             and isinstance(target, Identifier)
             and target.name in {self._current_method_name, self._primary_func_name}
             and target.name not in self._symbol_aliases
+            and target.name not in self._class_aliases
             and target.name not in self._local_vars
             and target.name not in _BUILTIN_CALL_OVERRIDES
             and target.name not in _RUNTIME_BUILTINS
@@ -1178,6 +1181,8 @@ class NumpyBackendVisitor:
             name = target.name
             if name in self._symbol_aliases:
                 return self._symbol_aliases[name]
+            if name in self._class_aliases and name not in self._local_vars:
+                return self._class_aliases[name]
             if call.resolution == "private_function" and name in self._private_aliases:
                 return self._private_aliases[name]
             # Inside an overridden builtin method `@Class/size.m`, calling `size(f.coeffs)`

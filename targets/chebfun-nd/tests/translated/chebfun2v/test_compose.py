@@ -8,6 +8,8 @@ import matlab_runtime_numpy as ml
 from chebfun_nd.translated._lazy import LazySymbol
 chebfun2 = LazySymbol('chebfun_nd.translated.chebfun2._class', 'chebfun2')
 chebfun2v = LazySymbol('chebfun_nd.translated.chebfun2v._class', 'chebfun2v')
+chebfun3 = LazySymbol('chebfun_nd.translated.chebfun3._class', 'chebfun3')
+chebfun3v = LazySymbol('chebfun_nd.translated.chebfun3v._class', 'chebfun3v')
 chebfunpref = LazySymbol('chebfun_target.prefs', 'chebfunpref')
 
 _UNSET: Any = object()

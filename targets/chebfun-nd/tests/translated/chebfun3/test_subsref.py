@@ -1,0 +1,98 @@
+"""Auto-translated from /Users/mattmcd/Work/Projects/chebfun-translation/vendor/chebfun/tests/chebfun3/test_subsref.m via matlab-backends (NumPy)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import matlab_runtime_numpy as ml
+from chebfun_nd.translated._lazy import LazySymbol
+chebfun = LazySymbol('chebfun_target.translated.chebfun._class', 'chebfun')
+chebfun2 = LazySymbol('chebfun_nd.translated.chebfun2._class', 'chebfun2')
+chebfun2v = LazySymbol('chebfun_nd.translated.chebfun2v._class', 'chebfun2v')
+chebfun3 = LazySymbol('chebfun_nd.translated.chebfun3._class', 'chebfun3')
+chebfun3v = LazySymbol('chebfun_nd.translated.chebfun3v._class', 'chebfun3v')
+chebfunpref = LazySymbol('chebfun_target.prefs', 'chebfunpref')
+spherefun = LazySymbol('chebfun_nd.translated.spherefun._class', 'spherefun')
+spherefunv = LazySymbol('chebfun_nd.translated.spherefunv._class', 'spherefunv')
+
+_UNSET: Any = object()
+_PERSIST: dict[str, Any] = {}
+
+def test_subsref(pref: Any = _UNSET) -> Any:
+    _nargin = len([_a for _a in (pref,) if _a is not _UNSET])
+    pass_ = ml.ml_empty()
+    if ml.ml_bool(ml.ml_lt(_nargin, 1)):
+        pref = chebfunpref()
+    tol = ml.ml_mtimes(1e4, ml.ml_getfield(ml.ml_getfield(pref, 'cheb3Prefs'), 'chebfun3eps'))
+    ff = (lambda x, y, z: ml.sin(ml.ml_times(ml.ml_times(x, ml.ml_sub(y, 0.1)), ml.ml_add(z, 0.2))))
+    dom = ml.ml_horzcat(ml.ml_neg(2), 2, ml.ml_neg(3), 4, ml.ml_neg(ml.pi), ml.pi)
+    f = chebfun3(ff, dom)
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.abs(ml.ml_sub(ml.ml_get(f, ml.ml_mrdivide(ml.pi, 4), ml.ml_mrdivide(ml.pi, 6), ml.ml_mrdivide(ml.pi, 3)), ml.ml_get(ff, ml.ml_mrdivide(ml.pi, 4), ml.ml_mrdivide(ml.pi, 6), ml.ml_mrdivide(ml.pi, 3)))), tol), 1)
+    cross1 = chebfun2((lambda x, y: ml.sin(ml.ml_times(ml.ml_times(x, ml.ml_sub(y, 0.1)), ml.ml_add(ml.ml_mrdivide(ml.pi, 6), 0.2)))), ml.ml_get(dom, ml.ml_colon(1, 4)))
+    cross2 = chebfun2((lambda x, y: ml.sin(ml.ml_times(ml.ml_times(x, ml.ml_sub(y, 0.1)), ml.ml_add(ml.ml_mrdivide(ml.pi, 4), 0.2)))), ml.ml_get(dom, ml.ml_colon(1, 4)))
+    pass_ = ml.ml_set_cow(pass_, (ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(f, ml.ML_COLON, ml.ML_COLON, ml.ml_mrdivide(ml.pi, 6)), cross1)), tol)) and ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(f, ml.ML_COLON, ml.ML_COLON, ml.ml_mrdivide(ml.pi, 4)), cross2)), tol))), 2)
+    cross1 = chebfun2((lambda y, z: ml.sin(ml.ml_times(ml.ml_times(ml.ml_mrdivide(ml.pi, 4), ml.ml_sub(y, 0.1)), ml.ml_add(z, 0.2)))), ml.ml_get(dom, ml.ml_colon(3, 6)))
+    cross2 = chebfun2((lambda y, z: ml.sin(ml.ml_times(ml.ml_times(ml.ml_mrdivide(ml.pi, 6), ml.ml_sub(y, 0.1)), ml.ml_add(z, 0.2)))), ml.ml_get(dom, ml.ml_colon(3, 6)))
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(f, ml.ml_mrdivide(ml.pi, 4), ml.ML_COLON, ml.ML_COLON), cross1)), tol), 3)
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(f, ml.ml_mrdivide(ml.pi, 6), ml.ML_COLON, ml.ML_COLON), cross2)), tol), 4)
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(f, ml.ML_COLON, ml.ML_COLON, ml.ML_COLON), f)), tol), 5)
+    f = chebfun3((lambda x, y, z: ml.ml_times(ml.ml_times(x, y), z)))
+    c1 = chebfun((lambda t: ml.ml_add(1, ml.ml_mtimes(0, t))))
+    c2 = chebfun((lambda t: ml.ml_add(ml.ml_neg(0.3), ml.ml_mtimes(0, t))))
+    c3 = chebfun((lambda t: ml.ml_add(0.5, ml.ml_mtimes(0, t))))
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(f, c1, c2, c3), ml.ml_mtimes(ml.ml_mtimes(1, ml.ml_neg(0.3)), 0.5))), tol), 6)
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.feval(f, c1, c2, c3), ml.ml_get(f, c1, c2, c3))), tol), 7)
+    f = chebfun3((lambda x, y, z: x))
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_mtimes(ml.ml_times(ml.ml_times(ml.ml_getfield(f, 'core'), ml.ml_getfield(f, 'rows')), ml.ml_getfield(f, 'tubes')), ml.ml_getfield(f, 'cols')), chebfun((lambda x: x)))), tol), 8)
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_getfield(f, 'domain'), ml.ml_horzcat(ml.ml_neg(1), 1, ml.ml_neg(1), 1, ml.ml_neg(1), 1))), tol), 9)
+    f = chebfun3((lambda x, y, z: ml.ml_add(ml.ml_add(x, y), z)))
+    try:
+        v = ml.ml_get(f, 0.5)
+        pass_ = ml.ml_set_cow(pass_, ml.false, 10)
+    except Exception as _raw_exc:
+        ME = ml.ml_wrap_exception(_raw_exc)
+        pass_ = ml.ml_set_cow(pass_, ml.strcmp(ml.ml_getfield(ME, 'identifier'), 'CHEBFUN:CHEBFUN3:subsref:inputs'), 10)
+    try:
+        v = ml.ml_get(f, 0.5, 0.5)
+        pass_ = ml.ml_set_cow(pass_, ml.false, 11)
+    except Exception as _raw_exc:
+        ME = ml.ml_wrap_exception(_raw_exc)
+        pass_ = ml.ml_set_cow(pass_, ml.strcmp(ml.ml_getfield(ME, 'identifier'), 'CHEBFUN:CHEBFUN3:subsref:inputs'), 11)
+    g = chebfun3((lambda x, y, z: ml.ml_add(ml.ml_add(x, y), z)), ml.ml_horzcat(ml.ml_neg(1), 1, ml.ml_neg(1), 1, ml.ml_neg(2), 2))
+    F = chebfun2v((lambda x, y: x), (lambda x, y: y), (lambda x, y: ml.ml_add(x, y)))
+    h = ml.ml_get(g, F)
+    h_true = chebfun2((lambda x, y: ml.ml_add(ml.ml_mtimes(2, x), ml.ml_mtimes(2, y))))
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(h, h_true)), tol), 12)
+    g = chebfun3((lambda x, y, z: ml.ml_add(ml.ml_add(x, y), z)), ml.ml_horzcat(ml.ml_neg(1), 1, ml.ml_neg(1), 1, ml.ml_neg(2), 2))
+    f1 = chebfun2((lambda x, y: x))
+    f2 = chebfun2((lambda x, y: y))
+    f3 = ml.ml_add(f1, f2)
+    h = ml.ml_get(g, f1, f2, f3)
+    h_true = chebfun2((lambda x, y: ml.ml_add(ml.ml_mtimes(2, x), ml.ml_mtimes(2, y))))
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(h, h_true)), tol), 13)
+    g = chebfun3((lambda x, y, z: ml.ml_add(ml.ml_add(x, y), z)))
+    F = chebfun3v((lambda x, y, z: x), (lambda x, y, z: y), (lambda x, y, z: z))
+    h = ml.ml_get(g, F)
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(h, g)), tol), 14)
+    g = chebfun3((lambda x, y, z: ml.ml_add(ml.ml_add(x, y), z)))
+    f1 = chebfun3((lambda x, y, z: x))
+    f2 = chebfun3((lambda x, y, z: y))
+    f3 = chebfun3((lambda x, y, z: z))
+    h = ml.ml_get(g, f1, f2, f3)
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(h, g)), tol), 15)
+    F = chebfun((lambda t: ml.ml_horzcat(t, t, t)))
+    g = chebfun3((lambda x, y, z: ml.ml_add(ml.ml_add(x, y), z)))
+    h = ml.ml_get(g, F)
+    h_true = chebfun((lambda t: ml.ml_mtimes(3, t)))
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(h, h_true)), tol), 16)
+    f = chebfun((lambda t: t))
+    g = chebfun3((lambda x, y, z: ml.ml_add(ml.ml_add(x, y), z)))
+    h = ml.ml_get(g, f, f, f)
+    h_true = chebfun((lambda t: ml.ml_mtimes(3, t)))
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(h, h_true)), tol), 17)
+    f = spherefunv((lambda x, y, z: x), (lambda x, y, z: y), (lambda x, y, z: z))
+    g = chebfun3((lambda x, y, z: ml.ml_add(ml.ml_add(ml.ml_power(x, 2), ml.ml_power(y, 2)), ml.ml_power(z, 2))))
+    h = ml.ml_get(g, f)
+    h_true = spherefun((lambda x, y, z: ml.ml_add(ml.ml_mtimes(0, x), 1)))
+    pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(h, h_true)), tol), 18)
+    return pass_

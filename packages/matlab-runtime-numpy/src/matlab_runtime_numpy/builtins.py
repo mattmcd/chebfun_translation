@@ -14,6 +14,8 @@ from scipy import linalg as sp_linalg
 from scipy import sparse as sp_sparse
 
 from matlab_runtime_numpy.array import (
+    _align_nd,
+    _squeeze_trailing_singletons,
     ml_array,
     ml_empty,
     ml_int,
@@ -59,7 +61,11 @@ def fft(x: Any, n: Any = None, dim: Any = None) -> NDArray[Any]:
     a = ml_array(x)
     axis = ml_int(dim) - 1 if dim is not None else _first_nonsingleton_axis(a)
     n_int = ml_int(n) if n is not None and ml_array(n).size > 0 else None
-    return np.asarray(np.fft.fft(a, n=n_int, axis=axis))
+    if axis >= a.ndim:
+        if n_int is None or n_int <= 1:
+            return a.copy()
+        a = a.reshape(a.shape + (1,) * (axis + 1 - a.ndim))
+    return _squeeze_trailing_singletons(np.asarray(np.fft.fft(a, n=n_int, axis=axis)))
 
 
 def ifft(x: Any, *args: Any) -> NDArray[Any]:
@@ -84,7 +90,15 @@ def ifft(x: Any, *args: Any) -> NDArray[Any]:
         else _first_nonsingleton_axis(a)
     )
     n_int = ml_int(n) if n is not None and ml_array(n).size > 0 else None
-    res = np.asarray(np.fft.ifft(a, n=n_int, axis=axis))
+    if axis >= a.ndim:
+        if n_int is None or n_int <= 1:
+            res = a.copy()
+        else:
+            a = a.reshape(a.shape + (1,) * (axis + 1 - a.ndim))
+            res = np.asarray(np.fft.ifft(a, n=n_int, axis=axis))
+    else:
+        res = np.asarray(np.fft.ifft(a, n=n_int, axis=axis))
+    res = _squeeze_trailing_singletons(res)
     if symmetric:
         return res.real.copy()
     if np.iscomplexobj(res) and np.all(res.imag == 0):
@@ -134,6 +148,50 @@ def ifft2(x: Any, *args: Any) -> NDArray[Any]:
     if np.iscomplexobj(res) and np.all(res.imag == 0):
         return res.real.copy()
     return res
+
+
+def fftn(x: Any, sz: Any = None) -> NDArray[Any]:
+    """MATLAB ``fftn(X[, SZ])`` N-dimensional discrete Fourier transform."""
+    a = ml_array(x)
+    s: tuple[int, ...] | None = None
+    axes: tuple[int, ...] | None = None
+    if sz is not None and ml_array(sz).size > 0:
+        dims = tuple(ml_int(d) for d in ml_array(sz).ravel(order="F"))
+        if len(dims) > a.ndim:
+            a = a.reshape(a.shape + (1,) * (len(dims) - a.ndim))
+        s = dims
+        axes = tuple(range(len(dims)))
+    return _squeeze_trailing_singletons(np.asarray(np.fft.fftn(a, s=s, axes=axes)))
+
+
+def ifftn(x: Any, *args: Any) -> NDArray[Any]:
+    """MATLAB ``ifftn(X[, SZ][, 'symmetric'|'nonsymmetric'])`` N-dimensional inverse DFT."""
+    a = ml_array(x)
+    symmetric = False
+    sz_arg: Any = None
+    for arg in args:
+        if isinstance(arg, str):
+            low = arg.lower()
+            if low == "symmetric":
+                symmetric = True
+            elif low == "nonsymmetric":
+                symmetric = False
+        elif sz_arg is None:
+            sz_arg = arg
+    s: tuple[int, ...] | None = None
+    axes: tuple[int, ...] | None = None
+    if sz_arg is not None and ml_array(sz_arg).size > 0:
+        dims = tuple(ml_int(d) for d in ml_array(sz_arg).ravel(order="F"))
+        if len(dims) > a.ndim:
+            a = a.reshape(a.shape + (1,) * (len(dims) - a.ndim))
+        s = dims
+        axes = tuple(range(len(dims)))
+    res = np.asarray(np.fft.ifftn(a, s=s, axes=axes))
+    if symmetric:
+        return _squeeze_trailing_singletons(res.real.copy())
+    if np.iscomplexobj(res) and np.all(res.imag == 0):
+        return _squeeze_trailing_singletons(res.real.copy())
+    return _squeeze_trailing_singletons(res)
 
 
 def linsolve(a: Any, b: Any, *args: Any) -> Any:
@@ -238,6 +296,66 @@ def kron(a: Any, b: Any, *extra: Any) -> Any:
     return ml_array(np.kron(ml_array(a), ml_array(b)))
 
 
+def pagetranspose(x: Any) -> NDArray[Any]:
+    """MATLAB ``pagetranspose(X)`` transposing axes 0 and 1 of each 2D page."""
+    a = ml_array(x)
+    return _squeeze_trailing_singletons(np.swapaxes(a, 0, 1))
+
+
+def pagectranspose(x: Any) -> NDArray[Any]:
+    """MATLAB ``pagectranspose(X)`` conjugate-transposing axes 0 and 1 of each 2D page."""
+    a = ml_array(x)
+    return _squeeze_trailing_singletons(np.conj(np.swapaxes(a, 0, 1)))
+
+
+def pagemtimes(*args: Any) -> NDArray[Any]:
+    """MATLAB ``pagemtimes(X[, transX], Y[, transY])`` batched 2D page matrix multiply."""
+    if len(args) == 2:
+        x_raw, y_raw = args
+        tx, ty = "none", "none"
+    elif len(args) == 3:
+        if isinstance(args[1], str):
+            x_raw, tx, y_raw = args
+            ty = "none"
+        else:
+            x_raw, y_raw, ty = args
+            tx = "none"
+    elif len(args) == 4:
+        x_raw, tx, y_raw, ty = args
+    else:
+        raise MatlabError("MATLAB:pagemtimes:nargin", "pagemtimes expects 2 to 4 arguments.")
+
+    x = ml_array(x_raw)
+    y = ml_array(y_raw)
+    tx_l = str(tx).lower()
+    ty_l = str(ty).lower()
+    if tx_l == "transpose":
+        x = np.swapaxes(x, 0, 1)
+    elif tx_l == "ctranspose":
+        x = np.conj(np.swapaxes(x, 0, 1))
+    if ty_l == "transpose":
+        y = np.swapaxes(y, 0, 1)
+    elif ty_l == "ctranspose":
+        y = np.conj(np.swapaxes(y, 0, 1))
+
+    max_nd = _py_builtins.max(x.ndim, y.ndim, 2)
+    if x.ndim < max_nd:
+        x = x.reshape(x.shape + (1,) * (max_nd - x.ndim))
+    if y.ndim < max_nd:
+        y = y.reshape(y.shape + (1,) * (max_nd - y.ndim))
+
+    # Scalar-page special cases
+    if (x.shape[0] == 1 and x.shape[1] == 1) or (y.shape[0] == 1 and y.shape[1] == 1):
+        return _squeeze_trailing_singletons(np.asarray(x * y))
+
+    # Move page dims to front and matrix dims (0, 1) to (-2, -1) for np.matmul
+    x_m = np.moveaxis(x, (0, 1), (-2, -1))
+    y_m = np.moveaxis(y, (0, 1), (-2, -1))
+    z_m = np.matmul(x_m, y_m)
+    z = np.moveaxis(z_m, (-2, -1), (0, 1))
+    return _squeeze_trailing_singletons(np.asarray(z))
+
+
 def bsxfun(func: Callable[[Any, Any], Any], a: Any, b: Any) -> Any:
     from matlab_runtime_numpy.array import (
         ml_ldivide,
@@ -250,7 +368,7 @@ def bsxfun(func: Callable[[Any, Any], Any], a: Any, b: Any) -> Any:
         ml_times,
     )
 
-    aa, bb = ml_array(a), ml_array(b)
+    aa, bb = _align_nd(ml_array(a), ml_array(b))
     # MATLAB bsxfun applies scalar element-wise ops; matrix-op handles act element-wise.
     if func is ml_mtimes:
         return ml_times(aa, bb)
@@ -320,20 +438,33 @@ def size(x: Any, dim: Any = None) -> Any:
         return tuple(ml_array(float(shape[i] if i < len(shape) else 1)) for i in range(req))
     a = ml_array(x)
     if dim is not None:
+        dim_arr = ml_array(dim)
+        if dim_arr.size > 1:
+            vals = [
+                float(a.shape[ml_int(v) - 1] if (ml_int(v) - 1) < a.ndim else 1)
+                for v in dim_arr.ravel(order="F")
+            ]
+            return np.array([vals], dtype=np.float64)
         d = ml_int(dim) - 1
         val = a.shape[d] if d < a.ndim else 1
         return ml_array(float(val))
     req = nargout()
     if req <= 1:
         return np.array([list(map(float, a.shape))], dtype=np.float64)
+    if req < a.ndim:
+        tail = 1
+        for s_rem in a.shape[req - 1 :]:
+            tail *= s_rem
+        dims = [ml_array(float(a.shape[i])) for i in range(req - 1)] + [ml_array(float(tail))]
+        return tuple(dims)
     dims = [ml_array(float(a.shape[i] if i < a.ndim else 1)) for i in range(req)]
     return tuple(dims)
 
 
-def length(x: Any) -> NDArray[np.float64]:
+def length(x: Any) -> Any:
     cls = ml_object_class(x)
     if cls is not None and hasattr(cls, "length"):
-        return ml_array(cls.length(x))
+        return cls.length(x)
     if isinstance(x, list):
         if not x or (len(x) == 1 and isinstance(x[0], list) and len(x[0]) == 0):
             return ml_array(0.0)
@@ -388,8 +519,12 @@ def _parse_shape_args(args: tuple[Any, ...]) -> tuple[int, ...]:
         if a.size == 1:
             n = _py_builtins.max(0, ml_int(a))
             return (n, n)
-        return tuple(_py_builtins.max(0, ml_int(v)) for v in a.ravel(order="F"))
-    return tuple(_py_builtins.max(0, ml_int(arg)) for arg in filtered)
+        shape_list = [_py_builtins.max(0, ml_int(v)) for v in a.ravel(order="F")]
+    else:
+        shape_list = [_py_builtins.max(0, ml_int(arg)) for arg in filtered]
+    while len(shape_list) > 2 and shape_list[-1] == 1:
+        shape_list.pop()
+    return tuple(shape_list)
 
 
 def zeros(*args: Any) -> Any:
@@ -431,7 +566,12 @@ def repmat(a: Any, *reps: Any) -> Any:
         return [list(row) * mc for _ in range(mr) for row in rows_2d]
     arr = ml_array(a)
     shape = _parse_shape_args(reps)
-    return np.tile(arr, shape)
+    nd = _py_builtins.max(arr.ndim, len(shape))
+    if arr.ndim < nd:
+        arr = arr.reshape(arr.shape + (1,) * (nd - arr.ndim))
+    if len(shape) < nd:
+        shape = shape + (1,) * (nd - len(shape))
+    return _squeeze_trailing_singletons(np.tile(arr, shape))
 
 
 def reshape(a: Any, *dims: Any) -> Any:
@@ -466,7 +606,7 @@ def reshape(a: Any, *dims: Any) -> Any:
             parsed.append(-1)
         else:
             parsed.extend(ml_int(v) for v in da.ravel(order="F"))
-    return arr.reshape(tuple(parsed), order="F")
+    return _squeeze_trailing_singletons(arr.reshape(tuple(parsed), order="F"))
 
 
 def flipud(x: Any) -> Any:
@@ -511,6 +651,8 @@ def flip(x: Any, dim: Any = None) -> Any:
         return flipud(rows) if d == 1 else fliplr(rows)
     a = ml_array(x)
     axis = ml_int(dim) - 1 if dim is not None else _first_nonsingleton_axis(a)
+    if axis >= a.ndim:
+        return a.copy()
     return np.flip(a, axis=axis).copy()
 
 
@@ -570,28 +712,55 @@ def _reduce_axis(a: NDArray[Any], dim: Any) -> int:
     return ml_int(dim) - 1 if dim is not None else _first_nonsingleton_axis(a)
 
 
+def _reduce_axes(a: NDArray[Any], dim: Any) -> tuple[int, ...]:
+    """Parse MATLAB ``dim`` / ``vecdim`` / ``'all'`` into 0-based unique axis tuple."""
+    if dim is None:
+        return (_first_nonsingleton_axis(a),)
+    if isinstance(dim, str) and dim.lower() == "all":
+        return tuple(range(a.ndim))
+    da = ml_array(dim)
+    if da.size == 1:
+        return (ml_int(da) - 1,)
+    seen: list[int] = []
+    for v in da.ravel(order="F"):
+        ax = ml_int(v) - 1
+        if ax not in seen:
+            seen.append(ax)
+    return tuple(seen)
+
+
 def sum(x: Any, *args: Any) -> Any:
     cls = ml_object_class(x)
     if cls is not None and hasattr(cls, "sum"):
         return cls.sum(x, *args)
-    dim = args[0] if args else None
+    dim = None
+    for arg in args:
+        if isinstance(arg, str) and arg.lower() == "all":
+            dim = "all"
+        elif not isinstance(arg, str):
+            dim = arg
     a = ml_array(x)
-    axis = _reduce_axis(a, dim)
-    if axis >= a.ndim:
+    axes = tuple(ax for ax in _reduce_axes(a, dim) if ax < a.ndim)
+    if not axes:
         return a.copy()
-    return ml_array(np.sum(a, axis=axis, keepdims=True))
+    return ml_array(np.sum(a, axis=axes, keepdims=True))
 
 
 def prod(x: Any, *args: Any) -> Any:
     cls = ml_object_class(x)
     if cls is not None and hasattr(cls, "prod"):
         return cls.prod(x, *args)
-    dim = args[0] if args else None
+    dim = None
+    for arg in args:
+        if isinstance(arg, str) and arg.lower() == "all":
+            dim = "all"
+        elif not isinstance(arg, str):
+            dim = arg
     a = ml_array(x)
-    axis = _reduce_axis(a, dim)
-    if axis >= a.ndim:
+    axes = tuple(ax for ax in _reduce_axes(a, dim) if ax < a.ndim)
+    if not axes:
         return a.copy()
-    return ml_array(np.prod(a, axis=axis, keepdims=True))
+    return ml_array(np.prod(a, axis=axes, keepdims=True))
 
 
 def cumsum(x: Any, *args: Any) -> Any:
@@ -660,6 +829,39 @@ def _nan_reduce_extremum(
     return vals, (idx_raw + 1).astype(np.float64)
 
 
+def _nan_reduce_extremum_axes(
+    aa: NDArray[Any], axes: tuple[int, ...], *, is_max: bool
+) -> NDArray[Any]:
+    """MATLAB ``max`` / ``min`` reduction over multiple axes (``vecdim`` / ``'all'``)."""
+    if aa.size == 0:
+        out_shape = list(aa.shape)
+        for ax in axes:
+            out_shape[ax] = 0
+        return np.empty(tuple(out_shape), dtype=aa.dtype)
+    if np.iscomplexobj(aa):
+        out = aa
+        for ax in sorted(axes):
+            out, _ = _nan_reduce_extremum(out, ax, is_max=is_max)
+        return out
+    has_nan = np.issubdtype(aa.dtype, np.floating) and bool(np.any(np.isnan(aa)))
+    if not has_nan:
+        res = (
+            np.max(aa, axis=axes, keepdims=True)
+            if is_max
+            else np.min(aa, axis=axes, keepdims=True)
+        )
+        return np.asarray(res)
+    all_nan = np.all(np.isnan(aa), axis=axes, keepdims=True)
+    fill = -np.inf if is_max else np.inf
+    safe = np.where(np.isnan(aa), fill, aa)
+    vals = np.asarray(
+        np.max(safe, axis=axes, keepdims=True)
+        if is_max
+        else np.min(safe, axis=axes, keepdims=True)
+    )
+    return np.where(all_nan, np.nan, vals)
+
+
 def max(a: Any, b: Any = None, dim: Any = None) -> Any:
     owner = ml_find_method_owner("max", (a, b))
     if owner is not None:
@@ -670,16 +872,30 @@ def max(a: Any, b: Any = None, dim: Any = None) -> Any:
             return getattr(cls, attr)(a, b)
         return getattr(cls, attr)(a)
     aa = ml_array(a)
+    if isinstance(b, str) and b.lower() == "all":
+        dim = "all"
+        b = None
     if b is not None and ml_array(b).size > 0:
-        bb = ml_array(b)
-        if np.iscomplexobj(aa) or np.iscomplexobj(bb):
-            return np.where(np.abs(aa) >= np.abs(bb), aa, bb)
-        return np.fmax(aa, bb)
-    axis = _reduce_axis(aa, dim)
-    vals, idx = _nan_reduce_extremum(aa, axis, is_max=True)
+        aa_a, bb_a = _align_nd(aa, ml_array(b))
+        if np.iscomplexobj(aa_a) or np.iscomplexobj(bb_a):
+            return np.where(np.abs(aa_a) >= np.abs(bb_a), aa_a, bb_a)
+        return np.fmax(aa_a, bb_a)
+    axes = tuple(ax for ax in _reduce_axes(aa, dim) if ax < aa.ndim)
+    if not axes:
+        if nargout() <= 1:
+            return aa.copy()
+        return (aa.copy(), np.ones(aa.shape, dtype=np.float64))
+    if len(axes) == 1:
+        vals, idx = _nan_reduce_extremum(aa, axes[0], is_max=True)
+        if nargout() <= 1:
+            return ml_array(vals)
+        return (ml_array(vals), ml_array(idx))
+    vals = _nan_reduce_extremum_axes(aa, axes, is_max=True)
     if nargout() <= 1:
         return ml_array(vals)
-    return (ml_array(vals), ml_array(idx))
+    flat = aa.ravel(order="F")
+    idx_all = float(np.nanargmax(np.abs(flat) if np.iscomplexobj(flat) else flat) + 1)
+    return (ml_array(vals), ml_array(idx_all))
 
 
 def min(a: Any, b: Any = None, dim: Any = None) -> Any:
@@ -692,16 +908,30 @@ def min(a: Any, b: Any = None, dim: Any = None) -> Any:
             return getattr(cls, attr)(a, b)
         return getattr(cls, attr)(a)
     aa = ml_array(a)
+    if isinstance(b, str) and b.lower() == "all":
+        dim = "all"
+        b = None
     if b is not None and ml_array(b).size > 0:
-        bb = ml_array(b)
-        if np.iscomplexobj(aa) or np.iscomplexobj(bb):
-            return np.where(np.abs(aa) <= np.abs(bb), aa, bb)
-        return np.fmin(aa, bb)
-    axis = _reduce_axis(aa, dim)
-    vals, idx = _nan_reduce_extremum(aa, axis, is_max=False)
+        aa_a, bb_a = _align_nd(aa, ml_array(b))
+        if np.iscomplexobj(aa_a) or np.iscomplexobj(bb_a):
+            return np.where(np.abs(aa_a) <= np.abs(bb_a), aa_a, bb_a)
+        return np.fmin(aa_a, bb_a)
+    axes = tuple(ax for ax in _reduce_axes(aa, dim) if ax < aa.ndim)
+    if not axes:
+        if nargout() <= 1:
+            return aa.copy()
+        return (aa.copy(), np.ones(aa.shape, dtype=np.float64))
+    if len(axes) == 1:
+        vals, idx = _nan_reduce_extremum(aa, axes[0], is_max=False)
+        if nargout() <= 1:
+            return ml_array(vals)
+        return (ml_array(vals), ml_array(idx))
+    vals = _nan_reduce_extremum_axes(aa, axes, is_max=False)
     if nargout() <= 1:
         return ml_array(vals)
-    return (ml_array(vals), ml_array(idx))
+    flat = aa.ravel(order="F")
+    idx_all = float(np.nanargmin(np.abs(flat) if np.iscomplexobj(flat) else flat) + 1)
+    return (ml_array(vals), ml_array(idx_all))
 
 
 def any(x: Any, dim: Any = None) -> Any:
@@ -712,11 +942,13 @@ def any(x: Any, dim: Any = None) -> Any:
     a = ml_array(x)
     if a.size == 0:
         return np.array([[False]], dtype=np.bool_)
-    axis = _reduce_axis(a, dim)
+    axes = tuple(ax for ax in _reduce_axes(a, dim) if ax < a.ndim)
     nonzero = (a != 0) & (~np.isnan(a) if np.issubdtype(a.dtype, np.inexact) else True)
-    if axis >= a.ndim:
+    if not axes:
         return np.asarray(nonzero, dtype=np.bool_)
-    return np.asarray(np.any(nonzero, axis=axis, keepdims=True), dtype=np.bool_)
+    return _squeeze_trailing_singletons(
+        np.asarray(np.any(nonzero, axis=axes, keepdims=True), dtype=np.bool_)
+    )
 
 
 def all(x: Any, dim: Any = None) -> Any:
@@ -727,10 +959,12 @@ def all(x: Any, dim: Any = None) -> Any:
     a = ml_array(x)
     if a.size == 0:
         return np.array([[True]], dtype=np.bool_)
-    axis = _reduce_axis(a, dim)
-    if axis >= a.ndim:
+    axes = tuple(ax for ax in _reduce_axes(a, dim) if ax < a.ndim)
+    if not axes:
         return np.asarray(a != 0, dtype=np.bool_)
-    return np.asarray(np.all(a != 0, axis=axis, keepdims=True), dtype=np.bool_)
+    return _squeeze_trailing_singletons(
+        np.asarray(np.all(a != 0, axis=axes, keepdims=True), dtype=np.bool_)
+    )
 
 
 def _unary_math(x: Any, fn: Callable[[Any], Any], method: str | None = None, *extra: Any) -> Any:
@@ -835,8 +1069,10 @@ def mean(x: Any, dim: Any = None) -> Any:
         fn = cls.mean
         return fn(x) if dim is None else fn(x, dim)
     a = ml_array(x)
-    axis = _reduce_axis(a, dim)
-    return ml_array(np.mean(a, axis=axis, keepdims=True))
+    axes = tuple(ax for ax in _reduce_axes(a, dim) if ax < a.ndim)
+    if not axes:
+        return a.copy()
+    return ml_array(np.mean(a, axis=axes, keepdims=True))
 
 
 def disp(x: Any) -> None:
