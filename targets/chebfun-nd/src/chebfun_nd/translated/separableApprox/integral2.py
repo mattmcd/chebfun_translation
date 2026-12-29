@@ -28,10 +28,10 @@ def integral2(f: Any = _UNSET, c: Any = _UNSET) -> Any:
         if ml.ml_bool(ml.isa(c, 'chebfun')):
             if ml.ml_bool(ml.ml_not(ml.isreal(c))):
                 dom = ml.ml_getfield(f, 'domain')
-                op = (lambda f=f: (lambda x, y: ml.sum(chebfun((lambda f=f, x=x, y=y: (lambda s: ml.ml_times(ml.feval(f, ml.ml_mtimes(s, x), ml.ml_mtimes(s, y)), s)))(), ml.ml_horzcat(0, 1)))))()
+                op = (lambda f=f: ml.ml_anon((lambda x, y: ml.sum(chebfun((lambda f=f, x=x, y=y: ml.ml_anon((lambda s: ml.ml_times(ml.feval(f, ml.ml_mtimes(s, x), ml.ml_mtimes(s, y)), s)), '@(s)feval(f,s*x,s*y).*s'))(), ml.ml_horzcat(0, 1)))), '@(x,y)sum(chebfun(@(s)feval(f,s*x,s*y).*s,[0 1]))'))()
                 Fs = chebfun2(op, dom, 'vectorize')
-                x = chebfun2((lambda x, y: x), dom)
-                y = chebfun2((lambda x, y: y), dom)
+                x = chebfun2(ml.ml_anon((lambda x, y: x), '@(x,y)x'), dom)
+                y = chebfun2(ml.ml_anon((lambda x, y: y), '@(x,y)y'), dom)
                 F = ml.ml_vertcat(ml.ml_times(ml.ml_neg(Fs), y), ml.ml_times(Fs, x))
                 I = ml.integral(F, c)
             else:

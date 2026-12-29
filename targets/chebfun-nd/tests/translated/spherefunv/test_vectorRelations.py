@@ -15,7 +15,7 @@ _PERSIST: dict[str, Any] = {}
 def test_vectorRelations() -> Any:
     pass_ = ml.ml_empty()
     tol = ml.ml_mtimes(3e3, ml.ml_getfield(ml.ml_getfield(chebfunpref(), 'cheb2Prefs'), 'chebfun2eps'))
-    f = spherefun((lambda x, y, z: ml.cos(ml.ml_times(ml.ml_times(ml.ml_add(x, 0.1), y), z))))
+    f = spherefun(ml.ml_anon((lambda x, y, z: ml.cos(ml.ml_times(ml.ml_times(ml.ml_add(x, 0.1), y), z))), '@(x,y,z)cos((x+.1).*y.*z)'))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_dispatch('div', ml.ml_dispatch('grad', f)), ml.ml_dispatch('laplacian', f)), ml.inf), tol), 1)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_dispatch('div', ml.ml_dispatch('curl', f)), ml.inf), tol), 2)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_dispatch('vort', ml.ml_dispatch('grad', f)), ml.inf), tol), 3)

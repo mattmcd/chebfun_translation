@@ -18,11 +18,11 @@ def test_laplacian(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_eq(_nargin, 0)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(50, ml.ml_getfield(ml.ml_getfield(pref, 'cheb3Prefs'), 'chebfun3eps'))
-    F = chebfun3((lambda x, y, z: ml.ml_add(ml.cos(ml.ml_times(x, z)), ml.sin(ml.ml_times(y, z)))))
+    F = chebfun3(ml.ml_anon((lambda x, y, z: ml.ml_add(ml.cos(ml.ml_times(x, z)), ml.sin(ml.ml_times(y, z)))), '@(x,y,z)cos(x.*z)+sin(y.*z)'))
     lapF = ml.ml_dispatch('laplacian', F)
     lapF1 = ml.ml_add(ml.ml_add(ml.diff(F, 2, 1), ml.diff(F, 2, 2)), ml.diff(F, 2, 3))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(lapF1, lapF)), tol), 1)
-    F = chebfun3((lambda x, y, z: ml.ml_add(ml.ml_add(ml.cos(x), ml.ml_times(y, z)), ml.ml_power(z, 2))))
+    F = chebfun3(ml.ml_anon((lambda x, y, z: ml.ml_add(ml.ml_add(ml.cos(x), ml.ml_times(y, z)), ml.ml_power(z, 2))), '@(x,y,z)cos(x)+y.*z+z.^2'))
     lapF = ml.ml_dispatch('laplacian', F)
     lapF1 = ml.ml_add(ml.ml_add(ml.diff(F, 2, 1), ml.diff(F, 2, 2)), ml.diff(F, 2, 3))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(lapF1, lapF)), tol), 2)

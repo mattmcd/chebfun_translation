@@ -41,7 +41,7 @@ def paduaVals2coeffs(f: Any = _UNSET, dom: Any = _UNSET) -> Any:
             Tn2 = ml.cos(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_mtimes(ml.ml_transpose(ml.ml_colon(0, ml.ml_add(n, 1))), ml.ml_colon(0, ml.ml_add(n, 1))), ml.pi), ml.ml_add(n, 1)))
             C = ml.ml_mtimes(ml.ml_mtimes(Tn2, G), Tn1)
         else:
-            dct = (lambda c: chebtech2.coeffs2vals(c))
+            dct = ml.ml_anon((lambda c: chebtech2.coeffs2vals(c)), '@(c)chebtech2.coeffs2vals(c)')
             C = ml.rot90(ml.ml_get(dct, ml.ml_transpose(ml.ml_get(dct, ml.ml_transpose(G)))), 2)
         C = ml.ml_set_cow(C, ml.ml_mtimes(0.5, ml.ml_get(C, 1, ml.ML_COLON)), 1, ml.ML_COLON)
         C = ml.ml_set_cow(C, ml.ml_mtimes(0.5, ml.ml_get(C, ml.ML_COLON, 1)), ml.ML_COLON, 1)

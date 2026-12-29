@@ -41,7 +41,7 @@ def compose(f: Any = _UNSET, op: Any = _UNSET) -> Any:
             pref = chebfunpref()
             if ml.ml_bool(ml.ml_dispatch('isPeriodicTech', f)):
                 pref = ml.ml_setfield(pref, 'tech', ml.get(ml.ml_cell_get(ml.ml_getfield(ml.ml_get(ml.ml_getfield(f1, 'rows', False), ml.ML_COLON, 1), 'funs', False), 1), 'tech'))
-            f = chebfun2((lambda f1=f1, f2=f2, op=op: (lambda x, y: ml.ml_get(op, ml.feval(f1, x, y), ml.feval(f2, x, y))))(), ml.ml_getfield(f1, 'domain'), pref)
+            f = chebfun2((lambda f1=f1, f2=f2, op=op: ml.ml_anon((lambda x, y: ml.ml_get(op, ml.feval(f1, x, y), ml.feval(f2, x, y))), '@(x,y)op(feval(f1,x,y),feval(f2,x,y))'))(), ml.ml_getfield(f1, 'domain'), pref)
         elif ml.ml_bool(ml.isa(op, 'chebfun2v')):
             F = ml.compose(f, ml.ml_cell_get(ml.ml_getfield(op, 'components', False), 1))
             for jj in ml.ml_iter(ml.ml_colon(2, ml.ml_getfield(op, 'nComponents'))):
@@ -61,7 +61,7 @@ def compose(f: Any = _UNSET, op: Any = _UNSET) -> Any:
             pref = chebfunpref()
             if ml.ml_bool(ml.ml_dispatch('isPeriodicTech', f)):
                 pref = ml.ml_setfield(pref, 'tech', ml.get(ml.ml_cell_get(ml.ml_getfield(ml.ml_get(ml.ml_getfield(f1, 'rows', False), ml.ML_COLON, 1), 'funs', False), 1), 'tech'))
-            f = chebfun2((lambda f1=f1, f2=f2, f3=f3, op=op: (lambda x, y: ml.ml_get(op, ml.feval(f1, x, y), ml.feval(f2, x, y), ml.feval(f3, x, y))))(), ml.ml_getfield(f1, 'domain'), pref)
+            f = chebfun2((lambda f1=f1, f2=f2, f3=f3, op=op: ml.ml_anon((lambda x, y: ml.ml_get(op, ml.feval(f1, x, y), ml.feval(f2, x, y), ml.feval(f3, x, y))), '@(x,y)op(feval(f1,x,y),feval(f2,x,y),feval(f3,x,y))'))(), ml.ml_getfield(f1, 'domain'), pref)
         elif ml.ml_bool(ml.isa(op, 'chebfun3v')):
             F = ml.compose(f, ml.ml_get(op, 1))
             for jj in ml.ml_iter(ml.ml_colon(2, ml.ml_getfield(op, 'nComponents'))):

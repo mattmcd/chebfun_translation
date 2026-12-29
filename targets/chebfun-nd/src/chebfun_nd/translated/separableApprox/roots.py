@@ -74,12 +74,12 @@ def roots(f: Any = _UNSET, g: Any = _UNSET, *_varargin: Any) -> Any:
             dom = ml.ml_getfield(rows, 'domain')
             len_ = ml.ml_mrdivide(ml.ml_sub(ml.ml_get(dom, 2), ml.ml_get(dom, 1)), 2)
             for j in ml.ml_iter(ml.ml_colon(1, ml.numel(yrts))):
-                f = chebfun((lambda dom=dom, j=j, len_=len_, yrts=yrts: (lambda x: ml.ml_add(ml.ml_add(ml.ml_mtimes(len_, ml.ml_add(x, 1)), ml.ml_get(dom, 1)), ml.ml_get(yrts, j))))())
+                f = chebfun((lambda dom=dom, j=j, len_=len_, yrts=yrts: ml.ml_anon((lambda x: ml.ml_add(ml.ml_add(ml.ml_mtimes(len_, ml.ml_add(x, 1)), ml.ml_get(dom, 1)), ml.ml_get(yrts, j))), '@(x)(len*(x+1)+dom(1))+yrts(j)'))())
                 r = ml.ml_horzcat(r, f)
             dom = ml.ml_getfield(cols, 'domain')
             len_ = ml.ml_mrdivide(ml.ml_sub(ml.ml_get(dom, 2), ml.ml_get(dom, 1)), 2)
             for j in ml.ml_iter(ml.ml_colon(1, ml.numel(xrts))):
-                f = chebfun((lambda dom=dom, j=j, len_=len_, xrts=xrts: (lambda x: ml.ml_add(ml.ml_mtimes(1j, ml.ml_add(ml.ml_mtimes(len_, ml.ml_add(x, 1)), ml.ml_get(dom, 1))), ml.ml_get(xrts, j))))())
+                f = chebfun((lambda dom=dom, j=j, len_=len_, xrts=xrts: ml.ml_anon((lambda x: ml.ml_add(ml.ml_mtimes(1j, ml.ml_add(ml.ml_mtimes(len_, ml.ml_add(x, 1)), ml.ml_get(dom, 1))), ml.ml_get(xrts, j))), '@(x)1i*(len*(x+1)+dom(1))+xrts(j)'))())
                 r = ml.ml_horzcat(r, f)
         elif ml.ml_bool(ml.isreal(f)):
             n = 502
@@ -97,8 +97,8 @@ def roots(f: Any = _UNSET, g: Any = _UNSET, *_varargin: Any) -> Any:
             _out_0, _out_1 = ml.ml_call_nargout(2, ml.ml_dispatch, 'grad', f)
             fx = _out_0
             fy = _out_1
-            gradf = (lambda fx=fx, fy=fy: (lambda data: ml.ml_add(ml.feval(fx, ml.real(data), ml.imag(data)), ml.ml_mtimes(1j, ml.feval(fy, ml.real(data), ml.imag(data))))))()
-            fval = (lambda f=f: (lambda data: ml.feval(f, ml.real(data), ml.imag(data))))()
+            gradf = (lambda fx=fx, fy=fy: ml.ml_anon((lambda data: ml.ml_add(ml.feval(fx, ml.real(data), ml.imag(data)), ml.ml_mtimes(1j, ml.feval(fy, ml.real(data), ml.imag(data))))), '@(data)feval(fx,real(data),imag(data))+1i*feval(fy,real(data),imag(data))'))()
+            fval = (lambda f=f: ml.ml_anon((lambda data: ml.feval(f, ml.real(data), ml.imag(data))), '@(data)feval(f,real(data),imag(data))'))()
             j = 1
             r = chebfun()
             while ml.ml_bool(ml.ml_lt(j, ml.length(C))):

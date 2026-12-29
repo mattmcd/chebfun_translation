@@ -19,7 +19,7 @@ def laplace(dom: Any = _UNSET) -> Any:
         N = ml.ml_setfield(N, 'domain', dom)
     else:
         N = ml.ml_setfield(N, 'domain', ml.ml_horzcat(ml.ml_neg(1), 1, ml.ml_neg(1), 1))
-    N = ml.ml_setfield(N, 'op', (lambda u: ml.ml_dispatch('lap', u)))
+    N = ml.ml_setfield(N, 'op', ml.ml_anon((lambda u: ml.ml_dispatch('lap', u)), '@(u)lap(u)'))
     N = ml.ml_setfield(N, 'coeffs', ml.ml_vertcat(ml.ml_horzcat(0, 0, 1), ml.ml_horzcat(0, 0, 0), ml.ml_horzcat(1, 0, 0)))
     N = ml.ml_setfield(N, 'xorder', 2)
     N = ml.ml_setfield(N, 'yorder', 2)

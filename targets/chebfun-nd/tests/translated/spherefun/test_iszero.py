@@ -13,8 +13,8 @@ _PERSIST: dict[str, Any] = {}
 
 def test_iszero() -> Any:
     pass_ = ml.ml_empty()
-    f = spherefun((lambda x, y, z: ml.ml_add(0, ml.ml_mtimes(0, x))))
+    f = spherefun(ml.ml_anon((lambda x, y, z: ml.ml_add(0, ml.ml_mtimes(0, x))), '@(x,y,z)0+0*x'))
     pass_ = ml.ml_set_cow(pass_, ml.ml_dispatch('iszero', f), 1)
-    f = spherefun((lambda x, y, z: ml.cos(x)))
+    f = spherefun(ml.ml_anon((lambda x, y, z: ml.cos(x)), '@(x,y,z)cos(x)'))
     pass_ = ml.ml_set_cow(pass_, ml.ml_not(ml.ml_dispatch('iszero', f)), 2)
     return pass_

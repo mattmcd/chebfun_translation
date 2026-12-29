@@ -13,8 +13,8 @@ _PERSIST: dict[str, Any] = {}
 
 def test_plotting(pref: Any = _UNSET) -> Any:
     pass_ = ml.ml_empty()
-    F = chebfun2v((lambda x, y: x), (lambda x, y: y))
-    G = chebfun2v((lambda x, y: x), (lambda x, y: y), (lambda x, y: y))
+    F = chebfun2v(ml.ml_anon((lambda x, y: x), '@(x,y)x'), ml.ml_anon((lambda x, y: y), '@(x,y)y'))
+    G = chebfun2v(ml.ml_anon((lambda x, y: x), '@(x,y)x'), ml.ml_anon((lambda x, y: y), '@(x,y)y'), ml.ml_anon((lambda x, y: y), '@(x,y)y'))
     try:
         # command: hold off
         ml.quiver(F)

@@ -18,7 +18,7 @@ def test_uminus(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_eq(_nargin, 0)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(1e4, ml.ml_getfield(ml.ml_getfield(pref, 'techPrefs'), 'chebfuneps'))
-    f = ballfun((lambda x, y, z: ml.ml_add(ml.ml_times(ml.cos(x), z), ml.sin(x))))
+    f = ballfun(ml.ml_anon((lambda x, y, z: ml.ml_add(ml.ml_times(ml.cos(x), z), ml.sin(x))), '@(x,y,z)cos(x).*z+sin(x)'))
     g = ml.ml_neg(f)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_add(f, g)), tol), 1)
     return pass_

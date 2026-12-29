@@ -30,12 +30,12 @@ def compose(f: Any = _UNSET, op: Any = _UNSET, *_varargin: Any) -> Any:
             ml.error('CHEBFUN:SPHEREFUN:COMPOSE:DomainMismatch', 'OP(F) is not defined, since image(F) is not contained in domain(OP).')
         nColumns = ml.size(op, 2)
         if ml.ml_bool(ml.ml_eq(nColumns, 1)):
-            f = spherefun((lambda f=f, op=op: (lambda x, y: ml.ml_get(op, ml.feval(f, x, y))))(), ml.ml_getfield(f, 'domain'))
+            f = spherefun((lambda f=f, op=op: ml.ml_anon((lambda x, y: ml.ml_get(op, ml.feval(f, x, y))), '@(x,y)op(feval(f,x,y))'))(), ml.ml_getfield(f, 'domain'))
         elif ml.ml_bool(ml.ml_eq(nColumns, 3)):
             op1 = ml.ml_get(op, ml.ML_COLON, 1)
             op2 = ml.ml_get(op, ml.ML_COLON, 2)
             op3 = ml.ml_get(op, ml.ML_COLON, 3)
-            f = spherefunv((lambda f=f, op1=op1: (lambda x, y: ml.ml_get(op1, ml.feval(f, x, y))))(), (lambda f=f, op2=op2: (lambda x, y: ml.ml_get(op2, ml.feval(f, x, y))))(), (lambda f=f, op3=op3: (lambda x, y: ml.ml_get(op3, ml.feval(f, x, y))))())
+            f = spherefunv((lambda f=f, op1=op1: ml.ml_anon((lambda x, y: ml.ml_get(op1, ml.feval(f, x, y))), '@(x,y)op1(feval(f,x,y))'))(), (lambda f=f, op2=op2: ml.ml_anon((lambda x, y: ml.ml_get(op2, ml.feval(f, x, y))), '@(x,y)op2(feval(f,x,y))'))(), (lambda f=f, op3=op3: ml.ml_anon((lambda x, y: ml.ml_get(op3, ml.feval(f, x, y))), '@(x,y)op3(feval(f,x,y))'))())
         else:
             ml.error('CHEBFUN:SPHEREFUN:COMPOSE:Columns', 'The CHEBFUN object must have 1 or 3 columns.')
     elif ml.ml_bool(ml.isa(op, 'chebfun2')):
@@ -43,7 +43,7 @@ def compose(f: Any = _UNSET, op: Any = _UNSET, *_varargin: Any) -> Any:
         tol = ml.ml_mtimes(ml.ml_mtimes(ml.ml_mtimes(100, chebfun2eps()), ml.max(ml.ml_dispatch('vscale', f), ml.ml_dispatch('vscale', op))), ml.norm(ml.ml_getfield(f, 'domain'), ml.inf))
         if ml.ml_bool(ml.ml_not(isSubset(vals, ml.ml_get(ml.ml_getfield(op, 'domain', False), ml.ml_colon(1, 2)), tol))):
             ml.error('CHEBFUN:SPHEREFUN:COMPOSE:DomainMismatch2', 'OP(F) is not defined, since image(F) is not contained in domain(OP).')
-        f = spherefun((lambda f=f, op=op: (lambda x, y: ml.ml_get(op, ml.feval(ml.real(f), x, y), ml.feval(ml.imag(f), x, y))))(), ml.ml_getfield(f, 'domain'))
+        f = spherefun((lambda f=f, op=op: ml.ml_anon((lambda x, y: ml.ml_get(op, ml.feval(ml.real(f), x, y), ml.feval(ml.imag(f), x, y))), '@(x,y)op(feval(real(f),x,y),feval(imag(f),x,y))'))(), ml.ml_getfield(f, 'domain'))
     elif ml.ml_bool(ml.isa(op, 'chebfun2v')):
         if ml.ml_bool(ml.ml_ne(ml.ml_getfield(op, 'nComponents'), 3)):
             ml.error('CHEBFUN:SPHEREFUN:COMPOSE:C2VnComponents', 'The Chebfun2v objects must have three components.')
@@ -56,16 +56,16 @@ def compose(f: Any = _UNSET, op: Any = _UNSET, *_varargin: Any) -> Any:
             ml.error('CHEBFUN:SPHEREFUN:COMPOSE:DomainMismatch2v', 'OP(F) is not defined, since image(F) is not contained in domain(OP).')
         realf = ml.real(f)
         imagf = ml.imag(f)
-        f = spherefunv((lambda imagf=imagf, op1=op1, realf=realf: (lambda x, y: ml.ml_get(op1, ml.feval(realf, x, y), ml.feval(imagf, x, y))))(), (lambda imagf=imagf, op2=op2, realf=realf: (lambda x, y: ml.ml_get(op2, ml.feval(realf, x, y), ml.feval(imagf, x, y))))(), (lambda imagf=imagf, op3=op3, realf=realf: (lambda x, y: ml.ml_get(op3, ml.feval(realf, x, y), ml.feval(imagf, x, y))))())
+        f = spherefunv((lambda imagf=imagf, op1=op1, realf=realf: ml.ml_anon((lambda x, y: ml.ml_get(op1, ml.feval(realf, x, y), ml.feval(imagf, x, y))), '@(x,y)op1(feval(realf,x,y),feval(imagf,x,y))'))(), (lambda imagf=imagf, op2=op2, realf=realf: ml.ml_anon((lambda x, y: ml.ml_get(op2, ml.feval(realf, x, y), ml.feval(imagf, x, y))), '@(x,y)op2(feval(realf,x,y),feval(imagf,x,y))'))(), (lambda imagf=imagf, op3=op3, realf=realf: ml.ml_anon((lambda x, y: ml.ml_get(op3, ml.feval(realf, x, y), ml.feval(imagf, x, y))), '@(x,y)op3(feval(realf,x,y),feval(imagf,x,y))'))())
     elif ml.ml_bool((ml.ml_bool(ml.ml_eq(_nargin, 2)) and ml.ml_bool(ml.ml_eq(ml.nargin(op), 1)))):
-        f = spherefun((lambda f=f, op=op: (lambda x, y: ml.ml_get(op, ml.feval(f, x, y))))(), ml.ml_getfield(f, 'domain'))
+        f = spherefun((lambda f=f, op=op: ml.ml_anon((lambda x, y: ml.ml_get(op, ml.feval(f, x, y))), '@(x,y)op(feval(f,x,y))'))(), ml.ml_getfield(f, 'domain'))
     elif ml.ml_bool((ml.ml_bool(ml.ml_eq(_nargin, 3)) and ml.ml_bool(ml.ml_eq(ml.nargin(op), 2)))):
         g = ml.ml_cell_get(varargin, 1)
         if ml.ml_bool(ml.isa(g, 'double')):
-            g = spherefun((lambda g=g: (lambda x, y, z: ml.ml_add(g, ml.ml_mtimes(0, x))))(), ml.ml_getfield(f, 'domain'))
+            g = spherefun((lambda g=g: ml.ml_anon((lambda x, y, z: ml.ml_add(g, ml.ml_mtimes(0, x))), '@(x,y,z)g+0*x'))(), ml.ml_getfield(f, 'domain'))
         if ml.ml_bool(ml.isa(f, 'double')):
-            f = spherefun((lambda f=f: (lambda x, y, z: ml.ml_add(f, ml.ml_mtimes(0, x))))(), ml.ml_getfield(g, 'domain'))
-        f = spherefun((lambda f=f, g=g, op=op: (lambda x, y: ml.ml_get(op, ml.feval(f, x, y), ml.feval(g, x, y))))(), ml.ml_getfield(f, 'domain'))
+            f = spherefun((lambda f=f: ml.ml_anon((lambda x, y, z: ml.ml_add(f, ml.ml_mtimes(0, x))), '@(x,y,z)f+0*x'))(), ml.ml_getfield(g, 'domain'))
+        f = spherefun((lambda f=f, g=g, op=op: ml.ml_anon((lambda x, y: ml.ml_get(op, ml.feval(f, x, y), ml.feval(g, x, y))), '@(x,y)op(feval(f,x,y),feval(g,x,y))'))(), ml.ml_getfield(f, 'domain'))
     else:
         ml.error('CHEBFUN:SPHEREFUN:COMPOSE:OP', 'NARGIN(OP) not correct.')
     return f

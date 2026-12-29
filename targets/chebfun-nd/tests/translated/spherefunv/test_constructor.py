@@ -17,22 +17,22 @@ _PERSIST: dict[str, Any] = {}
 def test_constructor() -> Any:
     pass_ = ml.ml_empty()
     tol = ml.ml_mtimes(2e3, ml.ml_getfield(ml.ml_getfield(chebfunpref(), 'cheb2Prefs'), 'chebfun2eps'))
-    u = redefine_function_handle((lambda x, y, z: ml.ml_add(ml.ml_add(ml.ml_power(x, 2), ml.ml_power(y, 2)), ml.ml_power(z, 2))))
+    u = redefine_function_handle(ml.ml_anon((lambda x, y, z: ml.ml_add(ml.ml_add(ml.ml_power(x, 2), ml.ml_power(y, 2)), ml.ml_power(z, 2))), '@(x,y,z)x.^2+y.^2+z.^2'))
     v = u
     w = u
     f = spherefunv(u, v, w)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(SampleError(f, u, v, w), tol), 1)
-    u = redefine_function_handle((lambda x, y, z: ml.exp(ml.ml_neg(ml.cos(ml.ml_mtimes(ml.pi, ml.ml_add(ml.ml_add(x, y), z)))))))
-    v = redefine_function_handle((lambda x, y, z: ml.ml_times(x, ml.sin(ml.ml_times(x, y)))))
-    w = redefine_function_handle((lambda x, y, z: ml.ml_add(1, ml.exp(ml.ml_times(x, ml.cos(ml.ml_times(x, y)))))))
+    u = redefine_function_handle(ml.ml_anon((lambda x, y, z: ml.exp(ml.ml_neg(ml.cos(ml.ml_mtimes(ml.pi, ml.ml_add(ml.ml_add(x, y), z)))))), '@(x,y,z)exp(-cos(pi*(x+y+z)))'))
+    v = redefine_function_handle(ml.ml_anon((lambda x, y, z: ml.ml_times(x, ml.sin(ml.ml_times(x, y)))), '@(x,y,z)x.*sin(x.*y)'))
+    w = redefine_function_handle(ml.ml_anon((lambda x, y, z: ml.ml_add(1, ml.exp(ml.ml_times(x, ml.cos(ml.ml_times(x, y)))))), '@(x,y,z)1+exp(x.*cos(x.*y))'))
     f = spherefunv(u, v, w)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(SampleError(f, u, v, w), tol), 2)
-    u = redefine_function_handle((lambda x, y, z: ml.ml_times(ml.ml_times(x, y), z)))
-    uv = redefine_function_handle((lambda x, y, z: ml.ml_mtimes(ml.ml_mtimes(x, y), z)))
+    u = redefine_function_handle(ml.ml_anon((lambda x, y, z: ml.ml_times(ml.ml_times(x, y), z)), '@(x,y,z)x.*y.*z'))
+    uv = redefine_function_handle(ml.ml_anon((lambda x, y, z: ml.ml_mtimes(ml.ml_mtimes(x, y), z)), '@(x,y,z)x*y*z'))
     f = spherefunv(u, u, u)
     g = spherefunv(uv, uv, uv, 'vectorize')
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f, g)), tol), 3)
-    u = (lambda x, y, z: x)
+    u = ml.ml_anon((lambda x, y, z: x), '@(x,y,z)x')
     try:
         g = spherefunv(u)
         pass_ = ml.ml_set_cow(pass_, ml.false, 4)
@@ -55,7 +55,7 @@ def test_constructor() -> Any:
 
 def redefine_function_handle(f: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_eq(ml.nargin(f), 3)):
-        f = (lambda f=f: (lambda lam, th: spherefun.sphf2cartf(f, lam, th, 0)))()
+        f = (lambda f=f: ml.ml_anon((lambda lam, th: spherefun.sphf2cartf(f, lam, th, 0)), '@(lam,th)spherefun.sphf2cartf(f,lam,th,0)'))()
     return f
 
 def SampleError(h: Any = _UNSET, u: Any = _UNSET, v: Any = _UNSET, w: Any = _UNSET) -> Any:

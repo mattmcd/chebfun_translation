@@ -28,7 +28,7 @@ def integral2(f: Any = _UNSET, S: Any = _UNSET) -> Any:
             diffCu = ml.diff(S, 1, 2)
             diffCv = ml.diff(S, 1, 1)
             ds = cross(diffCu, diffCv)
-            op = (lambda S1=S1, S2=S2, S3=S3, f=f: (lambda u, v: ml.feval(f, ml.feval(S1, u, v), ml.feval(S2, u, v), ml.feval(S3, u, v))))()
+            op = (lambda S1=S1, S2=S2, S3=S3, f=f: ml.ml_anon((lambda u, v: ml.feval(f, ml.feval(S1, u, v), ml.feval(S2, u, v), ml.feval(S3, u, v))), '@(u,v)feval(f,feval(S1,u,v),feval(S2,u,v),feval(S3,u,v))'))()
             I = ml.ml_dispatch('sum2', ml.ml_times(chebfun2(op, ml.ml_getfield(S1, 'domain')), ds))
         elif ml.ml_bool((ml.ml_bool(ml.isvector(S)) and ml.ml_bool(ml.ml_eq(ml.numel(S), 2)))):
             I = ml.ml_dispatch('sum2', f, S)
@@ -39,5 +39,5 @@ def integral2(f: Any = _UNSET, S: Any = _UNSET) -> Any:
 def cross(F: Any = _UNSET, G: Any = _UNSET) -> Any:
     ds = ml.ml_empty()
     H = ml.ml_vertcat(ml.ml_sub(ml.ml_times(ml.ml_get(F, 2), ml.ml_get(G, 3)), ml.ml_times(ml.ml_get(F, 3), ml.ml_get(G, 2))), ml.ml_sub(ml.ml_times(ml.ml_get(F, 3), ml.ml_get(G, 1)), ml.ml_times(ml.ml_get(F, 1), ml.ml_get(G, 3))), ml.ml_sub(ml.ml_times(ml.ml_get(F, 1), ml.ml_get(G, 2)), ml.ml_times(ml.ml_get(F, 2), ml.ml_get(G, 1))))
-    ds = chebfun2((lambda H=H: (lambda u, v: ml.sqrt(ml.abs(ml.ml_add(ml.ml_add(ml.ml_power(ml.feval(ml.ml_get(H, 1), u, v), 2), ml.ml_power(ml.feval(ml.ml_get(H, 2), u, v), 2)), ml.ml_power(ml.feval(ml.ml_get(H, 3), u, v), 2))))))(), ml.ml_getfield(ml.ml_get(H, 1), 'domain'))
+    ds = chebfun2((lambda H=H: ml.ml_anon((lambda u, v: ml.sqrt(ml.abs(ml.ml_add(ml.ml_add(ml.ml_power(ml.feval(ml.ml_get(H, 1), u, v), 2), ml.ml_power(ml.feval(ml.ml_get(H, 2), u, v), 2)), ml.ml_power(ml.feval(ml.ml_get(H, 3), u, v), 2))))), '@(u,v)sqrt(abs(feval(H(1),u,v).^2+feval(H(2),u,v).^2+feval(H(3),u,v).^2))'))(), ml.ml_getfield(ml.ml_get(H, 1), 'domain'))
     return ds

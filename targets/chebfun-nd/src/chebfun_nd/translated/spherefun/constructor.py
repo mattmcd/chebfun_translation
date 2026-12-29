@@ -53,7 +53,7 @@ def constructor(g: Any = _UNSET, op: Any = _UNSET, *_varargin: Any) -> Any:
     tt = _out_1
     if ml.ml_bool((ml.ml_bool(ml.ml_not(vectorize)) and ml.ml_bool(ml.ml_eq(ml.numel(ml.ml_get(op, ll, tt)), 1)))):
         op1 = op
-        op = (lambda op1=op1: (lambda ll, tt: ml.ml_add(ml.ml_get(op1, ll, tt), ml.ml_mtimes(0, ll))))()
+        op = (lambda op1=op1: ml.ml_anon((lambda ll, tt: ml.ml_add(ml.ml_get(op1, ll, tt), ml.ml_mtimes(0, ll))), '@(ll,tt)op1(ll,tt)+0*ll'))()
     factor = 8
     isHappy = 0
     failure = 0
@@ -111,7 +111,7 @@ def constructor(g: Any = _UNSET, op: Any = _UNSET, *_varargin: Any) -> Any:
         g = ml.ml_setfield(g, 'nonZeroPoles', removePoles)
         g = ml.ml_setfield(g, 'pivotLocations', adjustPivotLocations(pivotLocations, pivotArray))
         if ml.ml_bool(sampleTest):
-            sampleOP = (lambda op=op, vectorize=vectorize: (lambda lam, th: evaluate(op, lam, th, vectorize)))()
+            sampleOP = (lambda op=op, vectorize=vectorize: ml.ml_anon((lambda lam, th: evaluate(op, lam, th, vectorize)), '@(lam,th)evaluate(op,lam,th,vectorize)'))()
             pass_ = g.sampleTest(sampleOP, tol, vectorize)
             if ml.ml_bool(ml.ml_not(pass_)):
                 minSample = ml.ml_mtimes(2, minSample)
@@ -130,7 +130,7 @@ def constructFromDouble(op: Any = _UNSET, dom: Any = _UNSET, alpha: Any = _UNSET
         ml.warning('SPHEREFUN:CONSTRUCTOR:COMPLEX', ml.ml_horzcat('Only real-valued spherefuns are supported. The ', 'imaginary part is being set to zero now.'))
         op = ml.real(op)
     if ml.ml_bool(ml.ml_eq(ml.numel(op), 1)):
-        g = ml.ml_dispatch('constructor', g, (lambda op=op: (lambda lam, th: ml.ml_add(op, ml.ml_mtimes(0, lam))))(), dom)
+        g = ml.ml_dispatch('constructor', g, (lambda op=op: ml.ml_anon((lambda lam, th: ml.ml_add(op, ml.ml_mtimes(0, lam))), '@(lam,th)op+0*lam'))(), dom)
         return g
     F = op
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.size, F)
@@ -609,7 +609,7 @@ def parseInputs(op: Any = _UNSET, *_varargin: Any) -> Any:
             if ml.ml_bool(ml.ml_le(ml.nargin(op), 1)):
                 ml.error('CHEBFUN:SPHEREFUN:CONSTRUCTOR:toFewInputArgs', 'The function %s must accept 2 or 3 input arguments.', op)
             elif ml.ml_bool(ml.ml_eq(ml.nargin(op), 3)):
-                op = (lambda op=op: (lambda lam, th: spherefun.sphf2cartf(op, lam, th, 0)))()
+                op = (lambda op=op: ml.ml_anon((lambda lam, th: spherefun.sphf2cartf(op, lam, th, 0)), '@(lam,th)spherefun.sphf2cartf(op,lam,th,0)'))()
         dom = ml.ml_horzcat(ml.ml_neg(ml.pi), ml.pi, 0, ml.pi)
         fixedRank = ml.NaN
         fixedLength = 0
@@ -633,13 +633,13 @@ def parseInputs(op: Any = _UNSET, *_varargin: Any) -> Any:
                 ml.error('CHEBFUN:SPHEREFUN:constructor:parseInputs:domain2', ml.ml_horzcat('When constructing with fixed lengths, the values ', 'for the lengths must be positive integers.'))
         if ml.ml_bool((ml.ml_bool(ml.ml_lt(fixedRank, 0)) or ml.ml_bool(ml.ml_gt(ml.abs(ml.ml_sub(ml.round(fixedRank), fixedRank)), ml.eps)))):
             ml.error('CHEBFUN:SPHEREFUN:constructor:parseInputs:domain3', ml.ml_horzcat('When constructing with a fixed rank, the value must ', 'be a positive integer.'))
-        isPref = ml.find(ml.cellfun((lambda p: ml.isa(p, 'chebfunpref')), varargin))
+        isPref = ml.find(ml.cellfun(ml.ml_anon((lambda p: ml.isa(p, 'chebfunpref')), "@(p)isa(p,'chebfunpref')"), varargin))
         if ml.ml_bool(ml.any(isPref)):
             pref = ml.ml_cell_get(varargin, isPref)
             varargin = ml.ml_set_cow(varargin, ml.ml_empty(), isPref)
         else:
             pref = chebfunpref()
-        isEpsGiven = ml.find(ml.cellfun((lambda p: ml.strcmpi(p, 'eps')), varargin))
+        isEpsGiven = ml.find(ml.cellfun(ml.ml_anon((lambda p: ml.strcmpi(p, 'eps')), "@(p)strcmpi(p,'eps')"), varargin))
         if ml.ml_bool(isEpsGiven):
             pseudoLevel = ml.ml_cell_get(varargin, ml.ml_add(isEpsGiven, 1))
             varargin = ml.ml_set_cow(varargin, ml.ml_empty(), ml.ml_add(isEpsGiven, ml.ml_colon(0, 1)))
@@ -647,7 +647,7 @@ def parseInputs(op: Any = _UNSET, *_varargin: Any) -> Any:
             pseudoLevel = 0
         _nested_tmp = ml.ml_setfield(ml.ml_getfield_or_empty(pref, 'cheb2Prefs'), 'chebfun2eps', ml.max(ml.ml_getfield(ml.ml_getfield(pref, 'cheb2Prefs'), 'chebfun2eps'), pseudoLevel))
         pref = ml.ml_setfield(pref, 'cheb2Prefs', _nested_tmp)
-        vectorize = ml.find(ml.cellfun((lambda p: ml.strncmpi(p, 'vectori', 7)), varargin))
+        vectorize = ml.find(ml.cellfun(ml.ml_anon((lambda p: ml.strncmpi(p, 'vectori', 7)), "@(p)strncmpi(p,'vectori',7)"), varargin))
         if ml.ml_bool(vectorize):
             varargin = ml.ml_set_cow(varargin, ml.ml_empty(), vectorize)
             vectorize = ml.true
@@ -657,7 +657,7 @@ def parseInputs(op: Any = _UNSET, *_varargin: Any) -> Any:
             _out_0, _out_1 = ml.ml_call_nargout(2, vectorCheck, op, dom, ml.ml_getfield(pref, 'chebfuneps'))
             vectorize = _out_0
             op = _out_1
-        isCoeffs = ml.find(ml.cellfun((lambda p: ml.strcmpi(p, 'coeffs')), varargin))
+        isCoeffs = ml.find(ml.cellfun(ml.ml_anon((lambda p: ml.strcmpi(p, 'coeffs')), "@(p)strcmpi(p,'coeffs')"), varargin))
         if ml.ml_bool(isCoeffs):
             varargin = ml.ml_set_cow(varargin, ml.ml_empty(), isCoeffs)
             op = spherefun.coeffs2spherefun(op)
@@ -723,7 +723,7 @@ def vectorCheck(op: Any = _UNSET, dom: Any = _UNSET, pseudoLevel: Any = _UNSET) 
             vectorize = ml.true
             return ml.ml_return_n(_nargout, vectorize, op)
         if ml.ml_bool(ml.isscalar(A)):
-            op = (lambda op=op: (lambda x, y: ml.ml_add(ml.ml_add(ml.ml_get(op, x, y), ml.ml_mtimes(0, x)), ml.ml_mtimes(0, y))))()
+            op = (lambda op=op: ml.ml_anon((lambda x, y: ml.ml_add(ml.ml_add(ml.ml_get(op, x, y), ml.ml_mtimes(0, x)), ml.ml_mtimes(0, y))), '@(x,y)op(x,y)+0*x+0*y'))()
             A = ml.ml_get(op, xx, yy)
         B = ml.zeros(2)
         for j in ml.ml_iter(ml.ml_colon(1, 2)):

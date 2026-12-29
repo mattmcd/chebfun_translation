@@ -18,7 +18,7 @@ def test_poldec(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_lt(_nargin, 1)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(1000, ml.ml_getfield(ml.ml_getfield(pref, 'cheb2Prefs'), 'chebfun2eps'))
-    f = chebfun2((lambda x, y: ml.exp(ml.ml_times(x, y))))
+    f = chebfun2(ml.ml_anon((lambda x, y: ml.exp(ml.ml_times(x, y))), '@(x,y)exp(x.*y)'))
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.ml_dispatch, 'poldec', f)
     U = _out_0
     H = _out_1

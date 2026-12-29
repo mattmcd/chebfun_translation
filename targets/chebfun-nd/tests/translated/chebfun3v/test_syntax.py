@@ -21,8 +21,8 @@ def test_syntax(pref: Any = _UNSET) -> Any:
     tol = ml.ml_mtimes(1e5, ml.ml_getfield(ml.ml_getfield(pref, 'cheb3Prefs'), 'chebfun3eps'))
     dom = ml.ml_vertcat(ml.ml_horzcat(ml.ml_neg(1), 1, ml.ml_neg(1), 1, ml.ml_neg(1), 1), ml.ml_horzcat(ml.ml_neg(1), 1, 1, 2, ml.ml_neg(5), ml.ml_neg(3)))
     for jj in ml.ml_iter(ml.ml_colon(1, ml.size(dom, 1))):
-        f = (lambda x, y, z: ml.ml_add(ml.cos(ml.ml_times(x, z)), ml.sin(ml.ml_times(x, y))))
-        g = (lambda x, y, z: ml.cos(ml.ml_times(ml.ml_times(x, y), z)))
+        f = ml.ml_anon((lambda x, y, z: ml.ml_add(ml.cos(ml.ml_times(x, z)), ml.sin(ml.ml_times(x, y)))), '@(x,y,z)cos(x.*z)+sin(x.*y)')
+        g = ml.ml_anon((lambda x, y, z: ml.cos(ml.ml_times(ml.ml_times(x, y), z))), '@(x,y,z)cos(x.*y.*z)')
         fcheb = chebfun3(f, ml.ml_get(dom, jj, ml.ML_COLON))
         gcheb = chebfun3(g, ml.ml_get(dom, jj, ml.ML_COLON))
         F1 = chebfun3v(f, g, ml.ml_get(dom, jj, ml.ML_COLON))

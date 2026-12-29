@@ -46,10 +46,10 @@ def chebfun3classic(f: Any = _UNSET, op: Any = _UNSET, pref: Any = _UNSET, dom: 
     if ml.ml_bool(ml.isempty(fiberDim)):
         fiberDim = dimCluster(op, dom, vectorize, pref)
     if ml.ml_bool(ml.ml_eq(fiberDim, 1)):
-        op = (lambda op=op: (lambda y, z, x: ml.ml_get(op, x, y, z)))()
+        op = (lambda op=op: ml.ml_anon((lambda y, z, x: ml.ml_get(op, x, y, z)), '@(y,z,x)op(x,y,z)'))()
         dom = ml.ml_horzcat(ml.ml_get(dom, 3), ml.ml_get(dom, 4), ml.ml_get(dom, 5), ml.ml_get(dom, 6), ml.ml_get(dom, 1), ml.ml_get(dom, 2))
     elif ml.ml_bool(ml.ml_eq(fiberDim, 2)):
-        op = (lambda op=op: (lambda z, x, y: ml.ml_get(op, x, y, z)))()
+        op = (lambda op=op: ml.ml_anon((lambda z, x, y: ml.ml_get(op, x, y, z)), '@(z,x,y)op(x,y,z)'))()
         dom = ml.ml_horzcat(ml.ml_get(dom, 5), ml.ml_get(dom, 6), ml.ml_get(dom, 1), ml.ml_get(dom, 2), ml.ml_get(dom, 3), ml.ml_get(dom, 4))
     isHappy = 0
     failure = 0
@@ -310,7 +310,7 @@ def chebfun3classic(f: Any = _UNSET, op: Any = _UNSET, pref: Any = _UNSET, dom: 
         f = ml.ml_setfield(f, 'core', core)
         f = ml.ml_setfield(f, 'domain', dom)
         if ml.ml_bool(passSampleTest):
-            sampleOP = (lambda op=op, vectorize=vectorize: (lambda x, y, z: evaluate(op, x, y, z, vectorize)))()
+            sampleOP = (lambda op=op, vectorize=vectorize: ml.ml_anon((lambda x, y, z: evaluate(op, x, y, z, vectorize)), '@(x,y,z)evaluate(op,x,y,z,vectorize)'))()
             pass_ = _priv_sampleTest(f, sampleOP, absTol, vectorize)
             if ml.ml_bool(ml.ml_not(pass_)):
                 isHappy = 0
@@ -624,7 +624,7 @@ def parseInputs(op: Any = _UNSET, *_varargin: Any) -> Any:
         pref = chebfunpref()
         fiberDim = ml.ml_empty()
         dom = ml.ml_horzcat(ml.ml_neg(1), 1, ml.ml_neg(1), 1, ml.ml_neg(1), 1)
-        isPref = ml.find(ml.cellfun((lambda p: ml.isa(p, 'chebfunpref')), varargin))
+        isPref = ml.find(ml.cellfun(ml.ml_anon((lambda p: ml.isa(p, 'chebfunpref')), "@(p)isa(p,'chebfunpref')"), varargin))
         if ml.ml_bool(ml.any(isPref)):
             pref = ml.ml_cell_get(varargin, isPref)
             varargin = ml.ml_set_cow(varargin, ml.ml_empty(), isPref)
@@ -688,7 +688,7 @@ def vectorCheck(op: Any = _UNSET, dom: Any = _UNSET) -> Any:
         elif ml.ml_bool(ml.any(ml.isnan(ml.ml_get(A, ml.ML_COLON)))):
             ml.error('CHEBFUN:CHEBFUN3:constructor:nan', 'Function returned NaN when evaluated')
         if ml.ml_bool(ml.isscalar(A)):
-            op = (lambda op=op: (lambda x, y, z: ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_get(op, x, y, z), ml.ml_mtimes(0, x)), ml.ml_mtimes(0, y)), ml.ml_mtimes(0, z))))()
+            op = (lambda op=op: ml.ml_anon((lambda x, y, z: ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_get(op, x, y, z), ml.ml_mtimes(0, x)), ml.ml_mtimes(0, y)), ml.ml_mtimes(0, z))), '@(x,y,z)op(x,y,z)+0*x+0*y+0*z'))()
         return ml.ml_return_n(_nargout, vectorize, op)
 
 def throwVectorWarning() -> Any:
@@ -699,7 +699,7 @@ def str2op(op: Any = _UNSET) -> Any:
     vars = ml.symvar(op)
     numVars = ml.numel(vars)
     if ml.ml_bool(ml.ml_eq(numVars, 0)):
-        op = (lambda op=op: (lambda x, y, z: ml.eval(op)))()
+        op = (lambda op=op: ml.ml_anon((lambda x, y, z: ml.eval(op)), '@(x,y,z)eval(op)'))()
     elif ml.ml_bool(ml.ml_eq(numVars, 1)):
         op = ml.eval(ml.ml_horzcat('@(', ml.ml_cell_get(vars, 1), ', myVarBeta, myVarGamma)', op))
     elif ml.ml_bool(ml.ml_eq(numVars, 2)):
@@ -769,7 +769,7 @@ def constructFromDouble(op: Any = _UNSET, dom: Any = _UNSET, pref: Any = _UNSET,
     tech = pref.tech()
     f = chebfun3()
     if ml.ml_bool((ml.ml_bool(ml.ml_not(isEqui)) and ml.ml_bool(ml.ml_eq(ml.numel(op), 1)))):
-        f = ml.ml_dispatch('constructor', f, (lambda op=op: (lambda x, y, z: ml.ml_add(op, ml.ml_mtimes(0, x))))(), dom)
+        f = ml.ml_dispatch('constructor', f, (lambda op=op: ml.ml_anon((lambda x, y, z: ml.ml_add(op, ml.ml_mtimes(0, x))), '@(x,y,z)op+0*x'))(), dom)
         return f
     if ml.ml_bool(ml.ml_not(isEqui)):
         m = ml.size(op, 1)

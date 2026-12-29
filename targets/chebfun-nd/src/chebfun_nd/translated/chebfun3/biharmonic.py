@@ -28,5 +28,5 @@ def biharmonic(f: Any = _UNSET) -> Any:
     pref = ml.ml_getfield(chebfunpref(), 'cheb3Prefs')
     eps = ml.ml_getfield(pref, 'chebfun3eps')
     tol = ml.ml_mtimes(eps, kappa)
-    B = chebfun3((lambda diff2x2y=diff2x2y, diff2x2z=diff2x2z, diff2y2z=diff2y2z, diff4x=diff4x, diff4y=diff4y, diff4z=diff4z: (lambda x, y, z: ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_add(ml.feval(diff4x, x, y, z), ml.feval(diff4y, x, y, z)), ml.feval(diff4z, x, y, z)), ml.feval(diff2x2y, x, y, z)), ml.feval(diff2x2z, x, y, z)), ml.feval(diff2y2z, x, y, z))))(), ml.ml_getfield(f, 'domain'), 'eps', tol)
+    B = chebfun3((lambda diff2x2y=diff2x2y, diff2x2z=diff2x2z, diff2y2z=diff2y2z, diff4x=diff4x, diff4y=diff4y, diff4z=diff4z: ml.ml_anon((lambda x, y, z: ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_add(ml.feval(diff4x, x, y, z), ml.feval(diff4y, x, y, z)), ml.feval(diff4z, x, y, z)), ml.feval(diff2x2y, x, y, z)), ml.feval(diff2x2z, x, y, z)), ml.feval(diff2y2z, x, y, z))), '@(x,y,z)feval(diff4x,x,y,z)+feval(diff4y,x,y,z)+feval(diff4z,x,y,z)+feval(diff2x2y,x,y,z)+feval(diff2x2z,x,y,z)+feval(diff2y2z,x,y,z)'))(), ml.ml_getfield(f, 'domain'), 'eps', tol)
     return B

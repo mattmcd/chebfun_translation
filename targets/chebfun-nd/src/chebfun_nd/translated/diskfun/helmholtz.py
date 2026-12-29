@@ -36,7 +36,7 @@ def helmholtz(f: Any = _UNSET, K: Any = _UNSET, bc: Any = _UNSET, m: Any = _UNSE
     x0 = chebpts(m)
     th0 = ml.ml_mtimes(ml.pi, trigpts(n))
     if ml.ml_bool(ml.isa(f, 'function_handle')):
-        f = (lambda f=f: (lambda r, th: ml.feval(f, th, r)))()
+        f = (lambda f=f: ml.ml_anon((lambda r, th: ml.feval(f, th, r)), '@(r,th)feval(f,th,r)'))()
         _out_0, _out_1 = ml.ml_call_nargout(2, ml.meshgrid, x0, th0)
         rhs_r = _out_0
         rhs_theta = _out_1

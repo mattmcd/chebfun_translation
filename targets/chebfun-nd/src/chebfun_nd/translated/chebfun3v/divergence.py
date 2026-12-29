@@ -36,7 +36,7 @@ def divergence(F: Any = _UNSET) -> Any:
             pref = ml.ml_getfield(chebfunpref(), 'cheb3Prefs')
             eps = ml.ml_getfield(pref, 'chebfun3eps')
             tol = ml.ml_mtimes(eps, kappa)
-            f = chebfun3((lambda diff1=diff1, diff2=diff2, diff3=diff3: (lambda x, y, z: ml.ml_add(ml.ml_add(ml.feval(diff1, x, y, z), ml.feval(diff2, x, y, z)), ml.feval(diff3, x, y, z))))(), ml.ml_getfield(ml.ml_cell_get(Fc, 1), 'domain'), 'eps', tol)
+            f = chebfun3((lambda diff1=diff1, diff2=diff2, diff3=diff3: ml.ml_anon((lambda x, y, z: ml.ml_add(ml.ml_add(ml.feval(diff1, x, y, z), ml.feval(diff2, x, y, z)), ml.feval(diff3, x, y, z))), '@(x,y,z)feval(diff1,x,y,z)+feval(diff2,x,y,z)+feval(diff3,x,y,z)'))(), ml.ml_getfield(ml.ml_cell_get(Fc, 1), 'domain'), 'eps', tol)
     else:
         ml.error('CHEBFUN:CHEBFUN3V:divergence:notSupported', 'Two or three components are needed.')
     return f

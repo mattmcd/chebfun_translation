@@ -702,7 +702,7 @@ def newtonupdate(f: Any = _UNSET, g: Any = _UNSET, xroots: Any = _UNSET, yroots:
         fy = ml.diff(f)
         gx = ml.diff(g, 1, 2)
         gy = ml.diff(g)
-        J = (lambda fx=fx, fy=fy, gx=gx, gy=gy: (lambda x, y: ml.ml_vertcat(ml.ml_horzcat(ml.feval(fx, x, y), ml.feval(fy, x, y)), ml.ml_horzcat(ml.feval(gx, x, y), ml.feval(gy, x, y)))))()
+        J = (lambda fx=fx, fy=fy, gx=gx, gy=gy: ml.ml_anon((lambda x, y: ml.ml_vertcat(ml.ml_horzcat(ml.feval(fx, x, y), ml.feval(fy, x, y)), ml.ml_horzcat(ml.feval(gx, x, y), ml.feval(gy, x, y)))), '@(x,y)[feval(fx,x,y)feval(fy,x,y);feval(gx,x,y)feval(gy,x,y)]'))()
         for jj in ml.ml_iter(ml.ml_colon(1, itnum)):
             r = ml.ml_horzcat(ml.ml_ctranspose(xroots), ml.ml_ctranspose(yroots))
             for kk in ml.ml_iter(ml.ml_colon(1, ml.size(r, 1))):
@@ -838,7 +838,7 @@ def roots_marchingSquares(f: Any = _UNSET) -> Any:
             fy = ml.diff(f)
             gx = ml.diff(g, 1, 2)
             gy = ml.diff(g)
-            J = (lambda fx=fx, fy=fy, gx=gx, gy=gy: (lambda x, y: ml.ml_vertcat(ml.ml_horzcat(ml.feval(fx, x, y), ml.feval(fy, x, y)), ml.ml_horzcat(ml.feval(gx, x, y), ml.feval(gy, x, y)))))()
+            J = (lambda fx=fx, fy=fy, gx=gx, gy=gy: ml.ml_anon((lambda x, y: ml.ml_vertcat(ml.ml_horzcat(ml.feval(fx, x, y), ml.feval(fy, x, y)), ml.ml_horzcat(ml.feval(gx, x, y), ml.feval(gy, x, y)))), '@(x,y)[feval(fx,x,y)feval(fy,x,y);feval(gx,x,y)feval(gy,x,y)]'))()
             warnstate = ml.warning('off', 'CHEBFUN:CHEBFUN2:NEWTON')
             for kk in ml.ml_iter(ml.ml_colon(1, ml.size(r, 1))):
                 x0 = ml.ml_transpose(ml.ml_horzcat(ml.ml_get(r, kk, 1), ml.ml_get(r, kk, 2)))

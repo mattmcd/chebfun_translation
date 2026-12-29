@@ -12,6 +12,7 @@ extends:
 # Stage 1 (M10.1): 2D core + 2D linear PDE operator
 # Stage 2 (M10.2): Spherical & disk geometry
 # Stage 3 (M10.3): 3D cuboids & unit ball
+# Stage 4 (M10.4): Time-dependent PDEs (@spin*, @expinteg, @imex)
 classes:
   - separableApprox
   - chebfun2
@@ -27,6 +28,19 @@ classes:
   - chebfun3v
   - ballfun
   - ballfunv
+  - spinpreference
+  - spinpref
+  - spinpref2
+  - spinpref3
+  - spinprefsphere
+  - spinscheme
+  - expinteg
+  - imex
+  - spinoperator
+  - spinop
+  - spinop2
+  - spinop3
+  - spinopsphere
 
 # Exclude MATLAB plotting, graphics, and GUI methods (numerical core only)
 exclude_patterns:
@@ -71,6 +85,11 @@ root_functions:
   - randnfun2.m
   - randnfunsphere.m
   - randnfundisk.m
+  - spin.m
+  - spin2.m
+  - spin3.m
+  - spinsphere.m
+  - spincomp.m
 
 # External Python shims referenced by translated multidimensional code/tests
 external_symbols:
@@ -92,3 +111,12 @@ test_suites:
   - tests/chebfun3v
   - tests/ballfun
   - tests/ballfunv
+  - tests/spinop
+  - tests/spinop2
+  - tests/spinop3
+  - tests/spinopsphere
+  - tests/spinpref
+  - tests/spinpref2
+  - tests/spinpref3
+  - tests/spinprefsphere
+  - tests/spinscheme

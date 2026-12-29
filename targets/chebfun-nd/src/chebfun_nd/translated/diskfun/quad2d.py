@@ -30,7 +30,7 @@ def quad2d(f: Any = _UNSET, a: Any = _UNSET, b: Any = _UNSET, c: Any = _UNSET, d
         cols = ml.ml_dispatch('restrict', cols, ml.ml_horzcat(c, d))
         rows = ml.ml_dispatch('restrict', rows, ml.ml_horzcat(a, b))
         intRows = ml.sum(rows, ml.ml_horzcat(a, b))
-        measure = chebfun((lambda r: r), ml.ml_horzcat(c, d))
+        measure = chebfun(ml.ml_anon((lambda r: r), '@(r)r'), ml.ml_horzcat(c, d))
         cols = ml.ml_times(cols, ml.ml_mtimes(measure, ml.ones(1, ml.size(cols, 2))))
         intCols = ml.sum(cols, ml.ml_horzcat(c, d))
         I = ml.sum(ml.ml_times(intRows, intCols))

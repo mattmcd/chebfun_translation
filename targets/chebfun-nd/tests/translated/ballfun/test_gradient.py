@@ -21,11 +21,11 @@ def test_gradient(pref: Any = _UNSET) -> Any:
         if ml.ml_bool(ml.ml_eq(_nargin, 0)):
             pref = chebfunpref()
         tol = ml.ml_mtimes(1e4, ml.ml_getfield(ml.ml_getfield(pref, 'techPrefs'), 'chebfuneps'))
-        f = ballfun((lambda r, lam, th: ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_times(r, ml.cos(lam)), ml.sin(th)), r), ml.sin(lam)), ml.sin(th)), r), ml.cos(th))), 'spherical')
+        f = ballfun(ml.ml_anon((lambda r, lam, th: ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_times(r, ml.cos(lam)), ml.sin(th)), r), ml.sin(lam)), ml.sin(th)), r), ml.cos(th))), '@(r,lam,th)r.*cos(lam).*sin(th).*r.*sin(lam).*sin(th).*r.*cos(th)'), 'spherical')
         v = ml.ml_dispatch('gradient', f)
-        exactx = ballfun((lambda r, lam, th: ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_times(r, ml.sin(lam)), ml.sin(th)), r), ml.cos(th))), 'spherical')
-        exacty = ballfun((lambda r, lam, th: ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_times(r, ml.cos(lam)), ml.sin(th)), r), ml.cos(th))), 'spherical')
-        exactz = ballfun((lambda r, lam, th: ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_times(r, ml.cos(lam)), ml.sin(th)), r), ml.sin(lam)), ml.sin(th))), 'spherical')
+        exactx = ballfun(ml.ml_anon((lambda r, lam, th: ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_times(r, ml.sin(lam)), ml.sin(th)), r), ml.cos(th))), '@(r,lam,th)r.*sin(lam).*sin(th).*r.*cos(th)'), 'spherical')
+        exacty = ballfun(ml.ml_anon((lambda r, lam, th: ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_times(r, ml.cos(lam)), ml.sin(th)), r), ml.cos(th))), '@(r,lam,th)r.*cos(lam).*sin(th).*r.*cos(th)'), 'spherical')
+        exactz = ballfun(ml.ml_anon((lambda r, lam, th: ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_times(r, ml.cos(lam)), ml.sin(th)), r), ml.sin(lam)), ml.sin(th))), '@(r,lam,th)r.*cos(lam).*sin(th).*r.*sin(lam).*sin(th)'), 'spherical')
         exact = ballfunv(exactx, exacty, exactz)
         pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(v, exact)), tol), 1)
         if ml.ml_bool(ml.ml_gt(_nargout, 0)):

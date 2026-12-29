@@ -18,6 +18,6 @@ def test_vscale(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_eq(_nargin, 0)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(1e3, ml.ml_getfield(ml.ml_getfield(pref, 'cheb2Prefs'), 'chebfun2eps'))
-    f = diskfunv((lambda x, y: ml.cos(x)), (lambda x, y: ml.ml_mtimes(2, y)))
+    f = diskfunv(ml.ml_anon((lambda x, y: ml.cos(x)), '@(x,y)cos(x)'), ml.ml_anon((lambda x, y: ml.ml_mtimes(2, y)), '@(x,y)2*y'))
     pass_ = ml.ml_set_cow(pass_, ml.ml_le(ml.ml_dispatch('vscale', f), 2), 1)
     return pass_

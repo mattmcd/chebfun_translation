@@ -23,7 +23,7 @@ def feval(*_varargin: Any) -> Any:
     f = ml.ml_cell_get(varargin, 1)
     if ml.ml_bool(ml.ml_lt(_nargin, 3)):
         c1 = ml.ml_cell_get(varargin, 2)
-        y = chebfun((lambda c1=c1, f=f: (lambda t: ml.feval(f, ml.real(ml.ml_get(c1, t)), ml.imag(ml.ml_get(c1, t)))))(), ml.ml_getfield(c1, 'domain'), 'vectorize')
+        y = chebfun((lambda c1=c1, f=f: ml.ml_anon((lambda t: ml.feval(f, ml.real(ml.ml_get(c1, t)), ml.imag(ml.ml_get(c1, t)))), '@(t)feval(f,real(c1(t)),imag(c1(t)))'))(), ml.ml_getfield(c1, 'domain'), 'vectorize')
     else:
         c1 = ml.ml_cell_get(varargin, 2)
         c2 = ml.ml_cell_get(varargin, 3)
@@ -52,9 +52,9 @@ def feval(*_varargin: Any) -> Any:
         elif ml.ml_bool((ml.ml_bool(ml.strcmp(c1, ':')) and ml.ml_bool(ml.strcmp(c2, ':')))):
             y = f
         elif ml.ml_bool((ml.ml_bool(ml.strcmp(c1, ':')) and ml.ml_bool(ml.isnumeric(c2)))):
-            y = chebfun((lambda c2=c2, f=f: (lambda t: ml.feval(f, ml.bsxfun(ml.ml_times, c2, ml.cos(t)), ml.bsxfun(ml.ml_times, c2, ml.sin(t)), 'cart')))(), ml.ml_horzcat(ml.ml_neg(ml.pi), ml.pi), 'trig')
+            y = chebfun((lambda c2=c2, f=f: ml.ml_anon((lambda t: ml.feval(f, ml.bsxfun(ml.ml_times, c2, ml.cos(t)), ml.bsxfun(ml.ml_times, c2, ml.sin(t)), 'cart')), "@(t)feval(f,bsxfun(@times,c2,cos(t)),bsxfun(@times,c2,sin(t)),'cart')"))(), ml.ml_horzcat(ml.ml_neg(ml.pi), ml.pi), 'trig')
         elif ml.ml_bool((ml.ml_bool(ml.isnumeric(c1)) and ml.ml_bool(ml.strcmp(c2, ':')))):
-            y = chebfun((lambda c1=c1, f=f: (lambda t: ml.feval(f, ml.bsxfun(ml.ml_times, ml.cos(c1), t), ml.bsxfun(ml.ml_times, ml.sin(c1), t), 'cart')))())
+            y = chebfun((lambda c1=c1, f=f: ml.ml_anon((lambda t: ml.feval(f, ml.bsxfun(ml.ml_times, ml.cos(c1), t), ml.bsxfun(ml.ml_times, ml.sin(c1), t), 'cart')), "@(t)feval(f,bsxfun(@times,cos(c1),t),bsxfun(@times,sin(c1),t),'cart')"))())
         else:
             ml.error('CHEBFUN:DISKFUN:feval:argin', ml.ml_horzcat('Unknown input ', 'feval(%s,%s)', c1, c2))
     return y

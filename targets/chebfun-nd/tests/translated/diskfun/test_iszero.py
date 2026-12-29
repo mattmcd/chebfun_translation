@@ -13,8 +13,8 @@ _PERSIST: dict[str, Any] = {}
 
 def test_iszero() -> Any:
     pass_ = ml.ml_empty()
-    f = diskfun((lambda x, y: ml.ml_add(0, ml.ml_mtimes(0, x))))
+    f = diskfun(ml.ml_anon((lambda x, y: ml.ml_add(0, ml.ml_mtimes(0, x))), '@(x,y)0+0*x'))
     pass_ = ml.ml_set_cow(pass_, ml.ml_dispatch('iszero', f), 1)
-    f = diskfun((lambda x, y: ml.cos(x)))
+    f = diskfun(ml.ml_anon((lambda x, y: ml.cos(x)), '@(x,y)cos(x)'))
     pass_ = ml.ml_set_cow(pass_, ml.ml_not(ml.ml_dispatch('iszero', f)), 2)
     return pass_

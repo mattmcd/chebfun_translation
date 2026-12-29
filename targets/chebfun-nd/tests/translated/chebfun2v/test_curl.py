@@ -19,13 +19,13 @@ def test_curl(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_eq(_nargin, 0)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(50, ml.ml_getfield(ml.ml_getfield(pref, 'cheb2Prefs'), 'chebfun2eps'))
-    F = chebfun2v((lambda x, y: ml.cos(x)), (lambda x, y: ml.sin(y)))
+    F = chebfun2v(ml.ml_anon((lambda x, y: ml.cos(x)), '@(x,y)cos(x)'), ml.ml_anon((lambda x, y: ml.sin(y)), '@(x,y)sin(y)'))
     curlF = ml.ml_sub(ml.diff(ml.ml_get(F, 2), 1, 2), ml.diff(ml.ml_get(F, 1), 1, 1))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(curlF, ml.ml_dispatch('curl', F))), tol), 1)
-    F = chebfun2v((lambda x, y: ml.cos(x)), (lambda x, y: ml.sin(y)), (lambda x, y: ml.ml_times(x, y)))
+    F = chebfun2v(ml.ml_anon((lambda x, y: ml.cos(x)), '@(x,y)cos(x)'), ml.ml_anon((lambda x, y: ml.sin(y)), '@(x,y)sin(y)'), ml.ml_anon((lambda x, y: ml.ml_times(x, y)), '@(x,y)x.*y'))
     curlF = ml.ml_vertcat(ml.diff(ml.ml_get(F, 3), 1, 1), ml.ml_neg(ml.diff(ml.ml_get(F, 3), 1, 2)), ml.ml_sub(ml.diff(ml.ml_get(F, 2), 1, 2), ml.diff(ml.ml_get(F, 1), 1, 1)))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(curlF, ml.ml_dispatch('curl', F))), tol), 2)
-    f = chebfun2((lambda x, y: ml.ml_add(ml.ml_add(ml.cos(ml.ml_add(x, ml.ml_power(y, 2))), ml.sin(y)), y)))
+    f = chebfun2(ml.ml_anon((lambda x, y: ml.ml_add(ml.ml_add(ml.cos(ml.ml_add(x, ml.ml_power(y, 2))), ml.sin(y)), y)), '@(x,y)cos(x+y.^2)+sin(y)+y'))
     F = ml.ml_dispatch('gradient', f)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_dispatch('curl', F)), tol), 3)
     return pass_

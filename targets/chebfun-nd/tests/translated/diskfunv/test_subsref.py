@@ -18,7 +18,7 @@ def test_subsref(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_eq(_nargin, 0)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(1000, ml.ml_getfield(ml.ml_getfield(pref, 'cheb2Prefs'), 'chebfun2eps'))
-    f = diskfun((lambda x, y: ml.sin(ml.ml_times(ml.ml_mtimes(10, x), y))))
+    f = diskfun(ml.ml_anon((lambda x, y: ml.sin(ml.ml_times(ml.ml_mtimes(10, x), y))), '@(x,y)sin(10*x.*y)'))
     F = ml.ml_vertcat(f, f)
     G = ml.ml_get(F, 1)
     exact = ml.ml_getfield(G, 'pivotValues')

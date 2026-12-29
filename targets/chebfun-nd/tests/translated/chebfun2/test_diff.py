@@ -19,9 +19,9 @@ def test_diff(pref: Any = _UNSET) -> Any:
         pref = chebfunpref()
     tol = ml.ml_mtimes(1e6, ml.ml_getfield(ml.ml_getfield(pref, 'cheb2Prefs'), 'chebfun2eps'))
     j = 1
-    f = ml.ml_cell(((lambda x, y: x), (lambda x, y: ml.ml_times(ml.cos(x), ml.exp(y))), (lambda x, y: ml.cos(ml.ml_times(x, y))), (lambda x, y: ml.ml_add(ml.ml_power(x, 2), ml.ml_times(x, ml.ml_power(y, 2))))))
-    fx = ml.ml_cell(((lambda x, y: ml.ml_add(1, ml.ml_mtimes(0, x))), (lambda x, y: ml.ml_times(ml.ml_neg(ml.sin(x)), ml.exp(y))), (lambda x, y: ml.ml_times(ml.ml_neg(y), ml.sin(ml.ml_times(x, y)))), (lambda x, y: ml.ml_add(ml.ml_mtimes(2, x), ml.ml_power(y, 2)))))
-    fy = ml.ml_cell(((lambda x, y: ml.ml_mtimes(0, x)), (lambda x, y: ml.ml_times(ml.cos(x), ml.exp(y))), (lambda x, y: ml.ml_times(ml.ml_neg(x), ml.sin(ml.ml_times(x, y)))), (lambda x, y: ml.ml_times(ml.ml_mtimes(2, x), y))))
+    f = ml.ml_cell((ml.ml_anon((lambda x, y: x), '@(x,y)x'), ml.ml_anon((lambda x, y: ml.ml_times(ml.cos(x), ml.exp(y))), '@(x,y)cos(x).*exp(y)'), ml.ml_anon((lambda x, y: ml.cos(ml.ml_times(x, y))), '@(x,y)cos(x.*y)'), ml.ml_anon((lambda x, y: ml.ml_add(ml.ml_power(x, 2), ml.ml_times(x, ml.ml_power(y, 2)))), '@(x,y)x.^2+x.*y.^2')))
+    fx = ml.ml_cell((ml.ml_anon((lambda x, y: ml.ml_add(1, ml.ml_mtimes(0, x))), '@(x,y)1+0*x'), ml.ml_anon((lambda x, y: ml.ml_times(ml.ml_neg(ml.sin(x)), ml.exp(y))), '@(x,y)-sin(x).*exp(y)'), ml.ml_anon((lambda x, y: ml.ml_times(ml.ml_neg(y), ml.sin(ml.ml_times(x, y)))), '@(x,y)-y.*sin(x.*y)'), ml.ml_anon((lambda x, y: ml.ml_add(ml.ml_mtimes(2, x), ml.ml_power(y, 2))), '@(x,y)2*x+y.^2')))
+    fy = ml.ml_cell((ml.ml_anon((lambda x, y: ml.ml_mtimes(0, x)), '@(x,y)0*x'), ml.ml_anon((lambda x, y: ml.ml_times(ml.cos(x), ml.exp(y))), '@(x,y)cos(x).*exp(y)'), ml.ml_anon((lambda x, y: ml.ml_times(ml.ml_neg(x), ml.sin(ml.ml_times(x, y)))), '@(x,y)-x.*sin(x.*y)'), ml.ml_anon((lambda x, y: ml.ml_times(ml.ml_mtimes(2, x), y)), '@(x,y)2*x.*y')))
     D = ml.ml_vertcat(ml.ml_horzcat(ml.ml_neg(1), 1, ml.ml_neg(1), 1), ml.ml_horzcat(ml.ml_neg(3), 1, ml.ml_neg(1), 2))
     for jj in ml.ml_iter(ml.ml_colon(1, ml.length(f))):
         for r in ml.ml_iter(ml.ml_colon(1, ml.size(D, 1))):

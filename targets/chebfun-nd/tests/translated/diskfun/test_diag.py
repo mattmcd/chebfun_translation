@@ -18,12 +18,12 @@ def test_diag() -> Any:
     tol = ml.ml_mtimes(10, ml.ml_getfield(ml.ml_getfield(chebfunpref(), 'cheb2Prefs'), 'chebfun2eps'))
     f = diskfun.coeffs2diskfun(0)
     pass_ = ml.ml_set_cow(pass_, ml.ml_dispatch('iszero', ml.diag(f)), 1)
-    ff = (lambda th, r: ml.exp(ml.ml_times(ml.ml_times(ml.ml_neg(ml.ml_power(r, 2)), ml.cos(th)), ml.cos(th))))
+    ff = ml.ml_anon((lambda th, r: ml.exp(ml.ml_times(ml.ml_times(ml.ml_neg(ml.ml_power(r, 2)), ml.cos(th)), ml.cos(th)))), '@(th,r)exp(-r.^2.*cos(th).*cos(th))')
     f = diskfun(ff, 'polar')
     ml.rng(10062001)
     alp = ml.ml_mtimes(ml.pi, ml.ml_sub(1, ml.ml_mtimes(2, ml.rand(10, 1))))
     for j in ml.ml_iter(ml.ml_colon(1, ml.numel(alp))):
-        g = chebfun((lambda alp=alp, ff=ff, j=j: (lambda r: ml.ml_get(ff, ml.ml_get(alp, j), r)))(), ml.ml_horzcat(ml.ml_neg(1), 1))
+        g = chebfun((lambda alp=alp, ff=ff, j=j: ml.ml_anon((lambda r: ml.ml_get(ff, ml.ml_get(alp, j), r)), '@(r)ff(alp(j),r)'))(), ml.ml_horzcat(ml.ml_neg(1), 1))
         d = ml.diag(f, ml.ml_get(alp, j))
         pass_ = ml.ml_set_cow(pass_, ml.norm(ml.ml_sub(g, d)), ml.ml_add(1, j))
     try:

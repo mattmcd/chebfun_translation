@@ -15,19 +15,19 @@ _PERSIST: dict[str, Any] = {}
 def test_construnctorsyntax() -> Any:
     pass_ = ml.ml_empty()
     pass_ = ml.ml_set_cow(pass_, 1, 1)
-    f = (lambda x, y, z: ml.ml_add(ml.cos(x), ml.sin(ml.ml_times(ml.ml_times(x, y), z))))
+    f = ml.ml_anon((lambda x, y, z: ml.ml_add(ml.cos(x), ml.sin(ml.ml_times(ml.ml_times(x, y), z)))), '@(x,y,z)cos(x)+sin(x.*y.*z)')
     fstr = 'cos(x) + sin(x.*y.*z)'
     try:
         chebfun3(f)
         chebfun3(fstr)
         chebfun3(f, ml.ml_horzcat(ml.ml_neg(1), 1, 1, 2, 0, 2))
         chebfun3(f, ml.ml_horzcat(ml.ml_neg(1), 0), ml.ml_horzcat(2, 3))
-        chebfun3((lambda x, y, z: x))
-        chebfun3((lambda x, y, z: ml.ml_add(x, ml.cos(z))))
+        chebfun3(ml.ml_anon((lambda x, y, z: x), '@(x,y,z)x'))
+        chebfun3(ml.ml_anon((lambda x, y, z: ml.ml_add(x, ml.cos(z))), '@(x,y,z)x+cos(z)'))
     except Exception:
         pass_ = ml.ml_set_cow(pass_, 0, 1)
     dom = ml.ml_horzcat(ml.ml_neg(1), 1, ml.ml_neg(1), 1, 2, 5)
-    ff = (lambda x, y, z: ml.sin(ml.ml_times(ml.ml_times(x, y), z)))
+    ff = ml.ml_anon((lambda x, y, z: ml.sin(ml.ml_times(ml.ml_times(x, y), z))), '@(x,y,z)sin(x.*y.*z)')
     _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, chebpts3, 10, 15, 5, dom)
     xx = _out_0
     yy = _out_1

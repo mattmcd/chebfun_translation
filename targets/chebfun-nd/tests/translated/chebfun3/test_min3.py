@@ -21,7 +21,7 @@ def test_min3(pref: Any = _UNSET) -> Any:
     a = 0.3
     b = ml.ml_neg(0.4322)
     c = ml.ml_neg(0.83343)
-    f = chebfun3((lambda a=a, b=b, c=c: (lambda x, y, z: ml.ml_add(ml.ml_add(ml.ml_power(ml.ml_sub(x, a), 2), ml.ml_power(ml.ml_sub(y, b), 2)), ml.ml_power(ml.ml_sub(z, c), 2))))())
+    f = chebfun3((lambda a=a, b=b, c=c: ml.ml_anon((lambda x, y, z: ml.ml_add(ml.ml_add(ml.ml_power(ml.ml_sub(x, a), 2), ml.ml_power(ml.ml_sub(y, b), 2)), ml.ml_power(ml.ml_sub(z, c), 2))), '@(x,y,z)(x-a).^2+(y-b).^2+(z-c).^2'))())
     exactVal = 0
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.ml_dispatch, 'min3', f)
     val = _out_0

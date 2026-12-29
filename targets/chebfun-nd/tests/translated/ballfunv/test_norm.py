@@ -21,7 +21,7 @@ def test_norm(pref: Any = _UNSET) -> Any:
         if ml.ml_bool(ml.ml_eq(_nargin, 0)):
             pref = chebfunpref()
         tol = ml.ml_mtimes(1e2, ml.ml_getfield(ml.ml_getfield(pref, 'techPrefs'), 'chebfuneps'))
-        f = ballfun((lambda r, lam, th: 1), 'spherical')
+        f = ballfun(ml.ml_anon((lambda r, lam, th: 1), '@(r,lam,th)1'), 'spherical')
         v = ballfunv(f, f, f)
         norm_v = ml.norm(v)
         norm_exact = ml.sqrt(ml.ml_mtimes(3, ml.ml_mrdivide(ml.ml_mtimes(4, ml.pi), 3)))

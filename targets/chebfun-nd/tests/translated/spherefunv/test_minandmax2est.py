@@ -19,7 +19,7 @@ def test_minandmax2est(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_eq(_nargin, 0)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(1e3, ml.ml_getfield(ml.ml_getfield(pref, 'cheb2Prefs'), 'chebfun2eps'))
-    F = spherefunv((lambda x, y, z: x), (lambda x, y, z: y), (lambda x, y, z: z))
+    F = spherefunv(ml.ml_anon((lambda x, y, z: x), '@(x,y,z)x'), ml.ml_anon((lambda x, y, z: y), '@(x,y,z)y'), ml.ml_anon((lambda x, y, z: z), '@(x,y,z)z'))
     rangeF = ml.ml_dispatch('minandmax2est', F)
     pass_ = ml.ml_set_cow(pass_, isSubset(rangeF, ml.ml_horzcat(ml.ml_neg(1), 1, ml.ml_neg(1), 1, ml.ml_neg(1), 1), tol), 1)
     return pass_

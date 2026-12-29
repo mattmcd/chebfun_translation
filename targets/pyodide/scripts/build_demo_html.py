@@ -9,7 +9,10 @@ Usage::
     # Standalone single-file full1d HTML (all 35 classes embedded)
     uv run python targets/pyodide/scripts/build_demo_html.py --profile full1d
 
-    # Build both lite (+ overlay zip) and standalone full1d HTML
+    # Dedicated 2D/3D WebGL + Spin PDE playground + demo/chebfun_nd.zip overlay
+    uv run python targets/pyodide/scripts/build_demo_html.py --profile nd
+
+    # Build lite (+ full1d overlay), standalone full1d, and nd (+ nd overlay)
     uv run python targets/pyodide/scripts/build_demo_html.py --profile all
 """
 
@@ -208,6 +211,75 @@ def build_full1d_overlay_zip(repo_root: Path, out_path: Path | None = None) -> B
     )
 
 
+def collect_nd_files(repo_root: Path) -> list[tuple[Path, str]]:
+    """Collect ``chebfun_nd`` pure-Python source files for the lazy 2D/3D/spin overlay."""
+    nd_src_root = repo_root / "targets" / "chebfun-nd" / "src"
+    collected: list[tuple[Path, str]] = []
+    for py_file in sorted(nd_src_root.rglob("*.py")):
+        if "__pycache__" in py_file.parts:
+            continue
+        arcname = py_file.relative_to(nd_src_root).as_posix()
+        collected.append((py_file, arcname))
+    return collected
+
+
+def build_nd_overlay_zip(repo_root: Path, out_path: Path | None = None) -> BundleStats:
+    """Build ``demo/chebfun_nd.zip`` containing ``targets/chebfun-nd/src/chebfun_nd``."""
+    nd_files = collect_nd_files(repo_root)
+    raw_bytes = _pack_zip_bytes(nd_files)
+    dest = out_path if out_path is not None else repo_root / "demo" / "chebfun_nd.zip"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(raw_bytes)
+    print(
+        f"Built {dest.relative_to(repo_root)} "
+        f"(nd overlay: {len(nd_files)} .py files, {len(raw_bytes) / 1024:.1f} KB zip)"
+    )
+    return BundleStats(
+        profile="nd_overlay",
+        output_path=dest,
+        file_count=len(nd_files),
+        zip_bytes=len(raw_bytes),
+    )
+
+
+def build_nd_demo_html(
+    repo_root: Path | None = None,
+    *,
+    with_overlays: bool = True,
+) -> Path:
+    """Generate the dedicated 2D/3D WebGL playground ``demo/chebfun_nd_playground.html``."""
+    root = repo_root.resolve() if repo_root is not None else Path(__file__).resolve().parents[3]
+    demo_src = root / "targets" / "pyodide" / "demo"
+    template_path = demo_src / "template_nd.html"
+    examples_path = demo_src / "examples_nd.json"
+    out_path = root / "demo" / "chebfun_nd_playground.html"
+
+    template = _compact_template_css(template_path.read_text(encoding="utf-8"))
+    examples = json.loads(examples_path.read_text(encoding="utf-8"))
+    b64_zip, file_count, zip_size = build_workspace_zip_b64(root, profile="lite")
+
+    html = (
+        template.replace("__WORKSPACE_ZIP_B64__", b64_zip)
+        .replace("__EXAMPLES_JSON__", json.dumps(examples))
+        .replace("__FULL1D_ASSET__", "chebfun_full1d.zip")
+        .replace("__ND_ASSET__", "chebfun_nd.zip")
+    )
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(html, encoding="utf-8")
+    html_kb = len(html.encode("utf-8")) / 1024.0
+    print(
+        f"Built {out_path.relative_to(root)} "
+        f"[profile=nd] ({file_count} base .py files, {zip_size / 1024:.1f} KB base zip, "
+        f"{html_kb:.1f} KB HTML)"
+    )
+
+    if with_overlays:
+        build_full1d_overlay_zip(root)
+        build_nd_overlay_zip(root)
+
+    return out_path
+
+
 def _compact_template_css(html: str) -> str:
     """Trim harmless CSS comments & indentation inside ``<style>`` to preserve lite budget."""
 
@@ -277,7 +349,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Build modular Pyodide Chebfun playground bundles")
     parser.add_argument(
         "--profile",
-        choices=("lite", "full1d", "all"),
+        choices=("lite", "full1d", "nd", "all"),
         default="lite",
         help="Bundle profile to build (default: lite + chebfun_full1d.zip overlay)",
     )
@@ -292,6 +364,10 @@ def main() -> None:
         build_demo_html(profile="lite", with_overlay=True, max_lite_kb=args.max_lite_kb)
     if args.profile in ("full1d", "all"):
         build_demo_html(profile="full1d", with_overlay=False)
+    if args.profile in ("nd", "all"):
+        build_nd_demo_html(with_overlays=(args.profile == "nd"))
+        if args.profile == "all":
+            build_nd_overlay_zip(Path(__file__).resolve().parents[3])
 
 
 if __name__ == "__main__":

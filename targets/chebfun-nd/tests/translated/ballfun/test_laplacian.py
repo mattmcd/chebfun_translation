@@ -20,9 +20,9 @@ def test_laplacian(pref: Any = _UNSET) -> Any:
         if ml.ml_bool(ml.ml_eq(_nargin, 0)):
             pref = chebfunpref()
         tol = ml.ml_mtimes(1e6, ml.ml_getfield(ml.ml_getfield(pref, 'techPrefs'), 'chebfuneps'))
-        f = ballfun((lambda x, y, z: ml.ml_add(ml.ml_add(ml.ml_power(x, 2), ml.ml_power(y, 2)), ml.ml_power(z, 2))))
+        f = ballfun(ml.ml_anon((lambda x, y, z: ml.ml_add(ml.ml_add(ml.ml_power(x, 2), ml.ml_power(y, 2)), ml.ml_power(z, 2))), '@(x,y,z)x.^2+y.^2+z.^2'))
         g = ml.ml_dispatch('laplacian', f)
-        exact = ballfun((lambda x, y, z: 6))
+        exact = ballfun(ml.ml_anon((lambda x, y, z: 6), '@(x,y,z)6'))
         pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(g, exact)), tol), 1)
         if ml.ml_bool(ml.ml_gt(_nargout, 0)):
             pass_ = ml.all(ml.ml_get(pass_, ml.ML_COLON))

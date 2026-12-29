@@ -17,6 +17,6 @@ def test_median() -> Any:
     tol = ml.ml_mtimes(1000, ml.ml_getfield(ml.ml_getfield(chebfunpref(), 'cheb2Prefs'), 'chebfun2eps'))
     g = diskfun()
     pass_ = ml.ml_set_cow(pass_, ml.isempty(ml.median(g)), 1)
-    g = diskfun((lambda x, y: ml.ml_add(ml.ml_mtimes(0, x), 1)))
+    g = diskfun(ml.ml_anon((lambda x, y: ml.ml_add(ml.ml_mtimes(0, x), 1)), '@(x,y)0*x+1'))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.median(g), 1)), tol), 2)
     return pass_

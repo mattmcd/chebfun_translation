@@ -18,7 +18,7 @@ def vertcat(*_varargin: Any) -> Any:
     if ml.ml_bool(ml.ml_eq(_nargin, 1)):
         F = ml.ml_cell_get(varargin, 1)
     elif ml.ml_bool(ml.ml_eq(_nargin, 2)):
-        if ml.ml_bool(ml.all(ml.cellfun((lambda F: ml.isa(F, 'diskfun')), varargin))):
+        if ml.ml_bool(ml.all(ml.cellfun(ml.ml_anon((lambda F: ml.isa(F, 'diskfun')), "@(F)isa(F,'diskfun')"), varargin))):
             F = diskfunv(*(varargin[0] if varargin else ()))
         else:
             ml.error('DISKFUN:vertcat:tooManyComponents', 'Only DISKFUN objects are valid to concatenate.')

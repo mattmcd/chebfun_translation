@@ -13,8 +13,8 @@ _PERSIST: dict[str, Any] = {}
 
 def test_isequal() -> Any:
     pass_ = ml.ml_empty()
-    f = chebfun3((lambda x, y, z: ml.cos(ml.ml_times(ml.ml_times(x, y), z))))
-    g = chebfun3((lambda x, y, z: ml.sin(ml.ml_sub(ml.ml_add(x, ml.ml_power(y, 2)), ml.ml_power(z, 3)))))
+    f = chebfun3(ml.ml_anon((lambda x, y, z: ml.cos(ml.ml_times(ml.ml_times(x, y), z))), '@(x,y,z)cos(x.*y.*z)'))
+    g = chebfun3(ml.ml_anon((lambda x, y, z: ml.sin(ml.ml_sub(ml.ml_add(x, ml.ml_power(y, 2)), ml.ml_power(z, 3)))), '@(x,y,z)sin(x+y.^2-z.^3)'))
     pass_ = ml.ml_set_cow(pass_, ml.isequal(f, f), 1)
     pass_ = ml.ml_set_cow(pass_, ml.ml_not(ml.isequal(f, g)), 2)
     return pass_

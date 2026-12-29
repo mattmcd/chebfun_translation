@@ -15,6 +15,6 @@ _PERSIST: dict[str, Any] = {}
 def test_abs() -> Any:
     pass_ = ml.ml_empty()
     tol = ml.ml_mtimes(1000, ml.ml_getfield(ml.ml_getfield(chebfunpref(), 'cheb2Prefs'), 'chebfun2eps'))
-    f = diskfun((lambda x, y: ml.ml_neg(ml.ml_add(ml.ml_power(x, 2), ml.ml_power(y, 2)))))
+    f = diskfun(ml.ml_anon((lambda x, y: ml.ml_neg(ml.ml_add(ml.ml_power(x, 2), ml.ml_power(y, 2)))), '@(x,y)-(x.^2+y.^2)'))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_add(ml.abs(f), f), ml.inf), tol), 1)
     return pass_

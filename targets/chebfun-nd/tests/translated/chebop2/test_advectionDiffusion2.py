@@ -22,16 +22,16 @@ def test_advectionDiffusion2(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_lt(_nargin, 1)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(1e10, ml.ml_getfield(ml.ml_getfield(pref, 'cheb2Prefs'), 'chebfun2eps'))
-    N = chebop2((lambda u: ml.ml_sub(ml.ml_sub(ml.diff(u, 1, 1), ml.ml_mtimes(0.3, ml.diff(u, 2, 2))), ml.ml_mtimes(10, ml.diff(u, 1, 2)))), ml.ml_horzcat(ml.ml_neg(1), 1, 0, 0.25))
-    N = ml.ml_setfield(N, 'dbc', chebfun((lambda x: ml.exp(ml.ml_rdivide(ml.ml_mtimes(ml.ml_neg(10), ml.ml_power(x, 4)), ml.ml_sub(1, ml.ml_power(x, 2)))))))
+    N = chebop2(ml.ml_anon((lambda u: ml.ml_sub(ml.ml_sub(ml.diff(u, 1, 1), ml.ml_mtimes(0.3, ml.diff(u, 2, 2))), ml.ml_mtimes(10, ml.diff(u, 1, 2)))), '@(u)diff(u,1,1)-.3*diff(u,2,2)-10*diff(u,1,2)'), ml.ml_horzcat(ml.ml_neg(1), 1, 0, 0.25))
+    N = ml.ml_setfield(N, 'dbc', chebfun(ml.ml_anon((lambda x: ml.exp(ml.ml_rdivide(ml.ml_mtimes(ml.ml_neg(10), ml.ml_power(x, 4)), ml.ml_sub(1, ml.ml_power(x, 2))))), '@(x)exp(-10*x.^4./(1-x.^2))')))
     N = ml.ml_setfield(N, 'lbc', 0)
     N = ml.ml_setfield(N, 'rbc', 0)
     u = ml.ml_mldivide(N, 0)
-    f = chebfun((lambda x: ml.exp(ml.ml_rdivide(ml.ml_mtimes(ml.ml_neg(10), ml.ml_power(x, 4)), ml.ml_sub(1, ml.ml_power(x, 2))))), ml.ml_horzcat(ml.ml_neg(1), 1))
+    f = chebfun(ml.ml_anon((lambda x: ml.exp(ml.ml_rdivide(ml.ml_mtimes(ml.ml_neg(10), ml.ml_power(x, 4)), ml.ml_sub(1, ml.ml_power(x, 2))))), '@(x)exp(-10*x.^4./(1-x.^2))'), ml.ml_horzcat(ml.ml_neg(1), 1))
     bc = ml.ml_setfield(bc, 'left', 0)
     bc = ml.ml_setfield(bc, 'right', 0)
     opts = pdeset('plot', 'off')
-    uu = ml.ml_dispatch('pde15s', (lambda t, x, u: ml.ml_add(ml.ml_mtimes(0.3, ml.diff(u, 2)), ml.ml_mtimes(10, ml.diff(u)))), ml.ml_colon(0, 0.25, 0.005), f, bc, opts)
+    uu = ml.ml_dispatch('pde15s', ml.ml_anon((lambda t, x, u: ml.ml_add(ml.ml_mtimes(0.3, ml.diff(u, 2)), ml.ml_mtimes(10, ml.diff(u)))), '@(t,x,u).3*diff(u,2)+10*diff(u)'), ml.ml_colon(0, 0.25, 0.005), f, bc, opts)
     k = 1
     j = 1
     for t in ml.ml_iter(ml.ml_colon(0, 0.25, 0.005)):

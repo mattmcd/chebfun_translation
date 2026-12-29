@@ -24,7 +24,7 @@ def BMCsvd(f: Any = _UNSET) -> Any:
         height = ml.diff(ml.ml_get(dom, ml.ml_colon(3, 4)))
         if ml.ml_bool(ml.ml_eq(ml.norm(D), 0)):
             if ml.ml_bool(ml.ml_gt(_nargout, 1)):
-                f = spherefun((lambda x, y, z: ml.ones(ml.size(x))), dom)
+                f = spherefun(ml.ml_anon((lambda x, y, z: ml.ones(ml.size(x))), '@(x,y,z)ones(size(x))'), dom)
                 U = ml.ml_mtimes(ml.ml_mrdivide(1, ml.sqrt(width)), ml.ml_dispatch('simplify', ml.ml_getfield(f, 'cols')))
                 V = ml.ml_mtimes(ml.ml_mrdivide(1, ml.sqrt(height)), ml.ml_dispatch('simplify', ml.ml_getfield(f, 'rows')))
                 varargout = ml.ml_cell((U, 0, V))

@@ -24,7 +24,7 @@ def test_eig(pref: Any = _UNSET) -> Any:
     V = _out_0
     D = _out_1
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_mtimes(f, V), ml.ml_mtimes(V, D))), tol), 1)
-    f = chebfun2((lambda x, y, z: ml.ml_add(x, y)), ml.ml_horzcat(ml.ml_neg(1), 1, ml.ml_neg(2), 2))
+    f = chebfun2(ml.ml_anon((lambda x, y, z: ml.ml_add(x, y)), '@(x,y,z)x+y'), ml.ml_horzcat(ml.ml_neg(1), 1, ml.ml_neg(2), 2))
     try:
         d = ml.eig(f)
         pass_ = ml.ml_set_cow(pass_, ml.false, 2)

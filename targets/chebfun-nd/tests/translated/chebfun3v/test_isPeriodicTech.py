@@ -19,10 +19,10 @@ def test_isPeriodicTech(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_eq(_nargin, 0)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(1000, ml.ml_getfield(ml.ml_getfield(pref, 'cheb3Prefs'), 'chebfun3eps'))
-    f = chebfun3v((lambda x, y, z: x), (lambda x, y, z: y))
+    f = chebfun3v(ml.ml_anon((lambda x, y, z: x), '@(x,y,z)x'), ml.ml_anon((lambda x, y, z: y), '@(x,y,z)y'))
     pass_ = ml.ml_set_cow(pass_, ml.ml_not(ml.ml_dispatch('isPeriodicTech', f)), 1)
-    f1 = chebfun3((lambda x, y, z: ml.cos(ml.ml_mtimes(ml.pi, x))), 'trig')
-    f2 = chebfun3((lambda x, y, z: ml.sin(ml.ml_mtimes(ml.pi, y))), 'trig')
+    f1 = chebfun3(ml.ml_anon((lambda x, y, z: ml.cos(ml.ml_mtimes(ml.pi, x))), '@(x,y,z)cos(pi*x)'), 'trig')
+    f2 = chebfun3(ml.ml_anon((lambda x, y, z: ml.sin(ml.ml_mtimes(ml.pi, y))), '@(x,y,z)sin(pi*y)'), 'trig')
     pass_ = ml.ml_set_cow(pass_, ml.ml_dispatch('isPeriodicTech', ml.ml_vertcat(f1, f2)), 2)
     pass_ = ml.ml_set_cow(pass_, ml.ml_dispatch('isPeriodicTech', ml.ml_vertcat(f1, f2, f2)), 3)
     F = ml.ml_vertcat(f1, f2)

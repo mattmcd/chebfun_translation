@@ -19,7 +19,7 @@ def test_constructor(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_lt(_nargin, 1)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(1e2, ml.ml_getfield(ml.ml_getfield(pref, 'cheb3Prefs'), 'chebfun3eps'))
-    ff = (lambda x, y, z: ml.ml_add(ml.cos(ml.ml_add(x, z)), ml.sin(ml.ml_times(ml.ml_times(x, y), z))))
+    ff = ml.ml_anon((lambda x, y, z: ml.ml_add(ml.cos(ml.ml_add(x, z)), ml.sin(ml.ml_times(ml.ml_times(x, y), z)))), '@(x,y,z)cos(x+z)+sin(x.*y.*z)')
     fstr = 'cos(x+z) + sin(x.*y.*z)'
     f1 = chebfun3t(ff)
     f2 = chebfun3t(ff, ml.ml_horzcat(ml.ml_neg(1), 1, ml.ml_neg(1), 1, ml.ml_neg(1), 1))
@@ -34,20 +34,20 @@ def test_constructor(pref: Any = _UNSET) -> Any:
     f4 = chebfun3t(fstr, ml.ml_horzcat(ml.ml_neg(1), 1, ml.ml_neg(1), 1, ml.ml_neg(1), 1))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.max(ml.max(ml.max(ml.abs(ml.ml_sub(ml.ml_get(f1, xx, yy, zz), ml.ml_get(f3, xx, yy, zz)))))), tol), 4)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.max(ml.max(ml.max(ml.abs(ml.ml_sub(ml.ml_get(f3, xx, yy, zz), ml.ml_get(f4, xx, yy, zz)))))), tol), 5)
-    g = (lambda x, y, z: ml.ml_add(ml.ml_times(ml.ml_times(ml.cos(x), y), z), ml.ml_times(ml.ml_times(x, z), ml.sin(y))))
+    g = ml.ml_anon((lambda x, y, z: ml.ml_add(ml.ml_times(ml.ml_times(ml.cos(x), y), z), ml.ml_times(ml.ml_times(x, z), ml.sin(y)))), '@(x,y,z)cos(x).*y.*z+x.*z.*sin(y)')
     f = chebfun3t(g)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.abs(ml.ml_sub(ml.feval(f, 0.1, ml.ml_mrdivide(ml.pi, 6), ml.ml_neg(0.3)), ml.feval(g, 0.1, ml.ml_mrdivide(ml.pi, 6), ml.ml_neg(0.3)))), tol), 6)
-    f = (lambda x, y, z: ml.ml_rdivide(1, ml.ml_add(1, ml.ml_times(ml.ml_times(ml.ml_power(x, 2), ml.ml_power(y, 2)), ml.ml_power(z, 2)))))
-    ffch = chebfun3t((lambda f=f: (lambda x, y, z: ml.ml_get(f, x, y, z)))(), ml.ml_horzcat(ml.ml_neg(2), 2, ml.ml_neg(2), 2, ml.ml_neg(2), 2))
+    f = ml.ml_anon((lambda x, y, z: ml.ml_rdivide(1, ml.ml_add(1, ml.ml_times(ml.ml_times(ml.ml_power(x, 2), ml.ml_power(y, 2)), ml.ml_power(z, 2))))), '@(x,y,z)1./(1+x.^2.*y.^2.*z.^2)')
+    ffch = chebfun3t((lambda f=f: ml.ml_anon((lambda x, y, z: ml.ml_get(f, x, y, z)), '@(x,y,z)f(x,y,z)'))(), ml.ml_horzcat(ml.ml_neg(2), 2, ml.ml_neg(2), 2, ml.ml_neg(2), 2))
     _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.meshgrid, ml.linspace(ml.ml_neg(2), 2))
     xx = _out_0
     yy = _out_1
     zz = _out_2
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.max(ml.max(ml.max(ml.abs(ml.ml_sub(ml.ml_get(f, xx, yy, zz), ml.ml_get(ffch, xx, yy, zz)))))), tol), 7)
-    f = chebfun3t((lambda x, y, z: ml.sin(ml.ml_add(ml.ml_add(ml.ml_mtimes(80, x), y), z))))
+    f = chebfun3t(ml.ml_anon((lambda x, y, z: ml.sin(ml.ml_add(ml.ml_add(ml.ml_mtimes(80, x), y), z))), '@(x,y,z)sin(80*x+y+z)'))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.size(ml.ml_getfield(f, 'coeffs'), 2), 50), 8)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.size(ml.ml_getfield(f, 'coeffs'), 3), 50), 9)
-    f = chebfun((lambda x: ml.ml_rdivide(1, ml.ml_add(1, ml.ml_mtimes(25, ml.ml_power(x, 2))))))
-    f2 = chebfun3t((lambda x, y, z: ml.ml_rdivide(1, ml.ml_add(1, ml.ml_mtimes(25, ml.ml_power(x, 2))))))
+    f = chebfun(ml.ml_anon((lambda x: ml.ml_rdivide(1, ml.ml_add(1, ml.ml_mtimes(25, ml.ml_power(x, 2))))), '@(x)1./(1+25*x.^2)'))
+    f2 = chebfun3t(ml.ml_anon((lambda x, y, z: ml.ml_rdivide(1, ml.ml_add(1, ml.ml_mtimes(25, ml.ml_power(x, 2))))), '@(x,y,z)1./(1+25*x.^2)'))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.size(ml.ml_getfield(f2, 'coeffs'), 2), ml.ml_add(ml.length(f), 20)), 10)
     return pass_

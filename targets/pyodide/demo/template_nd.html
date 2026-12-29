@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Chebfun 2D / 3D &amp; Spin PDEs — Pyodide WebGL Playground</title>
+  <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.3/plotly.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --nd-accent: #7c3aed;
+      --danger: #dc2626;
+      --ok: #16a34a;
+      --code-bg: #0f172a;
+      --code-fg: #e2e8f0;
+      --radius: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .brand-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #ede9fe;
+      color: #5b21b6;
+    }
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1e40af;
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .nav-link:hover { background: #dbeafe; }
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 220px;
+    }
+    select.example-select {
+      flex: 1;
+      min-width: 160px;
+      max-width: 390px;
+      height: 38px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 14px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-ready { background: var(--ok); color: #fff; }
+    .btn-ready:hover:not(:disabled) { background: #15803d; }
+    .btn-ghost {
+      background: var(--surface-alt);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-ghost:hover { background: #e2e8f0; }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      margin-left: auto;
+      white-space: nowrap;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f59e0b;
+    }
+    .status-dot.ready { background: var(--ok); }
+    .status-dot.error { background: var(--danger); }
+
+    .progress-bar {
+      height: 3px;
+      background: var(--surface-alt);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 10%;
+      background: var(--nd-accent);
+      transition: width 0.3s ease;
+    }
+
+    .slider-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 14px;
+      background: #f5f3ff;
+      border-bottom: 1px solid #ddd6fe;
+      font-size: 0.85rem;
+    }
+    .example-desc { color: #4c1d95; flex: 1 1 240px; }
+    .slider-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid #ddd6fe;
+      border-radius: 8px;
+      padding: 5px 10px;
+    }
+    .slider-group label { font-weight: 600; color: var(--text); white-space: nowrap; }
+    .slider-group input[type="range"] { width: 140px; accent-color: var(--nd-accent); touch-action: none; }
+    .slider-val {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      min-width: 42px;
+      text-align: right;
+      color: var(--nd-accent);
+    }
+
+    .mobile-tabs {
+      display: none;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 10px;
+      gap: 6px;
+    }
+    .tab-btn {
+      flex: 1;
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--nd-accent);
+      color: #fff;
+      border-color: var(--nd-accent);
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(340px, 44%) 1fr;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .pane {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .left-pane { border-right: 1px solid var(--border); background: var(--surface); }
+    .right-pane { background: var(--bg); }
+
+    .pane-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .pill-group {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .pill-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 5px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .quick-keys {
+      display: flex;
+      gap: 6px;
+      padding: 6px 10px;
+      overflow-x: auto;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .quick-keys::-webkit-scrollbar { display: none; }
+    .qkey {
+      flex-shrink: 0;
+      height: 30px;
+      padding: 0 9px;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      background: #334155;
+      color: #f8fafc;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .qkey:active { background: var(--nd-accent); border-color: var(--nd-accent); }
+
+    .editor-wrap {
+      flex: 1 1 60%;
+      display: flex;
+      flex-direction: column;
+      min-height: 140px;
+    }
+    textarea.code-editor {
+      flex: 1;
+      width: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 12px 14px;
+      background: var(--code-bg);
+      color: var(--code-fg);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      line-height: 1.5;
+      tab-size: 4;
+    }
+    .console-wrap {
+      flex: 0 0 36%;
+      display: flex;
+      flex-direction: column;
+      min-height: 100px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+    pre.console-out {
+      flex: 1;
+      margin: 0;
+      padding: 10px 14px;
+      overflow: auto;
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+      line-height: 1.45;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    pre.console-out.is-error { color: var(--danger); }
+
+    .plot-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 10px;
+      gap: 10px;
+    }
+    .plot-card {
+      flex: 1;
+      min-height: 240px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #plot-container { width: 100%; height: 100%; }
+    .plot-placeholder {
+      color: var(--muted);
+      font-size: 0.92rem;
+      text-align: center;
+      padding: 24px;
+    }
+    .metrics-strip { display: flex; flex-wrap: wrap; gap: 8px; }
+    .metric-chip {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 6px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.82rem;
+    }
+    .metric-label { color: var(--muted); font-family: var(--font-mono); }
+    .metric-value { font-weight: 700; font-family: var(--font-mono); color: var(--text); }
+
+    .python-area,
+    .about-area {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      min-height: 0;
+      padding: 10px;
+    }
+    .python-area.active,
+    .about-area.active { display: flex; }
+    .plot-area.hidden { display: none; }
+    .python-banner {
+      padding: 7px 12px;
+      margin-bottom: 8px;
+      border-radius: 8px;
+      background: #f5f3ff;
+      border: 1px solid #ddd6fe;
+      color: #4c1d95;
+      font-size: 0.8rem;
+    }
+    pre.generated-code {
+      flex: 1;
+      margin: 0;
+      padding: 14px;
+      background: var(--code-bg);
+      color: var(--code-fg);
+      border-radius: var(--radius);
+      overflow: auto;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+    .about-card {
+      flex: 1;
+      overflow: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      color: var(--text);
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+    .about-card h2 { margin: 0 0 8px 0; font-size: 1.05rem; }
+    .about-card h3 {
+      margin: 16px 0 6px 0;
+      font-size: 0.92rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+    }
+    .about-card p { margin: 0 0 10px 0; color: var(--muted); }
+    .about-card a { color: var(--accent); text-decoration: none; font-weight: 500; }
+    .about-card a:hover { text-decoration: underline; }
+    .about-hero {
+      background: #f5f3ff;
+      border: 1px solid #ddd6fe;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .about-notice {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      font-size: 0.84rem;
+      color: #78350f;
+    }
+    .versions-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px 0;
+      font-size: 0.82rem;
+      font-family: var(--font-mono);
+    }
+    .versions-table th,
+    .versions-table td {
+      text-align: left;
+      padding: 5px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .versions-table th { color: var(--muted); font-family: var(--font-sans); font-weight: 600; }
+
+    @media (min-width: 680px) and (max-width: 959px) {
+      header { padding: 7px 10px; gap: 6px; }
+      .brand { font-size: 0.94rem; gap: 6px; }
+      select.example-select { max-width: 220px; }
+      main { grid-template-columns: minmax(260px, 44%) 1fr; }
+      #ir-badge, #shortcut-hint { display: none; }
+    }
+
+    @media (max-width: 679px) {
+      header { padding: 8px 10px; gap: 6px; }
+      .brand { font-size: 0.94rem; }
+      .status-pill { display: none; }
+      .header-controls { width: 100%; }
+      select.example-select { max-width: none; height: 42px; font-size: 0.92rem; }
+      .btn { height: 42px; padding: 0 16px; }
+      .slider-bar { padding: 8px 10px; gap: 8px; }
+      .example-desc { font-size: 0.8rem; }
+      .slider-group { width: 100%; justify-content: space-between; }
+      .slider-group input[type="range"] { flex: 1; max-width: 220px; }
+      .mobile-tabs { display: flex; }
+      main { display: flex; flex-direction: column; }
+      .left-pane, .right-pane { border: none; flex: 1; }
+      .app[data-mobile-view="plot"] .left-pane { display: none; }
+      .app[data-mobile-view="plot"] .right-pane { display: flex; }
+      .app[data-mobile-view="plot"] .right-pane .pane-header { display: none; }
+      .app[data-mobile-view="plot"] .plot-area { display: flex; }
+      .app[data-mobile-view="plot"] .python-area,
+      .app[data-mobile-view="plot"] .about-area { display: none; }
+
+      .app[data-mobile-view="code"] .right-pane { display: none; }
+      .app[data-mobile-view="code"] .left-pane { display: flex; }
+      .app[data-mobile-view="code"] .editor-wrap { flex: 1; }
+      .app[data-mobile-view="code"] .console-wrap { display: none; }
+
+      .app[data-mobile-view="console"] .right-pane { display: none; }
+      .app[data-mobile-view="console"] .left-pane { display: flex; }
+      .app[data-mobile-view="console"] .editor-wrap { display: none; }
+      .app[data-mobile-view="console"] .console-wrap { flex: 1; border-top: none; }
+
+      .app[data-mobile-view="python"] .left-pane { display: none; }
+      .app[data-mobile-view="python"] .right-pane { display: flex; }
+      .app[data-mobile-view="python"] .right-pane .pane-header { display: none; }
+      .app[data-mobile-view="python"] .plot-area,
+      .app[data-mobile-view="python"] .about-area { display: none; }
+      .app[data-mobile-view="python"] .python-area { display: flex; }
+
+      .app[data-mobile-view="about"] .left-pane { display: none; }
+      .app[data-mobile-view="about"] .right-pane { display: flex; }
+      .app[data-mobile-view="about"] .right-pane .pane-header { display: none; }
+      .app[data-mobile-view="about"] .plot-area,
+      .app[data-mobile-view="about"] .python-area { display: none; }
+      .app[data-mobile-view="about"] .about-area { display: flex; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app" data-mobile-view="plot">
+    <header>
+      <div class="brand">
+        <span>Chebfun 2D / 3D</span>
+        <span class="brand-badge">WebGL + Spin</span>
+        <a class="nav-link" href="chebfun_playground.html" title="Switch to the 1D Chebfun &amp; Exploring ODEs Playground">&larr; 1D Playground</a>
+      </div>
+      <div class="header-controls">
+        <select id="example-select" class="example-select" aria-label="Select 2D/3D Chebfun example"></select>
+        <button id="run-btn" class="btn btn-primary" disabled>Run &#9654;</button>
+      </div>
+      <div class="status-pill" id="status-pill">
+        <span class="status-dot" id="status-dot"></span>
+        <span id="status-text">Initializing Pyodide...</span>
+      </div>
+    </header>
+
+    <div class="progress-bar" id="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+
+    <div class="slider-bar" id="slider-bar">
+      <div class="example-desc" id="example-desc"></div>
+      <div id="sliders-container" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+    </div>
+
+    <nav class="mobile-tabs" aria-label="Workspace view">
+      <button class="tab-btn active" data-tab="plot">3D Plot</button>
+      <button class="tab-btn" data-tab="code">Code</button>
+      <button class="tab-btn" data-tab="python">Python</button>
+      <button class="tab-btn" data-tab="console">Console</button>
+      <button class="tab-btn" data-tab="about">About</button>
+    </nav>
+
+    <main>
+      <section class="pane left-pane">
+        <div class="editor-wrap">
+          <div class="pane-header">
+            <span>MATLAB 2D / 3D / Spin Editor</span>
+            <span id="shortcut-hint" style="font-weight:400;">Ctrl/&#8984;+Enter to run</span>
+          </div>
+          <div class="quick-keys" id="quick-keys" aria-label="MATLAB ND quick symbols">
+            <button class="qkey" data-insert="@(x,y) ">@(x,y)</button>
+            <button class="qkey" data-insert="@(x,y,z) ">@(x,y,z)</button>
+            <button class="qkey" data-insert=".*">.*</button>
+            <button class="qkey" data-insert=".^">.^</button>
+            <button class="qkey" data-insert="chebfun2(">chebfun2(</button>
+            <button class="qkey" data-insert="spherefun(">spherefun(</button>
+            <button class="qkey" data-insert="diskfun(">diskfun(</button>
+            <button class="qkey" data-insert="chebfun3(">chebfun3(</button>
+            <button class="qkey" data-insert="ballfun(">ballfun(</button>
+            <button class="qkey" data-insert="spin2(">spin2(</button>
+            <button class="qkey" data-insert="surf(">surf(</button>
+            <button class="qkey" data-insert="contourf(">contourf(</button>
+            <button class="qkey" data-insert="slice(">slice(</button>
+            <button class="qkey" data-insert="isosurface(">isosurface(</button>
+            <button class="qkey" data-insert="quiver3(">quiver3(</button>
+          </div>
+          <textarea id="code-editor" class="code-editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="MATLAB 2D/3D code editor"></textarea>
+        </div>
+
+        <div class="console-wrap">
+          <div class="pane-header">
+            <span>Console Output</span>
+            <span id="timing-badge" style="font-family:var(--font-mono);font-weight:500;"></span>
+          </div>
+          <pre id="console-out" class="console-out">Loading Pyodide WebAssembly engine + 1D &amp; 2D/3D/Spin overlays...</pre>
+        </div>
+      </section>
+
+      <section class="pane right-pane">
+        <div class="pane-header">
+          <div class="pill-group">
+            <button class="pill-btn active" id="right-tab-plot">3D / 2D Plot</button>
+            <button class="pill-btn" id="right-tab-python">Generated Python &amp; IR</button>
+            <button class="pill-btn" id="right-tab-about">About &amp; Versions</button>
+          </div>
+          <span id="ir-badge" style="font-family:var(--font-mono);font-weight:400;"></span>
+        </div>
+
+        <div class="plot-area" id="plot-area">
+          <div class="plot-card">
+            <div id="plot-container">
+              <div class="plot-placeholder" id="plot-placeholder">
+                Loading Pyodide WASM + 2D / 3D / Spin packages...<br/>
+                Drag to rotate 3D WebGL surfaces, scroll to zoom.
+              </div>
+            </div>
+          </div>
+          <div class="metrics-strip" id="metrics-strip"></div>
+        </div>
+
+        <div class="python-area" id="python-area">
+          <div class="python-banner">
+            Live compiler output from <strong>ANTLR4 &rarr; Typed IR &rarr; Python/NumPy</strong> running locally inside Pyodide WebAssembly with full 2D/3D/Spin classes.
+          </div>
+          <pre id="generated-code" class="generated-code"># Run any 2D/3D MATLAB snippet to inspect the live IR-lowered Python/NumPy code.</pre>
+        </div>
+
+        <div class="about-area" id="about-area">
+          <div class="about-card">
+            <div class="about-hero">
+              <h2>Chebfun 2D / 3D &amp; Spin PDE WebGL Playground</h2>
+              <p>
+                Dedicated WebGL playground hosting the full mechanically translated multidimensional Chebfun stack:
+                <code>chebfun2</code>, <code>chebfun2v</code>, <code>chebop2</code>, <code>spherefun</code>,
+                <code>spherefunv</code>, <code>diskfun</code>, <code>diskfunv</code>, <code>chebfun3</code>,
+                <code>chebfun3t</code>, <code>chebfun3v</code>, <code>ballfun</code>, <code>ballfunv</code>,
+                and stiff exponential/IMEX time-dependent PDE solvers (<code>spin</code>, <code>spin2</code>,
+                <code>spin3</code>, <code>spinsphere</code>).
+              </p>
+              <p style="margin-bottom:0;">
+                Need the ultra-fast &lt; 600 KB 1D &amp; <em>Exploring ODEs</em> playground?
+                <a href="chebfun_playground.html">Switch back to the 1D Playground &rarr;</a>
+              </p>
+            </div>
+
+            <h3>Mounted Component Versions</h3>
+            <table class="versions-table" id="versions-table" aria-label="Mounted component versions">
+              <thead><tr><th>Package</th><th>Version</th></tr></thead>
+              <tbody id="versions-tbody"><tr><td colspan="2">Waiting for Pyodide boot...</td></tr></tbody>
+            </table>
+
+            <div class="about-notice">
+              <strong>Trademarks &amp; Non-Affiliation:</strong> MATLAB&reg; is a registered trademark of
+              <strong>The MathWorks, Inc.</strong> Chebfun is copyright
+              <strong>The Chancellor, Masters and Scholars of the University of Oxford, and the Chebfun Developers</strong>
+              (3-Clause BSD License). This project is not affiliated with or endorsed by either entity.
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const PYODIDE_CDN = "https://cdn.jsdelivr.net/pyodide/v0.27.5/full/";
+    const WORKSPACE_ZIP_B64 = "__WORKSPACE_ZIP_B64__";
+    const FULL1D_ASSET = "__FULL1D_ASSET__";
+    const ND_ASSET = "__ND_ASSET__";
+    const EXAMPLES = __EXAMPLES_JSON__;
+
+    const appEl = document.getElementById("app");
+    const selectEl = document.getElementById("example-select");
+    const runBtn = document.getElementById("run-btn");
+    const statusDot = document.getElementById("status-dot");
+    const statusText = document.getElementById("status-text");
+    const progressBar = document.getElementById("progress-bar");
+    const progressFill = document.getElementById("progress-fill");
+    const exampleDescEl = document.getElementById("example-desc");
+    const slidersContainer = document.getElementById("sliders-container");
+    const editorEl = document.getElementById("code-editor");
+    const consoleEl = document.getElementById("console-out");
+    const timingBadge = document.getElementById("timing-badge");
+    const irBadge = document.getElementById("ir-badge");
+    const plotContainer = document.getElementById("plot-container");
+    const metricsStrip = document.getElementById("metrics-strip");
+    const generatedCodeEl = document.getElementById("generated-code");
+    const quickKeysEl = document.getElementById("quick-keys");
+    const rightTabPlotBtn = document.getElementById("right-tab-plot");
+    const rightTabPythonBtn = document.getElementById("right-tab-python");
+    const rightTabAboutBtn = document.getElementById("right-tab-about");
+    const plotAreaEl = document.getElementById("plot-area");
+    const pythonAreaEl = document.getElementById("python-area");
+    const aboutAreaEl = document.getElementById("about-area");
+    const versionsTbody = document.getElementById("versions-tbody");
+
+    let currentExample = EXAMPLES[0];
+    let sliderState = {};
+    let engineReady = false;
+    let isRunning = false;
+    let queuedRun = null;
+    let plotRevision = 0;
+    let plotNeedsResize = false;
+    let sliderTimer = null;
+
+    let worker = null;
+    let mainPyodide = null;
+    let pendingResolve = null;
+
+    function setStatus(text, state, pct) {
+      statusText.textContent = text;
+      statusDot.className = "status-dot" + (state ? " " + state : "");
+      if (typeof pct === "number") {
+        progressFill.style.width = pct + "%";
+        if (pct >= 100) {
+          setTimeout(() => { progressBar.style.opacity = "0"; }, 400);
+        }
+      }
+    }
+
+    function renderVersions(versions) {
+      if (!versionsTbody || !versions) return;
+      versionsTbody.innerHTML = "";
+      for (const [pkg, ver] of Object.entries(versions)) {
+        const tr = document.createElement("tr");
+        const td1 = document.createElement("td");
+        td1.textContent = pkg;
+        const td2 = document.createElement("td");
+        td2.textContent = ver;
+        tr.append(td1, td2);
+        versionsTbody.appendChild(tr);
+      }
+    }
+
+    function renderTemplate(tpl, values) {
+      return tpl.replace(/\{\{(\w+)\}\}/g, (_, k) => String(values[k] ?? ""));
+    }
+
+    function populateExamples() {
+      selectEl.innerHTML = "";
+      const groups = new Map();
+      for (const ex of EXAMPLES) {
+        if (!groups.has(ex.group)) groups.set(ex.group, []);
+        groups.get(ex.group).push(ex);
+      }
+      for (const [groupName, list] of groups.entries()) {
+        const og = document.createElement("optgroup");
+        og.label = groupName;
+        for (const ex of list) {
+          const opt = document.createElement("option");
+          opt.value = ex.id;
+          opt.textContent = ex.title;
+          og.appendChild(opt);
+        }
+        selectEl.appendChild(og);
+      }
+      if (currentExample) selectEl.value = currentExample.id;
+    }
+
+    function arrayBufferToBase64(buf) {
+      const bytes = new Uint8Array(buf);
+      let binary = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(binary);
+    }
+
+    function selectExample(id, autoRun) {
+      currentExample = EXAMPLES.find((e) => e.id === id) || EXAMPLES[0];
+      selectEl.value = currentExample.id;
+      exampleDescEl.textContent = currentExample.description;
+
+      sliderState = {};
+      slidersContainer.innerHTML = "";
+      for (const s of currentExample.sliders || []) {
+        sliderState[s.name] = s.value;
+        const grp = document.createElement("div");
+        grp.className = "slider-group";
+        const lbl = document.createElement("label");
+        lbl.textContent = s.label;
+        const inp = document.createElement("input");
+        inp.type = "range";
+        inp.min = String(s.min);
+        inp.max = String(s.max);
+        inp.step = String(s.step);
+        inp.value = String(s.value);
+        const valSpan = document.createElement("span");
+        valSpan.className = "slider-val";
+        valSpan.textContent = String(s.value);
+        inp.addEventListener("input", () => {
+          sliderState[s.name] = Number(inp.value);
+          valSpan.textContent = String(inp.value);
+          editorEl.value = renderTemplate(currentExample.matlab, sliderState);
+          if (engineReady) {
+            clearTimeout(sliderTimer);
+            sliderTimer = setTimeout(() => runCode(false), 180);
+          }
+        });
+        grp.append(lbl, inp, valSpan);
+        slidersContainer.appendChild(grp);
+      }
+      editorEl.value = renderTemplate(currentExample.matlab, sliderState);
+      if (autoRun && engineReady) {
+        runCode(true);
+      }
+    }
+
+    function resizePlotIfNeeded() {
+      if (window.Plotly && plotContainer.data) {
+        requestAnimationFrame(() => {
+          window.Plotly.Plots.resize(plotContainer);
+          plotNeedsResize = false;
+        });
+      }
+    }
+
+    function setMobileView(view) {
+      appEl.dataset.mobileView = view;
+      document.querySelectorAll(".mobile-tabs .tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === view);
+      });
+      if (view === "plot") resizePlotIfNeeded();
+    }
+    document.querySelectorAll(".mobile-tabs .tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setMobileView(btn.dataset.tab));
+    });
+
+    function setRightTab(tab) {
+      rightTabPlotBtn.classList.toggle("active", tab === "plot");
+      rightTabPythonBtn.classList.toggle("active", tab === "python");
+      rightTabAboutBtn.classList.toggle("active", tab === "about");
+      plotAreaEl.classList.toggle("hidden", tab !== "plot");
+      pythonAreaEl.classList.toggle("active", tab === "python");
+      aboutAreaEl.classList.toggle("active", tab === "about");
+      if (tab === "plot") resizePlotIfNeeded();
+    }
+    rightTabPlotBtn.addEventListener("click", () => setRightTab("plot"));
+    rightTabPythonBtn.addEventListener("click", () => setRightTab("python"));
+    rightTabAboutBtn.addEventListener("click", () => setRightTab("about"));
+    selectEl.addEventListener("change", () => selectExample(selectEl.value, true));
+
+    quickKeysEl.addEventListener("click", (e) => {
+      const btn = e.target.closest(".qkey");
+      if (!btn) return;
+      const snippet = btn.dataset.insert || "";
+      const start = editorEl.selectionStart;
+      const end = editorEl.selectionEnd;
+      editorEl.setRangeText(snippet, start, end, "end");
+      editorEl.focus();
+    });
+
+    editorEl.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+        e.preventDefault();
+        runCode(true);
+      }
+    });
+    runBtn.addEventListener("click", () => runCode(true));
+
+    function renderResult(res, switchToPlotOnMobile) {
+      timingBadge.textContent = res.elapsed_ms != null ? res.elapsed_ms + " ms" : "";
+      irBadge.textContent = res.ir_summary || "";
+      generatedCodeEl.textContent = res.generated_python || "# No Python output";
+
+      if (res.ok) {
+        consoleEl.classList.remove("is-error");
+        consoleEl.textContent = res.stdout && res.stdout.trim()
+          ? res.stdout
+          : "(Executed cleanly with no console output.)";
+      } else {
+        consoleEl.classList.add("is-error");
+        consoleEl.textContent = (res.stdout ? res.stdout + "\n" : "") + (res.error || "Execution error");
+      }
+
+      metricsStrip.innerHTML = "";
+      for (const m of res.metrics || []) {
+        const chip = document.createElement("div");
+        chip.className = "metric-chip";
+        chip.innerHTML = `<span class="metric-label"></span><span class="metric-value"></span>`;
+        chip.querySelector(".metric-label").textContent = m.label + " =";
+        chip.querySelector(".metric-value").textContent = m.value;
+        metricsStrip.appendChild(chip);
+      }
+
+      if (res.figures && res.figures.length > 0 && window.Plotly) {
+        const fig = res.figures[0];
+        const layout = Object.assign(
+          { autosize: true, datarevision: ++plotRevision },
+          fig.layout || {}
+        );
+        if (!plotContainer.data) {
+          plotContainer.innerHTML = "";
+        }
+        window.Plotly.react(plotContainer, fig.data, layout, {
+          responsive: true,
+          displaylogo: false,
+        });
+        if (plotContainer.offsetParent === null) {
+          plotNeedsResize = true;
+        }
+      } else {
+        if (window.Plotly && plotContainer.data) {
+          window.Plotly.purge(plotContainer);
+        }
+        if (!res.ok) {
+          plotContainer.innerHTML = `<div class="plot-placeholder" style="color:var(--danger);">Execution error — see Console tab for details.</div>`;
+        } else {
+          plotContainer.innerHTML = `<div class="plot-placeholder">No plot generated by this script. Add <code>surf(f)</code>, <code>slice(f)</code>, or <code>plot(f)</code>.</div>`;
+        }
+      }
+
+      if (switchToPlotOnMobile && window.innerWidth < 680) {
+        setMobileView(res.ok && res.figures && res.figures.length > 0 ? "plot" : "console");
+      }
+    }
+
+    async function runCode(switchToPlotOnMobile) {
+      if (!engineReady) return;
+      if (isRunning) {
+        queuedRun = Boolean(switchToPlotOnMobile);
+        return;
+      }
+      isRunning = true;
+      runBtn.disabled = true;
+      setStatus("Running...", "", 100);
+      const code = editorEl.value;
+      try {
+        const rawJson = await invokeEngine(code);
+        const res = JSON.parse(rawJson);
+        renderResult(res, switchToPlotOnMobile);
+        setStatus(res.ok ? "Ready (ND WebGL)" : "Error", res.ok ? "ready" : "error", 100);
+      } catch (err) {
+        renderResult({ ok: false, error: String(err), figures: [], metrics: [] }, switchToPlotOnMobile);
+        setStatus("Error", "error", 100);
+      } finally {
+        isRunning = false;
+        runBtn.disabled = false;
+        if (queuedRun !== null) {
+          const nextSwitch = queuedRun;
+          queuedRun = null;
+          runCode(nextSwitch);
+        }
+      }
+    }
+
+    function invokeWorker(payload) {
+      return new Promise((resolve, reject) => {
+        pendingResolve = { resolve, reject };
+        worker.postMessage(payload);
+      });
+    }
+
+    async function mountOverlays(full1dB64, ndB64) {
+      if (worker) {
+        return invokeWorker({ type: "mount_overlays", full1dB64, ndB64 });
+      }
+      mainPyodide.globals.set("_full1d_b64", full1dB64);
+      mainPyodide.globals.set("_nd_b64", ndB64);
+      return mainPyodide.runPythonAsync(
+        "import chebfun_playground_runtime as _r\n" +
+        "_r.load_full1d_overlay(_full1d_b64)\n" +
+        "_r.load_nd_overlay(_nd_b64)"
+      );
+    }
+
+    function invokeEngine(code) {
+      if (worker) {
+        return invokeWorker({ type: "run", code });
+      }
+      mainPyodide.globals.set("_demo_code_input", code);
+      return mainPyodide.runPythonAsync(
+        "import chebfun_playground_runtime as _r\n_r.run_matlab(_demo_code_input, enable_3d=True)"
+      );
+    }
+
+    const WORKER_SCRIPT = `
+      importScripts("${PYODIDE_CDN}pyodide.js");
+      let pyodide = null;
+      self.onmessage = async (ev) => {
+        const msg = ev.data;
+        if (msg.type === "init") {
+          try {
+            self.postMessage({ type: "status", text: "Loading Pyodide WASM...", pct: 20 });
+            pyodide = await loadPyodide({ indexURL: "${PYODIDE_CDN}" });
+            self.postMessage({ type: "status", text: "Loading NumPy & SciPy...", pct: 50 });
+            await pyodide.loadPackage(["numpy", "scipy", "pyyaml"]);
+            self.postMessage({ type: "status", text: "Extracting compiler...", pct: 70 });
+            pyodide.globals.set("_b64_zip", msg.zipB64);
+            await pyodide.runPythonAsync(\`
+import base64, io, sys, zipfile
+buf = io.BytesIO(base64.b64decode(_b64_zip))
+with zipfile.ZipFile(buf) as zf:
+    zf.extractall("/workspace")
+if "/workspace" not in sys.path:
+    sys.path.insert(0, "/workspace")
+import chebfun_playground_runtime
+\`);
+            self.postMessage({ type: "base_ready" });
+          } catch (err) {
+            self.postMessage({ type: "init_error", error: String(err) });
+          }
+        } else if (msg.type === "mount_overlays") {
+          try {
+            pyodide.globals.set("_full1d_b64", msg.full1dB64);
+            pyodide.globals.set("_nd_b64", msg.ndB64);
+            const out = await pyodide.runPythonAsync(
+              "import chebfun_playground_runtime as _r\\n" +
+              "_r.load_full1d_overlay(_full1d_b64)\\n" +
+              "_r.load_nd_overlay(_nd_b64)"
+            );
+            self.postMessage({ type: "result", data: out });
+          } catch (err) {
+            self.postMessage({ type: "error", error: String(err) });
+          }
+        } else if (msg.type === "run") {
+          try {
+            pyodide.globals.set("_demo_code_input", msg.code);
+            const out = await pyodide.runPythonAsync(
+              "import chebfun_playground_runtime as _r\\n_r.run_matlab(_demo_code_input, enable_3d=True)"
+            );
+            self.postMessage({ type: "result", data: out });
+          } catch (err) {
+            self.postMessage({ type: "error", error: String(err) });
+          }
+        }
+      };
+    `;
+
+    // Start fetching both overlay archives in parallel while Pyodide boots!
+    const overlaysFetchPromise = Promise.all([
+      fetch(FULL1D_ASSET).then((r) => {
+        if (!r.ok) throw new Error("Failed to fetch " + FULL1D_ASSET + " (HTTP " + r.status + ")");
+        return r.arrayBuffer();
+      }),
+      fetch(ND_ASSET).then((r) => {
+        if (!r.ok) throw new Error("Failed to fetch " + ND_ASSET + " (HTTP " + r.status + ")");
+        return r.arrayBuffer();
+      }),
+    ]);
+
+    async function finishBootWithOverlays() {
+      try {
+        setStatus("Mounting 1D + 2D/3D overlays...", "", 85);
+        const [full1dBuf, ndBuf] = await overlaysFetchPromise;
+        const raw = await mountOverlays(
+          arrayBufferToBase64(full1dBuf),
+          arrayBufferToBase64(ndBuf)
+        );
+        const res = JSON.parse(raw);
+        if (!res.ok) {
+          throw new Error("Overlay mount failed: " + res.error);
+        }
+        renderVersions(res.versions);
+        engineReady = true;
+        runBtn.disabled = false;
+        setStatus("Ready (ND WebGL)", "ready", 100);
+        runCode(false);
+      } catch (err) {
+        setStatus("Overlay error", "error", 100);
+        consoleEl.classList.add("is-error");
+        consoleEl.textContent = "Failed to load ND overlays (serve demo/ over HTTP): " + String(err);
+      }
+    }
+
+    async function bootMainThreadFallback() {
+      setStatus("Loading Pyodide (main thread)...", "", 20);
+      await new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = PYODIDE_CDN + "pyodide.js";
+        s.onload = resolve;
+        s.onerror = () => reject(new Error("Failed to load pyodide.js from CDN"));
+        document.head.appendChild(s);
+      });
+      mainPyodide = await window.loadPyodide({ indexURL: PYODIDE_CDN });
+      setStatus("Loading NumPy & SciPy...", "", 50);
+      await mainPyodide.loadPackage(["numpy", "scipy", "pyyaml"]);
+      setStatus("Extracting compiler...", "", 70);
+      mainPyodide.globals.set("_b64_zip", WORKSPACE_ZIP_B64);
+      await mainPyodide.runPythonAsync(`
+import base64, io, sys, zipfile
+buf = io.BytesIO(base64.b64decode(_b64_zip))
+with zipfile.ZipFile(buf) as zf:
+    zf.extractall("/workspace")
+if "/workspace" not in sys.path:
+    sys.path.insert(0, "/workspace")
+import chebfun_playground_runtime
+`);
+      await finishBootWithOverlays();
+    }
+
+    function initEngine() {
+      if (window.location.protocol !== "file:" && typeof Worker !== "undefined") {
+        try {
+          const blob = new Blob([WORKER_SCRIPT], { type: "application/javascript" });
+          worker = new Worker(URL.createObjectURL(blob));
+          worker.onmessage = (ev) => {
+            const msg = ev.data;
+            if (msg.type === "status") {
+              setStatus(msg.text, "", msg.pct);
+            } else if (msg.type === "base_ready") {
+              finishBootWithOverlays();
+            } else if (msg.type === "init_error") {
+              setStatus("Init failed", "error", 100);
+              consoleEl.classList.add("is-error");
+              consoleEl.textContent = "Pyodide init error: " + msg.error;
+            } else if (msg.type === "result" && pendingResolve) {
+              const p = pendingResolve;
+              pendingResolve = null;
+              p.resolve(msg.data);
+            } else if (msg.type === "error" && pendingResolve) {
+              const p = pendingResolve;
+              pendingResolve = null;
+              p.reject(new Error(msg.error));
+            }
+          };
+          worker.postMessage({ type: "init", zipB64: WORKSPACE_ZIP_B64 });
+          return;
+        } catch (_err) {
+          worker = null;
+        }
+      }
+      bootMainThreadFallback().catch((err) => {
+        setStatus("Init failed", "error", 100);
+        consoleEl.classList.add("is-error");
+        consoleEl.textContent = "Pyodide init error: " + String(err);
+      });
+    }
+
+    populateExamples();
+    selectExample(EXAMPLES[0].id, false);
+    initEngine();
+  </script>
+</body>
+</html>

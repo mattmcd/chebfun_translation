@@ -15,10 +15,10 @@ _PERSIST: dict[str, Any] = {}
 def test_times() -> Any:
     pass_ = ml.ml_empty()
     tol = ml.ml_mtimes(1000, ml.ml_getfield(ml.ml_getfield(chebfunpref(), 'cheb2Prefs'), 'chebfun2eps'))
-    f = diskfun((lambda x, y: ml.sin(ml.ml_times(x, y))))
+    f = diskfun(ml.ml_anon((lambda x, y: ml.sin(ml.ml_times(x, y))), '@(x,y)sin(x.*y)'))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_times(f, f), ml.ml_power(f, 2)), ml.inf), tol), 1)
-    z = diskfun((lambda x, y: ml.cos(x)))
-    f = diskfun((lambda x, y: ml.sin(y)))
+    z = diskfun(ml.ml_anon((lambda x, y: ml.cos(x)), '@(x,y)cos(x)'))
+    f = diskfun(ml.ml_anon((lambda x, y: ml.sin(y)), '@(x,y)sin(y)'))
     g = ml.ml_times(z, f)
     pass_ = ml.ml_set_cow(pass_, ml.ml_eq(ml.ml_getfield(g, 'nonZeroPoles'), 0), 2)
     g = ml.ml_times(f, z)

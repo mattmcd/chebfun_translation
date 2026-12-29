@@ -75,10 +75,10 @@ def minandmax3(f: Any = _UNSET) -> Any:
         ub = ml.ml_vertcat(ml.ml_get(dom, 2), ml.ml_get(dom, 4), ml.ml_get(dom, 6))
         if ml.ml_bool(ml.ml_not(ml.isempty(ml.ver('optim')))):
             options = ml.optimset('Display', 'none', 'TolFun', ml.eps, 'TolX', ml.eps, 'algorithm', 'active-set')
-            _out_0, _out_1 = ml.ml_call_nargout(2, fmincon, (lambda f=f: (lambda x: ml.feval(f, ml.ml_get(x, 1), ml.ml_get(x, 2), ml.ml_get(x, 3))))(), ml.ml_get(loc, 1, ml.ML_COLON), ml.ml_empty(), ml.ml_empty(), ml.ml_empty(), ml.ml_empty(), lb, ub, ml.ml_empty(), options)
+            _out_0, _out_1 = ml.ml_call_nargout(2, fmincon, (lambda f=f: ml.ml_anon((lambda x: ml.feval(f, ml.ml_get(x, 1), ml.ml_get(x, 2), ml.ml_get(x, 3))), '@(x)feval(f,x(1),x(2),x(3))'))(), ml.ml_get(loc, 1, ml.ML_COLON), ml.ml_empty(), ml.ml_empty(), ml.ml_empty(), ml.ml_empty(), lb, ub, ml.ml_empty(), options)
             minLoc = _out_0
             vals = ml.ml_set_cow(vals, _out_1, 1)
-            _out_0, _out_1 = ml.ml_call_nargout(2, fmincon, (lambda f=f: (lambda x: ml.ml_neg(ml.feval(f, ml.ml_get(x, 1), ml.ml_get(x, 2), ml.ml_get(x, 3)))))(), ml.ml_get(loc, 2, ml.ML_COLON), ml.ml_empty(), ml.ml_empty(), ml.ml_empty(), ml.ml_empty(), lb, ub, ml.ml_empty(), options)
+            _out_0, _out_1 = ml.ml_call_nargout(2, fmincon, (lambda f=f: ml.ml_anon((lambda x: ml.ml_neg(ml.feval(f, ml.ml_get(x, 1), ml.ml_get(x, 2), ml.ml_get(x, 3)))), '@(x)-feval(f,x(1),x(2),x(3))'))(), ml.ml_get(loc, 2, ml.ML_COLON), ml.ml_empty(), ml.ml_empty(), ml.ml_empty(), ml.ml_empty(), lb, ub, ml.ml_empty(), options)
             maxLoc = _out_0
             vals = ml.ml_set_cow(vals, _out_1, 2)
             vals = ml.ml_set_cow(vals, ml.ml_neg(ml.ml_get(vals, 2)), 2)
@@ -93,17 +93,17 @@ def minandmax3(f: Any = _UNSET) -> Any:
                 loc = ml.ml_set_cow(loc, ml.asin(ml.ml_get(ml.ml_getfield(map1, 'Inv', False), ml.ml_get(loc, ml.ML_COLON, 1))), ml.ML_COLON, 1)
                 loc = ml.ml_set_cow(loc, ml.asin(ml.ml_get(ml.ml_getfield(map2, 'Inv', False), ml.ml_get(loc, ml.ML_COLON, 2))), ml.ML_COLON, 2)
                 loc = ml.ml_set_cow(loc, ml.asin(ml.ml_get(ml.ml_getfield(map3, 'Inv', False), ml.ml_get(loc, ml.ML_COLON, 3))), ml.ML_COLON, 3)
-                map1 = (lambda map1=map1: (lambda x: ml.ml_get(ml.ml_getfield(map1, 'For', False), ml.sin(x))))()
-                map2 = (lambda map2=map2: (lambda x: ml.ml_get(ml.ml_getfield(map2, 'For', False), ml.sin(x))))()
-                map3 = (lambda map3=map3: (lambda x: ml.ml_get(ml.ml_getfield(map3, 'For', False), ml.sin(x))))()
+                map1 = (lambda map1=map1: ml.ml_anon((lambda x: ml.ml_get(ml.ml_getfield(map1, 'For', False), ml.sin(x))), '@(x)map1.For(sin(x))'))()
+                map2 = (lambda map2=map2: ml.ml_anon((lambda x: ml.ml_get(ml.ml_getfield(map2, 'For', False), ml.sin(x))), '@(x)map2.For(sin(x))'))()
+                map3 = (lambda map3=map3: ml.ml_anon((lambda x: ml.ml_get(ml.ml_getfield(map3, 'For', False), ml.sin(x))), '@(x)map3.For(sin(x))'))()
                 options = ml.optimset('Display', 'off', 'TolFun', ml.eps, 'TolX', ml.eps)
                 warnstate = ml.warning()
                 ml.warning('off')
-                f_mapped = (lambda f=f, map1=map1, map2=map2, map3=map3: (lambda x: ml.feval(f, ml.ml_get(map1, ml.ml_get(x, 1)), ml.ml_get(map2, ml.ml_get(x, 2)), ml.ml_get(map3, ml.ml_get(x, 3)))))()
-                _out_0, _out_1 = ml.ml_call_nargout(2, ml.fminsearch, (lambda f_mapped=f_mapped: (lambda x: ml.ml_get(f_mapped, x)))(), ml.ml_get(loc, 1, ml.ML_COLON), options)
+                f_mapped = (lambda f=f, map1=map1, map2=map2, map3=map3: ml.ml_anon((lambda x: ml.feval(f, ml.ml_get(map1, ml.ml_get(x, 1)), ml.ml_get(map2, ml.ml_get(x, 2)), ml.ml_get(map3, ml.ml_get(x, 3)))), '@(x)feval(f,map1(x(1)),map2(x(2)),map3(x(3)))'))()
+                _out_0, _out_1 = ml.ml_call_nargout(2, ml.fminsearch, (lambda f_mapped=f_mapped: ml.ml_anon((lambda x: ml.ml_get(f_mapped, x)), '@(x)f_mapped(x)'))(), ml.ml_get(loc, 1, ml.ML_COLON), options)
                 minLoc = _out_0
                 vals = ml.ml_set_cow(vals, _out_1, 1)
-                _out_0, _out_1 = ml.ml_call_nargout(2, ml.fminsearch, (lambda f_mapped=f_mapped: (lambda x: ml.ml_neg(ml.ml_get(f_mapped, x))))(), ml.ml_get(loc, 2, ml.ML_COLON), options)
+                _out_0, _out_1 = ml.ml_call_nargout(2, ml.fminsearch, (lambda f_mapped=f_mapped: ml.ml_anon((lambda x: ml.ml_neg(ml.ml_get(f_mapped, x))), '@(x)-f_mapped(x)'))(), ml.ml_get(loc, 2, ml.ML_COLON), options)
                 maxLoc = _out_0
                 vals = ml.ml_set_cow(vals, _out_1, 2)
                 vals = ml.ml_set_cow(vals, ml.ml_neg(ml.ml_get(vals, 2)), 2)
@@ -121,7 +121,7 @@ def minandmax3(f: Any = _UNSET) -> Any:
                 return ml.ml_return_n(_nargout, vals, locs)
             H = Hessian(f)
             gradF = ml.ml_dispatch('grad', f)
-            gradF = (lambda gradF=gradF: (lambda x, y, z: ml.ml_get(gradF, x, y, z)))()
+            gradF = (lambda gradF=gradF: ml.ml_anon((lambda x, y, z: ml.ml_get(gradF, x, y, z)), '@(x,y,z)gradF(x,y,z)'))()
             warning_state = ml.warning('off', 'MATLAB:singularMatrix')
             try:
                 ml.lastwarn('')
@@ -159,7 +159,7 @@ def Hessian(f: Any = _UNSET) -> Any:
     H31 = ml.diff(ml.diff(f, 1, 1), 1, 3)
     H32 = ml.diff(ml.diff(f, 1, 2), 1, 3)
     H33 = ml.diff(f, 2, 3)
-    H = (lambda H11=H11, H12=H12, H13=H13, H21=H21, H22=H22, H23=H23, H31=H31, H32=H32, H33=H33: (lambda x, y, z: ml.ml_vertcat(ml.ml_horzcat(ml.feval(H11, x, y, z), ml.feval(H12, x, y, z), ml.feval(H13, x, y, z)), ml.ml_horzcat(ml.feval(H21, x, y, z), ml.feval(H22, x, y, z), ml.feval(H23, x, y, z)), ml.ml_horzcat(ml.feval(H31, x, y, z), ml.feval(H32, x, y, z), ml.feval(H33, x, y, z)))))()
+    H = (lambda H11=H11, H12=H12, H13=H13, H21=H21, H22=H22, H23=H23, H31=H31, H32=H32, H33=H33: ml.ml_anon((lambda x, y, z: ml.ml_vertcat(ml.ml_horzcat(ml.feval(H11, x, y, z), ml.feval(H12, x, y, z), ml.feval(H13, x, y, z)), ml.ml_horzcat(ml.feval(H21, x, y, z), ml.feval(H22, x, y, z), ml.feval(H23, x, y, z)), ml.ml_horzcat(ml.feval(H31, x, y, z), ml.feval(H32, x, y, z), ml.feval(H33, x, y, z)))), '@(x,y,z)[feval(H11,x,y,z)feval(H12,x,y,z)feval(H13,x,y,z);feval(H21,x,y,z)feval(H22,x,y,z)feval(H23,x,y,z);feval(H31,x,y,z)feval(H32,x,y,z)feval(H33,x,y,z)]'))()
     return H
 
 def newton_opt(init: Any = _UNSET, H: Any = _UNSET, gradF: Any = _UNSET) -> Any:

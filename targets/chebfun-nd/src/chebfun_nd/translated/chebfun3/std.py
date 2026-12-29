@@ -27,13 +27,13 @@ def std(f: Any = _UNSET, *_varargin: Any) -> Any:
     else:
         ml.error('CHEBFUN:CHEBFUN3:std:nargin', 'Too many input arguments.')
     if ml.ml_bool(ml.ml_eq(dim, 1)):
-        mx = chebfun3((lambda f=f: (lambda x, y, z: ml.feval(ml.mean(f, 1), y, z)))(), dom)
+        mx = chebfun3((lambda f=f: ml.ml_anon((lambda x, y, z: ml.feval(ml.mean(f, 1), y, z)), '@(x,y,z)feval(mean(f,1),y,z)'))(), dom)
         g = ml.sqrt(ml.ml_mtimes(ml.ml_mrdivide(1, ml.diff(ml.ml_get(dom, ml.ml_colon(1, 2)))), ml.sum(ml.ml_power(ml.ml_sub(f, mx), 2), 1)))
     elif ml.ml_bool(ml.ml_eq(dim, 2)):
-        my = chebfun3((lambda f=f: (lambda x, y, z: ml.feval(ml.mean(f, 2), x, z)))(), dom)
+        my = chebfun3((lambda f=f: ml.ml_anon((lambda x, y, z: ml.feval(ml.mean(f, 2), x, z)), '@(x,y,z)feval(mean(f,2),x,z)'))(), dom)
         g = ml.sqrt(ml.ml_mtimes(ml.ml_mrdivide(1, ml.diff(ml.ml_get(dom, ml.ml_colon(3, 4)))), ml.sum(ml.ml_power(ml.ml_sub(f, my), 2), 2)))
     elif ml.ml_bool(ml.ml_eq(dim, 3)):
-        mz = chebfun3((lambda f=f: (lambda x, y, z: ml.feval(ml.mean(f, 3), x, y)))(), dom)
+        mz = chebfun3((lambda f=f: ml.ml_anon((lambda x, y, z: ml.feval(ml.mean(f, 3), x, y)), '@(x,y,z)feval(mean(f,3),x,y)'))(), dom)
         g = ml.sqrt(ml.ml_mtimes(ml.ml_mrdivide(1, ml.diff(ml.ml_get(dom, ml.ml_colon(5, 6)))), ml.sum(ml.ml_power(ml.ml_sub(f, mz), 2), 3)))
     else:
         ml.error('CHEBFUN:CHEBFUN3:std:dim', 'Third argument should have value 1, 2 or 3.')

@@ -16,9 +16,9 @@ def test_size() -> Any:
     _nargout = ml.nargout()
     with ml.nargout_context(1):
         pass_ = ml.ml_empty()
-        Vx = ballfun((lambda x, y, z: 1))
-        Vy = ballfun((lambda x, y, z: 1))
-        Vz = ballfun((lambda x, y, z: x))
+        Vx = ballfun(ml.ml_anon((lambda x, y, z: 1), '@(x,y,z)1'))
+        Vy = ballfun(ml.ml_anon((lambda x, y, z: 1), '@(x,y,z)1'))
+        Vz = ballfun(ml.ml_anon((lambda x, y, z: x), '@(x,y,z)x'))
         S = ml.ml_vertcat(ml.ml_horzcat(1, 1, 1), ml.ml_horzcat(1, 1, 1), ml.ml_horzcat(2, 3, 3))
         V = ballfunv(Vx, Vy, Vz)
         pass_ = ml.ml_set_cow(pass_, ml.isequal(S, ml.size(V)), 1)

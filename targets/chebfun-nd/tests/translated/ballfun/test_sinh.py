@@ -20,8 +20,8 @@ def test_sinh(pref: Any = _UNSET) -> Any:
         if ml.ml_bool(ml.ml_eq(_nargin, 0)):
             pref = chebfunpref()
         tol = ml.ml_mtimes(1e4, ml.ml_getfield(ml.ml_getfield(pref, 'techPrefs'), 'chebfuneps'))
-        f = ml.sinh(ballfun((lambda x, y, z: y)))
-        exact = ballfun((lambda x, y, z: ml.sinh(y)))
+        f = ml.sinh(ballfun(ml.ml_anon((lambda x, y, z: y), '@(x,y,z)y')))
+        exact = ballfun(ml.ml_anon((lambda x, y, z: ml.sinh(y)), '@(x,y,z)sinh(y)'))
         pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f, exact)), tol), 1)
         if ml.ml_bool(ml.ml_gt(_nargout, 0)):
             pass_ = ml.all(ml.ml_get(pass_, ml.ML_COLON))

@@ -20,7 +20,7 @@ def test_rank(pref: Any = _UNSET) -> Any:
     tol = ml.ml_getfield(ml.ml_getfield(pref, 'cheb2Prefs'), 'chebfun2eps')
     j = 1
     C = 100
-    f = (lambda C=C: (lambda x, y: ml.ml_rdivide(1, ml.ml_add(1, ml.ml_mtimes(C, ml.ml_power(ml.ml_sub(ml.ml_power(x, 2), ml.ml_power(y, 2)), 2))))))()
+    f = (lambda C=C: ml.ml_anon((lambda x, y: ml.ml_rdivide(1, ml.ml_add(1, ml.ml_mtimes(C, ml.ml_power(ml.ml_sub(ml.ml_power(x, 2), ml.ml_power(y, 2)), 2))))), '@(x,y)1./(1+C*(x.^2-y.^2).^2)'))()
     f = chebfun2(f)
     k = ml.length(f)
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.length, f)
@@ -32,7 +32,7 @@ def test_rank(pref: Any = _UNSET) -> Any:
         pass_ = ml.ml_set_cow(pass_, 0, j)
     j = ml.ml_add(j, 1)
     C = 100
-    f = (lambda C=C: (lambda x, y: ml.ml_rdivide(1, ml.ml_add(1, ml.ml_mtimes(C, ml.ml_power(ml.ml_sub(ml.ml_sub(0.5, ml.ml_power(x, 2)), ml.ml_power(y, 2)), 2))))))()
+    f = (lambda C=C: ml.ml_anon((lambda x, y: ml.ml_rdivide(1, ml.ml_add(1, ml.ml_mtimes(C, ml.ml_power(ml.ml_sub(ml.ml_sub(0.5, ml.ml_power(x, 2)), ml.ml_power(y, 2)), 2))))), '@(x,y)1./(1+C*(.5-x.^2-y.^2).^2)'))()
     f = chebfun2(f)
     k = ml.length(f)
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.length, f)
@@ -44,7 +44,7 @@ def test_rank(pref: Any = _UNSET) -> Any:
         pass_ = ml.ml_set_cow(pass_, 0, j)
     j = ml.ml_add(j, 1)
     C = 1000
-    f = (lambda C=C: (lambda x, y: ml.ml_rdivide(1, ml.ml_add(1, ml.ml_mtimes(C, ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_power(ml.ml_sub(x, 0.5), 2), ml.ml_power(ml.ml_add(y, 0.5), 2)), ml.ml_power(ml.ml_add(x, 0.5), 2)), ml.ml_power(ml.ml_sub(y, 0.5), 2)))))))()
+    f = (lambda C=C: ml.ml_anon((lambda x, y: ml.ml_rdivide(1, ml.ml_add(1, ml.ml_mtimes(C, ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_power(ml.ml_sub(x, 0.5), 2), ml.ml_power(ml.ml_add(y, 0.5), 2)), ml.ml_power(ml.ml_add(x, 0.5), 2)), ml.ml_power(ml.ml_sub(y, 0.5), 2)))))), '@(x,y)1./(1+C*((x-.5).^2.*(y+.5).^2.*(x+.5).^2.*(y-.5).^2))'))()
     f = chebfun2(f)
     k = ml.length(f)
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.length, f)
@@ -55,7 +55,7 @@ def test_rank(pref: Any = _UNSET) -> Any:
     else:
         pass_ = ml.ml_set_cow(pass_, 0, j)
     j = ml.ml_add(j, 1)
-    f = (lambda x, y: ml.ml_times(ml.cos(ml.ml_mtimes(10, ml.ml_add(ml.ml_power(x, 2), y))), ml.sin(ml.ml_mtimes(10, ml.ml_add(x, ml.ml_power(y, 2))))))
+    f = ml.ml_anon((lambda x, y: ml.ml_times(ml.cos(ml.ml_mtimes(10, ml.ml_add(ml.ml_power(x, 2), y))), ml.sin(ml.ml_mtimes(10, ml.ml_add(x, ml.ml_power(y, 2)))))), '@(x,y)cos(10*(x.^2+y)).*sin(10*(x+y.^2))')
     f = chebfun2(f)
     k = ml.length(f)
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.length, f)
@@ -66,7 +66,7 @@ def test_rank(pref: Any = _UNSET) -> Any:
     else:
         pass_ = ml.ml_set_cow(pass_, 0, j)
     j = ml.ml_add(j, 1)
-    f = (lambda x, y: ml.ml_times(ml.real(ml.airy(ml.ml_mtimes(5, ml.ml_add(x, ml.ml_power(y, 2))))), ml.real(ml.airy(ml.ml_mtimes(ml.ml_neg(5), ml.ml_add(ml.ml_power(x, 2), ml.ml_power(y, 2)))))))
+    f = ml.ml_anon((lambda x, y: ml.ml_times(ml.real(ml.airy(ml.ml_mtimes(5, ml.ml_add(x, ml.ml_power(y, 2))))), ml.real(ml.airy(ml.ml_mtimes(ml.ml_neg(5), ml.ml_add(ml.ml_power(x, 2), ml.ml_power(y, 2))))))), '@(x,y)real(airy(5*(x+y.^2))).*real(airy(-5*(x.^2+y.^2)))')
     f = chebfun2(f)
     k = ml.length(f)
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.length, f)
@@ -77,7 +77,7 @@ def test_rank(pref: Any = _UNSET) -> Any:
     else:
         pass_ = ml.ml_set_cow(pass_, 0, j)
     j = ml.ml_add(j, 1)
-    f = (lambda x, y: ml.ml_add(ml.ml_rdivide(ml.ml_times(ml.tanh(ml.ml_mtimes(10, x)), ml.tanh(ml.ml_mtimes(10, y))), ml.ml_power(ml.tanh(10), 2)), ml.cos(ml.ml_mtimes(5, x))))
+    f = ml.ml_anon((lambda x, y: ml.ml_add(ml.ml_rdivide(ml.ml_times(ml.tanh(ml.ml_mtimes(10, x)), ml.tanh(ml.ml_mtimes(10, y))), ml.ml_power(ml.tanh(10), 2)), ml.cos(ml.ml_mtimes(5, x)))), '@(x,y)tanh(10*x).*tanh(10*y)./tanh(10).^2+cos(5*x)')
     f = chebfun2(f)
     k = ml.length(f)
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.length, f)

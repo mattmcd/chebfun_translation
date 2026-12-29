@@ -19,8 +19,8 @@ def ellipsoid(a: Any = _UNSET, b: Any = _UNSET, c: Any = _UNSET) -> Any:
         if ml.ml_bool(ml.ml_lt(_nargin, 3)):
             ml.error('CHEBFUN:CHEBFUN2:ellipsoid:inputs', 'Incorrect input arguments.')
         dom = ml.ml_horzcat(0, ml.pi, 0, ml.ml_mtimes(2, ml.pi))
-        th = chebfun2((lambda th, phi: th), dom)
-        phi = chebfun2((lambda th, phi: phi), dom)
+        th = chebfun2(ml.ml_anon((lambda th, phi: th), '@(th,phi)th'), dom)
+        phi = chebfun2(ml.ml_anon((lambda th, phi: phi), '@(th,phi)phi'), dom)
         x = ml.ml_times(ml.ml_times(a, ml.sin(th)), ml.cos(phi))
         y = ml.ml_times(ml.ml_times(b, ml.sin(th)), ml.sin(phi))
         z = ml.ml_times(c, ml.cos(th))

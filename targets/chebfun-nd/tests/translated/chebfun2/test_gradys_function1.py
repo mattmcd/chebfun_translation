@@ -18,7 +18,7 @@ def test_gradys_function1(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_lt(_nargin, 1)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(1e2, ml.ml_getfield(ml.ml_getfield(pref, 'cheb2Prefs'), 'chebfun2eps'))
-    g = (lambda x, y: ml.exp(ml.ml_rdivide(ml.ml_neg(1), ml.max(ml.ml_sub(1, ml.ml_add(ml.ml_power(ml.ml_sub(x, 0.02), 2), ml.ml_power(ml.ml_sub(y, 0.033), 2))), 0))))
+    g = ml.ml_anon((lambda x, y: ml.exp(ml.ml_rdivide(ml.ml_neg(1), ml.max(ml.ml_sub(1, ml.ml_add(ml.ml_power(ml.ml_sub(x, 0.02), 2), ml.ml_power(ml.ml_sub(y, 0.033), 2))), 0)))), '@(x,y)exp(-1./max(1-((x-0.02).^2+(y-0.033).^2),0))')
     f = chebfun2(g, ml.ml_horzcat(ml.ml_neg(ml.pi), ml.pi, ml.ml_neg(ml.pi), ml.pi))
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.meshgrid, ml.linspace(ml.ml_neg(ml.pi), ml.pi, 101))
     xx = _out_0

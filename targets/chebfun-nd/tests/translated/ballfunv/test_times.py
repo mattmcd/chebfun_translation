@@ -21,8 +21,8 @@ def test_times(pref: Any = _UNSET) -> Any:
         if ml.ml_bool(ml.ml_eq(_nargin, 0)):
             pref = chebfunpref()
         tol = ml.ml_mtimes(1e2, ml.ml_getfield(ml.ml_getfield(pref, 'techPrefs'), 'chebfuneps'))
-        f = ballfun((lambda x, y, z: ml.ml_times(x, y)))
-        Z = ballfun((lambda x, y, z: 0))
+        f = ballfun(ml.ml_anon((lambda x, y, z: ml.ml_times(x, y)), '@(x,y,z)x.*y'))
+        Z = ballfun(ml.ml_anon((lambda x, y, z: 0), '@(x,y,z)0'))
         F = ballfunv(f, Z, Z)
         G = ballfunv(Z, f, Z)
         H = ml.ml_times(F, G)
@@ -38,9 +38,9 @@ def test_times(pref: Any = _UNSET) -> Any:
         H = ml.ml_times(F, G)
         Hexact = ballfunv(ml.ml_mtimes(ml.ml_neg(2), ml.ml_power(f, 2)), ml.ml_mtimes(2, ml.ml_power(f, 2)), ml.ml_mtimes(ml.ml_neg(3), ml.ml_power(f, 2)))
         pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(H, Hexact)), tol), 3)
-        V = ballfunv((lambda x, y, z: x), (lambda x, y, z: y), (lambda x, y, z: z))
-        f = ballfun((lambda x, y, z: ml.cos(y)))
-        exact = ballfunv((lambda x, y, z: ml.ml_times(x, ml.cos(y))), (lambda x, y, z: ml.ml_times(y, ml.cos(y))), (lambda x, y, z: ml.ml_times(z, ml.cos(y))))
+        V = ballfunv(ml.ml_anon((lambda x, y, z: x), '@(x,y,z)x'), ml.ml_anon((lambda x, y, z: y), '@(x,y,z)y'), ml.ml_anon((lambda x, y, z: z), '@(x,y,z)z'))
+        f = ballfun(ml.ml_anon((lambda x, y, z: ml.cos(y)), '@(x,y,z)cos(y)'))
+        exact = ballfunv(ml.ml_anon((lambda x, y, z: ml.ml_times(x, ml.cos(y))), '@(x,y,z)x.*cos(y)'), ml.ml_anon((lambda x, y, z: ml.ml_times(y, ml.cos(y))), '@(x,y,z)y.*cos(y)'), ml.ml_anon((lambda x, y, z: ml.ml_times(z, ml.cos(y))), '@(x,y,z)z.*cos(y)'))
         pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_mtimes(V, f), exact)), tol), 3)
         pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_mtimes(f, V), exact)), tol), 4)
         if ml.ml_bool(ml.ml_gt(_nargout, 0)):

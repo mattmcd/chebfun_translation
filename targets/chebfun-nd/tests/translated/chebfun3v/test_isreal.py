@@ -13,10 +13,10 @@ _PERSIST: dict[str, Any] = {}
 
 def test_isreal() -> Any:
     pass_ = ml.ml_empty()
-    f = chebfun3v((lambda x, y, z: x), (lambda x, y, z: ml.ml_sub(y, z)))
+    f = chebfun3v(ml.ml_anon((lambda x, y, z: x), '@(x,y,z)x'), ml.ml_anon((lambda x, y, z: ml.ml_sub(y, z)), '@(x,y,z)y-z'))
     pass_ = ml.ml_set_cow(pass_, ml.isreal(f), 1)
-    f = chebfun3v((lambda x, y, z: ml.ml_mtimes(1j, x)), (lambda x, y, z: ml.ml_sub(y, z)))
+    f = chebfun3v(ml.ml_anon((lambda x, y, z: ml.ml_mtimes(1j, x)), '@(x,y,z)1i*x'), ml.ml_anon((lambda x, y, z: ml.ml_sub(y, z)), '@(x,y,z)y-z'))
     pass_ = ml.ml_set_cow(pass_, ml.ml_not(ml.isreal(f)), 2)
-    f = ml.real(chebfun3v((lambda x, y, z: ml.ml_mtimes(1j, x)), (lambda x, y, z: ml.ml_sub(y, z))))
+    f = ml.real(chebfun3v(ml.ml_anon((lambda x, y, z: ml.ml_mtimes(1j, x)), '@(x,y,z)1i*x'), ml.ml_anon((lambda x, y, z: ml.ml_sub(y, z)), '@(x,y,z)y-z')))
     pass_ = ml.ml_set_cow(pass_, ml.isreal(f), 3)
     return pass_

@@ -20,7 +20,7 @@ def adiShifts(a: Any = _UNSET, b: Any = _UNSET, c: Any = _UNSET, d: Any = _UNSET
         B = ml.det(ml.ml_vertcat(ml.ml_horzcat(ml.ml_mtimes(ml.ml_neg(a), alp), ml.ml_neg(alp), a), ml.ml_horzcat(ml.ml_neg(b), ml.ml_neg(1), b), ml.ml_horzcat(c, 1, c)))
         C = ml.det(ml.ml_vertcat(ml.ml_horzcat(ml.ml_neg(alp), a, 1), ml.ml_horzcat(ml.ml_neg(1), b, 1), ml.ml_horzcat(1, c, 1)))
         D = ml.det(ml.ml_vertcat(ml.ml_horzcat(ml.ml_mtimes(ml.ml_neg(a), alp), ml.ml_neg(alp), 1), ml.ml_horzcat(ml.ml_neg(b), ml.ml_neg(1), 1), ml.ml_horzcat(c, 1, 1)))
-        T = (lambda A=A, B=B, C=C, D=D: (lambda z: ml.ml_rdivide(ml.ml_add(ml.ml_mtimes(A, z), B), ml.ml_add(ml.ml_mtimes(C, z), D))))()
+        T = (lambda A=A, B=B, C=C, D=D: ml.ml_anon((lambda z: ml.ml_rdivide(ml.ml_add(ml.ml_mtimes(A, z), B), ml.ml_add(ml.ml_mtimes(C, z), D))), '@(z)(A*z+B)./(C*z+D)'))()
         J = ml.ceil(ml.ml_mrdivide(ml.ml_mtimes(ml.log(ml.ml_mtimes(16, gam)), ml.log(ml.ml_mrdivide(4, tol))), ml.ml_mpower(ml.pi, 2)))
         if ml.ml_bool(ml.ml_gt(alp, 1e7)):
             K = ml.ml_add(ml.ml_add(ml.ml_mtimes(2, ml.log(2)), ml.log(alp)), ml.ml_mrdivide(ml.ml_mrdivide(ml.ml_add(ml.ml_add(ml.ml_neg(1), ml.ml_mtimes(2, ml.log(2))), ml.log(alp)), ml.ml_mpower(alp, 2)), 4))

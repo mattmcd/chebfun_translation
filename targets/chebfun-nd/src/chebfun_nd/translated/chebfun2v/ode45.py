@@ -29,8 +29,8 @@ def ode45(F: Any = _UNSET, tspan: Any = _UNSET, init: Any = _UNSET, *_varargin: 
         prefs = chebfunpref()
         abstol = ml.ml_mtimes(100, ml.ml_getfield(ml.ml_getfield(prefs, 'techPrefs'), 'chebfuneps'))
         reltol = ml.ml_mtimes(1e8, abstol)
-        ind = (lambda dom=dom: (lambda y: ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_ge(ml.ml_get(y, 1), ml.ml_get(dom, 1)), ml.ml_le(ml.ml_get(y, 1), ml.ml_get(dom, 2))), ml.ml_ge(ml.ml_get(y, 2), ml.ml_get(dom, 3))), ml.ml_le(ml.ml_get(y, 2), ml.ml_get(dom, 4)))))()
-        g = (lambda F=F, ind=ind: (lambda t, y: ml.ml_times(ml.feval(F, ml.ml_get(y, 1), ml.ml_get(y, 2)), ml.ml_get(ind, y))))()
+        ind = (lambda dom=dom: ml.ml_anon((lambda y: ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_ge(ml.ml_get(y, 1), ml.ml_get(dom, 1)), ml.ml_le(ml.ml_get(y, 1), ml.ml_get(dom, 2))), ml.ml_ge(ml.ml_get(y, 2), ml.ml_get(dom, 3))), ml.ml_le(ml.ml_get(y, 2), ml.ml_get(dom, 4)))), '@(y)(y(1)>=dom(1)).*(y(1)<=dom(2)).*(y(2)>=dom(3)).*(y(2)<=dom(4))'))()
+        g = (lambda F=F, ind=ind: ml.ml_anon((lambda t, y: ml.ml_times(ml.feval(F, ml.ml_get(y, 1), ml.ml_get(y, 2)), ml.ml_get(ind, y))), '@(t,y)feval(F,y(1),y(2)).*ind(y)'))()
         if ml.ml_bool(ml.ml_eq(_nargin, 3)):
             opts = ml.odeset('RelTol', reltol, 'AbsTol', abstol)
             sol = ml.ode45(g, tspan, init, opts)

@@ -51,16 +51,16 @@ def separableFormat(A: Any = _UNSET, xorder: Any = _UNSET, yorder: Any = _UNSET,
         _out_0, _out_1 = ml.ml_call_nargout(2, ml.meshgrid, s, t)
         newx = _out_0
         newy = _out_1
-        H = (lambda x, s, y, t: ml.ml_mtimes(0, x))
+        H = ml.ml_anon((lambda x, s, y, t: ml.ml_mtimes(0, x)), '@(x,s,y,t)0*x')
         for jj in ml.ml_iter(ml.ml_colon(1, ml.size(A, 1))):
             for kk in ml.ml_iter(ml.ml_colon(1, ml.size(A, 2))):
                 if ml.ml_bool((ml.ml_bool(ml.isa(ml.ml_cell_get(A, jj, kk), 'double')) and ml.ml_bool(ml.ml_not(ml.ml_eq(ml.ml_cell_get(A, jj, kk), 0))))):
-                    H = (lambda A=A, H=H, jj=jj, kk=kk: (lambda x, s, y, t: ml.ml_add(ml.ml_get(H, x, s, y, t), ml.ml_times(ml.ml_mtimes(ml.ml_cell_get(A, jj, kk), ml.ml_power(x, ml.ml_sub(kk, 1))), ml.ml_power(y, ml.ml_sub(jj, 1))))))()
+                    H = (lambda A=A, H=H, jj=jj, kk=kk: ml.ml_anon((lambda x, s, y, t: ml.ml_add(ml.ml_get(H, x, s, y, t), ml.ml_times(ml.ml_mtimes(ml.ml_cell_get(A, jj, kk), ml.ml_power(x, ml.ml_sub(kk, 1))), ml.ml_power(y, ml.ml_sub(jj, 1))))), '@(x,s,y,t)H(x,s,y,t)+A{jj,kk}*x.^(kk-1).*y.^(jj-1)'))()
                 elif ml.ml_bool(ml.isa(ml.ml_cell_get(A, jj, kk), 'chebfun2')):
                     v = ml.zeros(1, n, 1, n)
                     v = ml.ml_set_cow(v, ml.ml_transpose(ml.feval(ml.ml_cell_get(A, jj, kk), newx, newy)), 1, ml.ML_COLON, 1, ml.ML_COLON)
                     out = ml.repmat(v, ml.ml_horzcat(ml.ml_add(xorder, 1), 1, ml.ml_add(yorder, 1), 1))
-                    H = (lambda H=H, jj=jj, kk=kk, out=out: (lambda x, s, y, t: ml.ml_add(ml.ml_get(H, x, s, y, t), ml.ml_times(ml.ml_times(out, ml.ml_power(x, ml.ml_sub(kk, 1))), ml.ml_power(y, ml.ml_sub(jj, 1))))))()
+                    H = (lambda H=H, jj=jj, kk=kk, out=out: ml.ml_anon((lambda x, s, y, t: ml.ml_add(ml.ml_get(H, x, s, y, t), ml.ml_times(ml.ml_times(out, ml.ml_power(x, ml.ml_sub(kk, 1))), ml.ml_power(y, ml.ml_sub(jj, 1))))), '@(x,s,y,t)H(x,s,y,t)+out.*x.^(kk-1).*y.^(jj-1)'))()
         H = ml.ml_get(H, xx, ss, yy, tt)
         A = ml.reshape(H, ml.ml_mtimes(n, ml.ml_add(xorder, 1)), ml.ml_mtimes(n, ml.ml_add(yorder, 1)))
         _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.svd, A)

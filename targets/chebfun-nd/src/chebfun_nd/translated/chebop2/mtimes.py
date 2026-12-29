@@ -19,15 +19,15 @@ def mtimes(N: Any = _UNSET, u: Any = _UNSET) -> Any:
         if ml.ml_bool(ml.ml_eq(ml.nargin(op), 1)):
             N = ml.ml_get(op, u)
         elif ml.ml_bool(ml.ml_eq(ml.nargin(op), 3)):
-            x = chebfun2((lambda x, y: x), ml.ml_getfield(N, 'domain'))
-            y = chebfun2((lambda x, y: y), ml.ml_getfield(N, 'domain'))
+            x = chebfun2(ml.ml_anon((lambda x, y: x), '@(x,y)x'), ml.ml_getfield(N, 'domain'))
+            y = chebfun2(ml.ml_anon((lambda x, y: y), '@(x,y)y'), ml.ml_getfield(N, 'domain'))
             N = ml.ml_get(op, x, y, u)
         else:
             ml.error('CHEBFUN:CHEBOP2:mtimes:oparguments', 'Unknown number of arguments to differential operator.')
     elif ml.ml_bool((ml.ml_bool(ml.isa(N, 'chebop2')) and ml.ml_bool(ml.isa(u, 'double')))):
         N = ml.ml_setfield(N, 'coeffs', ml.ml_mtimes(u, ml.ml_getfield(N, 'coeffs')))
         op = ml.ml_getfield(N, 'op')
-        N = ml.ml_setfield(N, 'op', (lambda op=op, u=u: (lambda v: ml.ml_mtimes(u, ml.ml_get(op, v))))())
+        N = ml.ml_setfield(N, 'op', (lambda op=op, u=u: ml.ml_anon((lambda v: ml.ml_mtimes(u, ml.ml_get(op, v))), '@(v)u*op(v)'))())
     elif ml.ml_bool((ml.ml_bool(ml.isa(u, 'chebop2')) and ml.ml_bool(ml.isa(N, 'double')))):
         N = ml.ml_mtimes(u, N)
     else:

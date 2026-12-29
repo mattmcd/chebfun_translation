@@ -20,24 +20,24 @@ def harmonic(L: Any = _UNSET, m: Any = _UNSET, type: Any = _UNSET) -> Any:
     Lsign = ml.sign(ml.ml_add(L, 1))
     L = ml.abs(L)
     if ml.ml_bool(ml.strcmpi(type, 'dirichlet')):
-        Jzero = ml.roots(chebfun((lambda L=L: (lambda x: ml.besselj(L, x)))(), ml.ml_horzcat(ml.sqrt(ml.ml_add(ml.ml_mtimes(ml.ml_mpower(ml.ml_mrdivide(3, 4), 2), ml.ml_mpower(ml.pi, 2)), ml.ml_mpower(L, 2))), ml.ml_mtimes(ml.ml_add(m, ml.ml_mrdivide(L, 2)), ml.pi))))
+        Jzero = ml.roots(chebfun((lambda L=L: ml.ml_anon((lambda x: ml.besselj(L, x)), '@(x)besselj(L,x)'))(), ml.ml_horzcat(ml.sqrt(ml.ml_add(ml.ml_mtimes(ml.ml_mpower(ml.ml_mrdivide(3, 4), 2), ml.ml_mpower(ml.pi, 2)), ml.ml_mpower(L, 2))), ml.ml_mtimes(ml.ml_add(m, ml.ml_mrdivide(L, 2)), ml.pi))))
         Jzero = ml.ml_get(Jzero, m)
         nrmlz = ml.ml_mrdivide(ml.sqrt(2), ml.ml_mtimes(ml.sqrt(ml.ml_mtimes(ml.ml_add(1, ml.double(ml.ml_eq(L, 0))), ml.pi)), ml.abs(ml.besselj(ml.ml_add(L, 1), Jzero))))
         if ml.ml_bool(ml.ml_eq(ml.abs(ml.max(0, Lsign)), 1)):
-            Y = diskfun((lambda Jzero=Jzero, L=L, nrmlz=nrmlz: (lambda theta, r: ml.ml_mtimes(ml.ml_times(ml.cos(ml.ml_mtimes(L, theta)), ml.besselj(L, ml.ml_mtimes(r, Jzero))), nrmlz)))(), 'polar')
+            Y = diskfun((lambda Jzero=Jzero, L=L, nrmlz=nrmlz: ml.ml_anon((lambda theta, r: ml.ml_mtimes(ml.ml_times(ml.cos(ml.ml_mtimes(L, theta)), ml.besselj(L, ml.ml_mtimes(r, Jzero))), nrmlz)), '@(theta,r)cos(L*theta).*besselj(L,r*Jzero)*nrmlz'))(), 'polar')
         else:
-            Y = diskfun((lambda Jzero=Jzero, L=L, nrmlz=nrmlz: (lambda theta, r: ml.ml_mtimes(ml.ml_times(ml.sin(ml.ml_mtimes(L, theta)), ml.besselj(L, ml.ml_mtimes(r, Jzero))), nrmlz)))(), 'polar')
+            Y = diskfun((lambda Jzero=Jzero, L=L, nrmlz=nrmlz: ml.ml_anon((lambda theta, r: ml.ml_mtimes(ml.ml_times(ml.sin(ml.ml_mtimes(L, theta)), ml.besselj(L, ml.ml_mtimes(r, Jzero))), nrmlz)), '@(theta,r)sin(L*theta).*besselj(L,r*Jzero)*nrmlz'))(), 'polar')
     elif ml.ml_bool(ml.strcmpi(type, 'neumann')):
         if ml.ml_bool((ml.ml_bool(ml.ml_eq(L, 0)) and ml.ml_bool(ml.ml_eq(m, 1)))):
             Y = diskfun(1)
         else:
-            Jzero = ml.roots(chebfun((lambda L=L: (lambda x: ml.ml_sub(ml.ml_mtimes(L, ml.besselj(L, x)), ml.ml_times(ml.ml_power(x, ml.min(1, L)), ml.besselj(ml.ml_add(L, 1), x)))))(), ml.ml_horzcat(L, ml.ml_mtimes(ml.ml_add(m, ml.ml_mrdivide(L, 2)), ml.pi))))
+            Jzero = ml.roots(chebfun((lambda L=L: ml.ml_anon((lambda x: ml.ml_sub(ml.ml_mtimes(L, ml.besselj(L, x)), ml.ml_times(ml.ml_power(x, ml.min(1, L)), ml.besselj(ml.ml_add(L, 1), x)))), '@(x)L*besselj(L,x)-x.^(min(1,L)).*besselj(L+1,x)'))(), ml.ml_horzcat(L, ml.ml_mtimes(ml.ml_add(m, ml.ml_mrdivide(L, 2)), ml.pi))))
             Jzero = ml.ml_get(Jzero, m)
             nrmlz = ml.ml_mrdivide(ml.sqrt(2), ml.ml_mtimes(ml.sqrt(ml.ml_mtimes(ml.ml_mtimes(ml.ml_sub(1, ml.ml_mrdivide(ml.ml_mpower(L, 2), ml.ml_mpower(Jzero, 2))), ml.ml_add(1, ml.double(ml.ml_eq(L, 0)))), ml.pi)), ml.abs(ml.besselj(L, Jzero))))
             if ml.ml_bool(ml.ml_eq(ml.abs(ml.max(0, Lsign)), 1)):
-                Y = diskfun((lambda Jzero=Jzero, L=L, nrmlz=nrmlz: (lambda theta, r: ml.ml_mtimes(ml.ml_times(ml.cos(ml.ml_mtimes(L, theta)), ml.besselj(L, ml.ml_mtimes(r, Jzero))), nrmlz)))(), 'polar')
+                Y = diskfun((lambda Jzero=Jzero, L=L, nrmlz=nrmlz: ml.ml_anon((lambda theta, r: ml.ml_mtimes(ml.ml_times(ml.cos(ml.ml_mtimes(L, theta)), ml.besselj(L, ml.ml_mtimes(r, Jzero))), nrmlz)), '@(theta,r)cos(L*theta).*besselj(L,r*Jzero)*nrmlz'))(), 'polar')
             else:
-                Y = diskfun((lambda Jzero=Jzero, L=L, nrmlz=nrmlz: (lambda theta, r: ml.ml_mtimes(ml.ml_times(ml.sin(ml.ml_mtimes(L, theta)), ml.besselj(L, ml.ml_mtimes(r, Jzero))), nrmlz)))(), 'polar')
+                Y = diskfun((lambda Jzero=Jzero, L=L, nrmlz=nrmlz: ml.ml_anon((lambda theta, r: ml.ml_mtimes(ml.ml_times(ml.sin(ml.ml_mtimes(L, theta)), ml.besselj(L, ml.ml_mtimes(r, Jzero))), nrmlz)), '@(theta,r)sin(L*theta).*besselj(L,r*Jzero)*nrmlz'))(), 'polar')
     else:
         ml.error('CHEBFUN:DISKFUN:HARMONIC:TYPE', ml.ml_horzcat('Unrecognized harmonic type.', ' Only dirichlet and neumann are available types.'))
     return Y

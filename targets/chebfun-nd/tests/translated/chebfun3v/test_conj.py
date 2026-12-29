@@ -18,7 +18,7 @@ def test_conj(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_eq(_nargin, 0)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(100, ml.ml_getfield(ml.ml_getfield(pref, 'cheb3Prefs'), 'chebfun3eps'))
-    ff = (lambda x, y, z: ml.cos(ml.ml_times(ml.ml_times(x, y), z)))
+    ff = ml.ml_anon((lambda x, y, z: ml.cos(ml.ml_times(ml.ml_times(x, y), z))), '@(x,y,z)cos(x.*y.*z)')
     f = chebfun3v(ff, ff)
     g = ml.conj(f)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f, g)), tol), 1)
@@ -26,7 +26,7 @@ def test_conj(pref: Any = _UNSET) -> Any:
     g = ml.conj(ml.ml_mtimes(1j, f))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_add(ml.ml_mtimes(1j, f), g)), tol), 2)
     f1 = chebfun3v(ff, ff)
-    f2 = chebfun3v((lambda x, y, z: ml.sin(ml.ml_add(x, ml.ml_power(y, 2)))), (lambda x, y, z: ml.sin(ml.ml_add(x, ml.ml_power(y, 2)))))
+    f2 = chebfun3v(ml.ml_anon((lambda x, y, z: ml.sin(ml.ml_add(x, ml.ml_power(y, 2)))), '@(x,y,z)sin(x+y.^2)'), ml.ml_anon((lambda x, y, z: ml.sin(ml.ml_add(x, ml.ml_power(y, 2)))), '@(x,y,z)sin(x+y.^2)'))
     g = ml.conj(ml.ml_add(f1, ml.ml_mtimes(1j, f2)))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_sub(f1, ml.ml_mtimes(1j, f2)), g)), tol), 3)
     return pass_

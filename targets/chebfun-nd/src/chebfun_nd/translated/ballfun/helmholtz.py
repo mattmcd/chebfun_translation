@@ -29,7 +29,7 @@ def helmholtz(f: Any = _UNSET, K: Any = _UNSET, BC: Any = _UNSET, m: Any = _UNSE
     if ml.ml_bool(ml.isempty(f)):
         u = f
         return u
-    isNeumann = ml.any(ml.find(ml.cellfun((lambda p: ml.strcmp(p, 'neumann')), varargin)))
+    isNeumann = ml.any(ml.find(ml.cellfun(ml.ml_anon((lambda p: ml.strcmp(p, 'neumann')), "@(p)strcmp(p,'neumann')"), varargin)))
     if ml.ml_bool((ml.ml_bool(ml.ml_gt(_nargin, 4)) and ml.ml_bool(ml.isnumeric(ml.ml_cell_get(varargin, 1))))):
         n = ml.ml_cell_get(varargin, 1)
     else:
@@ -128,7 +128,7 @@ def ComputeBoundary(BC: Any = _UNSET, m: Any = _UNSET, n: Any = _UNSET, p: Any =
         bc = ml.ml_empty()
         if ml.ml_bool(ml.isa(BC, 'function_handle')):
             if ml.ml_bool(ml.ml_eq(ml.nargin(BC), 3)):
-                BC_polar = (lambda BC=BC: (lambda lam, th: ml.ml_get(BC, ml.ml_times(ml.cos(lam), ml.sin(th)), ml.ml_times(ml.sin(lam), ml.sin(th)), ml.cos(th))))()
+                BC_polar = (lambda BC=BC: ml.ml_anon((lambda lam, th: ml.ml_get(BC, ml.ml_times(ml.cos(lam), ml.sin(th)), ml.ml_times(ml.sin(lam), ml.sin(th)), ml.cos(th))), '@(lam,th)BC(cos(lam).*sin(th),sin(lam).*sin(th),cos(th))'))()
                 BC = BC_polar
             th = ml.ml_mtimes(ml.pi, trigpts(p))
             lam = ml.ml_mtimes(ml.pi, trigpts(n))

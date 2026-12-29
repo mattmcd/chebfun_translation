@@ -18,28 +18,28 @@ def test_roots(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_lt(_nargin, 1)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(1e5, ml.ml_getfield(ml.ml_getfield(pref, 'cheb2Prefs'), 'chebfun2eps'))
-    f = spherefun((lambda x, y, z: z))
+    f = spherefun(ml.ml_anon((lambda x, y, z: z), '@(x,y,z)z'))
     r = ml.roots(f)
     if ml.ml_bool(ml.ml_not(ml.isempty(r))):
         pass_ = ml.ml_set_cow(pass_, 1, 1)
     else:
         pass_ = ml.ml_set_cow(pass_, 0, 1)
-    f = spherefun((lambda x, y, z: ml.ml_add(2, z)))
+    f = spherefun(ml.ml_anon((lambda x, y, z: ml.ml_add(2, z)), '@(x,y,z)2+z'))
     r = ml.roots(f)
     if ml.ml_bool(ml.isempty(r)):
         pass_ = ml.ml_set_cow(pass_, 1, 2)
     else:
         pass_ = ml.ml_set_cow(pass_, 0, 2)
-    f = spherefun((lambda x, y, z: z))
+    f = spherefun(ml.ml_anon((lambda x, y, z: z), '@(x,y,z)z'))
     r = ml.roots(f)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_get(ml.ml_cell_get(r, 1), ml.ML_COLON, 3)), tol), 3)
-    f = spherefun((lambda x, y, z: x))
+    f = spherefun(ml.ml_anon((lambda x, y, z: x), '@(x,y,z)x'))
     r = ml.roots(f)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_get(ml.ml_cell_get(r, 1), ml.ML_COLON, 1)), tol), 4)
-    f = spherefun((lambda x, y, z: y))
+    f = spherefun(ml.ml_anon((lambda x, y, z: y), '@(x,y,z)y'))
     r = ml.roots(f)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_get(ml.ml_cell_get(r, 1), ml.ML_COLON, 2)), tol), 5)
-    f = spherefun((lambda x, y, z: ml.ml_mtimes(2, ml.sinh(ml.ml_times(ml.ml_times(ml.ml_mtimes(5, x), y), z)))))
+    f = spherefun(ml.ml_anon((lambda x, y, z: ml.ml_mtimes(2, ml.sinh(ml.ml_times(ml.ml_times(ml.ml_mtimes(5, x), y), z)))), '@(x,y,z)2*sinh(5*x.*y.*z)'))
     r = ml.roots(f)
     for j in ml.ml_iter(ml.ml_colon(1, ml.length(r))):
         t = ml.ml_dispatch('sample', ml.ml_cell_get(r, j))

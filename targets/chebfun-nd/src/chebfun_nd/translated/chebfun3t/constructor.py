@@ -36,7 +36,7 @@ def constructor(f: Any = _UNSET, op: Any = _UNSET, *_varargin: Any) -> Any:
     zz = _out_2
     A = ml.ml_get(op, xx, yy, zz)
     if ml.ml_bool(ml.isscalar(A)):
-        op = (lambda op=op: (lambda x, y, z: ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_get(op, x, y, z), ml.ml_mtimes(0, x)), ml.ml_mtimes(0, y)), ml.ml_mtimes(0, z))))()
+        op = (lambda op=op: ml.ml_anon((lambda x, y, z: ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_get(op, x, y, z), ml.ml_mtimes(0, x)), ml.ml_mtimes(0, y)), ml.ml_mtimes(0, z))), '@(x,y,z)op(x,y,z)+0*x+0*y+0*z'))()
     isHappy = 0
     m = grid
     n = grid

@@ -19,12 +19,12 @@ def compose(f: Any = _UNSET, op: Any = _UNSET, g: Any = _UNSET) -> Any:
         return f
     else:
         if ml.ml_bool(ml.ml_eq(_nargin, 2)):
-            op = (lambda f=f, op=op: (lambda r, l, th: ml.feval(op, ml.feval(f, r, l, th, 'spherical'))))()
+            op = (lambda f=f, op=op: ml.ml_anon((lambda r, l, th: ml.feval(op, ml.feval(f, r, l, th, 'spherical'))), "@(r,l,th)feval(op,feval(f,r,l,th,'spherical'))"))()
             f = ballfun(op, 'spherical')
         else:
             if ml.ml_bool(ml.isempty(g)):
                 f = g
             else:
-                op = (lambda f=f, g=g, op=op: (lambda r, l, th: ml.feval(op, ml.feval(f, r, l, th, 'spherical'), ml.feval(g, r, l, th, 'spherical'))))()
+                op = (lambda f=f, g=g, op=op: ml.ml_anon((lambda r, l, th: ml.feval(op, ml.feval(f, r, l, th, 'spherical'), ml.feval(g, r, l, th, 'spherical'))), "@(r,l,th)feval(op,feval(f,r,l,th,'spherical'),feval(g,r,l,th,'spherical'))"))()
                 f = ballfun(op, 'spherical')
     return f

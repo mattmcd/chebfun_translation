@@ -22,16 +22,16 @@ def test_advectionDiffusion1(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_lt(_nargin, 1)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(1e10, ml.ml_getfield(ml.ml_getfield(pref, 'cheb2Prefs'), 'chebfun2eps'))
-    N = chebop2((lambda u: ml.ml_sub(ml.ml_sub(ml.diff(u, 1, 1), ml.ml_mtimes(0.1, ml.diff(u, 2, 2))), ml.diff(u, 1, 2))), ml.ml_horzcat(ml.ml_neg(2.5), 3, 0, 6))
-    N = ml.ml_setfield(N, 'dbc', chebfun((lambda x: ml.sin(ml.ml_mtimes(ml.pi, x))), ml.ml_horzcat(ml.ml_neg(2.5), 3)))
-    N = ml.ml_setfield(N, 'lbc', (lambda x, u: ml.diff(u)))
+    N = chebop2(ml.ml_anon((lambda u: ml.ml_sub(ml.ml_sub(ml.diff(u, 1, 1), ml.ml_mtimes(0.1, ml.diff(u, 2, 2))), ml.diff(u, 1, 2))), '@(u)diff(u,1,1)-.1*diff(u,2,2)-diff(u,1,2)'), ml.ml_horzcat(ml.ml_neg(2.5), 3, 0, 6))
+    N = ml.ml_setfield(N, 'dbc', chebfun(ml.ml_anon((lambda x: ml.sin(ml.ml_mtimes(ml.pi, x))), '@(x)sin(pi*x)'), ml.ml_horzcat(ml.ml_neg(2.5), 3)))
+    N = ml.ml_setfield(N, 'lbc', ml.ml_anon((lambda x, u: ml.diff(u)), '@(x,u)diff(u)'))
     N = ml.ml_setfield(N, 'rbc', 0)
     u = ml.ml_mldivide(N, 0)
-    f = chebfun((lambda x: ml.sin(ml.ml_mtimes(ml.pi, x))), ml.ml_horzcat(ml.ml_neg(2.5), 3))
-    bc = ml.ml_setfield(bc, 'left', (lambda u: ml.diff(u)))
+    f = chebfun(ml.ml_anon((lambda x: ml.sin(ml.ml_mtimes(ml.pi, x))), '@(x)sin(pi*x)'), ml.ml_horzcat(ml.ml_neg(2.5), 3))
+    bc = ml.ml_setfield(bc, 'left', ml.ml_anon((lambda u: ml.diff(u)), '@(u)diff(u)'))
     bc = ml.ml_setfield(bc, 'right', 0)
     opts = pdeset('plot', 'off')
-    uu = ml.ml_dispatch('pde15s', (lambda t, x, u: ml.ml_add(ml.ml_mtimes(0.1, ml.diff(u, 2)), ml.diff(u))), ml.ml_colon(0, 6, 0.1), f, bc, opts)
+    uu = ml.ml_dispatch('pde15s', ml.ml_anon((lambda t, x, u: ml.ml_add(ml.ml_mtimes(0.1, ml.diff(u, 2)), ml.diff(u))), '@(t,x,u).1*diff(u,2)+diff(u)'), ml.ml_colon(0, 6, 0.1), f, bc, opts)
     k = 1
     j = 1
     for t in ml.ml_iter(ml.ml_colon(0, 6, 0.1)):

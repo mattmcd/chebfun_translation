@@ -6,6 +6,7 @@ import keyword
 import re
 from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import Any
 
 from matlab_ir import (
     AmbiguousAccess,
@@ -75,6 +76,7 @@ _ZERO_ARG_CALLABLE_BUILTINS: frozenset[str] = frozenset(
         "odeset",
         "rand",
         "randn",
+        "rng",
         "tic",
         "toc",
         "warning",
@@ -128,7 +130,7 @@ _RUNTIME_BUILTINS: frozenset[str] = frozenset(
         "optimset", "ordqz", "ordschur", "orth", "pagectranspose", "pagemtimes", "pagetranspose",
         "parse", "pascal", "pcg", "permute", "pinv",
         "pol2cart", "polyder", "polyfit", "polyint", "polyval", "pow2", "prod", "psi", "qr",
-        "qz", "rand", "randi", "randn", "randperm", "rank", "rcond", "real", "reallog",
+        "qz", "rand", "randi", "randn", "randperm", "rank", "rats", "rcond", "real", "reallog",
         "realpow", "realsqrt", "regexp", "regexprep", "rem", "repelem", "repmat", "reshape",
         "rethrow", "rmfield", "rng", "roots", "rot90", "round", "rref", "rsf2csf", "schur",
         "sec", "secd", "sech", "set", "setdiff", "setfield", "shiftdim", "sign", "sin", "sind",
@@ -274,6 +276,151 @@ def _format_number(lit: NumberLiteral) -> str:
     return cleaned
 
 
+def _normalize_matlab_anon_src(raw: str) -> str:
+    """Compact whitespace in a MATLAB anonymous function string to match ``func2str``."""
+    # Join MATLAB '...' line continuations and newlines
+    text = re.sub(r"\.\.\.[^\n]*\n?", " ", raw).strip()
+    text = re.sub(r"\s+", " ", text)
+    # Strip spaces around MATLAB operators/delimiters outside single/double quotes
+    out: list[str] = []
+    in_sq = False
+    in_dq = False
+    no_space_chars = set("()[]{},;+-*/\\^.@=<>&|~:!")
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if ch == "'" and not in_dq:
+            # Distinguish transpose vs string literal heuristically: toggle if preceded by space/op
+            if in_sq:
+                in_sq = False
+            elif not out or out[-1] in " ([,{;+-*/\\^=@=<>&|~:":
+                in_sq = True
+            out.append(ch)
+            i += 1
+            continue
+        if ch == '"' and not in_sq:
+            in_dq = not in_dq
+            out.append(ch)
+            i += 1
+            continue
+        if ch == " " and not in_sq and not in_dq:
+            prev_ch = out[-1] if out else ""
+            next_ch = text[i + 1] if i + 1 < n else ""
+            if prev_ch in no_space_chars or next_ch in no_space_chars:
+                i += 1
+                continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def _format_matlab_expr(expr: Expr) -> str:
+    """Fallback IR-to-MATLAB serializer for ``AnonymousFunc`` when source lines are unavailable."""
+    if isinstance(expr, Identifier):
+        return expr.name
+    if isinstance(expr, NumberLiteral):
+        return expr.raw
+    if isinstance(expr, CharLiteral):
+        return "'" + expr.value.replace("'", "''") + "'"
+    if isinstance(expr, StringLiteral):
+        return '"' + expr.value.replace('"', '""') + '"'
+    if isinstance(expr, IgnoredOutput):
+        return "~"
+    if isinstance(expr, EndIndex):
+        return "end"
+    if isinstance(expr, ColonExpr):
+        if expr.start is None and expr.stop is None:
+            return ":"
+        assert expr.start is not None and expr.stop is not None
+        if expr.step is None:
+            return f"{_format_matlab_expr(expr.start)}:{_format_matlab_expr(expr.stop)}"
+        return (
+            f"{_format_matlab_expr(expr.start)}:"
+            f"{_format_matlab_expr(expr.step)}:"
+            f"{_format_matlab_expr(expr.stop)}"
+        )
+    if isinstance(expr, UnaryOp):
+        op_s = _format_matlab_expr(expr.operand)
+        if expr.op in ("'", ".'"):
+            if isinstance(expr.operand, BinaryOp):
+                return f"({op_s}){expr.op}"
+            return f"{op_s}{expr.op}"
+        if isinstance(expr.operand, BinaryOp):
+            return f"{expr.op}({op_s})"
+        return f"{expr.op}{op_s}"
+    if isinstance(expr, BinaryOp):
+        prec = {
+            "||": 1,
+            "&&": 2,
+            "|": 3,
+            "&": 4,
+            "==": 5,
+            "~=": 5,
+            "<": 5,
+            "<=": 5,
+            ">": 5,
+            ">=": 5,
+            "+": 6,
+            "-": 6,
+            "*": 7,
+            ".*": 7,
+            "/": 7,
+            "./": 7,
+            "\\": 7,
+            ".\\": 7,
+            "^": 8,
+            ".^": 8,
+        }
+        p = prec.get(expr.op, 6)
+        lhs = _format_matlab_expr(expr.left)
+        rhs = _format_matlab_expr(expr.right)
+        if isinstance(expr.left, BinaryOp) and prec.get(expr.left.op, 6) < p:
+            lhs = f"({lhs})"
+        if isinstance(expr.right, BinaryOp) and prec.get(expr.right.op, 6) <= p:
+            rhs = f"({rhs})"
+        return f"{lhs}{expr.op}{rhs}"
+    if isinstance(expr, MatrixLiteral):
+        rows = [",".join(_format_matlab_expr(e) for e in row) for row in expr.rows]
+        return "[" + ";".join(rows) + "]"
+    if isinstance(expr, CellLiteral):
+        rows = [",".join(_format_matlab_expr(e) for e in row) for row in expr.rows]
+        return "{" + ";".join(rows) + "}"
+    if isinstance(expr, FieldAccess):
+        return f"{_format_matlab_expr(expr.target)}.{expr.field}"
+    if isinstance(expr, DynamicFieldAccess):
+        return f"{_format_matlab_expr(expr.target)}.({_format_matlab_expr(expr.field_expr)})"
+    if isinstance(expr, FuncHandle):
+        return f"@{expr.target}"
+    if isinstance(expr, AnonymousFunc):
+        return f"@({','.join(expr.params)}){_format_matlab_expr(expr.body)}"
+    if isinstance(expr, Call):
+        args_s = ",".join(_format_matlab_expr(a) for a in expr.args)
+        return f"{_format_matlab_expr(expr.target)}({args_s})"
+    if isinstance(expr, IndexAccess):
+        idx_s = ",".join(_format_matlab_expr(i) for i in expr.indices)
+        lbr, rbr = ("{", "}") if expr.is_cell else ("(", ")")
+        return f"{_format_matlab_expr(expr.target)}{lbr}{idx_s}{rbr}"
+    if isinstance(expr, AmbiguousAccess):
+        args_s = ",".join(_format_matlab_expr(a) for a in expr.args)
+        return f"{_format_matlab_expr(expr.target)}({args_s})"
+    return ""
+
+
+def _is_attr_true(attributes: Sequence[Any], attr_name: str) -> bool:
+    """Return True if MATLAB class/property/method *attributes* enable *attr_name*."""
+    return any(
+        a.name == attr_name
+        and not a.negated
+        and (
+            a.value is None
+            or (isinstance(a.value, Identifier) and a.value.name.lower() == "true")
+            or (isinstance(a.value, NumberLiteral) and a.value.raw == "1")
+        )
+        for a in attributes
+    )
+
+
 class NumpyBackendVisitor:
     """Emit readable, executable Python/NumPy source code from a ``matlab-ir`` ``Module``."""
 
@@ -288,6 +435,7 @@ class NumpyBackendVisitor:
         class_method_names: frozenset[str] = frozenset(),
         external_func_names: frozenset[str] = frozenset(),
         class_aliases: Mapping[str, str] | None = None,
+        source_text: str | None = None,
     ) -> None:
         self._extra_imports = tuple(extra_imports)
         self._symbol_aliases: dict[str, str] = dict(symbol_aliases or {})
@@ -297,6 +445,8 @@ class NumpyBackendVisitor:
         self._class_method_names: frozenset[str] = class_method_names
         self._external_func_names: frozenset[str] = external_func_names
         self._class_aliases: dict[str, str] = dict(class_aliases or {})
+        self._source_text: str | None = source_text
+        self._source_lines: list[str] | None = None
         self._lines: list[str] = []
         self._indent: int = 0
         self._local_vars_stack: list[set[str]] = [set()]
@@ -318,6 +468,20 @@ class NumpyBackendVisitor:
         self._primary_func_name = (
             module.functions[0].name if (module.functions and not module.classes) else None
         )
+        if self._source_text is not None:
+            self._source_lines = self._source_text.splitlines()
+        elif module.source_path:
+            sp = Path(module.source_path)
+            if sp.is_file():
+                try:
+                    raw_src = sp.read_text(encoding="utf-8", errors="replace")
+                    self._source_lines = raw_src.splitlines()
+                except OSError:
+                    self._source_lines = None
+            else:
+                self._source_lines = None
+        else:
+            self._source_lines = None
 
         header_comment = (
             f'"""Auto-translated from {module.source_path} via matlab-backends (NumPy)."""'
@@ -400,12 +564,23 @@ class NumpyBackendVisitor:
         self._emit(f"class {_safe_ident(cls.name)}({bases}):")
         self._indent += 1
 
-        all_props = [p for pb in cls.property_blocks for p in pb.properties]
+        stored_props = [
+            p
+            for pb in cls.property_blocks
+            if not _is_attr_true(pb.attributes, "Dependent")
+            for p in pb.properties
+        ]
+        dependent_props = {
+            p.name
+            for pb in cls.property_blocks
+            if _is_attr_true(pb.attributes, "Dependent")
+            for p in pb.properties
+        }
         self._emit("@classmethod")
         self._emit("def _init_default_props(cls, obj: Any) -> None:")
         self._indent += 1
         self._emit("super()._init_default_props(obj)")
-        for prop in all_props:
+        for prop in stored_props:
             default_expr = (
                 self._expr(prop.default) if prop.default is not None else "ml.ml_empty()"
             )
@@ -450,25 +625,43 @@ class NumpyBackendVisitor:
 
         prev_cls = self._enclosing_class
         self._enclosing_class = cls.name
+        prop_getters: dict[str, str] = {}
+        prop_setters: dict[str, str] = {}
         try:
             for mb in cls.method_blocks:
-                is_static = any(
-                    a.name == "Static"
-                    and not a.negated
-                    and (
-                        a.value is None
-                        or (isinstance(a.value, Identifier) and a.value.name.lower() == "true")
-                        or (isinstance(a.value, NumberLiteral) and a.value.raw == "1")
-                    )
-                    for a in mb.attributes
-                )
+                is_static = _is_attr_true(mb.attributes, "Static")
                 for fn in mb.functions:
                     if fn.name == cls.name:
                         continue
+                    if fn.name.startswith("get."):
+                        prop_getters[fn.name[4:]] = _safe_ident(fn.name.replace(".", "_"))
+                    elif fn.name.startswith("set."):
+                        prop_setters[fn.name[4:]] = _safe_ident(fn.name.replace(".", "_"))
                     if is_static:
                         self._emit("@staticmethod")
                     self._emit_function(fn, is_method=not is_static)
                     self._emit("")
+            # Wire Python @property descriptors for Dependent properties (and any get.<p>
+            # without a stored field) so both Python `obj.prop` and `ml.ml_getfield` work.
+            stored_names = {p.name for p in stored_props}
+            for pname in sorted(dependent_props | (set(prop_getters) - stored_names)):
+                gname = prop_getters.get(pname)
+                sname = prop_setters.get(pname)
+                safe_p = _safe_ident(pname)
+                if gname and sname:
+                    self._emit(f"def _prop_set_{safe_p}(self: Any, val: Any) -> None:")
+                    self._indent += 1
+                    self._emit(f"self.{sname}(val)")
+                    self._indent -= 1
+                    self._emit(f"{safe_p} = property({gname}, _prop_set_{safe_p})")
+                elif gname:
+                    self._emit(f"{safe_p} = property({gname})")
+                elif sname:
+                    self._emit(f"def _prop_set_{safe_p}(self: Any, val: Any) -> None:")
+                    self._indent += 1
+                    self._emit(f"self.{sname}(val)")
+                    self._indent -= 1
+                    self._emit(f"{safe_p} = property(None, _prop_set_{safe_p})")
         finally:
             self._enclosing_class = prev_cls
 
@@ -1551,10 +1744,12 @@ class NumpyBackendVisitor:
                 )
             else:
                 inner = f"(lambda {params}: {body_code})"
+            matlab_src = self._extract_anon_matlab_src(expr)
+            tagged = f"ml.ml_anon({inner}, {matlab_src!r})"
             if free_locals:
                 binds = ", ".join(f"{_safe_ident(v)}={_safe_ident(v)}" for v in free_locals)
-                return f"(lambda {binds}: {inner})()"
-            return inner
+                return f"(lambda {binds}: {tagged})()"
+            return tagged
 
         if isinstance(expr, FuncHandle):
             if expr.target in _OP_FUNC_HANDLES:
@@ -1621,6 +1816,26 @@ class NumpyBackendVisitor:
         raise TypeError(msg)
 
 
+    def _extract_anon_matlab_src(self, expr: AnonymousFunc) -> str:
+        """Extract or reconstruct the canonical MATLAB ``func2str`` string for *expr*."""
+        span = expr.span
+        lines = self._source_lines
+        if span is not None and lines is not None:
+            if 1 <= span.start_line <= len(lines) and 1 <= span.end_line <= len(lines):
+                if span.start_line == span.end_line:
+                    raw = lines[span.start_line - 1][span.start_col : span.end_col]
+                else:
+                    parts = [lines[span.start_line - 1][span.start_col :]]
+                    for ln in range(span.start_line, span.end_line - 1):
+                        parts.append(lines[ln])
+                    parts.append(lines[span.end_line - 1][: span.end_col])
+                    raw = "\n".join(parts)
+                norm = _normalize_matlab_anon_src(raw)
+                if norm.startswith("@"):
+                    return norm
+        return _normalize_matlab_anon_src(_format_matlab_expr(expr))
+
+
 def emit_module(
     module: Module,
     *,
@@ -1628,6 +1843,7 @@ def emit_module(
     symbol_aliases: Mapping[str, str] | None = None,
     enclosing_class: str | None = None,
     private_aliases: Mapping[str, str] | None = None,
+    source_text: str | None = None,
 ) -> str:
     """Emit Python/NumPy source code for an already-lowered ``Module`` IR."""
     return NumpyBackendVisitor(
@@ -1635,6 +1851,7 @@ def emit_module(
         symbol_aliases=symbol_aliases,
         enclosing_class=enclosing_class,
         private_aliases=private_aliases,
+        source_text=source_text,
     ).emit(module)
 
 
@@ -1654,6 +1871,7 @@ def translate_source(
         extra_imports=extra_imports,
         symbol_aliases=symbol_aliases,
         enclosing_class=enclosing_class,
+        source_text=source,
     )
 
 

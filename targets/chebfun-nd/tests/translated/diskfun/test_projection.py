@@ -17,7 +17,7 @@ def test_projection() -> Any:
     pass_ = ml.ml_empty()
     f = ml.ml_empty()
     tol = ml.ml_mtimes(100, ml.ml_getfield(ml.ml_getfield(chebfunpref(), 'cheb2Prefs'), 'chebfun2eps'))
-    f = diskfun((lambda x, y: ml.ml_add(1, ml.ml_mtimes(0, x))))
+    f = diskfun(ml.ml_anon((lambda x, y: ml.ml_add(1, ml.ml_mtimes(0, x))), '@(x,y)1+0*x'))
     U = ml.ml_add(ml.ml_dispatch('sample', f, 16, 17), ml.ml_mtimes(ml.ml_sub(1, ml.ml_mtimes(2, ml.rand(17, 16))), 1e-10))
     g = diskfun(U)
     m = 101
@@ -30,7 +30,7 @@ def test_projection() -> Any:
     id2 = ml.ml_colon(ml.ml_add(ml.ml_mrdivide(ml.ml_sub(m, 1), 2), 1), m)
     id3 = ml.ml_colon(m, ml.ml_add(ml.ml_mrdivide(ml.ml_sub(m, 1), 2), 1), ml.ml_neg(1))
     pass_ = ml.ml_set_cow(pass_, (ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(V, id1, id1), ml.ml_get(V, id3, id2)), ml.inf), tol)) and ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(V, id1, id2), ml.ml_get(V, id3, id1)), ml.inf), tol))), 2)
-    f = diskfun((lambda x, y: ml.ml_add(ml.cos(ml.ml_times(ml.ml_mtimes(ml.pi, x), y)), ml.sin(ml.ml_mtimes(ml.ml_mtimes(3, ml.pi), x)))))
+    f = diskfun(ml.ml_anon((lambda x, y: ml.ml_add(ml.cos(ml.ml_times(ml.ml_mtimes(ml.pi, x), y)), ml.sin(ml.ml_mtimes(ml.ml_mtimes(3, ml.pi), x)))), '@(x,y)cos(pi*x.*y)+sin(3*pi*x)'))
     U = ml.ml_add(ml.ml_dispatch('sample', f, 16, 17), ml.ml_mtimes(ml.ml_sub(1, ml.ml_mtimes(2, ml.rand(17, 16))), 1e-10))
     g = diskfun(U)
     m = 101
@@ -43,7 +43,7 @@ def test_projection() -> Any:
     id2 = ml.ml_colon(ml.ml_add(ml.ml_mrdivide(ml.ml_sub(m, 1), 2), 1), m)
     id3 = ml.ml_colon(m, ml.ml_add(ml.ml_mrdivide(ml.ml_sub(m, 1), 2), 1), ml.ml_neg(1))
     pass_ = ml.ml_set_cow(pass_, (ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(V, id1, id1), ml.ml_get(V, id3, id2)), ml.inf), ml.ml_mtimes(10, tol))) and ml.ml_bool(ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(V, id1, id2), ml.ml_get(V, id3, id1)), ml.inf), ml.ml_mtimes(10, tol)))), 4)
-    f = diskfun((lambda x, y, z: ml.ml_add(ml.cos(ml.ml_times(ml.ml_mtimes(ml.pi, x), y)), ml.ml_times(x, ml.sin(ml.ml_times(ml.ml_mtimes(ml.pi, x), y))))))
+    f = diskfun(ml.ml_anon((lambda x, y, z: ml.ml_add(ml.cos(ml.ml_times(ml.ml_mtimes(ml.pi, x), y)), ml.ml_times(x, ml.sin(ml.ml_times(ml.ml_mtimes(ml.pi, x), y))))), '@(x,y,z)cos(pi*x.*y)+x.*sin(pi*x.*y)'))
     temp = ml.ml_getfield(f, 'idxPlus')
     f = ml.ml_setfield(f, 'idxPlus', ml.ml_getfield(f, 'idxMinus'))
     f = ml.ml_setfield(f, 'idxMinus', temp)

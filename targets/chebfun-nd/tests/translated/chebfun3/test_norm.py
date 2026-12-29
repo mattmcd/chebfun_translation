@@ -18,14 +18,14 @@ def test_norm(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_lt(_nargin, 1)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(1000, ml.ml_getfield(ml.ml_getfield(pref, 'cheb3Prefs'), 'chebfun3eps'))
-    f = chebfun3((lambda x, y, z: x))
+    f = chebfun3(ml.ml_anon((lambda x, y, z: x), '@(x,y,z)x'))
     exact = ml.ml_mtimes(2, ml.sqrt(ml.ml_mrdivide(2, 3)))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.abs(ml.ml_sub(ml.norm(f), exact)), tol), 1)
     exact = 1
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.abs(ml.ml_sub(ml.norm(f, 'inf'), exact)), tol), 2)
     exact = ml.ml_mpower(ml.ml_mrdivide(8, 5), ml.ml_mrdivide(1, 4))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.abs(ml.ml_sub(ml.norm(f, 4), exact)), tol), 3)
-    f = chebfun3((lambda x, y, z: ml.ml_mtimes(1j, x)))
+    f = chebfun3(ml.ml_anon((lambda x, y, z: ml.ml_mtimes(1j, x)), '@(x,y,z)1i*x'))
     exact = ml.ml_mtimes(2, ml.sqrt(ml.ml_mrdivide(2, 3)))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.abs(ml.ml_sub(ml.norm(f), exact)), tol), 4)
     exact = 1

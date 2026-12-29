@@ -17,7 +17,7 @@ def test_contour3(pref: Any = _UNSET) -> Any:
     pass_ = ml.ml_empty()
     if ml.ml_bool(ml.ml_eq(_nargin, 0)):
         pref = chebfunpref()
-    f = chebfun2((lambda x, y: ml.cos(ml.ml_times(x, y))))
+    f = chebfun2(ml.ml_anon((lambda x, y: ml.cos(ml.ml_times(x, y))), '@(x,y)cos(x.*y)'))
     x = ml.ml_colon(ml.ml_neg(1), 1, 0.1)
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.meshgrid, x)
     xx = _out_0

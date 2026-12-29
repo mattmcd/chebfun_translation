@@ -21,7 +21,7 @@ def test_uplus(pref: Any = _UNSET) -> Any:
     j = 1
     D = ml.ml_vertcat(ml.ml_horzcat(ml.ml_neg(1), 1, ml.ml_neg(1), 1), ml.ml_horzcat(ml.ml_neg(2), 2, ml.ml_neg(2), 2), ml.ml_horzcat(ml.ml_neg(1), ml.pi, 0, ml.ml_mtimes(2, ml.pi)))
     for r in ml.ml_iter(ml.ml_colon(1, ml.size(D, 1))):
-        f = chebfun2((lambda x, y: ml.cos(ml.ml_times(x, y))), ml.ml_get(D, r, ml.ML_COLON))
+        f = chebfun2(ml.ml_anon((lambda x, y: ml.cos(ml.ml_times(x, y))), '@(x,y)cos(x.*y)'), ml.ml_get(D, r, ml.ML_COLON))
         uplusF = f
         tolr = ml.ml_mtimes(ml.norm(ml.ml_get(D, r, ml.ML_COLON), ml.inf), tol)
         pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f, uplusF)), tolr), j)

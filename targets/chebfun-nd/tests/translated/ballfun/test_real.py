@@ -20,11 +20,11 @@ def test_real(pref: Any = _UNSET) -> Any:
         if ml.ml_bool(ml.ml_eq(_nargin, 0)):
             pref = chebfunpref()
         tol = ml.ml_mtimes(1e4, ml.ml_getfield(ml.ml_getfield(pref, 'techPrefs'), 'chebfuneps'))
-        f = ml.real(ballfun((lambda x, y, z: ml.ml_add(x, ml.ml_mtimes(1j, y)))))
-        exact = ballfun((lambda x, y, z: x))
+        f = ml.real(ballfun(ml.ml_anon((lambda x, y, z: ml.ml_add(x, ml.ml_mtimes(1j, y))), '@(x,y,z)x+1i*y')))
+        exact = ballfun(ml.ml_anon((lambda x, y, z: x), '@(x,y,z)x'))
         pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f, exact)), tol), 1)
-        f = ml.real(ballfun((lambda x, y, z: ml.ml_add(ml.sin(z), ml.ml_mtimes(1j, ml.cos(y))))))
-        exact = ballfun((lambda x, y, z: ml.sin(z)))
+        f = ml.real(ballfun(ml.ml_anon((lambda x, y, z: ml.ml_add(ml.sin(z), ml.ml_mtimes(1j, ml.cos(y)))), '@(x,y,z)sin(z)+1i*cos(y)')))
+        exact = ballfun(ml.ml_anon((lambda x, y, z: ml.sin(z)), '@(x,y,z)sin(z)'))
         pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f, exact)), tol), 2)
         if ml.ml_bool(ml.ml_gt(_nargout, 0)):
             pass_ = ml.all(ml.ml_get(pass_, ml.ML_COLON))

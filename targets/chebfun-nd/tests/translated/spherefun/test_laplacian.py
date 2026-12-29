@@ -30,9 +30,9 @@ def test_laplacian() -> Any:
     lam0 = ml.ml_mrdivide(ml.pi, ml.sqrt(2))
     th0 = ml.ml_mrdivide(ml.ml_sub(ml.sqrt(5), 2), 2)
     sig2 = 1
-    r2 = (lambda lam0=lam0, th0=th0: (lambda lam, th: ml.ml_mtimes(2, ml.ml_sub(ml.ml_sub(1, ml.ml_times(ml.ml_mtimes(ml.sin(th), ml.sin(th0)), ml.cos(ml.ml_sub(lam, lam0)))), ml.ml_mtimes(ml.cos(th), ml.cos(th0))))))()
-    f = (lambda r2=r2, sig2=sig2: (lambda lam, th: ml.exp(ml.ml_mtimes(ml.ml_neg(sig2), ml.ml_get(r2, lam, th)))))()
-    exact = (lambda r2=r2, sig2=sig2: (lambda lam, th: ml.ml_times(ml.ml_mtimes(sig2, ml.exp(ml.ml_mtimes(ml.ml_neg(sig2), ml.ml_get(r2, lam, th)))), ml.ml_add(ml.ml_neg(4), ml.ml_times(ml.ml_get(r2, lam, th), ml.ml_sub(2, ml.ml_mtimes(sig2, ml.ml_add(ml.ml_neg(4), ml.ml_get(r2, lam, th)))))))))()
+    r2 = (lambda lam0=lam0, th0=th0: ml.ml_anon((lambda lam, th: ml.ml_mtimes(2, ml.ml_sub(ml.ml_sub(1, ml.ml_times(ml.ml_mtimes(ml.sin(th), ml.sin(th0)), ml.cos(ml.ml_sub(lam, lam0)))), ml.ml_mtimes(ml.cos(th), ml.cos(th0))))), '@(lam,th)2*(1-(sin(th)*sin(th0)).*cos(lam-lam0)-cos(th)*cos(th0))'))()
+    f = (lambda r2=r2, sig2=sig2: ml.ml_anon((lambda lam, th: ml.exp(ml.ml_mtimes(ml.ml_neg(sig2), ml.ml_get(r2, lam, th)))), '@(lam,th)exp(-sig2*r2(lam,th))'))()
+    exact = (lambda r2=r2, sig2=sig2: ml.ml_anon((lambda lam, th: ml.ml_times(ml.ml_mtimes(sig2, ml.exp(ml.ml_mtimes(ml.ml_neg(sig2), ml.ml_get(r2, lam, th)))), ml.ml_add(ml.ml_neg(4), ml.ml_times(ml.ml_get(r2, lam, th), ml.ml_sub(2, ml.ml_mtimes(sig2, ml.ml_add(ml.ml_neg(4), ml.ml_get(r2, lam, th)))))))), '@(lam,th)sig2*exp(-sig2*r2(lam,th)).*(-4+r2(lam,th).*(2-sig2*(-4+r2(lam,th))))'))()
     lap = ml.ml_dispatch('laplacian', spherefun(f))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(SampleError(exact, lap), ml.ml_mtimes(10, tol)), ml.ml_add(ml.ml_end(pass_, 0, 1), 1))
     return pass_

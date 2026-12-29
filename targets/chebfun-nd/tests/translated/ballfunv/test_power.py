@@ -21,9 +21,9 @@ def test_power(pref: Any = _UNSET) -> Any:
         if ml.ml_bool(ml.ml_eq(_nargin, 0)):
             pref = chebfunpref()
         tol = ml.ml_mtimes(1e4, ml.ml_getfield(ml.ml_getfield(pref, 'techPrefs'), 'chebfuneps'))
-        f = ballfun((lambda x, y, z: ml.ml_times(ml.cos(ml.ml_times(x, y)), z)))
-        zero = ballfun((lambda x, y, z: 0))
-        one = ballfun((lambda r, lam, th: 1))
+        f = ballfun(ml.ml_anon((lambda x, y, z: ml.ml_times(ml.cos(ml.ml_times(x, y)), z)), '@(x,y,z)cos(x.*y).*z'))
+        zero = ballfun(ml.ml_anon((lambda x, y, z: 0), '@(x,y,z)0'))
+        one = ballfun(ml.ml_anon((lambda r, lam, th: 1), '@(r,lam,th)1'))
         F = ballfunv(f, zero, zero)
         n = 2
         H = ml.ml_power(F, n)

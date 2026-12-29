@@ -1,6 +1,6 @@
 [project]
 name = "matlab-backends"
-version = "0.10.0"
+version = "0.11.0"
 description = "Code generation backends lowering matlab-ir to NumPy/SciPy (and future targets)"
 readme = "README.md"
 requires-python = ">=3.12"

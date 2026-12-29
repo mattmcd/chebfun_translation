@@ -18,7 +18,7 @@ def test_divgrad(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_eq(_nargin, 0)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(50, ml.ml_getfield(ml.ml_getfield(pref, 'cheb2Prefs'), 'chebfun2eps'))
-    F = chebfun2v((lambda x, y: ml.cos(x)), (lambda x, y: ml.sin(y)))
+    F = chebfun2v(ml.ml_anon((lambda x, y: ml.cos(x)), '@(x,y)cos(x)'), ml.ml_anon((lambda x, y: ml.sin(y)), '@(x,y)sin(y)'))
     divgradF = ml.ml_add(ml.ml_dispatch('diffx', ml.ml_get(F, 1), 2), ml.ml_dispatch('diffy', ml.ml_get(F, 2), 2))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(divgradF, ml.ml_dispatch('divgrad', F))), tol), 1)
     return pass_

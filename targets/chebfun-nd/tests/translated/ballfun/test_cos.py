@@ -20,8 +20,8 @@ def test_cos(pref: Any = _UNSET) -> Any:
         if ml.ml_bool(ml.ml_eq(_nargin, 0)):
             pref = chebfunpref()
         tol = ml.ml_mtimes(1e2, ml.ml_getfield(ml.ml_getfield(pref, 'techPrefs'), 'chebfuneps'))
-        f = ml.cos(ballfun((lambda x, y, z: x)))
-        exact = ballfun((lambda x, y, z: ml.cos(x)))
+        f = ml.cos(ballfun(ml.ml_anon((lambda x, y, z: x), '@(x,y,z)x')))
+        exact = ballfun(ml.ml_anon((lambda x, y, z: ml.cos(x)), '@(x,y,z)cos(x)'))
         pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f, exact)), tol), 1)
         if ml.ml_bool(ml.ml_gt(_nargout, 0)):
             pass_ = ml.all(ml.ml_get(pass_, ml.ML_COLON))

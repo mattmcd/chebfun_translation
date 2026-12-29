@@ -36,10 +36,10 @@ def compose(f: Any = _UNSET, op: Any = _UNSET, *_varargin: Any) -> Any:
             elif ml.ml_bool((ml.ml_bool(ml.ml_not(ml.ml_get(isTrig, 1))) and ml.ml_bool(ml.ml_get(isTrig, 2)))):
                 funtype = 'trigy'
             opcolumn = ml.ml_get(op, ml.ML_COLON, 1)
-            F = chebfun2((lambda f=f, opcolumn=opcolumn: (lambda x, y: ml.ml_get(opcolumn, ml.feval(f, x, y))))(), ml.ml_getfield(f, 'domain'), funtype)
+            F = chebfun2((lambda f=f, opcolumn=opcolumn: ml.ml_anon((lambda x, y: ml.ml_get(opcolumn, ml.feval(f, x, y))), '@(x,y)opcolumn(feval(f,x,y))'))(), ml.ml_getfield(f, 'domain'), funtype)
             for jj in ml.ml_iter(ml.ml_colon(2, nColumns)):
                 opcolumn = ml.ml_get(op, ml.ML_COLON, jj)
-                F = ml.ml_vertcat(F, chebfun2((lambda f=f, opcolumn=opcolumn: (lambda x, y: ml.ml_get(opcolumn, ml.feval(f, x, y))))(), ml.ml_getfield(f, 'domain'), funtype))
+                F = ml.ml_vertcat(F, chebfun2((lambda f=f, opcolumn=opcolumn: ml.ml_anon((lambda x, y: ml.ml_get(opcolumn, ml.feval(f, x, y))), '@(x,y)opcolumn(feval(f,x,y))'))(), ml.ml_getfield(f, 'domain'), funtype))
             f = F
         else:
             ml.error('CHEBFUN:CHEBFUN2:COMPOSE:Columns', 'The CHEBFUN object must have 1, 2, or 3 columns.')
@@ -55,7 +55,7 @@ def compose(f: Any = _UNSET, op: Any = _UNSET, *_varargin: Any) -> Any:
             funtype = 'trigx'
         elif ml.ml_bool((ml.ml_bool(ml.ml_not(ml.ml_get(isTrig, 1))) and ml.ml_bool(ml.ml_get(isTrig, 2)))):
             funtype = 'trigy'
-        f = chebfun2((lambda f=f, op=op: (lambda x, y: ml.ml_get(op, ml.feval(f, x, y))))(), ml.ml_getfield(f, 'domain'), funtype)
+        f = chebfun2((lambda f=f, op=op: ml.ml_anon((lambda x, y: ml.ml_get(op, ml.feval(f, x, y))), '@(x,y)op(feval(f,x,y))'))(), ml.ml_getfield(f, 'domain'), funtype)
     elif ml.ml_bool((ml.ml_bool(ml.ml_eq(_nargin, 3)) and ml.ml_bool(ml.ml_eq(ml.nargin(op), 2)))):
         g = ml.ml_cell_get(varargin, 1)
         funtype = 'cheb'
@@ -81,7 +81,7 @@ def compose(f: Any = _UNSET, op: Any = _UNSET, *_varargin: Any) -> Any:
             f = chebfun2(f, ml.ml_getfield(g, 'domain'))
         if ml.ml_bool(ml.ml_not(ml.ml_dispatch('domainCheck', f, g))):
             ml.error('CHEBFUN:CHEBFUN2:COMPOSE:DomainIncompatible', 'The CHEBFUN2 objects do not share the same domain')
-        f = chebfun2((lambda f=f, g=g, op=op: (lambda x, y: ml.ml_get(op, ml.feval(f, x, y), ml.feval(g, x, y))))(), ml.ml_getfield(f, 'domain'), funtype)
+        f = chebfun2((lambda f=f, g=g, op=op: ml.ml_anon((lambda x, y: ml.ml_get(op, ml.feval(f, x, y), ml.feval(g, x, y))), '@(x,y)op(feval(f,x,y),feval(g,x,y))'))(), ml.ml_getfield(f, 'domain'), funtype)
     else:
         ml.error('CHEBFUN:CHEBFUN2:COMPOSE:OP', 'NARGIN(OP) not correct.')
     return f

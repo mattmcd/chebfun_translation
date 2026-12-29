@@ -19,6 +19,6 @@ def test_iszero() -> Any:
     pass_ = ml.ml_set_cow(pass_, ml.ml_dispatch('iszero', f), 2)
     f = chebfun3(2)
     pass_ = ml.ml_set_cow(pass_, ml.ml_not(ml.ml_dispatch('iszero', f)), 3)
-    f = chebfun3((lambda x, y, z: ml.ml_sub(ml.ml_add(x, y), z)))
+    f = chebfun3(ml.ml_anon((lambda x, y, z: ml.ml_sub(ml.ml_add(x, y), z)), '@(x,y,z)x+y-z'))
     pass_ = ml.ml_set_cow(pass_, ml.ml_not(ml.ml_dispatch('iszero', f)), 4)
     return pass_

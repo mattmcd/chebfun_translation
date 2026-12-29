@@ -19,7 +19,7 @@ def times(f: Any = _UNSET, g: Any = _UNSET) -> Any:
         elif ml.ml_bool(ml.isa(g, 'chebfun3t')):
             sameDom = ml.ml_dispatch('domainCheck', f, g)
             if ml.ml_bool(sameDom):
-                h = chebfun3t((lambda f=f, g=g: (lambda x, y, z: ml.ml_times(ml.feval(f, x, y, z), ml.feval(g, x, y, z))))(), ml.ml_getfield(f, 'domain'))
+                h = chebfun3t((lambda f=f, g=g: ml.ml_anon((lambda x, y, z: ml.ml_times(ml.feval(f, x, y, z), ml.feval(g, x, y, z))), '@(x,y,z)feval(f,x,y,z).*feval(g,x,y,z)'))(), ml.ml_getfield(f, 'domain'))
             else:
                 ml.error('CHEBFUN:CHEBFUN3T:times:domain', 'Inconsistent domains')
         else:

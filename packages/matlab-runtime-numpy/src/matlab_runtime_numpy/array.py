@@ -1564,6 +1564,10 @@ def ml_rdivide(a: Any, b: Any) -> Any:
         if ok:
             return res
         return a / b
+    if sp_sparse.issparse(a) and not sp_sparse.issparse(b):
+        bb_s = ml_array(b)
+        if _is_scalar_array(bb_s):
+            return (a / bb_s.reshape(-1)[0]).tocsc()
     aa, bb = _align_nd(ml_array(a), ml_array(b))
     with np.errstate(divide="ignore", invalid="ignore"):
         res = aa / bb
@@ -1592,6 +1596,10 @@ def ml_mrdivide(a: Any, b: Any, *extra: Any) -> Any:
         if ok:
             return res
         return a / b
+    if sp_sparse.issparse(a) and not sp_sparse.issparse(b):
+        bb_s = ml_array(b)
+        if _is_scalar_array(bb_s):
+            return (a / bb_s.reshape(-1)[0]).tocsc()
     aa, bb = ml_array(a), ml_array(b)
     if _is_scalar_array(bb):
         with np.errstate(divide="ignore", invalid="ignore"):
@@ -1641,6 +1649,20 @@ def ml_power(a: Any, b: Any, *extra: Any) -> Any:
         if ok:
             return res
         return a**b
+    if sp_sparse.issparse(a) and not sp_sparse.issparse(b):
+        bb_s = ml_array(b)
+        if _is_scalar_array(bb_s):
+            exp = bb_s.ravel()[0]
+            if not np.iscomplexobj(exp) and float(np.real(exp)) > 0:
+                exp_f = float(np.real(exp))
+                is_neg_frac = (
+                    not np.iscomplexobj(a)
+                    and exp_f != float(int(exp_f))
+                    and bool(np.any(a.data < 0))
+                )
+                if is_neg_frac:
+                    return a.astype(np.complex128).power(exp_f).tocsc()
+                return a.power(exp_f).tocsc()
     aa, bb = _align_nd(ml_array(a), ml_array(b))
     if not (np.iscomplexobj(aa) or np.iscomplexobj(bb)):
         with np.errstate(invalid="ignore"):

@@ -20,7 +20,7 @@ def test_ode45(pref: Any = _UNSET) -> Any:
     tol = ml.ml_mtimes(100, ml.ml_getfield(ml.ml_getfield(pref, 'cheb2Prefs'), 'chebfun2eps'))
     t0 = 0
     Tend = 30
-    F = chebfun2v((lambda h, hp: hp), (lambda h, hp: ml.ml_sub(ml.ml_neg(1), ml.ml_mtimes(0.01, hp))), (lambda h, hp: ml.ml_add(1, ml.ml_mtimes(0, h))), ml.ml_horzcat(0, 30, 0, 2))
+    F = chebfun2v(ml.ml_anon((lambda h, hp: hp), '@(h,hp)hp'), ml.ml_anon((lambda h, hp: ml.ml_sub(ml.ml_neg(1), ml.ml_mtimes(0.01, hp))), '@(h,hp)-1-.01*hp'), ml.ml_anon((lambda h, hp: ml.ml_add(1, ml.ml_mtimes(0, h))), '@(h,hp)1+0*h'), ml.ml_horzcat(0, 30, 0, 2))
     u0 = ml.ml_horzcat(2, 0, 0)
     options = ml.odeset('RelTol', ml.ml_mtimes(100, ml.eps), 'events', p1Event1)
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.ode45, F, ml.ml_horzcat(t0, Tend), u0, options)
@@ -29,7 +29,7 @@ def test_ode45(pref: Any = _UNSET) -> Any:
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(Y, 0, 1), ml.ml_get(u0, 1))), 1e-3), 1)
     pass_ = ml.ml_set_cow(pass_, 1, 2)
     try:
-        g = chebfun2v((lambda x, y: x), (lambda x, y: y))
+        g = chebfun2v(ml.ml_anon((lambda x, y: x), '@(x,y)x'), ml.ml_anon((lambda x, y: y), '@(x,y)y'))
         A = ml.ml_vertcat(ml.ml_horzcat(2, ml.ml_neg(2)), ml.ml_horzcat(0, 1))
         G = ml.ml_mtimes(A, g)
         T = ml.ml_horzcat(0, 1)

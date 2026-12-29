@@ -19,7 +19,7 @@ def test_mean2(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_lt(_nargin, 1)):
         pref = chebfunpref()
     tol = ml.ml_getfield(ml.ml_getfield(pref, 'cheb3Prefs'), 'chebfun3eps')
-    f = chebfun3((lambda x, y, z: ml.ml_times(ml.ml_times(ml.ml_power(x, 2), ml.ml_power(y, 4)), ml.exp(z))))
-    g = chebfun((lambda z: ml.ml_mrdivide(ml.exp(z), 15)))
+    f = chebfun3(ml.ml_anon((lambda x, y, z: ml.ml_times(ml.ml_times(ml.ml_power(x, 2), ml.ml_power(y, 4)), ml.exp(z))), '@(x,y,z)x.^2.*y.^4.*exp(z)'))
+    g = chebfun(ml.ml_anon((lambda z: ml.ml_mrdivide(ml.exp(z), 15)), '@(z)exp(z)/15'))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_dispatch('mean2', f), g)), tol), 1)
     return pass_

@@ -17,10 +17,10 @@ def test_feval() -> Any:
     pass_ = ml.ml_empty()
     tol = ml.ml_mtimes(1000, ml.ml_getfield(ml.ml_getfield(chebfunpref(), 'cheb2Prefs'), 'chebfun2eps'))
     ml.rng(9)
-    f = (lambda x, y: ml.ml_add(ml.sin(ml.ml_add(x, y)), 1))
-    g = (lambda x, y: ml.ml_add(ml.cos(ml.ml_add(x, y)), 1))
+    f = ml.ml_anon((lambda x, y: ml.ml_add(ml.sin(ml.ml_add(x, y)), 1)), '@(x,y)sin(x+y)+1')
+    g = ml.ml_anon((lambda x, y: ml.ml_add(ml.cos(ml.ml_add(x, y)), 1)), '@(x,y)cos(x+y)+1')
     u = diskfunv(f, g)
-    uexact = (lambda f=f, g=g: (lambda x, y: ml.ml_horzcat(ml.ml_get(f, x, y), ml.ml_get(g, x, y))))()
+    uexact = (lambda f=f, g=g: ml.ml_anon((lambda x, y: ml.ml_horzcat(ml.ml_get(f, x, y), ml.ml_get(g, x, y))), '@(x,y)[f(x,y)g(x,y)]'))()
     x = ml.rand(1, 2)
     x = ml.ml_mrdivide(x, ml.sqrt(ml.sum(ml.ml_power(x, 2))))
     y = ml.ml_get(x, 1, 2)
@@ -31,12 +31,12 @@ def test_feval() -> Any:
     y = ml.ml_rdivide(ml.ml_get(x, ml.ML_COLON, 2), nrm)
     x = ml.ml_rdivide(ml.ml_get(x, ml.ML_COLON, 1), nrm)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(u, x, y), ml.ml_ctranspose(ml.ml_get(uexact, x, y))), ml.inf), tol), 2)
-    f = (lambda x, y: ml.ml_add(ml.sin(ml.ml_add(x, y)), 1))
-    g = (lambda x, y: ml.ml_add(ml.cos(ml.ml_add(x, y)), 1))
+    f = ml.ml_anon((lambda x, y: ml.ml_add(ml.sin(ml.ml_add(x, y)), 1)), '@(x,y)sin(x+y)+1')
+    g = ml.ml_anon((lambda x, y: ml.ml_add(ml.cos(ml.ml_add(x, y)), 1)), '@(x,y)cos(x+y)+1')
     u = diskfunv(f, g)
     f = redefine_function_handle(f)
     g = redefine_function_handle(g)
-    uexact = (lambda f=f, g=g: (lambda t, r: ml.ml_horzcat(ml.ml_get(f, t, r), ml.ml_get(g, t, r))))()
+    uexact = (lambda f=f, g=g: ml.ml_anon((lambda t, r: ml.ml_horzcat(ml.ml_get(f, t, r), ml.ml_get(g, t, r))), '@(t,r)[f(t,r)g(t,r)]'))()
     th = ml.ml_sub(ml.ml_mtimes(2, ml.rand()), 1)
     rad = ml.ml_mtimes(ml.pi, ml.ml_sub(ml.ml_mtimes(2, ml.rand()), 1))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(u, th, rad, 'polar'), ml.ml_ctranspose(ml.ml_get(uexact, th, rad))), ml.inf), tol), 3)
@@ -52,5 +52,5 @@ def test_feval() -> Any:
     return pass_
 
 def redefine_function_handle(f: Any = _UNSET) -> Any:
-    f = (lambda f=f: (lambda th, r: diskfun.pol2cartf(f, th, r)))()
+    f = (lambda f=f: ml.ml_anon((lambda th, r: diskfun.pol2cartf(f, th, r)), '@(th,r)diskfun.pol2cartf(f,th,r)'))()
     return f

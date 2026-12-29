@@ -19,7 +19,7 @@ def test_transpose() -> Any:
     f = spherefunv()
     pass_ = ml.ml_set_cow(pass_, ml.isempty(ml.ml_ctranspose(f)), 1)
     pass_ = ml.ml_set_cow(pass_, ml.isempty(ml.ml_transpose(f)), 2)
-    f = spherefun((lambda x, y, z: ml.cos(ml.ml_times(ml.ml_times(ml.ml_add(x, 0.1), y), z))))
+    f = spherefun(ml.ml_anon((lambda x, y, z: ml.cos(ml.ml_times(ml.ml_times(ml.ml_add(x, 0.1), y), z))), '@(x,y,z)cos((x+.1).*y.*z)'))
     u = ml.ml_dispatch('grad', f)
     _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.size, ml.ml_ctranspose(u))
     m = _out_0

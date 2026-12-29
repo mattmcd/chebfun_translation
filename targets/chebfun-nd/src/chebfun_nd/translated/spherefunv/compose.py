@@ -28,7 +28,7 @@ def compose(f: Any = _UNSET, op: Any = _UNSET) -> Any:
         tol = ml.ml_mtimes(ml.ml_mtimes(ml.ml_mtimes(100, chebfun2eps()), ml.max(ml.ml_dispatch('vscale', f), ml.ml_dispatch('vscale', op))), ml.norm(ml.ml_getfield(f1, 'domain'), ml.inf))
         if ml.ml_bool(ml.ml_not(isSubset(rangef, ml.ml_getfield(op, 'domain'), tol))):
             ml.error('CHEBFUN:SPHEREFUNV:COMPOSE:DomainMismatch3', 'OP(F) is not defined, since image(F) is not contained in domain(OP).')
-        f = spherefun((lambda f1=f1, f2=f2, f3=f3, op=op: (lambda x, y, z: ml.ml_get(op, ml.feval(f1, x, y, z), ml.feval(f2, x, y, z), ml.feval(f3, x, y, z))))())
+        f = spherefun((lambda f1=f1, f2=f2, f3=f3, op=op: ml.ml_anon((lambda x, y, z: ml.ml_get(op, ml.feval(f1, x, y, z), ml.feval(f2, x, y, z), ml.feval(f3, x, y, z))), '@(x,y,z)op(feval(f1,x,y,z),feval(f2,x,y,z),feval(f3,x,y,z))'))())
     elif ml.ml_bool(ml.isa(op, 'chebfun3v')):
         if ml.ml_bool(ml.ml_ne(ml.ml_getfield(op, 'nComponents'), 3)):
             ml.error('CHEBFUN:SPHEREFUNV:compose:nComponents', 'CHEBFUN3V(SPHEREFUNV) is defined for CHEBFUN3V objects with 3 components.')
@@ -42,7 +42,7 @@ def compose(f: Any = _UNSET, op: Any = _UNSET) -> Any:
         tol = ml.ml_mtimes(ml.ml_mtimes(ml.ml_mtimes(100, chebfun2eps()), ml.max(ml.ml_dispatch('vscale', f), ml.ml_dispatch('vscale', op))), ml.norm(ml.ml_getfield(f1, 'domain'), ml.inf))
         if ml.ml_bool(ml.ml_not(isSubset(rangef, ml.ml_getfield(op1, 'domain'), tol))):
             ml.error('CHEBFUN:SPHEREFUNV:COMPOSE:DomainMismatch3v', 'OP(F) is not defined, since image(F) is not contained in domain(OP).')
-        f = spherefunv((lambda f1=f1, f2=f2, f3=f3, op1=op1: (lambda x, y, z: ml.ml_get(op1, ml.feval(f1, x, y, z), ml.feval(f2, x, y, z), ml.feval(f3, x, y, z))))(), (lambda f1=f1, f2=f2, f3=f3, op2=op2: (lambda x, y, z: ml.ml_get(op2, ml.feval(f1, x, y, z), ml.feval(f2, x, y, z), ml.feval(f3, x, y, z))))(), (lambda f1=f1, f2=f2, f3=f3, op3=op3: (lambda x, y, z: ml.ml_get(op3, ml.feval(f1, x, y, z), ml.feval(f2, x, y, z), ml.feval(f3, x, y, z))))())
+        f = spherefunv((lambda f1=f1, f2=f2, f3=f3, op1=op1: ml.ml_anon((lambda x, y, z: ml.ml_get(op1, ml.feval(f1, x, y, z), ml.feval(f2, x, y, z), ml.feval(f3, x, y, z))), '@(x,y,z)op1(feval(f1,x,y,z),feval(f2,x,y,z),feval(f3,x,y,z))'))(), (lambda f1=f1, f2=f2, f3=f3, op2=op2: ml.ml_anon((lambda x, y, z: ml.ml_get(op2, ml.feval(f1, x, y, z), ml.feval(f2, x, y, z), ml.feval(f3, x, y, z))), '@(x,y,z)op2(feval(f1,x,y,z),feval(f2,x,y,z),feval(f3,x,y,z))'))(), (lambda f1=f1, f2=f2, f3=f3, op3=op3: ml.ml_anon((lambda x, y, z: ml.ml_get(op3, ml.feval(f1, x, y, z), ml.feval(f2, x, y, z), ml.feval(f3, x, y, z))), '@(x,y,z)op3(feval(f1,x,y,z),feval(f2,x,y,z),feval(f3,x,y,z))'))())
     else:
         ml.error('CHEBFUN:SPHEREFUNV:COMPOSE:OP', 'Can compose a SPHEREFUNV with a CHEBFUN3 or CHEBFUN3V.')
     return f

@@ -18,8 +18,8 @@ def test_roots_syntax(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_lt(_nargin, 1)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(10, ml.ml_getfield(ml.ml_getfield(pref, 'cheb2Prefs'), 'chebfun2eps'))
-    f = chebfun2((lambda x, y: ml.cos(ml.ml_add(ml.ml_times(ml.ml_mtimes(7, ml.ml_power(x, 2)), y), y))))
-    g = chebfun2((lambda x, y: ml.cos(ml.ml_times(ml.ml_mtimes(7, x), y))))
+    f = chebfun2(ml.ml_anon((lambda x, y: ml.cos(ml.ml_add(ml.ml_times(ml.ml_mtimes(7, ml.ml_power(x, 2)), y), y))), '@(x,y)cos(7*x.^2.*y+y)'))
+    g = chebfun2(ml.ml_anon((lambda x, y: ml.cos(ml.ml_times(ml.ml_mtimes(7, x), y))), '@(x,y)cos(7*x.*y)'))
     r1 = ml.roots(f, g, 'resultant')
     r2 = ml.roots(f, g, 'ms')
     r3 = ml.roots(f, g, 'marchingsquares')

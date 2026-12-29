@@ -39,6 +39,9 @@ jobs:
           cp demo/chebfun_playground.html _site/index.html
           cp demo/chebfun_playground.html _site/chebfun_playground.html
           cp demo/chebfun_full1d.zip _site/chebfun_full1d.zip
+          cp demo/chebfun_nd_playground.html _site/nd.html
+          cp demo/chebfun_nd_playground.html _site/chebfun_nd_playground.html
+          cp demo/chebfun_nd.zip _site/chebfun_nd.zip
           touch _site/.nojekyll
 
       - name: Upload Pages artifact

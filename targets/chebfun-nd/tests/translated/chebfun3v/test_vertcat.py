@@ -18,7 +18,7 @@ def test_vertcat(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_lt(_nargin, 1)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(1e3, ml.ml_getfield(ml.ml_getfield(pref, 'cheb3Prefs'), 'chebfun3eps'))
-    f = chebfun3((lambda x, y, z: ml.cos(ml.ml_times(ml.ml_times(x, y), z))))
+    f = chebfun3(ml.ml_anon((lambda x, y, z: ml.cos(ml.ml_times(ml.ml_times(x, y), z))), '@(x,y,z)cos(x.*y.*z)'))
     F = ml.ml_vertcat(f, f)
     G = ml.ml_vertcat(f, f, f)
     H = ml.ml_vertcat(F, f)
@@ -32,7 +32,7 @@ def test_vertcat(pref: Any = _UNSET) -> Any:
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_cell_get(Gc, 3), f)), tol), 5)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(G, H)), tol), 6)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(G, K)), tol), 7)
-    f = chebfun3((lambda x, y, z: ml.cos(ml.ml_times(ml.ml_times(x, y), z))), ml.ml_horzcat(ml.ml_neg(3), 2, ml.ml_neg(1), 2, ml.ml_neg(1), 1))
+    f = chebfun3(ml.ml_anon((lambda x, y, z: ml.cos(ml.ml_times(ml.ml_times(x, y), z))), '@(x,y,z)cos(x.*y.*z)'), ml.ml_horzcat(ml.ml_neg(3), 2, ml.ml_neg(1), 2, ml.ml_neg(1), 1))
     F = ml.ml_vertcat(f, f)
     G = ml.ml_vertcat(f, f, f)
     H = ml.ml_vertcat(F, f)

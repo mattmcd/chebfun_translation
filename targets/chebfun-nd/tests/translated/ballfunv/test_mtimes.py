@@ -25,9 +25,9 @@ def test_mtimes(pref: Any = _UNSET) -> Any:
     G = ballfunv(g, g, g)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_mtimes(2, F), G)), tol), 1)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_mtimes(F, 2), G)), tol), 2)
-    V = ballfunv((lambda x, y, z: x), (lambda x, y, z: y), (lambda x, y, z: z))
-    f = ballfun((lambda x, y, z: ml.cos(y)))
-    exact = ballfunv((lambda x, y, z: ml.ml_times(x, ml.cos(y))), (lambda x, y, z: ml.ml_times(y, ml.cos(y))), (lambda x, y, z: ml.ml_times(z, ml.cos(y))))
+    V = ballfunv(ml.ml_anon((lambda x, y, z: x), '@(x,y,z)x'), ml.ml_anon((lambda x, y, z: y), '@(x,y,z)y'), ml.ml_anon((lambda x, y, z: z), '@(x,y,z)z'))
+    f = ballfun(ml.ml_anon((lambda x, y, z: ml.cos(y)), '@(x,y,z)cos(y)'))
+    exact = ballfunv(ml.ml_anon((lambda x, y, z: ml.ml_times(x, ml.cos(y))), '@(x,y,z)x.*cos(y)'), ml.ml_anon((lambda x, y, z: ml.ml_times(y, ml.cos(y))), '@(x,y,z)y.*cos(y)'), ml.ml_anon((lambda x, y, z: ml.ml_times(z, ml.cos(y))), '@(x,y,z)z.*cos(y)'))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_times(V, f), exact)), tol), 3)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_times(f, V), exact)), tol), 4)
     return pass_

@@ -187,3 +187,44 @@ def test_full1d_appendix_b_subset_in_pyodide() -> None:
     assert "Pyodide Appendix B full1d verification PASSED (14/14 across all 7 categories)." in (
         proc.stdout
     )
+
+
+def test_build_and_verify_nd_demo_html_in_pyodide() -> None:
+    """Build dedicated 2D/3D WebGL playground + nd overlay and verify all curated ND examples."""
+    repo_root = _find_repo_root()
+    node_bin, pyodide_dir = _require_node_and_pyodide(repo_root)
+    builder = pyodide_dir / "scripts" / "build_demo_html.py"
+    subprocess.run(
+        ["uv", "run", "python", str(builder), "--profile", "nd"],
+        cwd=repo_root,
+        check=True,
+    )
+
+    nd_html = repo_root / "demo" / "chebfun_nd_playground.html"
+    nd_zip = repo_root / "demo" / "chebfun_nd.zip"
+    assert nd_html.is_file()
+    assert nd_zip.is_file()
+    nd_text = nd_html.read_text(encoding="utf-8")
+    for placeholder in (
+        "__WORKSPACE_ZIP_B64__",
+        "__EXAMPLES_JSON__",
+        "__FULL1D_ASSET__",
+        "__ND_ASSET__",
+    ):
+        assert placeholder not in nd_text
+    assert "plotly.min.js" in nd_text
+    assert 'href="chebfun_playground.html"' in nd_text
+    assert 'id="versions-table"' in nd_text
+
+    proc = subprocess.run(
+        [node_bin, str(pyodide_dir / "run_nd_examples_pyodide.mjs")],
+        cwd=pyodide_dir,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, (
+        f"Pyodide ND playground verification failed (rc={proc.returncode}):\n"
+        f"STDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
+    )
+    assert "ND Pyodide WASM examples PASSED." in proc.stdout

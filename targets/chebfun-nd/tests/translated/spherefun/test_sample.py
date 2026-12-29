@@ -16,7 +16,7 @@ _PERSIST: dict[str, Any] = {}
 def test_sample() -> Any:
     pass_ = ml.ml_empty()
     tol = ml.ml_mtimes(100, ml.ml_getfield(ml.ml_getfield(chebfunpref(), 'cheb2Prefs'), 'chebfun2eps'))
-    f = spherefun((lambda x, y, z: ml.sin(ml.ml_times(ml.ml_mtimes(ml.pi, x), y))))
+    f = spherefun(ml.ml_anon((lambda x, y, z: ml.sin(ml.ml_times(ml.ml_mtimes(ml.pi, x), y))), '@(x,y,z)sin(pi*x.*y)'))
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.length, f)
     m = _out_0
     n = _out_1
@@ -92,7 +92,7 @@ def test_sample() -> Any:
     V = _out_2
     G = ml.ml_mtimes(ml.ml_mtimes(U, D), ml.ml_transpose(V))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(F, ml.ML_COLON), ml.ml_get(G, ml.ML_COLON)), ml.inf), tol), 11)
-    f = spherefun((lambda x, y, z: ml.ml_add(1, ml.ml_mtimes(0, x))))
+    f = spherefun(ml.ml_anon((lambda x, y, z: ml.ml_add(1, ml.ml_mtimes(0, x))), '@(x,y,z)1+0*x'))
     F = ml.ml_dispatch('sample', f, 128, 128)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(F, ml.ML_COLON), 1), ml.inf), tol), 12)
     try:

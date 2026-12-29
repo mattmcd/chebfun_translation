@@ -19,9 +19,9 @@ def test_std(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_lt(_nargin, 1)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(1e3, ml.ml_getfield(ml.ml_getfield(pref, 'cheb2Prefs'), 'chebfun2eps'))
-    f1 = chebfun2((lambda x, y: ml.ml_add(ml.ml_power(y, 2), x)))
-    f2 = chebfun2((lambda x, y: ml.ml_add(ml.ml_power(x, 2), y)))
-    exact = chebfun((lambda x: ml.sqrt(ml.ml_mrdivide(4, 45))))
+    f1 = chebfun2(ml.ml_anon((lambda x, y: ml.ml_add(ml.ml_power(y, 2), x)), '@(x,y)y.^2+x'))
+    f2 = chebfun2(ml.ml_anon((lambda x, y: ml.ml_add(ml.ml_power(x, 2), y)), '@(x,y)x.^2+y'))
+    exact = chebfun(ml.ml_anon((lambda x: ml.sqrt(ml.ml_mrdivide(4, 45))), '@(x)sqrt(4/45)'))
     s1 = ml.std(f1)
     ss1 = ml.std(f1, ml.ml_empty(), 1)
     s2 = ml.std(f2, ml.ml_empty(), 2)

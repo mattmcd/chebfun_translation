@@ -14,7 +14,7 @@ _PERSIST: dict[str, Any] = {}
 def test_rank() -> Any:
     pass_ = ml.ml_empty()
     C = 1
-    ff = (lambda C=C: (lambda x, y, z: ml.ml_rdivide(1, ml.ml_add(1, ml.ml_mtimes(C, ml.ml_power(ml.ml_add(ml.ml_sub(ml.ml_power(x, 2), ml.ml_power(y, 2)), ml.ml_power(z, 2)), 2))))))()
+    ff = (lambda C=C: ml.ml_anon((lambda x, y, z: ml.ml_rdivide(1, ml.ml_add(1, ml.ml_mtimes(C, ml.ml_power(ml.ml_add(ml.ml_sub(ml.ml_power(x, 2), ml.ml_power(y, 2)), ml.ml_power(z, 2)), 2))))), '@(x,y,z)1./(1+C*(x.^2-y.^2+z.^2).^2)'))()
     f = chebfun3(ff)
     r = ml.rank(f)
     m = ml.length(f)
@@ -27,7 +27,7 @@ def test_rank() -> Any:
     else:
         pass_ = ml.ml_set_cow(pass_, 0, 2)
     C = 10
-    ff = (lambda C=C: (lambda x, y, z: ml.ml_rdivide(1, ml.ml_add(1, ml.ml_mtimes(C, ml.ml_power(ml.ml_add(ml.ml_sub(ml.ml_power(x, 2), ml.ml_power(y, 2)), ml.ml_power(z, 2)), 2))))))()
+    ff = (lambda C=C: ml.ml_anon((lambda x, y, z: ml.ml_rdivide(1, ml.ml_add(1, ml.ml_mtimes(C, ml.ml_power(ml.ml_add(ml.ml_sub(ml.ml_power(x, 2), ml.ml_power(y, 2)), ml.ml_power(z, 2)), 2))))), '@(x,y,z)1./(1+C*(x.^2-y.^2+z.^2).^2)'))()
     f = chebfun3(ff)
     r = ml.rank(f)
     m = ml.length(f)
@@ -39,7 +39,7 @@ def test_rank() -> Any:
         pass_ = ml.ml_set_cow(pass_, 1, 4)
     else:
         pass_ = ml.ml_set_cow(pass_, 0, 4)
-    ff = (lambda x, y, z: ml.ml_times(ml.real(ml.airy(ml.ml_mtimes(5, ml.ml_add(ml.ml_add(x, ml.ml_power(y, 2)), ml.ml_power(z, 2))))), ml.real(ml.airy(ml.ml_mtimes(ml.ml_neg(5), ml.ml_add(ml.ml_add(ml.ml_power(x, 2), ml.ml_power(y, 2)), ml.ml_power(z, 2)))))))
+    ff = ml.ml_anon((lambda x, y, z: ml.ml_times(ml.real(ml.airy(ml.ml_mtimes(5, ml.ml_add(ml.ml_add(x, ml.ml_power(y, 2)), ml.ml_power(z, 2))))), ml.real(ml.airy(ml.ml_mtimes(ml.ml_neg(5), ml.ml_add(ml.ml_add(ml.ml_power(x, 2), ml.ml_power(y, 2)), ml.ml_power(z, 2))))))), '@(x,y,z)real(airy(5*(x+y.^2+z.^2))).*real(airy(-5*(x.^2+y.^2+z.^2)))')
     f = chebfun3(ff)
     r = ml.rank(f)
     m = ml.length(f)
