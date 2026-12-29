@@ -8,9 +8,11 @@ These invariants apply across the entire `chebfun-translation` monorepo. They en
 - **Never hand-edit mechanically generated code:**
   - `targets/chebfun/src/chebfun_target/translated/`
   - `targets/chebfun/tests/translated/`
+  - `targets/chebfun-nd/src/chebfun_nd/translated/`
+  - `targets/chebfun-nd/tests/translated/`
   - `packages/matlab-antlr/src/matlab_antlr/generated/`
   Fix the compiler (`matlab-ir`, `matlab-backends`), runtime (`matlab-runtime-numpy`), or manifest (`packages/matlab-backends/manifests/`) and re-generate instead.
-- **Keep `packages/matlab-runtime-numpy` and `targets/chebfun` 100% pure Python** (NumPy + SciPy only; no C/Rust extensions) so Pyodide WebAssembly wheels stay valid.
+- **Keep `packages/matlab-runtime-numpy`, `targets/chebfun`, and `targets/chebfun-nd` 100% pure Python** (NumPy + SciPy only; no C/Rust extensions) so Pyodide WebAssembly wheels stay valid.
 - **Copyright hygiene:** Never commit extracted copyrighted textbook snippets (`.book_corpus_local.json` and `*.book_corpus_local.json` are gitignored). Commit only extractors, aggregate scoreboards, and original synthetic regressions.
 - **License hygiene:** Keep `LICENSE` (plain filename, BSD-3-Clause) separate from `THIRD_PARTY_NOTICES.md` for clean license detection.
 
@@ -40,3 +42,10 @@ These invariants apply across the entire `chebfun-translation` monorepo. They en
 - **Chronological `doc/llm/` naming:** Same-day milestone/design logs use `doc/llm/YYYYMMDD_NN_<topic>.md`; consolidated daily summaries use `doc/llm/YYYYMMDD_work_summary.md`. Regenerate the compiler timeline with `uv run python scripts/extract_compiler_timeline.py --include-runtime`.
 - **PR descriptions:** Write PR bodies to a temporary/scratch file and pass `gh pr create --body-file <file>` to avoid zsh backtick command substitution.
 - **Adversarial tests alongside happy-path tests:** Pair new numerical or runtime features with negative/edge tests (singularities/poles, non-convergence, nested `nargout > 1`, piecewise jumps, WASM32 indexing).
+
+## 6. Session & Token Efficiency
+
+- **Scope one sub-milestone per session:** Start each milestone or sub-milestone (e.g., M10.2, M10.3, M10.4) in a fresh session so the prompt prefix starts clean.
+- **Compact at phase boundaries:** Recommend or run `/compact` at natural mid-milestone checkpoints (e.g., after adding runtime shims and completing initial manifest translation, before starting the parity triage loop) to keep per-turn cache-read tokens bounded.
+- **Batch reads, edits, and diagnostics:** Group independent reads/edits in parallel and inspect multiple failing tests in a single diagnostic command rather than iterating one failure per turn.
+- **Keep inner verification loops targeted:** Use single-test repros or `--suites` / `--filter` during debug loops, reserving full parity scoreboards and full workspace quality gates for milestone sign-off. Only re-translate upstream manifests (`chebfun_m8.yaml`) when shared compiler codegen or `external_symbols` actually changed.
