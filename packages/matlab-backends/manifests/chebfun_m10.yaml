@@ -10,12 +10,17 @@ extends:
 
 # Multidimensional classes in topological base-first order
 # Stage 1 (M10.1): 2D core + 2D linear PDE operator
+# Stage 2 (M10.2): Spherical & disk geometry
 classes:
   - separableApprox
   - chebfun2
   - chebfun2v
   - adchebfun2
   - chebop2
+  - spherefun
+  - spherefunv
+  - diskfun
+  - diskfunv
 
 # Exclude MATLAB plotting, graphics, and GUI methods (numerical core only)
 exclude_patterns:
@@ -51,9 +56,15 @@ root_functions:
   - chebpts2.m
   - paduapts.m
   - randnfun2.m
+  - randnfunsphere.m
+  - randnfundisk.m
 
 # Native Chebfun multidimensional test suites for parity scoreboard
 test_suites:
   - tests/chebfun2
   - tests/chebfun2v
   - tests/chebop2
+  - tests/spherefun
+  - tests/spherefunv
+  - tests/diskfun
+  - tests/diskfunv

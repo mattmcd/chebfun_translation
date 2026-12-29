@@ -428,7 +428,7 @@ class treeVar(ml.MatlabObject):
     def subsref(t: Any, index: Any = _UNSET) -> Any:
         out = ml.ml_empty()
         if ml.ml_bool(ml.strcmp(ml.ml_getfield(ml.ml_get(index, 1), 'type'), '.')):
-            out = builtin('subsref', t, index)
+            out = ml.builtin('subsref', t, index)
         else:
             ml.error('CHEBFUN:TREEVAR:SUBSREF:notSupported', 't() is not supported in treeVar.')
         return out

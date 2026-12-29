@@ -100,7 +100,8 @@ _RUNTIME_BUILTINS: frozenset[str] = frozenset(
         "acsch", "addOptional", "addParamValue", "addParameter", "addRequired", "airy", "all",
         "angle", "any", "arrayfun", "asec", "asecd", "asech", "asin", "asind", "asinh", "assert",
         "assignin", "atan", "atan2", "atand", "atanh", "balance", "besselh", "besseli", "besselj",
-        "besselk", "bessely", "beta", "betaln", "blkdiag", "bsxfun", "cart2pol", "cat", "ceil",
+        "besselk", "bessely", "beta", "betaln", "blkdiag", "bsxfun", "builtin", "cart2pol",
+        "cart2sph", "cat", "ceil",
         "cell", "cell2mat", "cellfun", "char", "chebcoeffs", "chol", "circshift", "complex",
         "compose", "cond", "conj", "contourc", "conv", "cos", "cosd", "cosh", "cot", "cotd",
         "coth", "cross", "csc", "cscd", "csch", "cumprod", "cumsum", "dct", "deal", "deconv",
@@ -116,7 +117,8 @@ _RUNTIME_BUILTINS: frozenset[str] = frozenset(
         "iscolumn", "isempty", "isequal", "isequaln", "isfield", "isfinite", "isfloat", "ishold",
         "isinf", "isinteger", "islogical", "ismatrix", "ismember", "ismethod", "isnan",
         "isnumeric", "isobject", "isprop", "isreal", "isrow", "isscalar", "issparse", "isstring",
-        "isstruct", "isvector", "kron", "lastwarn", "length", "linsolve", "linspace", "log",
+        "isstruct", "isvector", "kron", "lastwarn", "legendre", "length", "linsolve", "linspace",
+        "log",
         "log10", "log1p", "log2", "logical", "logspace", "lower", "lu", "lyap", "mat2cell",
         "max", "mean", "median", "meshgrid", "mfilename", "min", "minandmax", "minres", "mod",
         "nargin", "narginchk", "nargout", "nargoutchk", "nchoosek", "ndgrid", "ndims",
@@ -129,12 +131,14 @@ _RUNTIME_BUILTINS: frozenset[str] = frozenset(
         "rethrow", "rmfield", "rng", "roots", "rot90", "round", "rref", "rsf2csf", "schur",
         "sec", "secd", "sech", "set", "setdiff", "setfield", "shiftdim", "sign", "sin", "sind",
         "single", "sinh", "size", "sort", "sortrows", "spalloc", "sparse", "spdiags", "speye",
-        "spones", "sprintf", "sqrt", "squeeze", "std", "str2double", "str2func", "str2num",
+        "sph2cart", "spones", "sprintf", "sqrt", "squeeze", "std", "str2double", "str2func",
+        "str2num",
         "strcat", "strcmp", "strcmpi", "strfind", "string", "strjoin", "strncmp", "strncmpi",
         "strrep", "strsplit", "strtrim", "struct", "sub2ind", "subsasgn", "subsref", "sum",
         "svd", "svds", "sylvester", "symvar", "tan", "tand", "tanh", "tic", "toc", "toeplitz",
         "trace", "tril", "triu", "uint16", "uint32", "uint64", "uint8", "union", "unique",
-        "unwrap", "upper", "validateattributes", "var", "vecnorm", "vectorize", "verLessThan",
+        "unwrap", "upper", "validateattributes", "var", "vecnorm", "vectorize", "ver",
+        "verLessThan",
         "warning", "xor", "zeros",
     }
 )
@@ -1005,9 +1009,7 @@ class NumpyBackendVisitor:
             elif (
                 isinstance(a, IndexAccess)
                 and a.is_cell
-                and any(
-                    isinstance(idx, ColonExpr) and idx.start is None for idx in a.indices
-                )
+                and any(isinstance(idx, ColonExpr) for idx in a.indices)
             ):
                 args_parts.append(f"*ml.ml_as_csl({self._expr(a)})")
             else:

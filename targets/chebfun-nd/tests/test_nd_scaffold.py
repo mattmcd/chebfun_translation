@@ -9,16 +9,33 @@ import chebfun_target as cb
 from chebfun_target import chebfunpref
 
 
-def test_chebfun_nd_version_and_m10_1_exports() -> None:
-    assert chebfun_nd.__version__ == "0.2.0"
+def test_chebfun_nd_version_and_m10_2_exports() -> None:
+    assert chebfun_nd.__version__ == "0.3.0"
     avail = chebfun_nd.available_nd_classes()
     assert isinstance(avail, tuple)
-    for cls_name in ("separableApprox", "chebfun2", "chebfun2v", "adchebfun2", "chebop2"):
+    for cls_name in (
+        "separableApprox",
+        "chebfun2",
+        "chebfun2v",
+        "adchebfun2",
+        "chebop2",
+        "spherefun",
+        "spherefunv",
+        "diskfun",
+        "diskfunv",
+    ):
         assert cls_name in avail
         assert chebfun_nd.has_nd_translated(cls_name)
         cls_obj = getattr(chebfun_nd, cls_name)
         assert isinstance(cls_obj, type)
-    for fn_name in ("chebfun2eps", "chebpts2", "paduapts", "randnfun2"):
+    for fn_name in (
+        "chebfun2eps",
+        "chebpts2",
+        "paduapts",
+        "randnfun2",
+        "randnfunsphere",
+        "randnfundisk",
+    ):
         fn_obj = getattr(chebfun_nd, fn_name)
         assert callable(fn_obj)
     # 1D facade remains intact and independently versioned

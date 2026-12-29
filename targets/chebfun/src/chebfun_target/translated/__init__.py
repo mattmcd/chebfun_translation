@@ -8,7 +8,7 @@ from typing import Any
 
 __manifest_name__: str = 'chebfun_m8'
 __compiler_version__: str = '0.10.0'
-__runtime_version__: str = '0.10.0'
+__runtime_version__: str = '0.11.0'
 
 _PKG_DIR: Path = Path(__file__).resolve().parent
 

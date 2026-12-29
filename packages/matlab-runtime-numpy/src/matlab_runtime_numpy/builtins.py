@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import builtins as _py_builtins
+import inspect
 import warnings
 from collections.abc import Callable
 from typing import Any
@@ -238,7 +239,27 @@ def kron(a: Any, b: Any, *extra: Any) -> Any:
 
 
 def bsxfun(func: Callable[[Any, Any], Any], a: Any, b: Any) -> Any:
+    from matlab_runtime_numpy.array import (
+        ml_ldivide,
+        ml_mldivide,
+        ml_mpower,
+        ml_mrdivide,
+        ml_mtimes,
+        ml_power,
+        ml_rdivide,
+        ml_times,
+    )
+
     aa, bb = ml_array(a), ml_array(b)
+    # MATLAB bsxfun applies scalar element-wise ops; matrix-op handles act element-wise.
+    if func is ml_mtimes:
+        return ml_times(aa, bb)
+    if func is ml_mrdivide:
+        return ml_rdivide(aa, bb)
+    if func is ml_mldivide:
+        return ml_ldivide(aa, bb)
+    if func is ml_mpower:
+        return ml_power(aa, bb)
     try:
         return func(aa, bb)
     except (ValueError, TypeError):
@@ -1040,6 +1061,44 @@ def cell(*args: Any) -> list[list[Any]]:
     return [[ml_empty() for _ in range(c)] for _ in range(r)]
 
 
+class _MissingMatlabArg:
+    """Sentinel for trailing omitted MATLAB anonymous-function arguments.
+
+    MATLAB allows calling ``@(x, y, z) expr`` with fewer arguments as long as
+    the omitted trailing parameters are never evaluated.
+    """
+
+    def __repr__(self) -> str:
+        return "<MissingMatlabArg>"
+
+
+_MISSING_MATLAB_ARG = _MissingMatlabArg()
+
+
+def _call_with_matlab_arity(fn: Any, args: tuple[Any, ...] | list[Any]) -> Any:
+    """Call *fn* with *args*, padding unused trailing parameters like MATLAB."""
+    try:
+        return fn(*args)
+    except TypeError as exc:
+        if "missing" not in str(exc) or "required positional argument" not in str(exc):
+            raise
+        try:
+            sig = inspect.signature(fn)
+        except (TypeError, ValueError):
+            raise exc from None
+        req = _py_builtins.sum(
+            1
+            for p in sig.parameters.values()
+            if p.kind
+            in (inspect.Parameter.POSITIONAL_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD)
+            and p.default is inspect.Parameter.empty
+        )
+        if len(args) >= req:
+            raise
+        padded = (*args, *(_MISSING_MATLAB_ARG,) * (req - len(args)))
+        return fn(*padded)
+
+
 def feval(fn: Any, *args: Any) -> Any:
     from matlab_runtime_numpy.array import _fast_chebfun_scalar_feval
     from matlab_runtime_numpy.context import _flatten_csl
@@ -1052,7 +1111,7 @@ def feval(fn: Any, *args: Any) -> Any:
     cls = ml_object_class(fn)
     if cls is not None and hasattr(cls, "feval"):
         return cls.feval(fn, *flat_args)
-    return fn(*flat_args)
+    return _call_with_matlab_arity(fn, flat_args)
 
 
 def compose(*args: Any) -> Any:

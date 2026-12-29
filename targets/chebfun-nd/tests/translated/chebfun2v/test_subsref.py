@@ -10,6 +10,10 @@ chebfun = LazySymbol('chebfun_target.translated.chebfun._class', 'chebfun')
 chebfun2 = LazySymbol('chebfun_nd.translated.chebfun2._class', 'chebfun2')
 chebfun2v = LazySymbol('chebfun_nd.translated.chebfun2v._class', 'chebfun2v')
 chebfunpref = LazySymbol('chebfun_target.prefs', 'chebfunpref')
+diskfun = LazySymbol('chebfun_nd.translated.diskfun._class', 'diskfun')
+diskfunv = LazySymbol('chebfun_nd.translated.diskfunv._class', 'diskfunv')
+spherefun = LazySymbol('chebfun_nd.translated.spherefun._class', 'spherefun')
+spherefunv = LazySymbol('chebfun_nd.translated.spherefunv._class', 'spherefunv')
 
 _UNSET: Any = object()
 _PERSIST: dict[str, Any] = {}

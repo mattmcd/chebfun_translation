@@ -433,6 +433,22 @@ def subsasgn(obj: Any, s: Any, val: Any) -> Any:
     return ml_builtin_subsasgn(obj, s, val)
 
 
+def builtin(func_name: Any, *args: Any) -> Any:
+    """MATLAB ``builtin(func_name, *args)`` bypassing class-overloaded methods."""
+    import matlab_runtime_numpy as ml
+
+    name = str(func_name)
+    if name == "subsref":
+        return ml_builtin_subsref(args[0], args[1])
+    if name == "subsasgn":
+        return ml_builtin_subsasgn(args[0], args[1], args[2])
+    fn = getattr(ml, name, None)
+    if callable(fn):
+        return fn(*args)
+    msg = f"Unknown MATLAB builtin function {name!r}"
+    raise NameError(msg)
+
+
 def ml_subsref(obj: Any, *indices: Any) -> Any:
     """Invoke MATLAB ``subsref`` on *obj* for ``()`` indexing."""
     norm = _normalize_subsref_indices(indices)
