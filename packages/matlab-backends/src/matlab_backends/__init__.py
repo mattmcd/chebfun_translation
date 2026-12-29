@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib
 from typing import TYPE_CHECKING, Any
 
+from matlab_backends._version import __version__
 from matlab_backends.numpy_visitor import (
     NumpyBackendVisitor,
     emit_module,
@@ -57,6 +58,7 @@ __all__ = [
     "ManifestReport",
     "NumpyBackendVisitor",
     "TranslationManifest",
+    "__version__",
     "emit_class_package",
     "emit_jax_module",
     "emit_module",

@@ -1,5 +1,6 @@
 """Normalized MATLAB Intermediate Representation, symbol resolution, and semantics tagging."""
 
+from matlab_ir._version import __version__
 from matlab_ir.lowering import ParseTreeToIR, lower_parse_tree
 from matlab_ir.nodes import (
     AmbiguousAccess,
@@ -117,6 +118,7 @@ __all__ = [
     "TryStmt",
     "UnaryOp",
     "WhileLoop",
+    "__version__",
     "ir_from_dict",
     "ir_from_json",
     "ir_to_dict",

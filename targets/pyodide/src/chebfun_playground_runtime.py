@@ -49,6 +49,8 @@ from matlab_ir import (
     lower_source,
 )
 
+__version__: str = "0.9.0"
+
 _PLOT_COLORS: dict[str, str] = {
     "b": "#2563eb",
     "r": "#dc2626",
@@ -121,6 +123,34 @@ _SILENT_VOID_CALLS: frozenset[str] = frozenset(
 def get_loaded_profile() -> str:
     """Return ``'full1d'`` if the full translated Chebfun v5 stack is available, else ``'lite'``."""
     return "full1d" if has_full_chebop() else "lite"
+
+
+def get_component_versions() -> dict[str, str]:
+    """Return SemVer strings for all currently mounted workspace components."""
+    versions: dict[str, str] = {"chebfun-pyodide-runner": __version__}
+    pkg_map = (
+        ("matlab-antlr", "matlab_antlr"),
+        ("matlab-ir", "matlab_ir"),
+        ("matlab-backends", "matlab_backends"),
+        ("matlab-runtime-numpy", "matlab_runtime_numpy"),
+        ("chebfun-dsl", "chebfun_dsl"),
+        ("chebfun-target", "chebfun_target"),
+        ("chebfun-nd", "chebfun_nd"),
+    )
+    for dist_name, mod_name in pkg_map:
+        try:
+            mod = importlib.import_module(mod_name)
+        except Exception:
+            continue
+        ver = getattr(mod, "__version__", None)
+        if isinstance(ver, str):
+            versions[dist_name] = ver
+    return versions
+
+
+def get_component_versions_json() -> str:
+    """Return JSON-encoded component version map for the browser UI."""
+    return json.dumps(get_component_versions())
 
 
 def load_full1d_overlay(zip_b64: str, target_dir: str = "/workspace") -> str:

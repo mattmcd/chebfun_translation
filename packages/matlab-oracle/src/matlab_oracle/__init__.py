@@ -1,5 +1,6 @@
 """MATLAB R2026a oracle package for executing and asserting Chebfun tests."""
 
+from matlab_oracle._version import __version__
 from matlab_oracle.discovery import (
     STARTER_TEST_IDS,
     ChebfunTestSpec,
@@ -27,6 +28,7 @@ __all__ = [
     "MatlabEngineUnavailableError",
     "MatlabOracleSession",
     "STARTER_TEST_IDS",
+    "__version__",
     "discover_chebfun_tests",
     "discover_starter_tests",
     "find_repo_root",

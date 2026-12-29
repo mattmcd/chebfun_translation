@@ -1,5 +1,6 @@
 """Declarative Python/YAML External Mathematical DSL for spectral ODEs."""
 
+from chebfun_dsl._version import __version__
 from chebfun_dsl.ast_nodes import (
     BoundaryCondition,
     ChebFun,
@@ -27,5 +28,6 @@ __all__ = [
     "ODEProblem",
     "SpectralSolution",
     "SpectralSolve",
+    "__version__",
     "load_ode_yaml",
 ]

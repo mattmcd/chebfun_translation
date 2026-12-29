@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib
 from typing import TYPE_CHECKING, Any
 
+from chebfun_target._version import __version__
 from chebfun_target.api import (
     aaa,
     aaatrig,
@@ -119,6 +120,7 @@ __all__ = [
     "Chebfun",
     "Chebop",
     "Full1DRequiredError",
+    "__version__",
     "aaa",
     "aaatrig",
     "abs",
