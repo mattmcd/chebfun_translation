@@ -18,8 +18,8 @@ def unormal(dom: Any = _UNSET) -> Any:
         dom = ml.ml_horzcat(ml.ml_neg(ml.pi), ml.pi, 0, ml.pi)
     if ml.ml_bool(ml.ml_ne(ml.numel(dom), 4)):
         ml.error('SPHEREFUN:SPHEREFUNV:normal:domain', ml.ml_horzcat('Domain for the unit vector is incorrect.  It should be a ', 'double vector with 4 components.'))
-    x = spherefun((lambda x, y, z: x), dom)
-    y = spherefun((lambda x, y, z: y), dom)
-    z = spherefun((lambda x, y, z: z), dom)
+    x = spherefun(ml.ml_anon((lambda x, y, z: x), '@(x,y,z)x'), dom)
+    y = spherefun(ml.ml_anon((lambda x, y, z: y), '@(x,y,z)y'), dom)
+    z = spherefun(ml.ml_anon((lambda x, y, z: z), '@(x,y,z)z'), dom)
     N = spherefunv(x, y, z)
     return N

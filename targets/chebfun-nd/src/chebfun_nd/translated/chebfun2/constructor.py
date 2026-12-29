@@ -184,7 +184,7 @@ def constructor(g: Any = _UNSET, op: Any = _UNSET, *_varargin: Any) -> Any:
         g = ml.ml_setfield(g, 'pivotLocations', pivPos)
         g = ml.ml_setfield(g, 'domain', dom)
         if ml.ml_bool(sampleTest):
-            sampleOP = (lambda op=op, vectorize=vectorize: (lambda x, y: evaluate(op, x, y, vectorize)))()
+            sampleOP = (lambda op=op, vectorize=vectorize: ml.ml_anon((lambda x, y: evaluate(op, x, y, vectorize)), '@(x,y)evaluate(op,x,y,vectorize)'))()
             pass_ = g.sampleTest(sampleOP, absTol, vectorize)
             if ml.ml_bool(ml.ml_not(pass_)):
                 minSample = ml.ml_horzcat(gridRefine(ml.ml_get(minSample, 1), prefx), gridRefine(ml.ml_get(minSample, 2), prefy))
@@ -202,7 +202,7 @@ def constructFromDouble(op: Any = _UNSET, dom: Any = _UNSET, prefx: Any = _UNSET
     g = ml.ml_empty()
     g = chebfun2()
     if ml.ml_bool((ml.ml_bool(ml.ml_not(ml.any(isEqui))) and ml.ml_bool(ml.ml_eq(ml.numel(op), 1)))):
-        g = ml.ml_dispatch('constructor', g, (lambda op=op: (lambda x, y: ml.ml_add(op, ml.ml_mtimes(0, x))))(), dom)
+        g = ml.ml_dispatch('constructor', g, (lambda op=op: ml.ml_anon((lambda x, y: ml.ml_add(op, ml.ml_mtimes(0, x))), '@(x,y)op+0*x'))(), dom)
         return g
     if ml.ml_bool((ml.ml_bool(ml.ml_not(ml.ml_get(isEqui, 1))) or ml.ml_bool(ml.ml_get(isTrig, 1)))):
         x = myPoints(ml.size(op, 2), ml.ml_get(dom, ml.ml_colon(1, 2)), prefx)
@@ -330,7 +330,7 @@ def str2op(op: Any = _UNSET) -> Any:
     elif ml.ml_bool(ml.ml_eq(ml.numel(depvar), 2)):
         op = ml.eval(ml.ml_horzcat('@(', ml.ml_cell_get(depvar, 1), ',', ml.ml_cell_get(depvar, 2), ')', op))
     elif ml.ml_bool(ml.isempty(depvar)):
-        op = (lambda op=op: (lambda x, y: ml.ml_add(ml.str2double(op), ml.ml_mtimes(0, x))))()
+        op = (lambda op=op: ml.ml_anon((lambda x, y: ml.ml_add(ml.str2double(op), ml.ml_mtimes(0, x))), '@(x,y)str2double(op)+0*x'))()
     else:
         ml.error('CHEBFUN2:STR2OP', 'Function as string has too many independent variables.')
     return op
@@ -456,7 +456,7 @@ def parseInputs(op: Any = _UNSET, *_varargin: Any) -> Any:
         if ml.ml_bool(ml.isa(op, 'char')):
             op = str2op(op)
         if ml.ml_bool((ml.ml_bool(ml.isa(op, 'function_handle')) and ml.ml_bool(ml.ml_eq(ml.nargin(op), 1)))):
-            op = (lambda op=op: (lambda x, y: ml.ml_get(op, ml.ml_add(x, ml.ml_mtimes(1j, y)))))()
+            op = (lambda op=op: ml.ml_anon((lambda x, y: ml.ml_get(op, ml.ml_add(x, ml.ml_mtimes(1j, y)))), '@(x,y)op(x+1i*y)'))()
         dom = ml.ml_horzcat(ml.ml_neg(1), 1, ml.ml_neg(1), 1)
         fixedRank = 0
         fixedLength = 0
@@ -492,7 +492,7 @@ def parseInputs(op: Any = _UNSET, *_varargin: Any) -> Any:
             ml.error('CHEBFUN:CHEBFUN2:constructor:parseInputs:domain3', ml.ml_horzcat('When constructing with a fixed rank, the value must ', 'be a positive integer.'))
         if ml.ml_bool(ml.any(ml.isinf(dom))):
             ml.error('CHEBFUN:CHEBFUN2:constructor:parseInputs:infDomain', 'Chebfun2 cannot approximation functions on infinite domains.')
-        isPref = ml.cellfun((lambda p: (ml.ml_bool((ml.ml_bool((ml.ml_bool(ml.iscell(p)) and ml.ml_bool(ml.ml_lt(ml.numel(p), 3)))) and ml.ml_bool(ml.any(ml.cellfun((lambda q: ml.isa(q, 'chebfunpref')), p))))) or ml.ml_bool(ml.isa(p, 'chebfunpref')))), varargin)
+        isPref = ml.cellfun(ml.ml_anon((lambda p: (ml.ml_bool((ml.ml_bool((ml.ml_bool(ml.iscell(p)) and ml.ml_bool(ml.ml_lt(ml.numel(p), 3)))) and ml.ml_bool(ml.any(ml.cellfun(ml.ml_anon((lambda q: ml.isa(q, 'chebfunpref')), "@(q)isa(q,'chebfunpref')"), p))))) or ml.ml_bool(ml.isa(p, 'chebfunpref')))), "@(p)(iscell(p)&&numel(p)<3&&any(cellfun(@(q)isa(q,'chebfunpref'),p)))||isa(p,'chebfunpref')"), varargin)
         prefx = chebfunpref()
         prefy = chebfunpref()
         if ml.ml_bool(ml.any(isPref)):
@@ -507,7 +507,7 @@ def parseInputs(op: Any = _UNSET, *_varargin: Any) -> Any:
                 prefx = ml.ml_cell_get(args, ml.ml_end(args, 0, 1))
                 prefy = ml.ml_cell_get(args, ml.ml_end(args, 0, 1))
         isEqui = ml.ml_horzcat(ml.false, ml.false)
-        match = ml.cellfun((lambda p: ml.any(ml.strcmpi(p, ml.ml_cell(('equi', 'equix', 'equiy'))))), varargin)
+        match = ml.cellfun(ml.ml_anon((lambda p: ml.any(ml.strcmpi(p, ml.ml_cell(('equi', 'equix', 'equiy'))))), "@(p)any(strcmpi(p,{'equi','equix','equiy'}))"), varargin)
         if ml.ml_bool(ml.any(match)):
             args = ml.ml_get(varargin, match)
             varargin = ml.ml_set_cow(varargin, ml.ml_empty(), match)
@@ -517,7 +517,7 @@ def parseInputs(op: Any = _UNSET, *_varargin: Any) -> Any:
                 isEqui = ml.ml_horzcat(ml.false, ml.true)
             else:
                 isEqui = ml.ml_horzcat(ml.true, ml.true)
-        match = ml.cellfun((lambda p: ml.any(ml.strcmpi(p, ml.ml_cell(('trig', 'trigx', 'trigy', 'periodic', 'periodicx', 'periodicy'))))), varargin)
+        match = ml.cellfun(ml.ml_anon((lambda p: ml.any(ml.strcmpi(p, ml.ml_cell(('trig', 'trigx', 'trigy', 'periodic', 'periodicx', 'periodicy'))))), "@(p)any(strcmpi(p,{'trig','trigx','trigy','periodic','periodicx','periodicy'}))"), varargin)
         if ml.ml_bool(ml.any(match)):
             args = ml.ml_get(varargin, match)
             varargin = ml.ml_set_cow(varargin, ml.ml_empty(), match)
@@ -533,7 +533,7 @@ def parseInputs(op: Any = _UNSET, *_varargin: Any) -> Any:
                 prefy = ml.ml_setfield(prefy, 'tech', trigtech)
         else:
             isTrig = ml.ml_horzcat(ml.isa(prefx.tech(), 'trigtech'), ml.isa(prefy.tech(), 'trigtech'))
-        isEpsGiven = ml.find(ml.cellfun((lambda p: ml.strcmpi(p, 'eps')), varargin))
+        isEpsGiven = ml.find(ml.cellfun(ml.ml_anon((lambda p: ml.strcmpi(p, 'eps')), "@(p)strcmpi(p,'eps')"), varargin))
         if ml.ml_bool(isEpsGiven):
             pseudoLevel = ml.ml_cell_get(varargin, ml.ml_add(isEpsGiven, 1))
             varargin = ml.ml_set_cow(varargin, ml.ml_empty(), ml.ml_add(isEpsGiven, ml.ml_colon(0, 1)))
@@ -543,7 +543,7 @@ def parseInputs(op: Any = _UNSET, *_varargin: Any) -> Any:
         prefx = ml.ml_setfield(prefx, 'cheb2Prefs', _nested_tmp)
         _nested_tmp = ml.ml_setfield(ml.ml_getfield_or_empty(prefy, 'cheb2Prefs'), 'chebfun2eps', ml.max(ml.ml_getfield(ml.ml_getfield(prefy, 'cheb2Prefs'), 'chebfun2eps'), pseudoLevel))
         prefy = ml.ml_setfield(prefy, 'cheb2Prefs', _nested_tmp)
-        vectorize = ml.find(ml.cellfun((lambda p: ml.strncmpi(p, 'vectori', 7)), varargin))
+        vectorize = ml.find(ml.cellfun(ml.ml_anon((lambda p: ml.strncmpi(p, 'vectori', 7)), "@(p)strncmpi(p,'vectori',7)"), varargin))
         if ml.ml_bool(vectorize):
             varargin = ml.ml_set_cow(varargin, ml.ml_empty(), vectorize)
             vectorize = ml.true
@@ -564,12 +564,12 @@ def parseInputs(op: Any = _UNSET, *_varargin: Any) -> Any:
                 op = ml.feval(op, xx, yy)
             else:
                 op = evaluate(op, xx, yy, vectorize)
-        isPadua = ml.find(ml.cellfun((lambda p: ml.strcmpi(p, 'padua')), varargin))
+        isPadua = ml.find(ml.cellfun(ml.ml_anon((lambda p: ml.strcmpi(p, 'padua')), "@(p)strcmpi(p,'padua')"), varargin))
         if ml.ml_bool(isPadua):
             varargin = ml.ml_set_cow(varargin, ml.ml_empty(), isPadua)
             op = chebfun2.paduaVals2coeffs(op)
             op = chebfun2.coeffs2vals(op)
-        match = ml.cellfun((lambda p: ml.any(ml.strcmpi(p, ml.ml_cell(('coeffs', 'coeffsx', 'coeffsy'))))), varargin)
+        match = ml.cellfun(ml.ml_anon((lambda p: ml.any(ml.strcmpi(p, ml.ml_cell(('coeffs', 'coeffsx', 'coeffsy'))))), "@(p)any(strcmpi(p,{'coeffs','coeffsx','coeffsy'}))"), varargin)
         if ml.ml_bool(ml.any(match)):
             args = ml.ml_get(varargin, match)
             varargin = ml.ml_set_cow(varargin, ml.ml_empty(), match)
@@ -581,8 +581,8 @@ def parseInputs(op: Any = _UNSET, *_varargin: Any) -> Any:
                 isCoeffs = ml.ml_horzcat(ml.true, ml.true)
             if ml.ml_bool(ml.ml_not((ml.ml_bool((ml.ml_bool((ml.ml_bool((ml.ml_bool((ml.ml_bool(ml.isa(prefx.tech(), 'chebtech2')) or ml.ml_bool(ml.isa(prefy.tech(), 'chebtech2')))) or ml.ml_bool(ml.isa(prefx.tech(), 'chebtech1')))) or ml.ml_bool(ml.isa(prefy.tech(), 'chebtech1')))) or ml.ml_bool(ml.isa(prefx.tech(), 'trigtech')))) or ml.ml_bool(ml.isa(prefy.tech(), 'trigtech'))))):
                 ml.error('CHEBFUN:CHEBFUN2:constructor:parseInputs:techType', 'Unrecognized technology')
-            transformX = (lambda x: x)
-            transformY = (lambda y: y)
+            transformX = ml.ml_anon((lambda x: x), '@(x)x')
+            transformY = ml.ml_anon((lambda y: y), '@(y)y')
             if ml.ml_bool(ml.ml_get(isCoeffs, 1)):
                 transformX = ml.str2func(ml.ml_horzcat(ml.func2str(ml.ml_getfield(prefx, 'tech')), '.coeffs2vals'))
             if ml.ml_bool(ml.ml_get(isCoeffs, 2)):
@@ -613,7 +613,7 @@ def vectorCheck(op: Any = _UNSET, dom: Any = _UNSET, pseudoLevel: Any = _UNSET) 
             vectorize = ml.true
             return ml.ml_return_n(_nargout, vectorize, op)
         if ml.ml_bool(ml.isscalar(A)):
-            op = (lambda op=op: (lambda x, y: ml.ml_add(ml.ml_add(ml.ml_get(op, x, y), ml.ml_mtimes(0, x)), ml.ml_mtimes(0, y))))()
+            op = (lambda op=op: ml.ml_anon((lambda x, y: ml.ml_add(ml.ml_add(ml.ml_get(op, x, y), ml.ml_mtimes(0, x)), ml.ml_mtimes(0, y))), '@(x,y)op(x,y)+0*x+0*y'))()
             A = ml.ml_get(op, xx, yy)
         B = ml.zeros(2)
         for j in ml.ml_iter(ml.ml_colon(1, 2)):

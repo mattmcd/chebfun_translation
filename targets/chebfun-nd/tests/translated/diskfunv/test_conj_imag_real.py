@@ -18,7 +18,7 @@ def test_conj_imag_real(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_eq(_nargin, 0)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(100, ml.ml_getfield(ml.ml_getfield(pref, 'cheb2Prefs'), 'chebfun2eps'))
-    f = diskfun((lambda x, y: ml.cos(ml.ml_times(ml.ml_add(x, 0.1), y))))
+    f = diskfun(ml.ml_anon((lambda x, y: ml.cos(ml.ml_times(ml.ml_add(x, 0.1), y))), '@(x,y)cos((x+.1).*y)'))
     u = ml.ml_dispatch('grad', f)
     ml.rng(7)
     r0 = ml.rand()

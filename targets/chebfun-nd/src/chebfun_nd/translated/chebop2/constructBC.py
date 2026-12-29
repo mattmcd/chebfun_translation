@@ -29,9 +29,9 @@ def constructBC(bcArg: Any = _UNSET, bcpos: Any = _UNSET, een: Any = _UNSET, bcn
             bcvalue = resize(ml.ml_get(ml.ml_getfield(bcArg, 'coeffs', False), ml.ML_COLON), een)
         elif ml.ml_bool(ml.isa(bcArg, 'function_handle')):
             if ml.ml_bool(ml.ml_eq(ml.nargin(bcArg), 1)):
-                bcArg = (lambda bcArg=bcArg: (lambda x, u: ml.ml_sub(u, ml.ml_get(bcArg, x))))()
+                bcArg = (lambda bcArg=bcArg: ml.ml_anon((lambda x, u: ml.ml_sub(u, ml.ml_get(bcArg, x))), '@(x,u)u-bcArg(x)'))()
             if ml.ml_bool(ml.ml_eq(ml.nargin(bcArg), 2)):
-                x = chebfun((lambda x: x), dom)
+                x = chebfun(ml.ml_anon((lambda x: x), '@(x)x'), dom)
                 f = ml.ml_get(bcArg, x, ml.ml_mtimes(0, x))
                 if ml.ml_bool(ml.isa(f, 'chebmatrix')):
                     nf = ml.size(f, 1)

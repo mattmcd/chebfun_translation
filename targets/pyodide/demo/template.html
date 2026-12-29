@@ -83,6 +83,35 @@
       white-space: nowrap;
     }
     .pipeline-cue:hover { background: #dbeafe; }
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border: 1px solid #ddd6fe;
+      border-radius: 999px;
+      background: #f5f3ff;
+      color: #5b21b6;
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .nav-link:hover { background: #ede9fe; }
+    .versions-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0 12px 0;
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+    }
+    .versions-table th,
+    .versions-table td {
+      text-align: left;
+      padding: 4px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .versions-table th { color: var(--muted); font-family: var(--font-sans); font-weight: 600; }
     .header-controls {
       display: flex;
       align-items: center;
@@ -618,6 +647,7 @@
         <span>Chebfun Playground</span>
         <span class="brand-badge">Pyodide WASM</span>
         <span class="brand-badge" id="profile-badge">__BUNDLE_PROFILE__</span>
+        <a class="nav-link" href="chebfun_nd_playground.html" title="Open dedicated 2D / 3D WebGL &amp; Spin PDE Playground">2D / 3D &#8599;</a>
         <button id="pipeline-cue" class="pipeline-cue" type="button" title="About the intermediate-DSL translation toolchain">ANTLR4 &rarr; Typed IR &rarr; Python/WASM &middot; <strong>Why?</strong></button>
       </div>
       <div class="header-controls">
@@ -799,6 +829,12 @@
               <li><a href="https://pyodide.org" target="_blank" rel="noopener noreferrer">Pyodide</a> (MPL-2.0) &amp; <a href="https://plotly.com/javascript/" target="_blank" rel="noopener noreferrer">Plotly.js</a> (MIT) &mdash; browser WebAssembly runtime and interactive plotting</li>
             </ul>
 
+            <h3>Mounted Component Versions</h3>
+            <table class="versions-table" id="versions-table" aria-label="Mounted component versions">
+              <thead><tr><th>Package</th><th>Version</th></tr></thead>
+              <tbody id="versions-tbody"><tr><td colspan="2">Waiting for Pyodide boot...</td></tr></tbody>
+            </table>
+
             <h3>Licenses &amp; Attribution</h3>
             <p>
               <strong>This project:</strong> Copyright &copy; 2026, Matt McDonnell. Released under the
@@ -854,6 +890,21 @@
     const aboutOpenPlotBtn = document.getElementById("about-open-plot");
     const aboutOpenPythonBtn = document.getElementById("about-open-python");
     const aboutTryYamlBtn = document.getElementById("about-try-yaml");
+    const versionsTbody = document.getElementById("versions-tbody");
+
+    function renderVersions(versions) {
+      if (!versionsTbody || !versions) return;
+      versionsTbody.innerHTML = "";
+      for (const [pkg, ver] of Object.entries(versions)) {
+        const tr = document.createElement("tr");
+        const td1 = document.createElement("td");
+        td1.textContent = pkg;
+        const td2 = document.createElement("td");
+        td2.textContent = ver;
+        tr.append(td1, td2);
+        versionsTbody.appendChild(tr);
+      }
+    }
 
     let currentExample = EXAMPLES[0];
     let currentMode = "matlab"; // "matlab" | "yaml"
@@ -957,6 +1008,7 @@
         }
         loadedProfile = res.profile || "full1d";
         if (profileBadge) profileBadge.textContent = loadedProfile;
+        if (res.versions) renderVersions(res.versions);
         populateExamples();
         setStatus("Ready (full1d)", "ready", 100);
         return true;
@@ -1297,8 +1349,9 @@ with zipfile.ZipFile(buf) as zf:
 if "/workspace" not in sys.path:
     sys.path.insert(0, "/workspace")
 import chebfun_playground_runtime
+chebfun_playground_runtime.get_component_versions_json()
 \`);
-            self.postMessage({ type: "ready" });
+            self.postMessage({ type: "ready", versionsJson: await pyodide.runPythonAsync("import chebfun_playground_runtime as _r\\n_r.get_component_versions_json()") });
           } catch (err) {
             self.postMessage({ type: "init_error", error: String(err) });
           }
@@ -1350,10 +1403,14 @@ if "/workspace" not in sys.path:
     sys.path.insert(0, "/workspace")
 import chebfun_playground_runtime
 `);
-      onEngineReady();
+      const vJson = await mainPyodide.runPythonAsync("import chebfun_playground_runtime as _r\n_r.get_component_versions_json()");
+      onEngineReady(vJson);
     }
 
-    function onEngineReady() {
+    function onEngineReady(versionsJson) {
+      if (versionsJson) {
+        try { renderVersions(JSON.parse(versionsJson)); } catch (_e) {}
+      }
       engineReady = true;
       runBtn.disabled = false;
       setStatus("Ready", "ready", 100);
@@ -1372,7 +1429,7 @@ import chebfun_playground_runtime
             if (msg.type === "status") {
               setStatus(msg.text, "", msg.pct);
             } else if (msg.type === "ready") {
-              onEngineReady();
+              onEngineReady(msg.versionsJson);
             } else if (msg.type === "init_error") {
               setStatus("Init failed", "error", 100);
               consoleEl.classList.add("is-error");

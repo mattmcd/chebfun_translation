@@ -13,7 +13,7 @@ _PERSIST: dict[str, Any] = {}
 
 def test_quiver3() -> Any:
     pass_ = ml.ml_empty()
-    F = chebfun3v((lambda x, y, z: x), (lambda x, y, z: y), (lambda x, y, z: z))
+    F = chebfun3v(ml.ml_anon((lambda x, y, z: x), '@(x,y,z)x'), ml.ml_anon((lambda x, y, z: y), '@(x,y,z)y'), ml.ml_anon((lambda x, y, z: z), '@(x,y,z)z'))
     try:
         # command: hold off
         ml.ml_dispatch('quiver3', F)

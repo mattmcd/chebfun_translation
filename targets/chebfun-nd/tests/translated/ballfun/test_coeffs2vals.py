@@ -21,11 +21,11 @@ def test_coeffs2vals(pref: Any = _UNSET) -> Any:
         if ml.ml_bool(ml.ml_eq(_nargin, 0)):
             pref = chebfunpref()
         tol = ml.ml_mtimes(1e2, ml.ml_getfield(ml.ml_getfield(pref, 'techPrefs'), 'chebfuneps'))
-        f = ballfun((lambda x, y, z: ml.ml_times(ml.ml_times(ml.sin(x), y), z)))
+        f = ballfun(ml.ml_anon((lambda x, y, z: ml.ml_times(ml.ml_times(ml.sin(x), y), z)), '@(x,y,z)sin(x).*y.*z'))
         exact = ml.ml_getfield(f, 'coeffs')
         cfs = ballfun.vals2coeffs(ballfun.coeffs2vals(ml.ml_getfield(f, 'coeffs')))
         pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(exact, ml.ML_COLON), ml.ml_get(cfs, ml.ML_COLON)), ml.inf), tol), 1)
-        f = (lambda lam: ml.exp(ml.ml_mtimes(1j, lam)))
+        f = ml.ml_anon((lambda lam: ml.exp(ml.ml_mtimes(1j, lam))), '@(lam)exp(1i*lam)')
         lam = ml.ml_mtimes(ml.pi, trigpts(3))
         vals = ml.ml_transpose(ml.ml_get(f, lam))
         cfs = ml.ml_horzcat(0, 0, 1)

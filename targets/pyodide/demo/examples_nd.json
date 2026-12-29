@@ -1,0 +1,151 @@
+[
+  {
+    "id": "nd_chebfun2_surface",
+    "group": "2D — Chebfun2 & Chebop2",
+    "title": "Chebfun2 3D Surface & Double Integral",
+    "description": "Low-rank 2D Chebyshev approximation on [-1, 1]^2 with interactive frequency slider, WebGL 3D surface, and double integral sum2(f).",
+    "sliders": [
+      {
+        "name": "omega",
+        "label": "Frequency w",
+        "min": 1,
+        "max": 6,
+        "step": 0.5,
+        "value": 3
+      }
+    ],
+    "matlab": "w = {{omega}};\nf = chebfun2(@(x, y) cos(w*x.*y) + 0.45*sin(w*(x - y)) .* exp(-0.5*(x.^2 + y.^2)));\nsurf(f);\ncolormap('viridis');\ntitle(sprintf('Chebfun2 Surface (w = %.1f, rank = %d)', w, rank(f)));\nxlabel('x'); ylabel('y'); zlabel('f(x,y)');\nfprintf('rank(f) = %d\\n', rank(f));\nfprintf('sum2(f) = %.12g\\n', sum2(f));"
+  },
+  {
+    "id": "nd_chebfun2_contour",
+    "group": "2D — Chebfun2 & Chebop2",
+    "title": "Chebfun2 Filled Contour & Min/Max",
+    "description": "Filled 2D contour plot of a localized wave packet on [-1, 1]^2 with global extrema minandmax2(f).",
+    "sliders": [
+      {
+        "name": "k",
+        "label": "Wave number k",
+        "min": 2,
+        "max": 8,
+        "step": 1,
+        "value": 4
+      }
+    ],
+    "matlab": "k = {{k}};\nf = chebfun2(@(x, y) exp(-3*(x.^2 + y.^2)) .* cos(k*x + 2*y));\ncontourf(f, 14);\ncolormap('turbo'); colorbar;\ntitle(sprintf('Wave Packet Contours (k = %d)', k));\nxlabel('x'); ylabel('y');\nmm = minandmax2(f);\nfprintf('min(f) = %.8g, max(f) = %.8g\\n', mm(1), mm(2));"
+  },
+  {
+    "id": "nd_chebfun2v_quiver",
+    "group": "2D — Chebfun2 & Chebop2",
+    "title": "Chebfun2v Vector Field (Quiver & Curl)",
+    "description": "2D vector-valued chebfun2v displaying a swirling vortex field and computing its scalar curl and divergence.",
+    "sliders": [],
+    "matlab": "F = chebfun2v(@(x, y) -y .* exp(-(x.^2 + y.^2)), @(x, y) x .* exp(-(x.^2 + y.^2)));\nquiver(F);\naxis equal;\ntitle('2D Vortex Field (chebfun2v)');\nxlabel('x'); ylabel('y');\nc = curl(F);\nd = divergence(F);\nfprintf('curl at origin = %.10g\\n', c(0, 0));\nfprintf('norm(div(F))   = %.3e\\n', norm(d));"
+  },
+  {
+    "id": "nd_chebop2_poisson",
+    "group": "2D — Chebfun2 & Chebop2",
+    "title": "Chebop2 — 2D Poisson PDE",
+    "description": "Solve the 2D Poisson boundary-value problem lap(u) = f on [-1, 1]^2 with zero Dirichlet boundary conditions using chebop2.",
+    "sliders": [],
+    "matlab": "N = chebop2(@(u) lap(u));\nN.bc = 0;\nf = chebfun2(@(x, y) -2 - cos(pi*x).*cos(pi*y));\nu = N \\ f;\nsurf(u);\ncolormap('plasma');\ntitle('2D Poisson Solution: lap(u) = -2 - cos(pi*x)cos(pi*y)');\nxlabel('x'); ylabel('y'); zlabel('u(x,y)');\nfprintf('u(0, 0) = %.10g\\n', u(0, 0));\nfprintf('rank(u) = %d\\n', rank(u));"
+  },
+  {
+    "id": "nd_spherefun_harmonics",
+    "group": "Sphere & Disk — Spherefun / Diskfun",
+    "title": "Spherefun — Spherical Harmonic Y_l^m",
+    "description": "Interactive WebGL 3D unit sphere colored by the spherical harmonic Y_l^m via spherefun.sphharm with degree slider.",
+    "sliders": [
+      {
+        "name": "deg",
+        "label": "Degree l",
+        "min": 2,
+        "max": 8,
+        "step": 1,
+        "value": 5
+      }
+    ],
+    "matlab": "l = {{deg}};\nm = min(3, l);\nf = spherefun.sphharm(l, m);\nsurf(f);\ncolormap('turbo');\ntitle(sprintf('Spherical Harmonic Y_%d^%d on S^2', l, m));\nfprintf('L2 norm(Y)  = %.12g\\n', norm(f));\nfprintf('sum2(Y)     = %.3e\\n', sum2(f));"
+  },
+  {
+    "id": "nd_spherefun_helmholtz",
+    "group": "Sphere & Disk — Spherefun / Diskfun",
+    "title": "Spherefun — Helmholtz PDE on S^2",
+    "description": "Fast spectral Helmholtz solver (lap(u) + K^2*u = f) directly on the unit sphere via spherefun.helmholtz.",
+    "sliders": [
+      {
+        "name": "K",
+        "label": "Wavenumber K",
+        "min": 1,
+        "max": 6,
+        "step": 1,
+        "value": 3
+      }
+    ],
+    "matlab": "K = {{K}};\nf = spherefun(@(x, y, z) cos(3*x.*y) + 0.5*sin(2*z));\nu = spherefun.helmholtz(f, K, 65, 65);\nsurf(u);\ncolormap('viridis');\ntitle(sprintf('Sphere Helmholtz Solution (K = %d)', K));\nres = norm(lap(u) + K^2*u - f);\nfprintf('PDE residual ||lap(u) + K^2*u - f|| = %.3e\\n', res);"
+  },
+  {
+    "id": "nd_spherefunv_tangent",
+    "group": "Sphere & Disk — Spherefun / Diskfun",
+    "title": "Spherefunv — Tangent Gradient Field",
+    "description": "Surface gradient of a spherical harmonic rendered as interactive 3D WebGL cones tangent to the unit sphere.",
+    "sliders": [],
+    "matlab": "f = spherefun.sphharm(3, 2);\nv = gradient(f);\nquiver3(v);\ncolormap('plasma');\ntitle('Tangent Gradient Field of Y_3^2 (spherefunv)');\nd = divergence(v);\nfprintf('norm(div(grad(Y_3^2)) + 12*Y_3^2) = %.3e\\n', norm(d + 12*f));"
+  },
+  {
+    "id": "nd_diskfun_poisson",
+    "group": "Sphere & Disk — Spherefun / Diskfun",
+    "title": "Diskfun — Polar Function & Poisson on Disk",
+    "description": "Smooth approximation and Poisson solver on the unit disk using double Fourier sphere-like representations in diskfun.",
+    "sliders": [],
+    "matlab": "f = diskfun(@(x, y) -4 + 3*cos(3*x).*sin(2*y));\nu = diskfun.poisson(f, @(th) 0*th, 44);\nsurf(u);\ncolormap('viridis');\ntitle('Poisson Solution on the Unit Disk (diskfun)');\nxlabel('x'); ylabel('y'); zlabel('u(x,y)');\nfprintf('u(0, 0) = %.10g\\n', u(0, 0));\nfprintf('sum2(u) = %.10g\\n', sum2(u));"
+  },
+  {
+    "id": "nd_chebfun3_slices",
+    "group": "3D Cuboid & Unit Ball — Chebfun3 / Ballfun",
+    "title": "Chebfun3 — 3D Orthogonal Slices & sum3",
+    "description": "Low-rank Tucker tensor approximation of a 3D function on [-1, 1]^3 visualized via three orthogonal WebGL slice planes.",
+    "sliders": [],
+    "matlab": "f = chebfun3(@(x, y, z) cos(2*(x.*y + z)) + 0.5*sin(pi*x).*exp(-y.^2 - z.^2));\nslice(f);\ncolormap('viridis');\ntitle('Chebfun3 Orthogonal Slices');\nfprintf('sum3(f) = %.12g\\n', sum3(f));\nfprintf('norm(f) = %.12g\\n', norm(f));"
+  },
+  {
+    "id": "nd_chebfun3_isosurface",
+    "group": "3D Cuboid & Unit Ball — Chebfun3 / Ballfun",
+    "title": "Chebfun3 — 3D WebGL Isosurfaces",
+    "description": "Interactive nested WebGL isosurfaces of a 3D trigonometric-radial scalar field represented as a chebfun3.",
+    "sliders": [],
+    "matlab": "f = chebfun3(@(x, y, z) x.^2 + y.^2 + z.^2 + 0.35*cos(pi*x).*cos(pi*y).*cos(pi*z));\nisosurface(f);\ncolormap('plasma');\ntitle('Chebfun3 Nested Isosurfaces');\nfprintf('f(0, 0, 0) = %.8g\\n', f(0, 0, 0));\nfprintf('sum3(f)    = %.10g\\n', sum3(f));"
+  },
+  {
+    "id": "nd_ballfun_solharm",
+    "group": "3D Cuboid & Unit Ball — Chebfun3 / Ballfun",
+    "title": "Ballfun — Solid Harmonic in the Unit Ball",
+    "description": "Regular solid harmonic r^3 Y_3^2 on the unit ball via ballfun.solharm with orthogonal ball cross-sections.",
+    "sliders": [],
+    "matlab": "f = ballfun.solharm(3, 2);\nslice(f);\ncolormap('turbo');\ntitle('Solid Harmonic r^3 Y_3^2 in the Unit Ball (ballfun)');\nfprintf('norm(f) = %.10g\\n', norm(f));\nfprintf('sum3(f) = %.3e\\n', sum3(f));"
+  },
+  {
+    "id": "nd_spin2_gray_scott",
+    "group": "Time-Dependent PDEs — Spin / Spin2 / Spinsphere",
+    "title": "Spin2 — 2D Gray-Scott Reaction-Diffusion",
+    "description": "Stiff 2D coupled reaction-diffusion PDE system solved with exponential time-differencing (ETDRK4) in spin2.",
+    "sliders": [],
+    "matlab": "S = spinop2('GS');\nS.tspan = [0 0.5];\nu = spin2(S, 32, 0.05, 'plot', 'off');\nu1 = u{1};\nsurf(u1);\ncolormap('viridis');\ntitle('2D Gray-Scott Reaction-Diffusion u_1(x, y, t=0.5)');\nxlabel('x'); ylabel('y'); zlabel('u_1');\nfprintf('norm(u1, inf) = %.8g\\n', norm(u1, inf));"
+  },
+  {
+    "id": "nd_spinsphere_ac",
+    "group": "Time-Dependent PDEs — Spin / Spin2 / Spinsphere",
+    "title": "Spinsphere — Allen-Cahn PDE on the Sphere",
+    "description": "Time-dependent Allen-Cahn reaction-diffusion PDE integrated directly on S^2 with IMEX LIRK4 in spinsphere.",
+    "sliders": [],
+    "matlab": "S = spinopsphere('AC');\nS.tspan = [0 0.02];\nu = spinsphere(S, 32, 2e-3, 'plot', 'off');\nsurf(u);\ncolormap('turbo');\ntitle('Allen-Cahn PDE on S^2 at t = 0.02 (spinsphere)');\nfprintf('norm(u, inf) = %.8g\\n', norm(u, inf));\nfprintf('sum2(u)      = %.8g\\n', sum2(u));"
+  },
+  {
+    "id": "nd_scratchpad",
+    "group": "Playground",
+    "title": "2D / 3D ND Scratchpad",
+    "description": "Free-form MATLAB/Chebfun 2D, 3D, sphere, disk, ball, and spin PDE scratchpad running locally in WebAssembly.",
+    "allow_empty_plot": true,
+    "sliders": [],
+    "matlab": "% Try chebfun2, chebop2, spherefun, diskfun, chebfun3, ballfun, or spin2!\nf = chebfun2(@(x, y) sin(pi*x).*cos(pi*y) + 0.3*x.*y);\nsurf(f);\ncolormap('viridis');\ntitle('ND Scratchpad — Edit and press Run');\nrank(f)\nsum2(f)"
+  }
+]

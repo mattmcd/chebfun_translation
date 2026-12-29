@@ -18,7 +18,7 @@ def test_domainvolume(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_eq(_nargin, 0)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(1000, ml.ml_getfield(ml.ml_getfield(pref, 'cheb3Prefs'), 'chebfun3eps'))
-    ff = (lambda x, y, z: ml.cos(ml.ml_add(ml.ml_add(x, y), z)))
+    ff = ml.ml_anon((lambda x, y, z: ml.cos(ml.ml_add(ml.ml_add(x, y), z))), '@(x,y,z)cos(x+y+z)')
     f = chebfun3(ff)
     pass_ = ml.ml_set_cow(pass_, ml.ml_eq(ml.ml_dispatch('domainvolume', f), 8), 1)
     dom = ml.ml_horzcat(ml.ml_neg(1), 2, ml.ml_neg(2), 1, ml.ml_neg(3), 0)

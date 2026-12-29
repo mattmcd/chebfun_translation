@@ -50,7 +50,7 @@ def root(f: Any = _UNSET, g: Any = _UNSET, h: Any = _UNSET) -> Any:
     diffH1 = _out_0
     diffH2 = _out_1
     diffH3 = _out_2
-    Jac = (lambda diffF1=diffF1, diffF2=diffF2, diffF3=diffF3, diffG1=diffG1, diffG2=diffG2, diffG3=diffG3, diffH1=diffH1, diffH2=diffH2, diffH3=diffH3: (lambda x, y, z: ml.ml_vertcat(ml.ml_horzcat(ml.feval(diffF1, x, y, z), ml.feval(diffF2, x, y, z), ml.feval(diffF3, x, y, z)), ml.ml_horzcat(ml.feval(diffG1, x, y, z), ml.feval(diffG2, x, y, z), ml.feval(diffG3, x, y, z)), ml.ml_horzcat(ml.feval(diffH1, x, y, z), ml.feval(diffH2, x, y, z), ml.feval(diffH3, x, y, z)))))()
+    Jac = (lambda diffF1=diffF1, diffF2=diffF2, diffF3=diffF3, diffG1=diffG1, diffG2=diffG2, diffG3=diffG3, diffH1=diffH1, diffH2=diffH2, diffH3=diffH3: ml.ml_anon((lambda x, y, z: ml.ml_vertcat(ml.ml_horzcat(ml.feval(diffF1, x, y, z), ml.feval(diffF2, x, y, z), ml.feval(diffF3, x, y, z)), ml.ml_horzcat(ml.feval(diffG1, x, y, z), ml.feval(diffG2, x, y, z), ml.feval(diffG3, x, y, z)), ml.ml_horzcat(ml.feval(diffH1, x, y, z), ml.feval(diffH2, x, y, z), ml.feval(diffH3, x, y, z)))), '@(x,y,z)[feval(diffF1,x,y,z),feval(diffF2,x,y,z),feval(diffF3,x,y,z)feval(diffG1,x,y,z),feval(diffG2,x,y,z),feval(diffG3,x,y,z)feval(diffH1,x,y,z),feval(diffH2,x,y,z),feval(diffH3,x,y,z)]'))()
     update = 1
     iter = 1
     while ml.ml_bool((ml.ml_bool(ml.ml_gt(ml.norm(update), ml.ml_mtimes(10, tol))) and ml.ml_bool(ml.ml_lt(iter, 10)))):

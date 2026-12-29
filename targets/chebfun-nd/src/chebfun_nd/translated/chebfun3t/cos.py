@@ -14,6 +14,6 @@ _PERSIST: dict[str, Any] = {}
 def cos(f: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.isempty(f)):
         return f
-    op = (lambda f=f: (lambda x, y, z: ml.cos(ml.feval(f, x, y, z))))()
+    op = (lambda f=f: ml.ml_anon((lambda x, y, z: ml.cos(ml.feval(f, x, y, z))), '@(x,y,z)cos(feval(f,x,y,z))'))()
     f = chebfun3t(op, ml.ml_getfield(f, 'domain'))
     return f

@@ -20,11 +20,11 @@ def test_sqrt(pref: Any = _UNSET) -> Any:
         if ml.ml_bool(ml.ml_eq(_nargin, 0)):
             pref = chebfunpref()
         tol = ml.ml_mtimes(1e8, ml.ml_getfield(ml.ml_getfield(pref, 'techPrefs'), 'chebfuneps'))
-        f = ml.sqrt(ballfun((lambda x, y, z: 2)))
-        exact = ballfun((lambda x, y, z: ml.sqrt(2)))
+        f = ml.sqrt(ballfun(ml.ml_anon((lambda x, y, z: 2), '@(x,y,z)2')))
+        exact = ballfun(ml.ml_anon((lambda x, y, z: ml.sqrt(2)), '@(x,y,z)sqrt(2)'))
         pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f, exact)), tol), 1)
-        f = ml.sqrt(ballfun((lambda r, lam, th: ml.ml_power(r, 4)), 'spherical'))
-        exact = ballfun((lambda r, lam, th: ml.ml_power(r, 2)), 'spherical')
+        f = ml.sqrt(ballfun(ml.ml_anon((lambda r, lam, th: ml.ml_power(r, 4)), '@(r,lam,th)r.^4'), 'spherical'))
+        exact = ballfun(ml.ml_anon((lambda r, lam, th: ml.ml_power(r, 2)), '@(r,lam,th)r.^2'), 'spherical')
         pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f, exact)), tol), 2)
         if ml.ml_bool(ml.ml_gt(_nargout, 0)):
             pass_ = ml.all(ml.ml_get(pass_, ml.ML_COLON))

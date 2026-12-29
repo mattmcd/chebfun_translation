@@ -16,7 +16,7 @@ def test_feval() -> Any:
     pass_ = ml.ml_empty()
     tol = ml.ml_mtimes(1000, ml.ml_getfield(ml.ml_getfield(chebfunpref(), 'cheb2Prefs'), 'chebfun2eps'))
     ml.rng(9)
-    f = (lambda t, r: ml.sin(ml.ml_times(ml.ml_times(ml.ml_power(r, 2), ml.cos(t)), ml.sin(t))))
+    f = ml.ml_anon((lambda t, r: ml.sin(ml.ml_times(ml.ml_times(ml.ml_power(r, 2), ml.cos(t)), ml.sin(t)))), '@(t,r)sin(r.^2.*cos(t).*sin(t))')
     g = diskfun(f, 'polar')
     R = ml.rand()
     TH = ml.ml_mtimes(ml.rand(), ml.pi)
@@ -36,7 +36,7 @@ def test_feval() -> Any:
     TH = _out_0
     R = _out_1
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(g, TH, R, 'polar'), ml.ml_get(f, TH, R)), ml.inf), tol), 6)
-    f = (lambda x, y: ml.sin(ml.ml_times(x, y)))
+    f = ml.ml_anon((lambda x, y: ml.sin(ml.ml_times(x, y))), '@(x,y)sin(x.*y)')
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.meshgrid, ml.ml_sub(ml.rand(3, 2), 0.5))
     X = _out_0
     Y = _out_1
@@ -45,10 +45,10 @@ def test_feval() -> Any:
     X = ml.ml_sub(ml.rand(10, 1), 0.5)
     Y = ml.ml_sub(ml.rand(10, 1), 0.5)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(g, X, Y), ml.ml_get(f, X, Y)), ml.inf), tol), 9)
-    f = (lambda x, y, z: ml.ml_times(ml.sin(ml.ml_times(x, y)), ml.ml_power(z, 2)))
-    D = diskfun((lambda x, y: ml.sin(ml.ml_times(x, y))))
-    g = (lambda D=D: (lambda x, y, z: ml.ml_times(ml.feval(D, x, y), ml.ml_power(z, 2))))()
-    gp = (lambda D=D: (lambda t, r, z: ml.ml_times(ml.feval(D, t, r, 'polar'), ml.ml_power(z, 2))))()
+    f = ml.ml_anon((lambda x, y, z: ml.ml_times(ml.sin(ml.ml_times(x, y)), ml.ml_power(z, 2))), '@(x,y,z)sin(x.*y).*(z.^2)')
+    D = diskfun(ml.ml_anon((lambda x, y: ml.sin(ml.ml_times(x, y))), '@(x,y)sin(x.*y)'))
+    g = (lambda D=D: ml.ml_anon((lambda x, y, z: ml.ml_times(ml.feval(D, x, y), ml.ml_power(z, 2))), '@(x,y,z)feval(D,x,y).*z.^2'))()
+    gp = (lambda D=D: ml.ml_anon((lambda t, r, z: ml.ml_times(ml.feval(D, t, r, 'polar'), ml.ml_power(z, 2))), "@(t,r,z)feval(D,t,r,'polar').*z.^2"))()
     _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.meshgrid, ml.linspace(ml.ml_neg(ml.pi), ml.pi, 10), ml.linspace(0, 1, 10), ml.linspace(0, 1, 10))
     tt = _out_0
     rr = _out_1

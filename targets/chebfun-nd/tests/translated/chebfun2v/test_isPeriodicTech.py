@@ -19,10 +19,10 @@ def test_isPeriodicTech(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_eq(_nargin, 0)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(1000, ml.ml_getfield(ml.ml_getfield(pref, 'cheb2Prefs'), 'chebfun2eps'))
-    f = chebfun2v((lambda x, y: x), (lambda x, y: y))
+    f = chebfun2v(ml.ml_anon((lambda x, y: x), '@(x,y)x'), ml.ml_anon((lambda x, y: y), '@(x,y)y'))
     pass_ = ml.ml_set_cow(pass_, ml.ml_not(ml.ml_dispatch('isPeriodicTech', f)), 1)
-    f1 = chebfun2((lambda x, y: ml.cos(ml.ml_mtimes(ml.pi, x))), ml.ml_horzcat(ml.ml_neg(1), 1, ml.ml_neg(ml.pi), ml.pi), 'trig')
-    f2 = chebfun2((lambda x, y: ml.sin(y)), ml.ml_horzcat(ml.ml_neg(1), 1, ml.ml_neg(ml.pi), ml.pi), 'trig')
+    f1 = chebfun2(ml.ml_anon((lambda x, y: ml.cos(ml.ml_mtimes(ml.pi, x))), '@(x,y)cos(pi*x)'), ml.ml_horzcat(ml.ml_neg(1), 1, ml.ml_neg(ml.pi), ml.pi), 'trig')
+    f2 = chebfun2(ml.ml_anon((lambda x, y: ml.sin(y)), '@(x,y)sin(y)'), ml.ml_horzcat(ml.ml_neg(1), 1, ml.ml_neg(ml.pi), ml.pi), 'trig')
     f = ml.ml_vertcat(f1, f2)
     pass_ = ml.ml_set_cow(pass_, ml.ml_dispatch('isPeriodicTech', f), 2)
     f = ml.ml_vertcat(f1, f1, f2)

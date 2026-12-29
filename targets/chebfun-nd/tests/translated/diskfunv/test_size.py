@@ -13,7 +13,7 @@ _PERSIST: dict[str, Any] = {}
 
 def test_size(pref: Any = _UNSET) -> Any:
     pass_ = ml.ml_empty()
-    F = diskfunv((lambda x, y: ml.cos(x)), (lambda x, y: ml.sin(y)))
+    F = diskfunv(ml.ml_anon((lambda x, y: ml.cos(x)), '@(x,y)cos(x)'), ml.ml_anon((lambda x, y: ml.sin(y)), '@(x,y)sin(y)'))
     pass_ = ml.ml_set_cow(pass_, ml.all(ml.ml_eq(ml.size(F), ml.ml_horzcat(2, ml.inf, ml.inf))), 1)
     pass_ = ml.ml_set_cow(pass_, ml.ml_eq(ml.size(F, 1), 2), 2)
     pass_ = ml.ml_set_cow(pass_, ml.ml_eq(ml.size(F, 2), ml.inf), 3)

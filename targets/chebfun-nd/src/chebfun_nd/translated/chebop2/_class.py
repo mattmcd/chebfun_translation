@@ -64,21 +64,21 @@ class chebop2(ml.MatlabObject):
                 rect2 = ml.ml_horzcat(ml.ml_neg(1), 1)
                 dom = ml.ml_horzcat(rect1, rect2)
             elif ml.ml_bool(ml.isa(ml.ml_cell_get(varargin, 1), 'double')):
-                N = chebop2((lambda u: u), ml.ml_cell_get(varargin, 1))
+                N = chebop2(ml.ml_anon((lambda u: u), '@(u)u'), ml.ml_cell_get(varargin, 1))
                 return N
             else:
                 ml.error('CHEBFUN:CHEBOP2:chebop2:badArg', 'First argument is not an operator or domain.')
         if ml.ml_bool(ml.isa(ml.ml_cell_get(varargin, 1), 'function_handle')):
             fh = ml.ml_cell_get(varargin, 1)
             if ml.ml_bool(ml.ml_eq(ml.nargin(fh), 1)):
-                x = chebfun2((lambda x, y: x), dom)
+                x = chebfun2(ml.ml_anon((lambda x, y: x), '@(x,y)x'), dom)
                 RHS = ml.ml_get(fh, ml.ml_mtimes(0, x))
                 if ml.ml_bool(ml.ml_gt(ml.norm(RHS), 0)):
-                    fh = (lambda RHS=RHS, fh=fh: (lambda u: ml.ml_sub(ml.ml_get(fh, u), RHS)))()
+                    fh = (lambda RHS=RHS, fh=fh: ml.ml_anon((lambda u: ml.ml_sub(ml.ml_get(fh, u), RHS)), '@(u)fh(u)-RHS'))()
                     N = ml.ml_setfield(N, 'rhs', ml.ml_neg(RHS))
                 else:
                     N = ml.ml_setfield(N, 'rhs', 0)
-                u = adchebfun2(chebfun2((lambda x, y: ml.ml_times(x, y)), dom))
+                u = adchebfun2(chebfun2(ml.ml_anon((lambda x, y: ml.ml_times(x, y)), '@(x,y)x.*y'), dom))
                 v = ml.ml_get(fh, u)
                 try:
                     A = ml.ml_transpose(ml.cell2mat(ml.ml_getfield(v, 'jacobian')))
@@ -87,12 +87,12 @@ class chebop2(ml.MatlabObject):
             elif ml.ml_bool(ml.ml_eq(ml.nargin(fh), 2)):
                 ml.error('CHEBFUN:CHEBOP2:chebop2:badOp1', 'Did you intend to have @(x,y,u)?')
             elif ml.ml_bool(ml.ml_eq(ml.nargin(fh), 3)):
-                u = adchebfun2(chebfun2((lambda x, y: ml.ml_times(x, y)), dom))
-                x = chebfun2((lambda x, y: x), dom)
-                y = chebfun2((lambda x, y: y), dom)
+                u = adchebfun2(chebfun2(ml.ml_anon((lambda x, y: ml.ml_times(x, y)), '@(x,y)x.*y'), dom))
+                x = chebfun2(ml.ml_anon((lambda x, y: x), '@(x,y)x'), dom)
+                y = chebfun2(ml.ml_anon((lambda x, y: y), '@(x,y)y'), dom)
                 RHS = ml.ml_get(fh, x, y, ml.ml_mtimes(0, x))
                 if ml.ml_bool(ml.ml_gt(ml.norm(RHS), 0)):
-                    fh = (lambda RHS=RHS, fh=fh: (lambda x, y, u: ml.ml_sub(ml.ml_get(fh, x, y, u), RHS)))()
+                    fh = (lambda RHS=RHS, fh=fh: ml.ml_anon((lambda x, y, u: ml.ml_sub(ml.ml_get(fh, x, y, u), RHS)), '@(x,y,u)fh(x,y,u)-RHS'))()
                     N = ml.ml_setfield(N, 'rhs', ml.ml_neg(RHS))
                 else:
                     N = ml.ml_setfield(N, 'rhs', 0)

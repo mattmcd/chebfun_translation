@@ -16,8 +16,8 @@ def sphere(r: Any = _UNSET) -> Any:
     with ml.nargout_context(1):
         varargout = ml.ml_cell()
         dom = ml.ml_horzcat(0, ml.pi, 0, ml.ml_mtimes(2, ml.pi))
-        th = chebfun2((lambda th, phi: th), dom)
-        phi = chebfun2((lambda th, phi: phi), dom)
+        th = chebfun2(ml.ml_anon((lambda th, phi: th), '@(th,phi)th'), dom)
+        phi = chebfun2(ml.ml_anon((lambda th, phi: phi), '@(th,phi)phi'), dom)
         x = ml.ml_times(ml.ml_times(r, ml.sin(th)), ml.cos(phi))
         y = ml.ml_times(ml.ml_times(r, ml.sin(th)), ml.sin(phi))
         z = ml.ml_times(r, ml.cos(th))

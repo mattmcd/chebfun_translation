@@ -35,7 +35,7 @@ def test_chebcoeffs2(pref: Any = _UNSET) -> Any:
     Z = chebfun2.vals2coeffs(ml.ml_dispatch('chebpolyval2', f))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(Z, Exact)), tol), j)
     j = ml.ml_add(j, 1)
-    f = chebfun2((lambda x, y: ml.ml_add(x, y)))
+    f = chebfun2(ml.ml_anon((lambda x, y: ml.ml_add(x, y)), '@(x,y)x+y'))
     pass_ = ml.ml_set_cow(pass_, ml.isequal(ml.size(ml.ml_dispatch('coeffs2', f, 2, 1)), ml.ml_horzcat(2, 1)), j)
     j = ml.ml_add(j, 1)
     return pass_

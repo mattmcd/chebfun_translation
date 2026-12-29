@@ -15,6 +15,6 @@ def test_isempty() -> Any:
     pass_ = ml.ml_empty()
     f = spherefun()
     pass_ = ml.ml_set_cow(pass_, ml.isempty(f), 1)
-    f = spherefun((lambda x, y, z: ml.cos(x)))
+    f = spherefun(ml.ml_anon((lambda x, y, z: ml.cos(x)), '@(x,y,z)cos(x)'))
     pass_ = ml.ml_set_cow(pass_, ml.ml_not(ml.isempty(f)), 2)
     return pass_

@@ -20,7 +20,7 @@ def test_fevalt(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_eq(_nargin, 0)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(1e4, ml.ml_getfield(ml.ml_getfield(pref, 'cheb3Prefs'), 'chebfun3eps'))
-    ff = (lambda x, y, z: ml.ml_add(ml.ml_add(ml.cos(x), ml.sin(ml.ml_times(x, y))), ml.sin(ml.ml_times(z, x))))
+    ff = ml.ml_anon((lambda x, y, z: ml.ml_add(ml.ml_add(ml.cos(x), ml.sin(ml.ml_times(x, y))), ml.sin(ml.ml_times(z, x)))), '@(x,y,z)cos(x)+sin(x.*y)+sin(z.*x)')
     f = chebfun3(ff)
     seedRNG(42)
     x = ml.rand(10, 1)
@@ -45,7 +45,7 @@ def test_fevalt(pref: Any = _UNSET) -> Any:
     zz = _out_2
     Fexact = ml.ml_get(ff, xx, yy, zz)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(Fexact, ml.ML_COLON), ml.ml_get(F, ml.ML_COLON))), ml.ml_mtimes(tol, ml.ml_dispatch('vscale', f))), 2)
-    ff = (lambda x, y, z: ml.sin(ml.ml_mtimes(ml.pi, ml.ml_add(ml.ml_add(x, y), z))))
+    ff = ml.ml_anon((lambda x, y, z: ml.sin(ml.ml_mtimes(ml.pi, ml.ml_add(ml.ml_add(x, y), z)))), '@(x,y,z)sin(pi*(x+y+z))')
     f = chebfun3(ff, 'trig')
     x = ml.ml_ctranspose(ml.linspace(ml.ml_neg(1), 1, 20))
     y = ml.ml_ctranspose(ml.linspace(ml.ml_neg(1), 1, 20))

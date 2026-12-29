@@ -18,7 +18,7 @@ def test_minandmax3est(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_eq(_nargin, 0)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(1000, ml.ml_getfield(ml.ml_getfield(pref, 'cheb3Prefs'), 'chebfun3eps'))
-    f = chebfun3((lambda x, y, z: x), ml.ml_horzcat(ml.ml_neg(2), 4, ml.ml_neg(1), 1, ml.ml_neg(1), 1))
+    f = chebfun3(ml.ml_anon((lambda x, y, z: x), '@(x,y,z)x'), ml.ml_horzcat(ml.ml_neg(2), 4, ml.ml_neg(1), 1, ml.ml_neg(1), 1))
     mM = ml.ml_dispatch('minandmax3est', f)
     pass_ = ml.ml_set_cow(pass_, ml.ml_eq(ml.length(mM), 2), 1)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(mM, ml.ml_horzcat(ml.ml_neg(2), 4))), tol), 2)

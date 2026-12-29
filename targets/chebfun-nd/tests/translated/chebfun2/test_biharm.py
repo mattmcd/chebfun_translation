@@ -18,10 +18,10 @@ def test_biharm(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_lt(_nargin, 1)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(1e6, ml.ml_getfield(ml.ml_getfield(pref, 'cheb2Prefs'), 'chebfun2eps'))
-    ff = (lambda x, y: ml.ml_times(ml.ml_power(x, 2), ml.ml_power(y, 2)))
+    ff = ml.ml_anon((lambda x, y: ml.ml_times(ml.ml_power(x, 2), ml.ml_power(y, 2))), '@(x,y)x.^2.*y.^2')
     f = chebfun2(ff)
     fB = ml.ml_dispatch('biharm', f)
-    gg = (lambda x, y: 8)
+    gg = ml.ml_anon((lambda x, y: 8), '@(x,y)8')
     g = chebfun2(gg)
     pass_ = ml.ml_lt(ml.norm(ml.ml_sub(fB, g)), tol)
     return pass_

@@ -22,9 +22,9 @@ def test_constructor(pref: Any = _UNSET) -> Any:
     doms = ml.ml_vertcat(ml.ml_horzcat(ml.ml_neg(1), 1, ml.ml_neg(1), 1, ml.ml_neg(1), 1), ml.ml_horzcat(ml.ml_neg(2), 3, 0, 1, 2, 4))
     for j in ml.ml_iter(ml.ml_colon(1, ml.size(doms, 1))):
         dom = ml.ml_get(doms, j, ml.ML_COLON)
-        f1 = (lambda x, y, z: ml.cos(ml.ml_times(ml.ml_times(x, y), z)))
-        f2 = (lambda x, y, z: ml.ml_add(ml.sin(ml.ml_add(x, z)), ml.cos(y)))
-        f3 = (lambda x, y, z: ml.ml_add(ml.ml_sub(ml.exp(x), ml.exp(ml.ml_neg(y))), z))
+        f1 = ml.ml_anon((lambda x, y, z: ml.cos(ml.ml_times(ml.ml_times(x, y), z))), '@(x,y,z)cos(x.*y.*z)')
+        f2 = ml.ml_anon((lambda x, y, z: ml.ml_add(ml.sin(ml.ml_add(x, z)), ml.cos(y))), '@(x,y,z)sin(x+z)+cos(y)')
+        f3 = ml.ml_anon((lambda x, y, z: ml.ml_add(ml.ml_sub(ml.exp(x), ml.exp(ml.ml_neg(y))), z)), '@(x,y,z)exp(x)-exp(-y)+z')
         g1 = chebfun3(f1, dom)
         g2 = chebfun3(f2, dom)
         g3 = chebfun3(f3, dom)

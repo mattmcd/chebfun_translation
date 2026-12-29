@@ -24,5 +24,5 @@ def uminus(N: Any = _UNSET) -> Any:
         ml.warning('CHEBFUN:CHEBOP2:unimus:BCs', 'Operator has BCs. These were not negated.')
     N = ml.ml_setfield(N, 'coeffs', A)
     op = ml.ml_getfield(N, 'op')
-    N = ml.ml_setfield(N, 'op', (lambda op=op: (lambda u: ml.ml_neg(ml.ml_get(op, u))))())
+    N = ml.ml_setfield(N, 'op', (lambda op=op: ml.ml_anon((lambda u: ml.ml_neg(ml.ml_get(op, u))), '@(u)-op(u)'))())
     return N

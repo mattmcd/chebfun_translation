@@ -13,7 +13,7 @@ _PERSIST: dict[str, Any] = {}
 
 def test_plotting(pref: Any = _UNSET) -> Any:
     pass_ = ml.ml_empty()
-    F = ml.ml_dispatch('grad', spherefun((lambda x, y, z: ml.ml_times(x, ml.cos(ml.ml_times(y, z))))))
+    F = ml.ml_dispatch('grad', spherefun(ml.ml_anon((lambda x, y, z: ml.ml_times(x, ml.cos(ml.ml_times(y, z)))), '@(x,y,z)x.*cos(y.*z)')))
     try:
         # command: hold off
         ml.quiver(F)

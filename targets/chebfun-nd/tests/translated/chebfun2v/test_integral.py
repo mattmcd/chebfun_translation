@@ -19,12 +19,12 @@ def test_integral(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_eq(_nargin, 0)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(100, ml.ml_getfield(ml.ml_getfield(pref, 'cheb2Prefs'), 'chebfun2eps'))
-    F = chebfun2v((lambda x, y: ml.ml_neg(y)), (lambda x, y: x))
-    c = chebfun((lambda t: ml.exp(ml.ml_mtimes(1j, t))), ml.ml_horzcat(ml.ml_neg(ml.pi), ml.pi))
+    F = chebfun2v(ml.ml_anon((lambda x, y: ml.ml_neg(y)), '@(x,y)-y'), ml.ml_anon((lambda x, y: x), '@(x,y)x'))
+    c = chebfun(ml.ml_anon((lambda t: ml.exp(ml.ml_mtimes(1j, t))), '@(t)exp(1i*t)'), ml.ml_horzcat(ml.ml_neg(ml.pi), ml.pi))
     I = ml.integral(F, c)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.abs(ml.ml_sub(I, ml.ml_mtimes(2, ml.pi))), tol), 1)
-    F = chebfun2v((lambda x, y: ml.ml_times(x, y)), (lambda x, y: y))
-    c = chebfun((lambda t: ml.exp(ml.ml_mtimes(1j, t))), ml.ml_horzcat(0, ml.ml_mrdivide(ml.pi, 2)))
+    F = chebfun2v(ml.ml_anon((lambda x, y: ml.ml_times(x, y)), '@(x,y)x.*y'), ml.ml_anon((lambda x, y: y), '@(x,y)y'))
+    c = chebfun(ml.ml_anon((lambda t: ml.exp(ml.ml_mtimes(1j, t))), '@(t)exp(1i*t)'), ml.ml_horzcat(0, ml.ml_mrdivide(ml.pi, 2)))
     I = ml.integral(F, c)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.abs(ml.ml_sub(I, ml.ml_mrdivide(1, 6))), tol), 2)
     return pass_

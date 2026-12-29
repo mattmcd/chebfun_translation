@@ -293,6 +293,10 @@ def kron(a: Any, b: Any, *extra: Any) -> Any:
     if owner is not None:
         cls, attr = owner
         return getattr(cls, attr)(a, b, *extra)
+    if sp_sparse.issparse(a) or sp_sparse.issparse(b):
+        sa = a if sp_sparse.issparse(a) else ml_array(a)
+        sb = b if sp_sparse.issparse(b) else ml_array(b)
+        return sp_sparse.kron(sa, sb, format="csc")
     return ml_array(np.kron(ml_array(a), ml_array(b)))
 
 
@@ -1127,17 +1131,33 @@ def ceil(x: Any, *extra: Any) -> Any:
     return np.ceil(a)
 
 
-def round(x: Any, *extra: Any) -> Any:
-    cls = ml_object_class(x)
-    if cls is not None and hasattr(cls, "round"):
-        return cls.round(x, *extra)
+def _round_array(a: NDArray[Any], digits: int | None = None) -> NDArray[Any]:
+    if digits is not None and digits != 0:
+        scale = 10.0**digits
+        if np.iscomplexobj(a):
+            re = np.sign(a.real) * np.floor(np.abs(a.real) * scale + 0.5) / scale
+            im = np.sign(a.imag) * np.floor(np.abs(a.imag) * scale + 0.5) / scale
+            return re + 1j * im
+        return np.sign(a) * np.floor(np.abs(a) * scale + 0.5) / scale
     # MATLAB round ties away from zero: sign(x) * floor(abs(x) + 0.5)
-    a = ml_array(x)
     if np.iscomplexobj(a):
         re = np.sign(a.real) * np.floor(np.abs(a.real) + 0.5)
         im = np.sign(a.imag) * np.floor(np.abs(a.imag) + 0.5)
         return re + 1j * im
     return np.sign(a) * np.floor(np.abs(a) + 0.5)
+
+
+def round(x: Any, *extra: Any) -> Any:
+    cls = ml_object_class(x)
+    if cls is not None and hasattr(cls, "round"):
+        return cls.round(x, *extra)
+    digits: int | None = ml_int(extra[0]) if extra and not isinstance(extra[0], str) else None
+    if sp_sparse.issparse(x):
+        out = x.tocsc().copy()
+        out.data = _round_array(np.asarray(out.data), digits)
+        out.eliminate_zeros()
+        return out
+    return _round_array(ml_array(x), digits)
 
 
 def fix(x: Any, *extra: Any) -> Any:
@@ -1208,6 +1228,9 @@ def isreal(x: Any) -> Any:
     cls = ml_object_class(x)
     if cls is not None and hasattr(cls, "isreal"):
         return cls.isreal(x)
+    if sp_sparse.issparse(x):
+        ok = (not np.iscomplexobj(x.data)) or bool(np.all(x.data.imag == 0))
+        return np.array([[ok]], dtype=np.bool_)
     a = ml_array(x)
     if not np.iscomplexobj(a):
         return true

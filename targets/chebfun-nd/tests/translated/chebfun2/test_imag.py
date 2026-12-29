@@ -18,8 +18,8 @@ def test_imag(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_eq(_nargin, 0)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(100, ml.ml_getfield(ml.ml_getfield(pref, 'cheb2Prefs'), 'chebfun2eps'))
-    f = chebfun2((lambda x, y: ml.cos(ml.ml_times(x, y))))
-    g = chebfun2((lambda x, y: ml.sin(ml.ml_add(x, ml.ml_power(y, 2)))))
+    f = chebfun2(ml.ml_anon((lambda x, y: ml.cos(ml.ml_times(x, y))), '@(x,y)cos(x.*y)'))
+    g = chebfun2(ml.ml_anon((lambda x, y: ml.sin(ml.ml_add(x, ml.ml_power(y, 2)))), '@(x,y)sin(x+y.^2)'))
     x = ml.linspace(ml.ml_neg(1), 1, 3)
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.meshgrid, x)
     xx = _out_0

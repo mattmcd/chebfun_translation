@@ -13,14 +13,14 @@ _PERSIST: dict[str, Any] = {}
 
 def test_domainChck() -> Any:
     pass_ = ml.ml_empty()
-    ff = (lambda x, y, z: ml.cos(ml.ml_add(ml.ml_add(x, y), z)))
-    gg = (lambda x, y, z: ml.sin(ml.ml_times(ml.ml_times(x, y), z)))
+    ff = ml.ml_anon((lambda x, y, z: ml.cos(ml.ml_add(ml.ml_add(x, y), z))), '@(x,y,z)cos(x+y+z)')
+    gg = ml.ml_anon((lambda x, y, z: ml.sin(ml.ml_times(ml.ml_times(x, y), z))), '@(x,y,z)sin(x.*y.*z)')
     f = chebfun3(ff)
     g = chebfun3(gg)
     pass_ = ml.ml_set_cow(pass_, ml.ml_dispatch('domainCheck', f, g), 1)
     dom = ml.ml_horzcat(ml.ml_neg(1), 2, ml.ml_neg(2), 1, ml.ml_neg(3), 0)
-    ff = (lambda x, y, z: ml.cos(ml.ml_add(ml.ml_add(x, y), z)))
-    gg = (lambda x, y, z: ml.sin(ml.ml_times(ml.ml_times(x, y), z)))
+    ff = ml.ml_anon((lambda x, y, z: ml.cos(ml.ml_add(ml.ml_add(x, y), z))), '@(x,y,z)cos(x+y+z)')
+    gg = ml.ml_anon((lambda x, y, z: ml.sin(ml.ml_times(ml.ml_times(x, y), z))), '@(x,y,z)sin(x.*y.*z)')
     f = chebfun3(ff, dom)
     g = chebfun3(gg, dom)
     pass_ = ml.ml_set_cow(pass_, ml.ml_dispatch('domainCheck', f, g), 2)

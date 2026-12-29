@@ -19,10 +19,10 @@ def test_jacobian() -> Any:
     u = diskfunv()
     f = ml.ml_dispatch('jacobian', u)
     pass_ = ml.ml_set_cow(pass_, ml.ml_and(ml.isempty(f), ml.isa(f, 'diskfun')), 1)
-    F = diskfunv((lambda x, y: ml.cos(ml.ml_times(ml.ml_mtimes(ml.pi, x), y))), (lambda x, y: ml.ml_times(ml.sin(ml.ml_mtimes(ml.pi, y)), ml.cos(ml.ml_mtimes(ml.pi, x)))))
+    F = diskfunv(ml.ml_anon((lambda x, y: ml.cos(ml.ml_times(ml.ml_mtimes(ml.pi, x), y))), '@(x,y)cos(pi*x.*y)'), ml.ml_anon((lambda x, y: ml.ml_times(ml.sin(ml.ml_mtimes(ml.pi, y)), ml.cos(ml.ml_mtimes(ml.pi, x)))), '@(x,y)sin(pi*y).*cos(pi*x)'))
     Fx = ml.ml_dispatch('diffx', F)
     Fy = ml.ml_dispatch('diffy', F)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_dispatch('jacobian', F), ml.ml_sub(ml.ml_times(ml.ml_get(Fx, 1), ml.ml_get(Fy, 2)), ml.ml_times(ml.ml_get(Fy, 1), ml.ml_get(Fx, 2))))), tol), 2)
-    true = diskfun((lambda x, y: ml.ml_sub(ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_mtimes(ml.ml_neg(ml.ml_mpower(ml.pi, 2)), y), ml.sin(ml.ml_times(ml.ml_mtimes(ml.pi, x), y))), ml.cos(ml.ml_mtimes(ml.pi, y))), ml.cos(ml.ml_times(ml.pi, x))), ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_mtimes(ml.ml_mpower(ml.pi, 2), x), ml.sin(ml.ml_times(ml.ml_mtimes(ml.pi, x), y))), ml.sin(ml.ml_mtimes(ml.pi, y))), ml.sin(ml.ml_mtimes(ml.pi, x))))))
+    true = diskfun(ml.ml_anon((lambda x, y: ml.ml_sub(ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_mtimes(ml.ml_neg(ml.ml_mpower(ml.pi, 2)), y), ml.sin(ml.ml_times(ml.ml_mtimes(ml.pi, x), y))), ml.cos(ml.ml_mtimes(ml.pi, y))), ml.cos(ml.ml_times(ml.pi, x))), ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_mtimes(ml.ml_mpower(ml.pi, 2), x), ml.sin(ml.ml_times(ml.ml_mtimes(ml.pi, x), y))), ml.sin(ml.ml_mtimes(ml.pi, y))), ml.sin(ml.ml_mtimes(ml.pi, x))))), '@(x,y)-pi^2*y.*sin(pi*x.*y).*cos(pi*y).*cos(pi.*x)-pi^2*x.*sin(pi*x.*y).*sin(pi*y).*sin(pi*x)'))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_dispatch('jacobian', F), true)), ml.ml_mtimes(4, tol)), 3)
     return pass_

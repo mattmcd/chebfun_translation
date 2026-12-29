@@ -18,7 +18,7 @@ def test_get(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_lt(_nargin, 1)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(1e2, ml.ml_getfield(ml.ml_getfield(pref, 'cheb3Prefs'), 'chebfun3eps'))
-    f = chebfun3t((lambda x, y, z: ml.cos(ml.ml_times(ml.ml_times(x, y), z))))
+    f = chebfun3t(ml.ml_anon((lambda x, y, z: ml.cos(ml.ml_times(ml.ml_times(x, y), z))), '@(x,y,z)cos(x.*y.*z)'))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_horzcat(ml.ml_neg(1), 1, ml.ml_neg(1), 1, ml.ml_neg(1), 1), ml.ml_getfield(f, 'domain'))), tol), 1)
     pass_ = ml.ml_set_cow(pass_, ml.ml_gt(ml.ml_getfield(f, 'vscale'), 0), 2)
     pass_ = ml.ml_set_cow(pass_, ml.ml_gt(ml.norm(ml.ml_get(ml.ml_getfield(f, 'coeffs', False), ml.ML_COLON)), 0), 3)

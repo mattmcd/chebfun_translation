@@ -89,5 +89,5 @@ def plus(N1: Any = _UNSET, N2: Any = _UNSET) -> Any:
     N1 = ml.ml_setfield(N1, 'yorder', ml.max(ml.ml_getfield(N1, 'yorder'), ml.ml_getfield(N2, 'yorder')))
     op1 = ml.ml_getfield(N1, 'op')
     op2 = ml.ml_getfield(N2, 'op')
-    N1 = ml.ml_setfield(N1, 'op', (lambda op1=op1, op2=op2: (lambda u: ml.ml_add(ml.ml_get(op1, u), ml.ml_get(op2, u))))())
+    N1 = ml.ml_setfield(N1, 'op', (lambda op1=op1, op2=op2: ml.ml_anon((lambda u: ml.ml_add(ml.ml_get(op1, u), ml.ml_get(op2, u))), '@(u)op1(u)+op2(u)'))())
     return N1

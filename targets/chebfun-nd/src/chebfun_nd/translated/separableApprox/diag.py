@@ -25,5 +25,5 @@ def diag(f: Any = _UNSET, *_varargin: Any) -> Any:
             ml.error('CHEBFUN:SEPARABLEAPPROX:diag:diag', 'Second argument to diag should be a double.')
     dom = ml.ml_getfield(f, 'domain')
     dom = ml.ml_horzcat(ml.max(ml.ml_get(dom, 1), ml.ml_sub(ml.ml_get(dom, 3), c)), ml.min(ml.ml_get(dom, 2), ml.ml_sub(ml.ml_get(dom, 4), c)))
-    f = chebfun((lambda c=c, f=f: (lambda x: ml.feval(f, x, ml.ml_add(x, c))))(), dom)
+    f = chebfun((lambda c=c, f=f: ml.ml_anon((lambda x: ml.feval(f, x, ml.ml_add(x, c))), '@(x)feval(f,x,x+c)'))(), dom)
     return f

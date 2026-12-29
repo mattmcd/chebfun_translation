@@ -19,7 +19,7 @@ def mtimes(f: Any = _UNSET, g: Any = _UNSET) -> Any:
         if ml.ml_bool(ml.isa(g, 'double')):
             if ml.ml_bool(ml.ml_eq(ml.numel(g), 1)):
                 if ml.ml_bool(ml.ml_eq(g, 0)):
-                    h = chebfun3t((lambda x, y, z: 0), ml.ml_getfield(f, 'domain'))
+                    h = chebfun3t(ml.ml_anon((lambda x, y, z: 0), '@(x,y,z)0'), ml.ml_getfield(f, 'domain'))
                 else:
                     h = f
                     h = ml.ml_setfield(h, 'coeffs', ml.ml_times(ml.ml_getfield(h, 'coeffs'), g))

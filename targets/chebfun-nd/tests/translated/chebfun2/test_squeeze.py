@@ -19,13 +19,13 @@ def test_squeeze(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_eq(_nargin, 0)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(10, ml.ml_getfield(ml.ml_getfield(pref, 'cheb2Prefs'), 'chebfun2eps'))
-    f = chebfun2((lambda x, y: ml.cos(ml.ml_times(x, y))))
+    f = chebfun2(ml.ml_anon((lambda x, y: ml.cos(ml.ml_times(x, y))), '@(x,y)cos(x.*y)'))
     g = ml.squeeze(f)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f, g)), ml.ml_mtimes(2, tol)), 1)
-    f = ml.squeeze(chebfun2((lambda x, y: ml.cos(x))))
-    g = chebfun((lambda x: ml.cos(x)))
+    f = ml.squeeze(chebfun2(ml.ml_anon((lambda x, y: ml.cos(x)), '@(x,y)cos(x)')))
+    g = chebfun(ml.ml_anon((lambda x: ml.cos(x)), '@(x)cos(x)'))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f, ml.ml_transpose(g))), ml.ml_mtimes(100, tol)), 2)
-    f = ml.squeeze(chebfun2((lambda x, y: ml.cos(y)), ml.ml_horzcat(ml.ml_neg(1), 1, ml.ml_neg(2), 3)))
-    g = chebfun((lambda x: ml.cos(x)), ml.ml_horzcat(ml.ml_neg(2), 3))
+    f = ml.squeeze(chebfun2(ml.ml_anon((lambda x, y: ml.cos(y)), '@(x,y)cos(y)'), ml.ml_horzcat(ml.ml_neg(1), 1, ml.ml_neg(2), 3)))
+    g = chebfun(ml.ml_anon((lambda x: ml.cos(x)), '@(x)cos(x)'), ml.ml_horzcat(ml.ml_neg(2), 3))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f, g)), tol), 3)
     return pass_

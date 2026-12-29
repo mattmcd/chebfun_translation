@@ -14,6 +14,6 @@ _PERSIST: dict[str, Any] = {}
 def sin(f: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.isempty(f)):
         return f
-    op = (lambda f=f: (lambda x, y, z: ml.sin(ml.feval(f, x, y, z))))()
+    op = (lambda f=f: ml.ml_anon((lambda x, y, z: ml.sin(ml.feval(f, x, y, z))), '@(x,y,z)sin(feval(f,x,y,z))'))()
     f = chebfun3t(op, ml.ml_getfield(f, 'domain'))
     return f

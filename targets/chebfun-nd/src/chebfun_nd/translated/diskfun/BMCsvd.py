@@ -21,7 +21,7 @@ def BMCsvd(f: Any = _UNSET) -> Any:
         R = _out_2
         if ml.ml_bool(ml.ml_eq(ml.norm(D), 0)):
             if ml.ml_bool(ml.ml_gt(_nargout, 1)):
-                f = diskfun((lambda x, y: ml.ones(ml.size(x))), dom)
+                f = diskfun(ml.ml_anon((lambda x, y: ml.ones(ml.size(x))), '@(x,y)ones(size(x))'), dom)
                 U = ml.ml_mtimes(ml.ml_mrdivide(1, ml.sqrt(width)), ml.ml_dispatch('simplify', ml.ml_getfield(f, 'cols')))
                 V = ml.ml_mtimes(ml.ml_mrdivide(1, ml.sqrt(height)), ml.ml_dispatch('simplify', ml.ml_getfield(f, 'rows')))
                 varargout = ml.ml_cell((U, 0, V))

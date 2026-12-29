@@ -19,7 +19,7 @@ def feval(f: Any = _UNSET, x: Any = _UNSET, y: Any = _UNSET, z: Any = _UNSET) ->
         out = ml.ml_empty()
         return out
     if ml.ml_bool((ml.ml_bool((ml.ml_bool(ml.isa(x, 'chebfun')) and ml.ml_bool(ml.isa(y, 'chebfun')))) and ml.ml_bool(ml.isa(z, 'chebfun')))):
-        out = chebfun((lambda f=f, x=x, y=y, z=z: (lambda t: ml.feval(f, ml.ml_get(x, t), ml.ml_get(y, t), ml.ml_get(z, t))))(), ml.ml_getfield(x, 'domain'))
+        out = chebfun((lambda f=f, x=x, y=y, z=z: ml.ml_anon((lambda t: ml.feval(f, ml.ml_get(x, t), ml.ml_get(y, t), ml.ml_get(z, t))), '@(t)feval(f,x(t),y(t),z(t))'))(), ml.ml_getfield(x, 'domain'))
         return out
     _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.rank, f)
     rX = _out_0

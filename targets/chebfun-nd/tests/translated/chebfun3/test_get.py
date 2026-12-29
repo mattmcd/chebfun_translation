@@ -18,7 +18,7 @@ def test_get(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_lt(_nargin, 1)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(1e2, ml.ml_getfield(ml.ml_getfield(pref, 'cheb3Prefs'), 'chebfun3eps'))
-    f = chebfun3((lambda x, y, z: ml.cos(ml.ml_times(ml.ml_times(x, y), z))))
+    f = chebfun3(ml.ml_anon((lambda x, y, z: ml.cos(ml.ml_times(ml.ml_times(x, y), z))), '@(x,y,z)cos(x.*y.*z)'))
     _out_0, _out_1, _out_2, _out_3 = ml.ml_call_nargout(4, ml.ml_dispatch, 'tucker', f)
     core = _out_0
     cols = _out_1

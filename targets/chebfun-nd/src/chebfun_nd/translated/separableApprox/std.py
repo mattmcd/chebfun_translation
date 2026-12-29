@@ -27,10 +27,10 @@ def std(f: Any = _UNSET, *_varargin: Any) -> Any:
     else:
         ml.error('CHEBFUN:SEPARABLEAPPROX:std:nargin', 'Too many input arguments.')
     if ml.ml_bool(ml.ml_eq(dim, 1)):
-        mx = chebfun2((lambda f=f: (lambda x, y: ml.feval(ml.ml_transpose(ml.mean(f, 1)), x)))(), dom)
+        mx = chebfun2((lambda f=f: ml.ml_anon((lambda x, y: ml.feval(ml.ml_transpose(ml.mean(f, 1)), x)), "@(x,y)feval(mean(f,1).',x)"))(), dom)
         g = ml.ml_transpose(ml.sqrt(ml.ml_mtimes(ml.ml_mrdivide(1, ml.diff(ml.ml_get(dom, ml.ml_colon(3, 4)))), ml.sum(ml.ml_power(ml.ml_sub(f, mx), 2), 1))))
     elif ml.ml_bool(ml.ml_eq(dim, 2)):
-        my = chebfun2((lambda f=f: (lambda x, y: ml.feval(ml.mean(f, 2), y)))(), dom)
+        my = chebfun2((lambda f=f: ml.ml_anon((lambda x, y: ml.feval(ml.mean(f, 2), y)), '@(x,y)feval(mean(f,2),y)'))(), dom)
         g = ml.sqrt(ml.ml_mtimes(ml.ml_mrdivide(1, ml.diff(ml.ml_get(dom, ml.ml_colon(1, 2)))), ml.sum(ml.ml_power(ml.ml_sub(f, my), 2), 2)))
     else:
         ml.error('CHEBFUN:SEPARABLEAPPROX:std:dim', 'Third argument should have value 1 or 2.')

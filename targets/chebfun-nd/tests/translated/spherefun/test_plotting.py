@@ -13,7 +13,7 @@ _PERSIST: dict[str, Any] = {}
 
 def test_plotting(pref: Any = _UNSET) -> Any:
     pass_ = ml.ml_empty()
-    f = spherefun((lambda lam, th: ml.ml_sub(1, ml.exp(ml.ml_times(ml.ml_times(ml.sin(lam), ml.cos(lam)), ml.ml_power(ml.sin(th), 2))))))
+    f = spherefun(ml.ml_anon((lambda lam, th: ml.ml_sub(1, ml.exp(ml.ml_times(ml.ml_times(ml.sin(lam), ml.cos(lam)), ml.ml_power(ml.sin(th), 2))))), '@(lam,th)1-exp(sin(lam).*cos(lam).*sin(th).^2)'))
     # command: hold off
     ml.plot(f)
     j = ml.ishold()

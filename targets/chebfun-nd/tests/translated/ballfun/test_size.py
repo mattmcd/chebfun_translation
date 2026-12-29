@@ -20,10 +20,10 @@ def test_size(pref: Any = _UNSET) -> Any:
         if ml.ml_bool(ml.ml_eq(_nargin, 0)):
             pref = chebfunpref()
         tol = ml.ml_mtimes(1e4, ml.ml_getfield(ml.ml_getfield(pref, 'techPrefs'), 'chebfuneps'))
-        f = ballfun((lambda x, y, z: 1))
+        f = ballfun(ml.ml_anon((lambda x, y, z: 1), '@(x,y,z)1'))
         b1 = ml.ml_eq(ml.size(f), ml.ml_horzcat(1, 1, 1))
         pass_ = ml.ml_set_cow(pass_, ml.all(b1), 1)
-        f = ballfun((lambda x, y, z: x))
+        f = ballfun(ml.ml_anon((lambda x, y, z: x), '@(x,y,z)x'))
         b1 = ml.ml_eq(ml.size(f), ml.ml_horzcat(2, 3, 3))
         pass_ = ml.ml_set_cow(pass_, ml.all(b1), 2)
         if ml.ml_bool(ml.ml_gt(_nargout, 0)):

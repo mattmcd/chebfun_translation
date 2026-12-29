@@ -22,7 +22,7 @@ def chebfun3double(f: Any = _UNSET, op: Any = _UNSET, dom: Any = _UNSET, pref: A
     tech = pref.tech()
     f = chebfun3()
     if ml.ml_bool((ml.ml_bool(ml.ml_not(isEqui)) and ml.ml_bool(ml.ml_eq(ml.numel(op), 1)))):
-        f = ml.ml_dispatch('constructor', f, (lambda op=op: (lambda x, y, z: ml.ml_add(op, ml.ml_mtimes(0, x))))(), dom)
+        f = ml.ml_dispatch('constructor', f, (lambda op=op: ml.ml_anon((lambda x, y, z: ml.ml_add(op, ml.ml_mtimes(0, x))), '@(x,y,z)op+0*x'))(), dom)
         return f
     if ml.ml_bool(ml.ml_not(isEqui)):
         m = ml.size(op, 1)

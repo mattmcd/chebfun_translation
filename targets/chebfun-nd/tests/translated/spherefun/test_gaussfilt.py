@@ -15,10 +15,10 @@ _PERSIST: dict[str, Any] = {}
 def test_gaussfilt() -> Any:
     pass_ = ml.ml_empty()
     tol = ml.ml_mtimes(1e3, ml.ml_getfield(ml.ml_getfield(chebfunpref(), 'cheb2Prefs'), 'chebfun2eps'))
-    f = spherefun((lambda lam, th: ml.ml_add(1, ml.ml_mtimes(0, lam))))
+    f = spherefun(ml.ml_anon((lambda lam, th: ml.ml_add(1, ml.ml_mtimes(0, lam))), '@(lam,th)1+0*lam'))
     g = ml.ml_dispatch('gaussfilt', f)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f, g)), tol), 1)
-    f = spherefun((lambda lam, th: ml.ml_add(1, ml.ml_mtimes(0, lam))))
+    f = spherefun(ml.ml_anon((lambda lam, th: ml.ml_add(1, ml.ml_mtimes(0, lam))), '@(lam,th)1+0*lam'))
     g = ml.ml_dispatch('gaussfilt', f, 2)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(f, g)), tol), 2)
     f = spherefun.sphharm(13, 7)

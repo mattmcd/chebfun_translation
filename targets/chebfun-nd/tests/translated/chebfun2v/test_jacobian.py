@@ -18,7 +18,7 @@ def test_jacobian(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_eq(_nargin, 0)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(100, ml.ml_getfield(ml.ml_getfield(pref, 'cheb2Prefs'), 'chebfun2eps'))
-    F = chebfun2v((lambda x, y: ml.cos(x)), (lambda x, y: ml.sin(y)))
+    F = chebfun2v(ml.ml_anon((lambda x, y: ml.cos(x)), '@(x,y)cos(x)'), ml.ml_anon((lambda x, y: ml.sin(y)), '@(x,y)sin(y)'))
     Fx = ml.ml_dispatch('diffx', F)
     Fy = ml.ml_dispatch('diffy', F)
     jacF = ml.ml_sub(ml.ml_times(ml.ml_get(Fx, 1), ml.ml_get(Fy, 2)), ml.ml_times(ml.ml_get(Fx, 2), ml.ml_get(Fy, 1)))

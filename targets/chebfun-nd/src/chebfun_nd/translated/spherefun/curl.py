@@ -19,9 +19,9 @@ def curl(f: Any = _UNSET) -> Any:
         return G
     F = ml.ml_dispatch('gradient', f)
     Fc = ml.ml_getfield(F, 'components')
-    x = spherefun((lambda x, y, z: x), ml.ml_getfield(f, 'domain'))
-    y = spherefun((lambda x, y, z: y), ml.ml_getfield(f, 'domain'))
-    z = spherefun((lambda x, y, z: z), ml.ml_getfield(f, 'domain'))
+    x = spherefun(ml.ml_anon((lambda x, y, z: x), '@(x,y,z)x'), ml.ml_getfield(f, 'domain'))
+    y = spherefun(ml.ml_anon((lambda x, y, z: y), '@(x,y,z)y'), ml.ml_getfield(f, 'domain'))
+    z = spherefun(ml.ml_anon((lambda x, y, z: z), '@(x,y,z)z'), ml.ml_getfield(f, 'domain'))
     gx = ml.ml_add(ml.ml_times(ml.ml_neg(z), ml.ml_cell_get(Fc, 2)), ml.ml_times(y, ml.ml_cell_get(Fc, 3)))
     gy = ml.ml_sub(ml.ml_times(z, ml.ml_cell_get(Fc, 1)), ml.ml_times(x, ml.ml_cell_get(Fc, 3)))
     gz = ml.ml_add(ml.ml_times(ml.ml_neg(y), ml.ml_cell_get(Fc, 1)), ml.ml_times(x, ml.ml_cell_get(Fc, 2)))

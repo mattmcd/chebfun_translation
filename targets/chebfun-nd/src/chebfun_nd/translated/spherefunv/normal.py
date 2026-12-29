@@ -21,9 +21,9 @@ def normal(F: Any = _UNSET) -> Any:
         return N
     Fc = ml.ml_getfield(F, 'components')
     dom = ml.ml_getfield(ml.ml_cell_get(Fc, 1), 'domain')
-    x = spherefun((lambda x, y, z: x), dom)
-    y = spherefun((lambda x, y, z: y), dom)
-    z = spherefun((lambda x, y, z: z), dom)
+    x = spherefun(ml.ml_anon((lambda x, y, z: x), '@(x,y,z)x'), dom)
+    y = spherefun(ml.ml_anon((lambda x, y, z: y), '@(x,y,z)y'), dom)
+    z = spherefun(ml.ml_anon((lambda x, y, z: z), '@(x,y,z)z'), dom)
     N = spherefunv(x, y, z)
     if ml.ml_bool(ml.isempty(F)):
         return N

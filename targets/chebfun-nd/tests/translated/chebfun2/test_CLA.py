@@ -23,12 +23,12 @@ def test_CLA(pref: Any = _UNSET) -> Any:
     tol = ml.ml_mtimes(200, ml.ml_getfield(ml.ml_getfield(pref, 'cheb2Prefs'), 'chebfun2eps'))
     seedRNG(0)
     gam = 10
-    f = (lambda x, y: 0)
+    f = ml.ml_anon((lambda x, y: 0), '@(x,y)0')
     for n in ml.ml_iter(ml.ml_colon(1, 20)):
         x0 = ml.ml_sub(ml.ml_mtimes(2, ml.rand()), 1)
         y0 = ml.ml_sub(ml.ml_mtimes(2, ml.rand()), 1)
-        df = (lambda gam=gam, x0=x0, y0=y0: (lambda x, y: ml.exp(ml.ml_mtimes(ml.ml_neg(gam), ml.ml_add(ml.ml_power(ml.ml_sub(x, x0), 2), ml.ml_power(ml.ml_sub(y, y0), 2))))))()
-        f = (lambda df=df, f=f: (lambda x, y: ml.ml_add(ml.ml_get(f, x, y), ml.ml_get(df, x, y))))()
+        df = (lambda gam=gam, x0=x0, y0=y0: ml.ml_anon((lambda x, y: ml.exp(ml.ml_mtimes(ml.ml_neg(gam), ml.ml_add(ml.ml_power(ml.ml_sub(x, x0), 2), ml.ml_power(ml.ml_sub(y, y0), 2))))), '@(x,y)exp(-gam*((x-x0).^2+(y-y0).^2))'))()
+        f = (lambda df=df, f=f: ml.ml_anon((lambda x, y: ml.ml_add(ml.ml_get(f, x, y), ml.ml_get(df, x, y))), '@(x,y)f(x,y)+df(x,y)'))()
     F = chebfun2(f)
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.qr, ml.ml_getfield(F, 'cols'))
     Q = _out_0

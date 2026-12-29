@@ -23,17 +23,17 @@ def test_laplacian() -> Any:
     k = 1
     for ell in ml.ml_iter(ml.ml_horzcat(1, 2, 3, 4)):
         for m in ml.ml_iter(ml.ml_colon(1, ml.abs(ell))):
-            jzero = ml.roots(chebfun((lambda ell=ell: (lambda x: ml.besselj(ell, x)))(), ml.ml_horzcat(ml.sqrt(ml.ml_add(ml.ml_mtimes(ml.ml_mpower(ml.ml_mrdivide(3, 4), 2), ml.ml_mpower(ml.pi, 2)), ml.ml_mpower(ell, 2))), ml.ml_mtimes(ml.ml_add(m, ml.ml_mrdivide(ell, 2)), ml.pi))))
+            jzero = ml.roots(chebfun((lambda ell=ell: ml.ml_anon((lambda x: ml.besselj(ell, x)), '@(x)besselj(ell,x)'))(), ml.ml_horzcat(ml.sqrt(ml.ml_add(ml.ml_mtimes(ml.ml_mpower(ml.ml_mrdivide(3, 4), 2), ml.ml_mpower(ml.pi, 2)), ml.ml_mpower(ell, 2))), ml.ml_mtimes(ml.ml_add(m, ml.ml_mrdivide(ell, 2)), ml.pi))))
             jzero = ml.ml_get(jzero, m)
             f = diskfun.harmonic(ell, m)
             lapf = ml.ml_dispatch('laplacian', f)
             err = ml.ml_set_cow(err, ml.ml_mrdivide(SampleError(ml.ml_mtimes(ml.ml_neg(ml.ml_mpower(jzero, 2)), f), lapf), ml.ml_mpower(jzero, 2)), k)
             pass_ = ml.ml_set_cow(pass_, ml.ml_lt(SampleError(ml.ml_mtimes(ml.ml_neg(ml.ml_mpower(jzero, 2)), f), lapf), ml.ml_mtimes(ml.ml_mpower(jzero, 2), tol)), k)
             k = ml.ml_add(k, 1)
-    g = (lambda x, y: ml.ml_times(ml.exp(ml.ml_mtimes(ml.ml_neg(3), x)), ml.ml_power(y, 4)))
+    g = ml.ml_anon((lambda x, y: ml.ml_times(ml.exp(ml.ml_mtimes(ml.ml_neg(3), x)), ml.ml_power(y, 4))), '@(x,y)exp(-3*x).*y.^4')
     f = diskfun(g)
     lapf = ml.ml_dispatch('laplacian', f)
-    exact = (lambda x, y: ml.ml_add(ml.ml_times(ml.ml_mtimes(ml.ml_mpower(ml.ml_neg(3), 2), ml.exp(ml.ml_mtimes(ml.ml_neg(3), x))), ml.ml_power(y, 4)), ml.ml_times(ml.ml_mtimes(12, ml.ml_power(y, 2)), ml.exp(ml.ml_mtimes(ml.ml_neg(3), x)))))
+    exact = ml.ml_anon((lambda x, y: ml.ml_add(ml.ml_times(ml.ml_mtimes(ml.ml_mpower(ml.ml_neg(3), 2), ml.exp(ml.ml_mtimes(ml.ml_neg(3), x))), ml.ml_power(y, 4)), ml.ml_times(ml.ml_mtimes(12, ml.ml_power(y, 2)), ml.exp(ml.ml_mtimes(ml.ml_neg(3), x))))), '@(x,y)(-3)^2*exp(-3*x).*y.^4+12*y.^2.*exp(-3*x)')
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(SampleError(diskfun(exact), lapf), ml.ml_mtimes(4e1, tol)), 11)
     lapf = ml.ml_dispatch('lap', f)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(SampleError(diskfun(exact), lapf), ml.ml_mtimes(4e1, tol)), 12)

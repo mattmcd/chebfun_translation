@@ -28,5 +28,5 @@ def laplacian(f: Any = _UNSET) -> Any:
         pref = chebfunpref()
         eps = ml.ml_getfield(ml.ml_getfield(pref, 'cheb3Prefs'), 'chebfun3eps')
         tol = ml.ml_mtimes(eps, kappa)
-        L = chebfun3((lambda diff1=diff1, diff2=diff2, diff3=diff3: (lambda x, y, z: ml.ml_add(ml.ml_add(ml.feval(diff1, x, y, z), ml.feval(diff2, x, y, z)), ml.feval(diff3, x, y, z))))(), ml.ml_getfield(f, 'domain'), 'eps', tol)
+        L = chebfun3((lambda diff1=diff1, diff2=diff2, diff3=diff3: ml.ml_anon((lambda x, y, z: ml.ml_add(ml.ml_add(ml.feval(diff1, x, y, z), ml.feval(diff2, x, y, z)), ml.feval(diff3, x, y, z))), '@(x,y,z)feval(diff1,x,y,z)+feval(diff2,x,y,z)+feval(diff3,x,y,z)'))(), ml.ml_getfield(f, 'domain'), 'eps', tol)
     return L

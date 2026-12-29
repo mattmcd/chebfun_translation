@@ -21,13 +21,13 @@ def test_compose(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_eq(_nargin, 0)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(1e3, ml.ml_getfield(ml.ml_getfield(pref, 'cheb2Prefs'), 'chebfun2eps'))
-    F = diskfunv((lambda x, y: x), (lambda x, y: y))
-    g = chebfun2((lambda x, y: ml.ml_add(x, y)))
+    F = diskfunv(ml.ml_anon((lambda x, y: x), '@(x,y)x'), ml.ml_anon((lambda x, y: y), '@(x,y)y'))
+    g = chebfun2(ml.ml_anon((lambda x, y: ml.ml_add(x, y)), '@(x,y)x+y'))
     h = ml.compose(F, g)
-    h_true = diskfun((lambda x, y: ml.ml_add(x, y)))
+    h_true = diskfun(ml.ml_anon((lambda x, y: ml.ml_add(x, y)), '@(x,y)x+y'))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(h, h_true)), tol), 1)
-    G = chebfun2v((lambda x, y: ml.ml_add(x, y)), (lambda x, y: ml.ml_sub(x, y)))
+    G = chebfun2v(ml.ml_anon((lambda x, y: ml.ml_add(x, y)), '@(x,y)x+y'), ml.ml_anon((lambda x, y: ml.ml_sub(x, y)), '@(x,y)x-y'))
     H = ml.compose(F, G)
-    H_true = diskfunv((lambda x, y: ml.ml_add(x, y)), (lambda x, y: ml.ml_sub(x, y)))
+    H_true = diskfunv(ml.ml_anon((lambda x, y: ml.ml_add(x, y)), '@(x,y)x+y'), ml.ml_anon((lambda x, y: ml.ml_sub(x, y)), '@(x,y)x-y'))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(H, H_true)), tol), 2)
     return pass_

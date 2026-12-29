@@ -13,7 +13,7 @@ _PERSIST: dict[str, Any] = {}
 
 def test_plotting(pref: Any = _UNSET) -> Any:
     pass_ = ml.ml_empty()
-    f = diskfun((lambda t, r: ml.ml_add(ml.ml_times(ml.ml_power(r, 3), ml.sin(ml.ml_mtimes(3, t))), ml.cos(ml.ml_mtimes(4, ml.ml_power(r, 2))))), 'polar')
+    f = diskfun(ml.ml_anon((lambda t, r: ml.ml_add(ml.ml_times(ml.ml_power(r, 3), ml.sin(ml.ml_mtimes(3, t))), ml.cos(ml.ml_mtimes(4, ml.ml_power(r, 2))))), '@(t,r)r.^3.*sin(3*t)+cos(4*r.^2)'), 'polar')
     # command: hold off
     ml.plot(f)
     j = ml.ishold()

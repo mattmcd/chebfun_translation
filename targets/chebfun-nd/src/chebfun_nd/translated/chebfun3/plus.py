@@ -52,7 +52,7 @@ def plus(f: Any = _UNSET, g: Any = _UNSET) -> Any:
             prefStruct = ml.ml_getfield(pref, 'cheb3Prefs')
             eps = ml.ml_getfield(prefStruct, 'chebfun3eps')
             tol = ml.ml_mtimes(eps, kappa)
-            h = chebfun3((lambda f=f, g=g: (lambda x, y, z: ml.ml_add(ml.feval(f, x, y, z), ml.feval(g, x, y, z))))(), ml.ml_getfield(f, 'domain'), 'eps', tol)
+            h = chebfun3((lambda f=f, g=g: ml.ml_anon((lambda x, y, z: ml.ml_add(ml.feval(f, x, y, z), ml.feval(g, x, y, z))), '@(x,y,z)feval(f,x,y,z)+feval(g,x,y,z)'))(), ml.ml_getfield(f, 'domain'), 'eps', tol)
     return h
 
 def compressed_plus(f: Any = _UNSET, g: Any = _UNSET) -> Any:

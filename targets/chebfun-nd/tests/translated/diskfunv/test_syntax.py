@@ -20,8 +20,8 @@ def test_syntax(pref: Any = _UNSET) -> Any:
         pref = chebfunpref()
     tol = ml.ml_mtimes(1e5, ml.ml_getfield(ml.ml_getfield(pref, 'cheb2Prefs'), 'chebfun2eps'))
     for jj in ml.ml_iter(ml.ml_colon(1, 2)):
-        f = (lambda jj=jj: (lambda x, y: ml.ml_mtimes(jj, ml.sin(ml.ml_times(x, y)))))()
-        g = (lambda jj=jj: (lambda x, y: ml.ml_mtimes(jj, ml.cos(ml.ml_times(x, y)))))()
+        f = (lambda jj=jj: ml.ml_anon((lambda x, y: ml.ml_mtimes(jj, ml.sin(ml.ml_times(x, y)))), '@(x,y)jj*sin(x.*y)'))()
+        g = (lambda jj=jj: ml.ml_anon((lambda x, y: ml.ml_mtimes(jj, ml.cos(ml.ml_times(x, y)))), '@(x,y)jj*cos(x.*y)'))()
         fd = diskfun(f)
         gd = diskfun(g)
         F1 = diskfunv(f, g)

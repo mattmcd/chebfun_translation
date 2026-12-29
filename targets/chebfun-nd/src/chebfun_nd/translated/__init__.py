@@ -7,12 +7,12 @@ from pathlib import Path
 from typing import Any
 
 __manifest_name__: str = 'chebfun_m10'
-__compiler_version__: str = '0.10.0'
-__runtime_version__: str = '0.12.0'
+__compiler_version__: str = '0.11.0'
+__runtime_version__: str = '0.13.0'
 
 _PKG_DIR: Path = Path(__file__).resolve().parent
 
-_CLASSES: tuple[str, ...] = ('separableApprox', 'chebfun2', 'chebfun2v', 'adchebfun2', 'chebop2', 'spherefun', 'spherefunv', 'diskfun', 'diskfunv', 'chebfun3', 'chebfun3t', 'chebfun3v', 'ballfun', 'ballfunv')
+_CLASSES: tuple[str, ...] = ('separableApprox', 'chebfun2', 'chebfun2v', 'adchebfun2', 'chebop2', 'spherefun', 'spherefunv', 'diskfun', 'diskfunv', 'chebfun3', 'chebfun3t', 'chebfun3v', 'ballfun', 'ballfunv', 'spinpreference', 'spinpref', 'spinpref2', 'spinpref3', 'spinprefsphere', 'spinscheme', 'expinteg', 'imex', 'spinoperator', 'spinop', 'spinop2', 'spinop3', 'spinopsphere')
 
 
 def refresh_exports() -> None:

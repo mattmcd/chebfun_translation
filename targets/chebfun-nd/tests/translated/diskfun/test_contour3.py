@@ -17,7 +17,7 @@ def test_contour3(pref: Any = _UNSET) -> Any:
     pass_ = ml.ml_empty()
     if ml.ml_bool(ml.ml_eq(_nargin, 0)):
         pref = chebfunpref()
-    f = diskfun((lambda x, y: ml.cos(ml.ml_add(ml.ml_power(ml.cos(ml.ml_mtimes(4, x)), 2), ml.ml_power(ml.sin(ml.ml_mtimes(5, y)), 2)))))
+    f = diskfun(ml.ml_anon((lambda x, y: ml.cos(ml.ml_add(ml.ml_power(ml.cos(ml.ml_mtimes(4, x)), 2), ml.ml_power(ml.sin(ml.ml_mtimes(5, y)), 2)))), '@(x,y)cos(cos(4*x).^2+sin(5*y).^2)'))
     x = ml.ml_colon(ml.ml_neg(ml.pi), ml.pi, 0.1)
     y = ml.ml_colon(ml.ml_neg(1), 1, 0.1)
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.meshgrid, x, y)

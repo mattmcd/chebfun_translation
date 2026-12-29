@@ -23,7 +23,7 @@ def test_biharm() -> Any:
     k = 1
     for ell in ml.ml_iter(ml.ml_horzcat(1, 2, 3)):
         for m in ml.ml_iter(ml.ml_colon(1, ml.abs(ell))):
-            jzero = ml.roots(chebfun((lambda ell=ell: (lambda x: ml.besselj(ell, x)))(), ml.ml_horzcat(ml.sqrt(ml.ml_add(ml.ml_mtimes(ml.ml_mpower(ml.ml_mrdivide(3, 4), 2), ml.ml_mpower(ml.pi, 2)), ml.ml_mpower(ell, 2))), ml.ml_mtimes(ml.ml_add(m, ml.ml_mrdivide(ell, 2)), ml.pi))))
+            jzero = ml.roots(chebfun((lambda ell=ell: ml.ml_anon((lambda x: ml.besselj(ell, x)), '@(x)besselj(ell,x)'))(), ml.ml_horzcat(ml.sqrt(ml.ml_add(ml.ml_mtimes(ml.ml_mpower(ml.ml_mrdivide(3, 4), 2), ml.ml_mpower(ml.pi, 2)), ml.ml_mpower(ell, 2))), ml.ml_mtimes(ml.ml_add(m, ml.ml_mrdivide(ell, 2)), ml.pi))))
             jzero = ml.ml_get(jzero, m)
             f = diskfun.harmonic(ell, m)
             lap2 = ml.ml_dispatch('biharm', f)

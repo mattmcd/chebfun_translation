@@ -19,9 +19,9 @@ def test_uplus(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_eq(_nargin, 0)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(1e2, ml.ml_getfield(ml.ml_getfield(pref, 'techPrefs'), 'chebfuneps'))
-    F1 = ballfun((lambda x, y, z: ml.sin(x)))
-    F2 = ballfun((lambda x, y, z: ml.cos(y)))
-    F3 = ballfun((lambda x, y, z: z))
+    F1 = ballfun(ml.ml_anon((lambda x, y, z: ml.sin(x)), '@(x,y,z)sin(x)'))
+    F2 = ballfun(ml.ml_anon((lambda x, y, z: ml.cos(y)), '@(x,y,z)cos(y)'))
+    F3 = ballfun(ml.ml_anon((lambda x, y, z: z), '@(x,y,z)z'))
     F = ballfunv(F1, F2, F3)
     G = ml.ml_pos(F)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(F, G)), tol), 1)

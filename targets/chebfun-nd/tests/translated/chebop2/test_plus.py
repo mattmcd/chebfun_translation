@@ -18,8 +18,8 @@ def test_plus(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_lt(_nargin, 1)):
         pref = chebfunpref()
     tol = ml.ml_getfield(ml.ml_getfield(pref, 'cheb2Prefs'), 'chebfun2eps')
-    N1 = chebop2((lambda u: ml.diff(u, 2, 2)))
-    N2 = chebop2((lambda x, y, u: ml.diff(u, 2, 1)))
+    N1 = chebop2(ml.ml_anon((lambda u: ml.diff(u, 2, 2)), '@(u)diff(u,2,2)'))
+    N2 = chebop2(ml.ml_anon((lambda x, y, u: ml.diff(u, 2, 1)), '@(x,y,u)diff(u,2,1)'))
     N = ml.ml_add(N1, N2)
     pass_ = ml.ml_set_cow(pass_, ml.ml_eq(ml.ml_getfield(N, 'xorder'), 2), 1)
     pass_ = ml.ml_set_cow(pass_, ml.ml_eq(ml.ml_getfield(N, 'yorder'), 2), 2)

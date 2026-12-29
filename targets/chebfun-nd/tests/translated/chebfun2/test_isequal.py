@@ -17,8 +17,8 @@ def test_isequal(pref: Any = _UNSET) -> Any:
     pass_ = ml.ml_empty()
     if ml.ml_bool(ml.ml_lt(_nargin, 1)):
         pref = chebfunpref()
-    f = chebfun2((lambda x, y: ml.cos(ml.ml_times(x, y))))
-    g = chebfun2((lambda x, y: ml.sin(ml.ml_add(x, ml.ml_power(y, 2)))))
+    f = chebfun2(ml.ml_anon((lambda x, y: ml.cos(ml.ml_times(x, y))), '@(x,y)cos(x.*y)'))
+    g = chebfun2(ml.ml_anon((lambda x, y: ml.sin(ml.ml_add(x, ml.ml_power(y, 2)))), '@(x,y)sin(x+y.^2)'))
     pass_ = ml.ml_set_cow(pass_, ml.isequal(f, f), 1)
     pass_ = ml.ml_set_cow(pass_, ml.ml_not(ml.isequal(f, g)), 2)
     return pass_

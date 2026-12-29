@@ -23,7 +23,7 @@ def integral(f: Any = _UNSET, *_varargin: Any) -> Any:
     else:
         if ml.ml_bool(ml.ischar(ml.ml_cell_get(varargin, 1))):
             if ml.ml_bool(ml.strcmpi(ml.ml_cell_get(varargin, 1), 'unitcircle')):
-                c = chebfun((lambda t: ml.exp(ml.ml_mtimes(1j, t))), ml.ml_horzcat(ml.ml_neg(ml.pi), ml.pi))
+                c = chebfun(ml.ml_anon((lambda t: ml.exp(ml.ml_mtimes(1j, t))), '@(t)exp(1i*t)'), ml.ml_horzcat(ml.ml_neg(ml.pi), ml.pi))
             else:
                 ml.error('CHEBFUN:DISKFUN:INTEGRAL:unrecognizedType', 'Unrecognized line integral type.  Did you mean "unitcircle"')
         else:

@@ -33,10 +33,10 @@ def compose(f: Any = _UNSET, op: Any = _UNSET, *_varargin: Any) -> Any:
             if ml.ml_bool(ml.ml_dispatch('isPeriodicTech', f)):
                 pref = ml.ml_setfield(pref, 'tech', ml.get(ml.ml_cell_get(ml.ml_getfield(ml.ml_get(ml.ml_getfield(f, 'rows', False), ml.ML_COLON, 1), 'funs', False), 1), 'tech'))
             opcolumn = ml.ml_get(op, ml.ML_COLON, 1)
-            F = chebfun3((lambda f=f, opcolumn=opcolumn: (lambda x, y, z: ml.ml_get(opcolumn, ml.feval(f, x, y, z))))(), ml.ml_getfield(f, 'domain'), pref)
+            F = chebfun3((lambda f=f, opcolumn=opcolumn: ml.ml_anon((lambda x, y, z: ml.ml_get(opcolumn, ml.feval(f, x, y, z))), '@(x,y,z)opcolumn(feval(f,x,y,z))'))(), ml.ml_getfield(f, 'domain'), pref)
             for jj in ml.ml_iter(ml.ml_colon(2, nColumns)):
                 opcolumn = ml.ml_get(op, ml.ML_COLON, jj)
-                F = ml.ml_vertcat(F, chebfun3((lambda f=f, opcolumn=opcolumn: (lambda x, y, z: ml.ml_get(opcolumn, ml.feval(f, x, y, z))))(), ml.ml_getfield(f, 'domain'), pref))
+                F = ml.ml_vertcat(F, chebfun3((lambda f=f, opcolumn=opcolumn: ml.ml_anon((lambda x, y, z: ml.ml_get(opcolumn, ml.feval(f, x, y, z))), '@(x,y,z)opcolumn(feval(f,x,y,z))'))(), ml.ml_getfield(f, 'domain'), pref))
             f = F
         else:
             ml.error('CHEBFUN:CHEBFUN3:COMPOSE:Columns', 'The CHEBFUN object must have 1, 2, or 3 columns.')
@@ -47,14 +47,14 @@ def compose(f: Any = _UNSET, op: Any = _UNSET, *_varargin: Any) -> Any:
         pref = chebfunpref()
         if ml.ml_bool(ml.ml_dispatch('isPeriodicTech', f)):
             pref = ml.ml_setfield(pref, 'tech', ml.get(ml.ml_cell_get(ml.ml_getfield(ml.ml_get(ml.ml_getfield(f, 'rows', False), ml.ML_COLON, 1), 'funs', False), 1), 'tech'))
-        f = chebfun3((lambda f=f, op=op: (lambda x, y, z: ml.ml_get(op, ml.feval(f, x, y, z))))(), ml.ml_getfield(f, 'domain'), pref)
+        f = chebfun3((lambda f=f, op=op: ml.ml_anon((lambda x, y, z: ml.ml_get(op, ml.feval(f, x, y, z))), '@(x,y,z)op(feval(f,x,y,z))'))(), ml.ml_getfield(f, 'domain'), pref)
     elif ml.ml_bool((ml.ml_bool(ml.ml_eq(_nargin, 3)) and ml.ml_bool(ml.ml_eq(ml.nargin(op), 2)))):
         g = ml.ml_cell_get(varargin, 1)
         if ml.ml_bool(ml.isa(g, 'double')):
             g = chebfun3(g, ml.ml_getfield(f, 'domain'))
         if ml.ml_bool(ml.isa(f, 'double')):
             f = chebfun3(f, ml.ml_getfield(g, 'domain'))
-        f = chebfun3((lambda f=f, g=g, op=op: (lambda x, y, z: ml.ml_get(op, ml.feval(f, x, y, z), ml.feval(g, x, y, z))))(), ml.ml_getfield(f, 'domain'))
+        f = chebfun3((lambda f=f, g=g, op=op: ml.ml_anon((lambda x, y, z: ml.ml_get(op, ml.feval(f, x, y, z), ml.feval(g, x, y, z))), '@(x,y,z)op(feval(f,x,y,z),feval(g,x,y,z))'))(), ml.ml_getfield(f, 'domain'))
     else:
         ml.error('CHEBFUN:CHEBFUN3:COMPOSE:OP', 'NARGIN(OP) not correct.')
     return f

@@ -18,7 +18,7 @@ def test_hosvd(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_lt(_nargin, 1)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(10, ml.ml_getfield(ml.ml_getfield(pref, 'cheb3Prefs'), 'chebfun3eps'))
-    f = chebfun3((lambda x, y, z: ml.ml_add(ml.ml_times(x, z), ml.ml_times(ml.ml_power(x, 2), y))), ml.ml_horzcat(0, 1, 0, 1, 0, 1))
+    f = chebfun3(ml.ml_anon((lambda x, y, z: ml.ml_add(ml.ml_times(x, z), ml.ml_times(ml.ml_power(x, 2), y))), '@(x,y,z)x.*z+x.^2.*y'), ml.ml_horzcat(0, 1, 0, 1, 0, 1))
     sv = ml.ml_dispatch('hosvd', f)
     exactsv1 = ml.ml_vertcat(ml.sqrt(ml.ml_add(ml.ml_mrdivide(109, 720), ml.ml_mrdivide(ml.sqrt(46), 45))), ml.sqrt(ml.ml_sub(ml.ml_mrdivide(109, 720), ml.ml_mrdivide(ml.sqrt(46), 45))))
     exactsv2 = ml.ml_vertcat(ml.sqrt(ml.ml_add(ml.ml_mrdivide(109, 720), ml.ml_mrdivide(ml.sqrt(2899), 360))), ml.sqrt(ml.ml_sub(ml.ml_mrdivide(109, 720), ml.ml_mrdivide(ml.sqrt(2899), 360))))
@@ -26,7 +26,7 @@ def test_hosvd(pref: Any = _UNSET) -> Any:
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_cell_get(sv, 1), exactsv1)), tol), 1)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_cell_get(sv, 2), exactsv2)), tol), 2)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_cell_get(sv, 3), exactsv3)), tol), 3)
-    f = chebfun3((lambda x, y, z: ml.ml_add(ml.ml_times(x, z), ml.ml_times(ml.ml_power(x, 2), y))))
+    f = chebfun3(ml.ml_anon((lambda x, y, z: ml.ml_add(ml.ml_times(x, z), ml.ml_times(ml.ml_power(x, 2), y))), '@(x,y,z)x.*z+x.^2.*y'))
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.ml_dispatch, 'hosvd', f)
     sv = _out_0
     g = _out_1

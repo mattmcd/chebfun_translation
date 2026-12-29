@@ -20,8 +20,8 @@ def test_uminus(pref: Any = _UNSET) -> Any:
     tol = ml.ml_mtimes(1e5, ml.ml_getfield(ml.ml_getfield(pref, 'cheb3Prefs'), 'chebfun3eps'))
     dom = ml.ml_vertcat(ml.ml_horzcat(ml.ml_neg(1), 1, ml.ml_neg(1), 1, ml.ml_neg(1), 1), ml.ml_horzcat(ml.ml_neg(2), 2, ml.ml_neg(2), 2, ml.ml_neg(2), 2), ml.ml_horzcat(ml.ml_neg(1), ml.pi, 0, ml.ml_mtimes(2, ml.pi), ml.ml_neg(ml.pi), ml.pi))
     for j in ml.ml_iter(ml.ml_colon(1, ml.size(dom, 1))):
-        f = chebfun3((lambda x, y, z: ml.cos(ml.ml_times(ml.ml_times(x, y), z))), ml.ml_get(dom, j, ml.ML_COLON))
-        uminusF = chebfun3((lambda x, y, z: ml.ml_neg(ml.cos(ml.ml_times(ml.ml_times(x, y), z)))), ml.ml_get(dom, j, ml.ML_COLON))
+        f = chebfun3(ml.ml_anon((lambda x, y, z: ml.cos(ml.ml_times(ml.ml_times(x, y), z))), '@(x,y,z)cos(x.*y.*z)'), ml.ml_get(dom, j, ml.ML_COLON))
+        uminusF = chebfun3(ml.ml_anon((lambda x, y, z: ml.ml_neg(ml.cos(ml.ml_times(ml.ml_times(x, y), z)))), '@(x,y,z)-cos(x.*y.*z)'), ml.ml_get(dom, j, ml.ML_COLON))
         tolk = ml.ml_mtimes(ml.norm(ml.ml_get(dom, j, ml.ML_COLON), ml.inf), tol)
         pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_neg(f), uminusF)), tolk), j)
     return pass_

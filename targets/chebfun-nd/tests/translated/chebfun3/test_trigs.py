@@ -19,9 +19,9 @@ def test_trigs(pref: Any = _UNSET) -> Any:
         pref = chebfunpref()
     tol = ml.ml_mtimes(100, ml.ml_getfield(ml.ml_getfield(pref, 'cheb3Prefs'), 'chebfun3eps'))
     f = ml.ml_cell((ml.cos, ml.sin, ml.tan, ml.cosh, ml.sinh, ml.tanh, ml.tand))
-    g = chebfun3((lambda x, y, z: ml.ml_times(ml.ml_times(x, ml.ml_power(y, 2)), ml.ml_power(z, 3))))
+    g = chebfun3(ml.ml_anon((lambda x, y, z: ml.ml_times(ml.ml_times(x, ml.ml_power(y, 2)), ml.ml_power(z, 3))), '@(x,y,z)x.*y.^2.*z.^3'))
     for jj in ml.ml_iter(ml.ml_colon(1, ml.numel(f))):
         h = ml.ml_get(ml.ml_cell_get(f, jj), g)
-        exact = chebfun3((lambda f=f, jj=jj: (lambda x, y, z: ml.ml_get(ml.ml_cell_get(f, jj), ml.ml_times(ml.ml_times(x, ml.ml_power(y, 2)), ml.ml_power(z, 3)))))())
+        exact = chebfun3((lambda f=f, jj=jj: ml.ml_anon((lambda x, y, z: ml.ml_get(ml.ml_cell_get(f, jj), ml.ml_times(ml.ml_times(x, ml.ml_power(y, 2)), ml.ml_power(z, 3)))), '@(x,y,z)f{jj}(x.*y.^2.*z.^3)'))())
         pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(h, exact)), tol), jj)
     return pass_

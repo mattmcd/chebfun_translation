@@ -16,7 +16,7 @@ def test_feval() -> Any:
     pass_ = ml.ml_empty()
     tol = ml.ml_mtimes(1000, ml.ml_getfield(ml.ml_getfield(chebfunpref(), 'cheb2Prefs'), 'chebfun2eps'))
     ml.rng(9)
-    f = (lambda x, y, z: ml.ml_add(ml.sin(ml.ml_add(x, ml.ml_times(y, z))), 1))
+    f = ml.ml_anon((lambda x, y, z: ml.ml_add(ml.sin(ml.ml_add(x, ml.ml_times(y, z))), 1)), '@(x,y,z)sin(x+y.*z)+1')
     f = redefine_function_handle(f)
     g = spherefun(f)
     lambda_ = ml.rand()
@@ -35,7 +35,7 @@ def test_feval() -> Any:
     lambda_ = _out_0
     theta = _out_1
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_get(g, theta, lambda_), ml.ml_get(f, theta, lambda_)), ml.inf), tol), 5)
-    f = (lambda x, y, z: ml.ml_add(ml.sin(ml.ml_add(x, ml.ml_times(y, z))), 1))
+    f = ml.ml_anon((lambda x, y, z: ml.ml_add(ml.sin(ml.ml_add(x, ml.ml_times(y, z))), 1)), '@(x,y,z)sin(x+y.*z)+1')
     x = ml.rand(1, 3)
     x = ml.ml_mrdivide(x, ml.sqrt(ml.sum(ml.ml_power(x, 2))))
     y = ml.ml_get(x, 1, 2)
@@ -66,5 +66,5 @@ def test_feval() -> Any:
 
 def redefine_function_handle(f: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_eq(ml.nargin(f), 3)):
-        f = (lambda f=f: (lambda lam, th: spherefun.sphf2cartf(f, lam, th, 0)))()
+        f = (lambda f=f: ml.ml_anon((lambda lam, th: spherefun.sphf2cartf(f, lam, th, 0)), '@(lam,th)spherefun.sphf2cartf(f,lam,th,0)'))()
     return f

@@ -53,7 +53,7 @@ def getBC(bc: Any = _UNSET, dom: Any = _UNSET) -> Any:
                 bcfun = bc
             elif ml.ml_bool(ml.isa(bc, 'function_handle')):
                 if ml.ml_bool(ml.ml_eq(ml.nargin(bc), 2)):
-                    x = chebfun((lambda x: x), dom)
+                    x = chebfun(ml.ml_anon((lambda x: x), '@(x)x'), dom)
                     f = ml.ml_get(bc, x, ml.ml_mtimes(0, x))
                     if ml.ml_bool(ml.isa(f, 'chebfun')):
                         L = ml.ml_dispatch('linearize', chebop(bc, dom), ml.ml_empty(), ml.ml_empty(), 0, 0)

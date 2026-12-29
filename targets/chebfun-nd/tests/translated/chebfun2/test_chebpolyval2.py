@@ -36,7 +36,7 @@ def test_chebpolyval2() -> Any:
     C = ml.ml_set_cow(C, 1, ml.ml_add(n, 1), ml.ml_add(n, 1))
     X = chebfun2.coeffs2vals(C)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(A, X)), ml.ml_mtimes(100, tol)), 1)
-    f = chebfun2((lambda x, y: ml.ml_add(ml.ml_add(ml.cos(ml.ml_times(x, y)), ml.sin(x)), ml.exp(y))))
+    f = chebfun2(ml.ml_anon((lambda x, y: ml.ml_add(ml.ml_add(ml.cos(ml.ml_times(x, y)), ml.sin(x)), ml.exp(y))), '@(x,y)cos(x.*y)+sin(x)+exp(y)'))
     _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.ml_dispatch, 'chebpolyval2', f)
     A1 = _out_0
     A2 = _out_1

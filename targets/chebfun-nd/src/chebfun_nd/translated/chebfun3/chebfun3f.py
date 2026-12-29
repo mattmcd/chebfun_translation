@@ -43,23 +43,23 @@ def chebfun3f(f: Any = _UNSET, op: Any = _UNSET, pref: Any = _UNSET, dom: Any = 
     m = n
     r = ml.ml_horzcat(6, 6, 6)
     absTol = pseudoLevel
-    chebX = (lambda dom=dom: (lambda i, n: ml.ml_add(ml.ml_get(dom, 1), ml.ml_mrdivide(ml.ml_mtimes(ml.ml_add(ml.ml_neg(ml.cos(ml.ml_mrdivide(ml.ml_times(ml.ml_sub(i, 1), ml.pi), ml.ml_sub(n, 1)))), 1), ml.ml_sub(ml.ml_get(dom, 2), ml.ml_get(dom, 1))), 2))))()
-    chebY = (lambda dom=dom: (lambda i, n: ml.ml_add(ml.ml_get(dom, 3), ml.ml_mrdivide(ml.ml_mtimes(ml.ml_add(ml.ml_neg(ml.cos(ml.ml_mrdivide(ml.ml_times(ml.ml_sub(i, 1), ml.pi), ml.ml_sub(n, 1)))), 1), ml.ml_sub(ml.ml_get(dom, 4), ml.ml_get(dom, 3))), 2))))()
-    chebZ = (lambda dom=dom: (lambda i, n: ml.ml_add(ml.ml_get(dom, 5), ml.ml_mrdivide(ml.ml_mtimes(ml.ml_add(ml.ml_neg(ml.cos(ml.ml_mrdivide(ml.ml_times(ml.ml_sub(i, 1), ml.pi), ml.ml_sub(n, 1)))), 1), ml.ml_sub(ml.ml_get(dom, 6), ml.ml_get(dom, 5))), 2))))()
-    reffun = (lambda n: ml.ml_add(ml.floor(ml.ml_mpower(ml.sqrt(2), ml.ml_add(ml.floor(ml.ml_mtimes(2, ml.log2(n))), 1))), 1))
+    chebX = (lambda dom=dom: ml.ml_anon((lambda i, n: ml.ml_add(ml.ml_get(dom, 1), ml.ml_mrdivide(ml.ml_mtimes(ml.ml_add(ml.ml_neg(ml.cos(ml.ml_mrdivide(ml.ml_times(ml.ml_sub(i, 1), ml.pi), ml.ml_sub(n, 1)))), 1), ml.ml_sub(ml.ml_get(dom, 2), ml.ml_get(dom, 1))), 2))), '@(i,n)dom(1)+((-cos((i-1).*pi/(n-1)))+1)*(dom(2)-dom(1))/2'))()
+    chebY = (lambda dom=dom: ml.ml_anon((lambda i, n: ml.ml_add(ml.ml_get(dom, 3), ml.ml_mrdivide(ml.ml_mtimes(ml.ml_add(ml.ml_neg(ml.cos(ml.ml_mrdivide(ml.ml_times(ml.ml_sub(i, 1), ml.pi), ml.ml_sub(n, 1)))), 1), ml.ml_sub(ml.ml_get(dom, 4), ml.ml_get(dom, 3))), 2))), '@(i,n)dom(3)+((-cos((i-1).*pi/(n-1)))+1)*(dom(4)-dom(3))/2'))()
+    chebZ = (lambda dom=dom: ml.ml_anon((lambda i, n: ml.ml_add(ml.ml_get(dom, 5), ml.ml_mrdivide(ml.ml_mtimes(ml.ml_add(ml.ml_neg(ml.cos(ml.ml_mrdivide(ml.ml_times(ml.ml_sub(i, 1), ml.pi), ml.ml_sub(n, 1)))), 1), ml.ml_sub(ml.ml_get(dom, 6), ml.ml_get(dom, 5))), 2))), '@(i,n)dom(5)+((-cos((i-1).*pi/(n-1)))+1)*(dom(6)-dom(5))/2'))()
+    reffun = ml.ml_anon((lambda n: ml.ml_add(ml.floor(ml.ml_mpower(ml.sqrt(2), ml.ml_add(ml.floor(ml.ml_mtimes(2, ml.log2(n))), 1))), 1)), '@(n)floor(sqrt(2)^(floor(2*log2(n))+1))+1')
     restarts = 0
     f = ml.ml_setfield(f, 'domain', dom)
     if ml.ml_bool(ml.isa(tech, 'trigtech')):
-        chebX = (lambda dom=dom: (lambda i, n: ml.ml_add(ml.ml_get(dom, 1), ml.ml_mtimes(ml.ml_mrdivide(ml.ml_sub(i, 1), n), ml.ml_sub(ml.ml_get(dom, 2), ml.ml_get(dom, 1))))))()
-        chebY = (lambda dom=dom: (lambda i, n: ml.ml_add(ml.ml_get(dom, 3), ml.ml_mtimes(ml.ml_mrdivide(ml.ml_sub(i, 1), n), ml.ml_sub(ml.ml_get(dom, 4), ml.ml_get(dom, 3))))))()
-        chebZ = (lambda dom=dom: (lambda i, n: ml.ml_add(ml.ml_get(dom, 5), ml.ml_mtimes(ml.ml_mrdivide(ml.ml_sub(i, 1), n), ml.ml_sub(ml.ml_get(dom, 6), ml.ml_get(dom, 5))))))()
+        chebX = (lambda dom=dom: ml.ml_anon((lambda i, n: ml.ml_add(ml.ml_get(dom, 1), ml.ml_mtimes(ml.ml_mrdivide(ml.ml_sub(i, 1), n), ml.ml_sub(ml.ml_get(dom, 2), ml.ml_get(dom, 1))))), '@(i,n)dom(1)+(i-1)/(n)*(dom(2)-dom(1))'))()
+        chebY = (lambda dom=dom: ml.ml_anon((lambda i, n: ml.ml_add(ml.ml_get(dom, 3), ml.ml_mtimes(ml.ml_mrdivide(ml.ml_sub(i, 1), n), ml.ml_sub(ml.ml_get(dom, 4), ml.ml_get(dom, 3))))), '@(i,n)dom(3)+(i-1)/(n)*(dom(4)-dom(3))'))()
+        chebZ = (lambda dom=dom: ml.ml_anon((lambda i, n: ml.ml_add(ml.ml_get(dom, 5), ml.ml_mtimes(ml.ml_mrdivide(ml.ml_sub(i, 1), n), ml.ml_sub(ml.ml_get(dom, 6), ml.ml_get(dom, 5))))), '@(i,n)dom(5)+(i-1)/(n)*(dom(6)-dom(5))'))()
     happy = 0
     while ml.ml_bool(ml.ml_not(happy)):
         happyPhase1 = 0
         while ml.ml_bool(ml.ml_not(happyPhase1)):
             J = initializeIndexRandomly(ml.ml_get(r, 2), ml.ml_get(n, 2), restarts)
             K = initializeIndexRandomly(ml.ml_get(r, 3), ml.ml_get(n, 3), restarts)
-            ff = (lambda chebX=chebX, chebY=chebY, chebZ=chebZ, n=n, op=op: (lambda i, j, k: ml.ml_get(op, ml.ml_get(chebX, i, ml.ml_get(n, 1)), ml.ml_get(chebY, j, ml.ml_get(n, 2)), ml.ml_get(chebZ, k, ml.ml_get(n, 3)))))()
+            ff = (lambda chebX=chebX, chebY=chebY, chebZ=chebZ, n=n, op=op: ml.ml_anon((lambda i, j, k: ml.ml_get(op, ml.ml_get(chebX, i, ml.ml_get(n, 1)), ml.ml_get(chebY, j, ml.ml_get(n, 2)), ml.ml_get(chebZ, k, ml.ml_get(n, 3)))), '@(i,j,k)op(chebX(i,n(1)),chebY(j,n(2)),chebZ(k,n(3)))'))()
             for iterations in ml.ml_iter(ml.ml_colon(1, 2)):
                 happyPhase1 = 1
                 T1 = evalTensor(ml.ml_colon(1, ml.ml_get(n, 1)), J, K, ff, vectorize)
@@ -149,7 +149,7 @@ def chebfun3f(f: Any = _UNSET, op: Any = _UNSET, pref: Any = _UNSET, dom: Any = 
                 else:
                     m = ml.ml_set_cow(m, ml.ml_sub(ml.ml_mtimes(2, ml.ml_get(m, 3)), 1), 3)
             while ml.ml_bool((ml.ml_bool((ml.ml_bool(ml.ml_not(resolvedU)) or ml.ml_bool(ml.ml_not(resolvedV)))) or ml.ml_bool(ml.ml_not(resolvedW)))):
-                ff = (lambda chebX=chebX, chebY=chebY, chebZ=chebZ, m=m, op=op: (lambda i, j, k: ml.ml_get(op, ml.ml_get(chebX, i, ml.ml_get(m, 1)), ml.ml_get(chebY, j, ml.ml_get(m, 2)), ml.ml_get(chebZ, k, ml.ml_get(m, 3)))))()
+                ff = (lambda chebX=chebX, chebY=chebY, chebZ=chebZ, m=m, op=op: ml.ml_anon((lambda i, j, k: ml.ml_get(op, ml.ml_get(chebX, i, ml.ml_get(m, 1)), ml.ml_get(chebY, j, ml.ml_get(m, 2)), ml.ml_get(chebZ, k, ml.ml_get(m, 3)))), '@(i,j,k)op(chebX(i,m(1)),chebY(j,m(2)),chebZ(k,m(3)))'))()
                 if ml.ml_bool(ml.isa(tech, 'trigtech')):
                     refFactor = ml.ml_rdivide(m, n)
                 else:
@@ -164,9 +164,9 @@ def chebfun3f(f: Any = _UNSET, op: Any = _UNSET, pref: Any = _UNSET, dom: Any = 
                         if ml.ml_bool(ml.ml_eq(ml.ml_sub(ml.ml_mtimes(ml.ml_get(n, 3), iter), ml.ml_sub(iter, 1)), ml.ml_get(m, 3))):
                             refFactor = ml.ml_set_cow(refFactor, iter, 3)
                 if ml.ml_bool(ml.isa(tech, 'trigtech')):
-                    ref = (lambda i, r: ml.ml_sub(ml.ml_mtimes(r, i), ml.ml_sub(r, 1)))
+                    ref = ml.ml_anon((lambda i, r: ml.ml_sub(ml.ml_mtimes(r, i), ml.ml_sub(r, 1))), '@(i,r)r*i-(r-1)')
                 else:
-                    ref = (lambda i, r: ml.ml_sub(ml.ml_mtimes(r, i), ml.ml_sub(r, 1)))
+                    ref = ml.ml_anon((lambda i, r: ml.ml_sub(ml.ml_mtimes(r, i), ml.ml_sub(r, 1))), '@(i,r)r*i-(r-1)')
                 Jr = ml.ml_get(ref, JT1, ml.ml_get(refFactor, 2))
                 Kr = ml.ml_get(ref, KT1, ml.ml_get(refFactor, 3))
                 if ml.ml_bool(ml.ml_not(resolvedU)):
@@ -305,7 +305,7 @@ def chebfun3f(f: Any = _UNSET, op: Any = _UNSET, pref: Any = _UNSET, dom: Any = 
             f = ml.ml_setfield(f, 'tubes', ml.ml_dispatch('simplify', ml.ml_getfield(f, 'tubes'), ml.ml_getfield(pref, 'chebfuneps'), 'globaltol'))
             f = ml.ml_setfield(f, 'core', invtprod(tmpCore, ml.diag(colScaling), ml.diag(rowScaling), ml.diag(tubeScaling)))
         if ml.ml_bool((ml.ml_bool(passSampleTest) and ml.ml_bool(ml.ml_le(restarts, maxRestarts)))):
-            sampleOP = (lambda op=op, vectorize=vectorize: (lambda x, y, z: evaluate(op, x, y, z, vectorize)))()
+            sampleOP = (lambda op=op, vectorize=vectorize: ml.ml_anon((lambda x, y, z: evaluate(op, x, y, z, vectorize)), '@(x,y,z)evaluate(op,x,y,z,vectorize)'))()
             happy = _priv_sampleTest(f, sampleOP, absTol, vectorize)
         else:
             happy = 1
@@ -465,9 +465,9 @@ def getTol(M: Any = _UNSET, pseudoLevel: Any = _UNSET, tolOld: Any = _UNSET, dom
         gradNorms = ml.ml_empty()
         relTol = ml.ml_mtimes(ml.ml_mtimes(2, ml.ml_mpower(ml.size(M, 1), ml.ml_mrdivide(4, 5))), pseudoLevel)
         vscale = ml.max(ml.abs(ml.ml_get(M, ml.ML_COLON)))
-        cheb = (lambda i, n: ml.ml_neg(ml.cos(ml.ml_mrdivide(ml.ml_times(ml.ml_sub(i, 1), ml.pi), ml.ml_sub(n, 1)))))
+        cheb = ml.ml_anon((lambda i, n: ml.ml_neg(ml.cos(ml.ml_mrdivide(ml.ml_times(ml.ml_sub(i, 1), ml.pi), ml.ml_sub(n, 1))))), '@(i,n)-cos((i-1).*pi/(n-1))')
         if ml.ml_bool(ml.isa(tech, 'trigtech')):
-            cheb = (lambda i, n: ml.ml_add(ml.ml_neg(1), ml.ml_mtimes(ml.ml_mrdivide(ml.ml_sub(i, 1), n), 2)))
+            cheb = ml.ml_anon((lambda i, n: ml.ml_add(ml.ml_neg(1), ml.ml_mtimes(ml.ml_mrdivide(ml.ml_sub(i, 1), n), 2))), '@(i,n)-1+(i-1)/(n)*2')
         points = ml.ml_colon(1, ml.size(M, 1))
         points = ml.ml_get(cheb, points, ml.size(M, 1))
         gradNorms = ml.zeros(ml.ml_horzcat(1, ml.size(M, 1)))

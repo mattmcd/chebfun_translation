@@ -18,10 +18,10 @@ def test_isreal(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_eq(_nargin, 0)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(1000, ml.ml_getfield(ml.ml_getfield(pref, 'cheb2Prefs'), 'chebfun2eps'))
-    f = chebfun2v((lambda x, y: x), (lambda x, y: y))
+    f = chebfun2v(ml.ml_anon((lambda x, y: x), '@(x,y)x'), ml.ml_anon((lambda x, y: y), '@(x,y)y'))
     pass_ = ml.ml_set_cow(pass_, ml.isreal(f), 1)
-    f = chebfun2v((lambda x, y: x), (lambda x, y: ml.ml_mtimes(1j, y)))
+    f = chebfun2v(ml.ml_anon((lambda x, y: x), '@(x,y)x'), ml.ml_anon((lambda x, y: ml.ml_mtimes(1j, y)), '@(x,y)1i*y'))
     pass_ = ml.ml_set_cow(pass_, ml.ml_not(ml.isreal(f)), 2)
-    f = ml.real(chebfun2v((lambda x, y: ml.ml_add(ml.ml_mtimes(1j, x), y)), (lambda x, y: ml.ml_sub(y, x))))
+    f = ml.real(chebfun2v(ml.ml_anon((lambda x, y: ml.ml_add(ml.ml_mtimes(1j, x), y)), '@(x,y)1i*x+y'), ml.ml_anon((lambda x, y: ml.ml_sub(y, x)), '@(x,y)y-x')))
     pass_ = ml.ml_set_cow(pass_, ml.isreal(f), 3)
     return pass_

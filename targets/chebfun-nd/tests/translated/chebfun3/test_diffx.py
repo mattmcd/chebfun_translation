@@ -19,9 +19,9 @@ def test_diffx(pref: Any = _UNSET) -> Any:
         pref = chebfunpref()
     tol = ml.ml_mtimes(1e4, ml.ml_getfield(ml.ml_getfield(pref, 'cheb3Prefs'), 'chebfun3eps'))
     j = 1
-    ff = ml.ml_cell(((lambda x, y, z: x), (lambda x, y, z: ml.ml_times(ml.ml_times(ml.cos(x), ml.exp(y)), ml.sin(z))), (lambda x, y, z: ml.ml_add(ml.ml_power(x, 2), ml.ml_times(ml.ml_times(x, ml.ml_power(y, 2)), ml.ml_power(z, 3))))))
-    ffx = ml.ml_cell(((lambda x, y, z: ml.ml_add(1, ml.ml_mtimes(0, x))), (lambda x, y, z: ml.ml_times(ml.ml_times(ml.ml_neg(ml.sin(x)), ml.exp(y)), ml.sin(z))), (lambda x, y, z: ml.ml_add(ml.ml_mtimes(2, x), ml.ml_times(ml.ml_power(y, 2), ml.ml_power(z, 3))))))
-    ffxx = ml.ml_cell(((lambda x, y, z: ml.ml_mtimes(0, x)), (lambda x, y, z: ml.ml_times(ml.ml_times(ml.ml_neg(ml.cos(x)), ml.exp(y)), ml.sin(z))), (lambda x, y, z: 2)))
+    ff = ml.ml_cell((ml.ml_anon((lambda x, y, z: x), '@(x,y,z)x'), ml.ml_anon((lambda x, y, z: ml.ml_times(ml.ml_times(ml.cos(x), ml.exp(y)), ml.sin(z))), '@(x,y,z)cos(x).*exp(y).*sin(z)'), ml.ml_anon((lambda x, y, z: ml.ml_add(ml.ml_power(x, 2), ml.ml_times(ml.ml_times(x, ml.ml_power(y, 2)), ml.ml_power(z, 3)))), '@(x,y,z)x.^2+x.*y.^2.*z.^3')))
+    ffx = ml.ml_cell((ml.ml_anon((lambda x, y, z: ml.ml_add(1, ml.ml_mtimes(0, x))), '@(x,y,z)1+0*x'), ml.ml_anon((lambda x, y, z: ml.ml_times(ml.ml_times(ml.ml_neg(ml.sin(x)), ml.exp(y)), ml.sin(z))), '@(x,y,z)-sin(x).*exp(y).*sin(z)'), ml.ml_anon((lambda x, y, z: ml.ml_add(ml.ml_mtimes(2, x), ml.ml_times(ml.ml_power(y, 2), ml.ml_power(z, 3)))), '@(x,y,z)2*x+y.^2.*z.^3')))
+    ffxx = ml.ml_cell((ml.ml_anon((lambda x, y, z: ml.ml_mtimes(0, x)), '@(x,y,z)0*x'), ml.ml_anon((lambda x, y, z: ml.ml_times(ml.ml_times(ml.ml_neg(ml.cos(x)), ml.exp(y)), ml.sin(z))), '@(x,y,z)-cos(x).*exp(y).*sin(z)'), ml.ml_anon((lambda x, y, z: 2), '@(x,y,z)2')))
     dom = ml.ml_vertcat(ml.ml_horzcat(ml.ml_neg(1), 1, ml.ml_neg(1), 1, ml.ml_neg(1), 1), ml.ml_horzcat(ml.ml_neg(2), 0, 0, 2, ml.ml_neg(1), 1))
     for jj in ml.ml_iter(ml.ml_colon(1, ml.length(ff))):
         for r in ml.ml_iter(ml.ml_colon(1, ml.size(dom, 1))):

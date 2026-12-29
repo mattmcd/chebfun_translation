@@ -424,11 +424,24 @@ def class_(x: Any) -> str:
     return "double"
 
 
+def ml_anon(fn: Callable[..., Any], matlab_src: str) -> Callable[..., Any]:
+    """Attach canonical MATLAB source string metadata to an emitted anonymous lambda."""
+    fn._matlab_src = matlab_src  # type: ignore[attr-defined]
+    return fn
+
+
 def func2str(fn: Any) -> str:
     if isinstance(fn, str):
         return fn
     if hasattr(fn, "_get") and callable(fn._get):
         fn = fn._get()
+    matlab_src = getattr(fn, "_matlab_src", None)
+    if isinstance(matlab_src, str) and matlab_src:
+        return matlab_src
+    inline_info = getattr(fn, "_matlab_inline_info", None)
+    if inline_info is not None:
+        src, params, _captured = inline_info
+        return f"@({','.join(params)}){src}"
     mod = getattr(fn, "__module__", "") or ""
     name = getattr(fn, "__name__", "") or ""
     if mod.startswith("chebfun_target.translated.chebfun.ode") and name.startswith("ode"):
@@ -460,17 +473,46 @@ def func2str(fn: Any) -> str:
 
 def functions(fn: Any) -> MatlabStruct:
     """MATLAB ``functions(fh)`` metadata struct for a function handle."""
+    import types
+
     if hasattr(fn, "_get") and callable(fn._get):
         fn = fn._get()
     is_anon = callable(fn) and (
-        getattr(fn, "__name__", "") == "<lambda>" or hasattr(fn, "_matlab_inline_info")
+        getattr(fn, "__name__", "") == "<lambda>"
+        or hasattr(fn, "_matlab_src")
+        or hasattr(fn, "_matlab_inline_info")
     )
     if is_anon:
+        wrk: dict[str, Any] = {}
+        inline_info = getattr(fn, "_matlab_inline_info", None)
+        if inline_info is not None:
+            _src, _params, captured = inline_info
+            if isinstance(captured, dict):
+                for k, v in captured.items():
+                    if (
+                        isinstance(k, str)
+                        and not k.startswith("_")
+                        and not isinstance(v, (types.ModuleType, type))
+                        and not (hasattr(v, "_get") and callable(v._get))
+                    ):
+                        wrk[k] = v
+        try:
+            cvars = inspect.getclosurevars(fn)
+            for k, v in cvars.nonlocals.items():
+                if (
+                    isinstance(k, str)
+                    and not k.startswith("_")
+                    and not isinstance(v, (types.ModuleType, type))
+                    and not (hasattr(v, "_get") and callable(v._get))
+                ):
+                    wrk[k] = v
+        except (TypeError, ValueError):
+            pass
         return MatlabStruct(
             function=func2str(fn),
             type="anonymous",
             file="",
-            workspace=[],
+            workspace=[[MatlabStruct(**wrk)]],
         )
     return MatlabStruct(
         function=func2str(fn),
@@ -634,6 +676,33 @@ def str2double(s: Any) -> Any:
             return ml_array(float("nan"))
 
 
+def _compile_matlab_regex(pat: str, flags: int) -> re.Pattern[str]:
+    """Compile a MATLAB regex pattern, escaping unbalanced literal parens like ``diff(``."""
+    try:
+        return re.compile(pat, flags)
+    except re.error:
+        # MATLAB treats unmatched '(' or ')' as literal characters in regexp/regexprep.
+        chars = list(pat)
+        open_stack: list[int] = []
+        escape_indices: set[int] = set()
+        i = 0
+        while i < len(chars):
+            if chars[i] == "\\":
+                i += 2
+                continue
+            if chars[i] == "(":
+                open_stack.append(i)
+            elif chars[i] == ")":
+                if open_stack:
+                    open_stack.pop()
+                else:
+                    escape_indices.add(i)
+            i += 1
+        escape_indices.update(open_stack)
+        fixed = "".join(f"\\{ch}" if idx in escape_indices else ch for idx, ch in enumerate(chars))
+        return re.compile(fixed, flags)
+
+
 def regexp(text: Any, expr: Any, *args: Any) -> Any:
     """MATLAB ``regexp(str, expression, ...)`` supporting 'match', 'once', 'tokens', 'split'."""
     if isinstance(text, list):
@@ -644,31 +713,44 @@ def regexp(text: Any, expr: Any, *args: Any) -> Any:
     opts = {str(a).lower() for a in args}
     flags = re.IGNORECASE if "ignorecase" in opts else 0
     once = "once" in opts
+    compiled = _compile_matlab_regex(pat, flags)
 
     if "split" in opts:
-        parts = re.split(pat, s, maxsplit=(1 if once else 0), flags=flags)
+        parts = compiled.split(s, maxsplit=(1 if once else 0))
         return [parts] if parts else []
 
     if "tokens" in opts:
         if once:
-            m = re.search(pat, s, flags=flags)
+            m = compiled.search(s)
             return [list(m.groups())] if m else []
-        toks = [[list(m.groups()) for m in re.finditer(pat, s, flags=flags)]]
+        toks = [[list(m.groups()) for m in compiled.finditer(s)]]
         return toks if toks[0] else []
 
     if "match" in opts:
         if once:
-            m = re.search(pat, s, flags=flags)
+            m = compiled.search(s)
             return m.group(0) if m else ""
-        matches = [m.group(0) for m in re.finditer(pat, s, flags=flags)]
+        matches = [m.group(0) for m in compiled.finditer(s)]
         return [matches] if matches else []
 
     # Default: return 1-based start indices
     if once:
-        m = re.search(pat, s, flags=flags)
+        m = compiled.search(s)
         return ml_array(float(m.start() + 1)) if m else ml_empty()
-    starts = [float(m.start() + 1) for m in re.finditer(pat, s, flags=flags)]
+    starts = [float(m.start() + 1) for m in compiled.finditer(s)]
     return np.array([starts], dtype=np.float64) if starts else ml_empty()
+
+
+def _flatten_cell_strs(val: Any) -> list[str]:
+    if isinstance(val, list):
+        out: list[str] = []
+        for item in val:
+            if isinstance(item, list):
+                out.extend(_flatten_cell_strs(item))
+            else:
+                out.append(str(item))
+        return out
+    return [str(val)]
 
 
 def regexprep(text: Any, expr: Any, rep: Any, *args: Any) -> Any:
@@ -678,17 +760,48 @@ def regexprep(text: Any, expr: Any, rep: Any, *args: Any) -> Any:
     opts = {str(a).lower() for a in args}
     flags = re.IGNORECASE if "ignorecase" in opts else 0
     count = 1 if "once" in opts else 0
-    return re.sub(str(expr), str(rep), str(text), count=count, flags=flags)
+    s = str(text)
+    if isinstance(expr, list):
+        pats = _flatten_cell_strs(expr)
+        reps = _flatten_cell_strs(rep) if isinstance(rep, list) else [str(rep)] * len(pats)
+        if len(reps) == 1 and len(pats) > 1:
+            reps = reps * len(pats)
+        for p, r in zip(pats, reps, strict=False):
+            s = _compile_matlab_regex(p, flags).sub(r, s, count=count)
+        return s
+    return _compile_matlab_regex(str(expr), flags).sub(str(rep), s, count=count)
 
 
 def strcat(*args: Any) -> str:
     return "".join(str(a) for a in args)
 
 
+def rats(x: Any, strlen: Any = 13) -> str:
+    """MATLAB ``rats(X, strlen)`` rational fraction string approximation."""
+    from fractions import Fraction
+
+    width = max(1, ml_int(strlen))
+    val = float(np.real(ml_scalar(x)))
+    if not np.isfinite(val):
+        s = str(val)
+    elif val == 0.0:
+        s = "0"
+    else:
+        max_den = max(10, int(10 ** max(1, width // 2)))
+        frac = Fraction(val).limit_denominator(max_den)
+        s = f"{frac.numerator}" if frac.denominator == 1 else f"{frac.numerator}/{frac.denominator}"
+    return s.center(width)
+
+
 def num2str(x: Any, *_args: Any) -> str:
+    if isinstance(x, str):
+        return x
     a = ml_array(x)
     if a.size == 1:
-        return f"{ml_scalar(a):g}"
+        s = ml_scalar(a)
+        if isinstance(s, str):
+            return s
+        return f"{s:g}"
     return str(a)
 
 
@@ -1576,6 +1689,12 @@ def diag(v: Any, *args: Any) -> Any:
         return res
     k = args[0] if args else 0
     kk = ml_int(k)
+    if sp_sparse.issparse(v):
+        if v.shape[0] == 1 or v.shape[1] == 1:
+            vec = v.toarray().ravel(order="F")
+            return sp_sparse.diags(vec, offsets=kk, format="csc")
+        d = v.diagonal(k=kk)
+        return sp_sparse.csc_matrix(d.reshape((-1, 1)))
     a = ml_array(v)
     if a.shape[0] == 1 or a.shape[1] == 1:
         return np.diag(a.ravel(order="F"), k=kk)
@@ -1600,7 +1719,14 @@ def tril(a: Any, k: Any = 0) -> Any:
 def toeplitz(c: Any, r: Any = None) -> NDArray[Any]:
     cc = ml_array(c).ravel(order="F")
     if r is None:
-        return np.asarray(sp_linalg.toeplitz(cc))
+        # MATLAB 1-arg toeplitz(r): first row is r, first column is [r(1); conj(r(2:end))].
+        # (SciPy's 1-arg toeplitz(c) uses c as first column and conj(c) as first row — opposite!)
+        if cc.size == 0:
+            return ml_empty()
+        col = cc.copy()
+        if np.iscomplexobj(col) and col.size > 1:
+            col[1:] = col[1:].conj()
+        return np.asarray(sp_linalg.toeplitz(col, cc))
     rr = ml_array(r).ravel(order="F")
     return np.asarray(sp_linalg.toeplitz(cc, rr))
 
@@ -1917,8 +2043,12 @@ def vectorize(expr: Any) -> Any:
     return s
 
 
-_CALLER_ASSIGNIN_ENV: dict[int, dict[str, Any]] = {}
+_CALLER_ASSIGNIN_ENV: dict[tuple[int, Any], dict[str, Any]] = {}
 _BASE_ASSIGNIN_ENV: dict[str, Any] = {}
+
+
+def _frame_key(frame: Any) -> tuple[int, Any]:
+    return (id(frame), frame.f_code)
 
 
 def assignin(ws: Any, name: Any, val: Any) -> None:
@@ -1938,15 +2068,114 @@ def assignin(ws: Any, name: Any, val: Any) -> None:
         except ValueError:
             _BASE_ASSIGNIN_ENV[var_name] = val
             return
-    _CALLER_ASSIGNIN_ENV.setdefault(id(target_frame), {})[var_name] = val
+    _CALLER_ASSIGNIN_ENV.setdefault(_frame_key(target_frame), {})[var_name] = val
+
+
+def _split_top_level(text: str, sep: str) -> list[str]:
+    """Split *text* on *sep* at nesting depth 0 (ignoring inside ``()``, ``[]``, ``{}``)."""
+    parts: list[str] = []
+    cur: list[str] = []
+    p_depth = b_depth = c_depth = 0
+    for ch in text:
+        if ch == "(":
+            p_depth += 1
+        elif ch == ")":
+            p_depth -= 1
+        elif ch == "[":
+            b_depth += 1
+        elif ch == "]":
+            b_depth -= 1
+        elif ch == "{":
+            c_depth += 1
+        elif ch == "}":
+            c_depth -= 1
+        if ch == sep and p_depth == 0 and b_depth == 0 and c_depth == 0:
+            parts.append("".join(cur))
+            cur = []
+        else:
+            cur.append(ch)
+    parts.append("".join(cur))
+    return parts
+
+
+def _rewrite_colon_arg(arg: str) -> str:
+    """Rewrite a MATLAB call/index arg with ``:`` into ``_ML_COLON`` / ``_ml_colon``."""
+    s = arg.strip()
+    if s == ":":
+        return "_ML_COLON"
+    colon_parts = _split_top_level(s, ":")
+    if len(colon_parts) == 2:
+        a = _rewrite_matlab_call_slices(colon_parts[0].strip())
+        b = _rewrite_matlab_call_slices(colon_parts[1].strip())
+        return f"_ml_colon({a}, {b})"
+    if len(colon_parts) == 3:
+        a = _rewrite_matlab_call_slices(colon_parts[0].strip())
+        step = _rewrite_matlab_call_slices(colon_parts[1].strip())
+        b = _rewrite_matlab_call_slices(colon_parts[2].strip())
+        return f"_ml_colon({a}, {b}, {step})"
+    return _rewrite_matlab_call_slices(arg)
+
+
+def _rewrite_matlab_call_slices(text: str) -> str:
+    """Rewrite MATLAB colon/slice arguments inside ``(...)`` into Python-parseable calls."""
+    if ":" not in text:
+        return text
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    while i < n:
+        if text[i] == "(":
+            depth = 1
+            j = i + 1
+            while j < n and depth > 0:
+                if text[j] == "(":
+                    depth += 1
+                elif text[j] == ")":
+                    depth -= 1
+                j += 1
+            inner = text[i + 1 : j - 1]
+            args = _split_top_level(inner, ",")
+            rewritten = [_rewrite_colon_arg(a) for a in args]
+            out.append("(" + ", ".join(rewritten) + ")")
+            i = j
+        else:
+            out.append(text[i])
+            i += 1
+    return "".join(out)
+
+
+def _rewrite_dynamic_fields(text: str) -> str:
+    """Rewrite MATLAB dynamic field access ``obj.(expr)`` to ``_ml_getfield(obj, expr)``."""
+    while True:
+        m = re.search(r"\b([A-Za-z_]\w*)\.\(", text)
+        if m is None:
+            return text
+        obj_name = m.group(1)
+        start = m.start()
+        open_idx = m.end() - 1
+        depth = 1
+        j = open_idx + 1
+        n = len(text)
+        while j < n and depth > 0:
+            if text[j] == "(":
+                depth += 1
+            elif text[j] == ")":
+                depth -= 1
+            j += 1
+        inner = text[open_idx + 1 : j - 1]
+        text = text[:start] + f"_ml_getfield({obj_name}, {inner})" + text[j:]
 
 
 def _rewrite_matlab_brackets(src: str) -> str:
-    """Rewrite MATLAB ``[a; b; ...]`` and ``name{i}`` into Python-parseable calls."""
+    """Rewrite MATLAB ``[a; b; ...]``, ``name{i}``, ``obj.(f)``, and ``a(i:j,:,:)``."""
     # 1. Cell indexing: ident{expr} -> _ml_cget(ident, expr)
     out = re.sub(r"\b([A-Za-z_]\w*)\s*\{([^}]+)\}", r"_ml_cget(\1, \2)", src)
+    # 2. Dynamic field access: ident.(expr) -> _ml_getfield(ident, expr)
+    out = _rewrite_dynamic_fields(out)
+    # 3. Colon/slice args inside (...): u(a:b, :, :) -> u(_ml_colon(a, b), _ML_COLON, _ML_COLON)
+    out = _rewrite_matlab_call_slices(out)
 
-    # 2. Rewrite top-level / nested [...] containing ';' into _ml_vcat(...)
+    # 4. Rewrite top-level / nested [...] containing ';' into _ml_vcat(...)
     def _transform_brackets(text: str) -> str:
         res: list[str] = []
         i = 0
@@ -2033,7 +2262,17 @@ def inline(
             if (
                 isinstance(node, ast.Name)
                 and not hasattr(ml, node.id)
-                and node.id not in ("i", "j", "pi", "_ml_cget", "_ml_vcat")
+                and node.id
+                not in (
+                    "i",
+                    "j",
+                    "pi",
+                    "_ml_cget",
+                    "_ml_vcat",
+                    "_ml_colon",
+                    "_ML_COLON",
+                    "_ml_getfield",
+                )
                 and (_extra_env is None or node.id not in _extra_env)
             ):
                 used.add(node.id)
@@ -2079,6 +2318,8 @@ def inline(
         "_ml_empty": ml.ml_empty,
         "_ml_cget": ml.ml_cell_get,
         "_ml_vcat": ml.ml_vertcat,
+        "_ml_colon": ml.ml_colon,
+        "_ML_COLON": ml.ML_COLON,
     }
     _param_set = set(params)
     _const_idx = [0]
@@ -2104,7 +2345,7 @@ def inline(
             )
         if isinstance(node, ast.Name):
             nid = node.id
-            if nid in ("_ml_cget", "_ml_vcat"):
+            if nid in ("_ml_cget", "_ml_vcat", "_ml_colon", "_ML_COLON", "_ml_getfield"):
                 return ast.Name(id=nid, ctx=ast.Load())
             if nid in _param_set:
                 return ast.Name(id=nid, ctx=ast.Load())
@@ -2154,6 +2395,17 @@ def inline(
                     func=ast.Name(id=op_name, ctx=ast.Load()), args=[lhs, rhs], keywords=[]
                 )
         if isinstance(node, ast.Call):
+            if isinstance(node.func, ast.Name) and node.func.id in (
+                "_ml_cget",
+                "_ml_vcat",
+                "_ml_colon",
+                "_ml_getfield",
+            ):
+                return ast.Call(
+                    func=ast.Name(id=node.func.id, ctx=ast.Load()),
+                    args=[_lower_ast(a) for a in node.args],
+                    keywords=[],
+                )
             fn_expr = _lower_ast(node.func)
             cargs = [_lower_ast(a) for a in node.args]
             return ast.Call(
@@ -2199,8 +2451,9 @@ def eval_(expr: Any) -> Any:
         cframe = sys._getframe(1)
         caller_env.update(cframe.f_globals)
         caller_env.update(cframe.f_locals)
-        if id(cframe) in _CALLER_ASSIGNIN_ENV:
-            caller_env.update(_CALLER_ASSIGNIN_ENV[id(cframe)])
+        fkey = _frame_key(cframe)
+        if fkey in _CALLER_ASSIGNIN_ENV:
+            caller_env.update(_CALLER_ASSIGNIN_ENV[fkey])
     except ValueError:
         pass
     m_fh = re.match(r"^@\s*([A-Za-z_]\w*)$", s)
@@ -2227,7 +2480,7 @@ def eval_(expr: Any) -> Any:
         target_obj = caller_env.get(obj_name)
         updated = setfield(target_obj if target_obj is not None else ml_empty(), field_name, val)
         if cframe is not None:
-            _CALLER_ASSIGNIN_ENV.setdefault(id(cframe), {})[obj_name] = updated
+            _CALLER_ASSIGNIN_ENV.setdefault(_frame_key(cframe), {})[obj_name] = updated
         else:
             _BASE_ASSIGNIN_ENV[obj_name] = updated
         return updated
@@ -2242,7 +2495,7 @@ def eval_(expr: Any) -> Any:
         else:
             val = inline(rhs_expr, _extra_env=caller_env, _default_x=False)()
         if cframe is not None:
-            _CALLER_ASSIGNIN_ENV.setdefault(id(cframe), {})[lhs_name] = val
+            _CALLER_ASSIGNIN_ENV.setdefault(_frame_key(cframe), {})[lhs_name] = val
         else:
             _BASE_ASSIGNIN_ENV[lhs_name] = val
         return val
@@ -2272,7 +2525,11 @@ def ismethod(obj: Any, name: Any) -> NDArray[np.bool_]:
 def isprop(obj: Any, name: Any) -> NDArray[np.bool_]:
     sname = str(name)
     if isinstance(obj, MatlabObject):
-        return np.array([[sname in obj.__dict__]], dtype=np.bool_)
+        cls = type(obj)
+        has_dep = isinstance(inspect.getattr_static(cls, sname, None), property) or callable(
+            getattr(cls, f"get_{sname}", None)
+        )
+        return np.array([[sname in obj.__dict__ or has_dep]], dtype=np.bool_)
     if isinstance(obj, MatlabStruct):
         return np.array([[sname in obj]], dtype=np.bool_)
     return np.array([[False]], dtype=np.bool_)
@@ -2570,6 +2827,8 @@ def spdiags(b: Any, d: Any, m: Any = None, n: Any = None) -> Any:
     """MATLAB ``spdiags(B, d, m, n)``."""
     bb = ml_array(b)
     dd = np.rint(ml_array(d).ravel(order="F")).astype(np.intp)
+    if dd.size == 1 and bb.ndim == 2 and bb.shape[0] == 1 and bb.shape[1] > 1:
+        bb = bb.reshape((-1, 1))
     if m is None:
         m_int, n_int = bb.shape[0], bb.shape[0]
     elif n is None:
@@ -2673,6 +2932,31 @@ def lu(a: Any, *args: Any) -> Any:
     if ok:
         return res
     vector_mode = any(isinstance(arg, str) and arg.lower() == "vector" for arg in args)
+    if sp_sparse.issparse(a) and a.shape[0] == a.shape[1] and a.shape[0] > 0:
+        a_csc = a.tocsc()
+        if not np.issubdtype(a_csc.dtype, np.floating) and not np.issubdtype(
+            a_csc.dtype, np.complexfloating
+        ):
+            a_csc = a_csc.astype(np.float64)
+        sl = sp_sparse_linalg.splu(a_csc, permc_spec="NATURAL")
+        n = a_csc.shape[0]
+        rows_idx = sl.perm_r.astype(np.int32)
+        cols_idx = np.arange(n, dtype=np.int32)
+        pr = sp_sparse.csc_matrix(
+            (np.ones(n, dtype=np.float64), (rows_idx, cols_idx)), shape=(n, n)
+        )
+        l_raw = sl.L.tocsc()
+        u_mat = sl.U.tocsc()
+        if nargout() <= 1:
+            return u_mat
+        if nargout() == 2:
+            # MATLAB [L, U] = lu(S) satisfies L * U == S with row-permuted L
+            l_perm = (pr.T @ l_raw).tocsc()
+            return ml_return(l_perm, u_mat)
+        if vector_mode:
+            inv_p = (np.argsort(sl.perm_r) + 1).astype(np.float64).reshape((-1, 1))
+            return ml_return(l_raw, u_mat, inv_p)
+        return ml_return(l_raw, u_mat, pr)
     aa = full(a)
     if vector_mode:
         p_idx, l_mat, u_mat = sp_linalg.lu(aa, p_indices=True)
@@ -4400,7 +4684,22 @@ def idct(x: Any, n: Any = None) -> NDArray[Any]:
     return np.asarray(sp_idct(a, type=2, n=n_int, axis=axis, norm="ortho"))
 
 
-def fftshift(x: Any, dim: Any = None) -> NDArray[Any]:
+def fftshift(x: Any, dim: Any = None) -> Any:
+    if sp_sparse.issparse(x):
+        m, n = x.shape
+        x_csc = x.tocsc()
+        if dim is not None:
+            axis = ml_int(dim) - 1
+            if axis == 0:
+                ridx = np.fft.fftshift(np.arange(m, dtype=np.int32))
+                return x_csc[ridx, :].tocsc()
+            if axis == 1:
+                cidx = np.fft.fftshift(np.arange(n, dtype=np.int32))
+                return x_csc[:, cidx].tocsc()
+            return x_csc.copy()
+        ridx = np.fft.fftshift(np.arange(m, dtype=np.int32))
+        cidx = np.fft.fftshift(np.arange(n, dtype=np.int32))
+        return x_csc[ridx, :][:, cidx].tocsc()
     a = ml_array(x)
     if dim is not None:
         axis = ml_int(dim) - 1
@@ -4410,7 +4709,22 @@ def fftshift(x: Any, dim: Any = None) -> NDArray[Any]:
     return np.asarray(np.fft.fftshift(a))
 
 
-def ifftshift(x: Any, dim: Any = None) -> NDArray[Any]:
+def ifftshift(x: Any, dim: Any = None) -> Any:
+    if sp_sparse.issparse(x):
+        m, n = x.shape
+        x_csc = x.tocsc()
+        if dim is not None:
+            axis = ml_int(dim) - 1
+            if axis == 0:
+                ridx = np.fft.ifftshift(np.arange(m, dtype=np.int32))
+                return x_csc[ridx, :].tocsc()
+            if axis == 1:
+                cidx = np.fft.ifftshift(np.arange(n, dtype=np.int32))
+                return x_csc[:, cidx].tocsc()
+            return x_csc.copy()
+        ridx = np.fft.ifftshift(np.arange(m, dtype=np.int32))
+        cidx = np.fft.ifftshift(np.arange(n, dtype=np.int32))
+        return x_csc[ridx, :][:, cidx].tocsc()
     a = ml_array(x)
     if dim is not None:
         axis = ml_int(dim) - 1

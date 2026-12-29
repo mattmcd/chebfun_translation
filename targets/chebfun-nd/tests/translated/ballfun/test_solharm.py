@@ -39,55 +39,55 @@ def test_solharm(pref: Any = _UNSET) -> Any:
         m = 0
         l = 0
         Normalization = ml.sqrt(ml.ml_add(ml.ml_mtimes(2, l), 3))
-        Exact = ballfun((lambda Normalization=Normalization: (lambda r, lam, th: ml.ml_mtimes(ml.ml_mtimes(0.5, ml.sqrt(ml.ml_mrdivide(1, ml.pi))), Normalization)))(), 'spherical')
+        Exact = ballfun((lambda Normalization=Normalization: ml.ml_anon((lambda r, lam, th: ml.ml_mtimes(ml.ml_mtimes(0.5, ml.sqrt(ml.ml_mrdivide(1, ml.pi))), Normalization)), '@(r,lam,th)0.5*sqrt(1/pi)*Normalization'))(), 'spherical')
         f = ballfun.solharm(l, m, 'complex')
         pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(Exact, f)), tol), 4)
         m = ml.ml_neg(1)
         l = 1
         Normalization = ml.sqrt(ml.ml_add(ml.ml_mtimes(2, l), 3))
-        Exact = ballfun((lambda Normalization=Normalization, l=l, m=m: (lambda r, lam, th: ml.ml_mtimes(ml.ml_times(ml.ml_times(ml.ml_mtimes(ml.ml_mtimes(0.5, ml.sqrt(ml.ml_mrdivide(3, ml.ml_mtimes(2, ml.pi)))), ml.ml_power(r, l)), ml.exp(ml.ml_mtimes(ml.ml_mtimes(1j, m), lam))), ml.sin(th)), Normalization)))(), 'spherical')
+        Exact = ballfun((lambda Normalization=Normalization, l=l, m=m: ml.ml_anon((lambda r, lam, th: ml.ml_mtimes(ml.ml_times(ml.ml_times(ml.ml_mtimes(ml.ml_mtimes(0.5, ml.sqrt(ml.ml_mrdivide(3, ml.ml_mtimes(2, ml.pi)))), ml.ml_power(r, l)), ml.exp(ml.ml_mtimes(ml.ml_mtimes(1j, m), lam))), ml.sin(th)), Normalization)), '@(r,lam,th)0.5*sqrt(3/(2*pi))*r.^l.*exp(1i*m*lam).*sin(th)*Normalization'))(), 'spherical')
         f = ballfun.solharm(l, m, 'complex')
         pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(Exact, f)), tol), 5)
         m = 0
         l = 1
         Normalization = ml.sqrt(ml.ml_add(ml.ml_mtimes(2, l), 3))
-        Exact = ballfun((lambda Normalization=Normalization, l=l, m=m: (lambda r, lam, th: ml.ml_mtimes(ml.ml_times(ml.ml_times(ml.ml_mtimes(ml.ml_mtimes(0.5, ml.sqrt(ml.ml_mrdivide(3, ml.pi))), ml.ml_power(r, l)), ml.exp(ml.ml_mtimes(ml.ml_mtimes(1j, m), lam))), ml.cos(th)), Normalization)))(), 'spherical')
+        Exact = ballfun((lambda Normalization=Normalization, l=l, m=m: ml.ml_anon((lambda r, lam, th: ml.ml_mtimes(ml.ml_times(ml.ml_times(ml.ml_mtimes(ml.ml_mtimes(0.5, ml.sqrt(ml.ml_mrdivide(3, ml.pi))), ml.ml_power(r, l)), ml.exp(ml.ml_mtimes(ml.ml_mtimes(1j, m), lam))), ml.cos(th)), Normalization)), '@(r,lam,th)0.5*sqrt(3/pi)*r.^l.*exp(1i*m*lam).*cos(th)*Normalization'))(), 'spherical')
         f = ballfun.solharm(l, m, 'complex')
         pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(Exact, f)), tol), 6)
         m = 1
         l = 1
         Normalization = ml.sqrt(ml.ml_add(ml.ml_mtimes(2, l), 3))
-        Exact = ballfun((lambda Normalization=Normalization, l=l, m=m: (lambda r, lam, th: ml.ml_mtimes(ml.ml_times(ml.ml_times(ml.ml_mtimes(ml.ml_mtimes(ml.ml_neg(0.5), ml.sqrt(ml.ml_mrdivide(3, ml.ml_mtimes(2, ml.pi)))), ml.ml_power(r, l)), ml.exp(ml.ml_mtimes(ml.ml_mtimes(1j, m), lam))), ml.sin(th)), Normalization)))(), 'spherical')
+        Exact = ballfun((lambda Normalization=Normalization, l=l, m=m: ml.ml_anon((lambda r, lam, th: ml.ml_mtimes(ml.ml_times(ml.ml_times(ml.ml_mtimes(ml.ml_mtimes(ml.ml_neg(0.5), ml.sqrt(ml.ml_mrdivide(3, ml.ml_mtimes(2, ml.pi)))), ml.ml_power(r, l)), ml.exp(ml.ml_mtimes(ml.ml_mtimes(1j, m), lam))), ml.sin(th)), Normalization)), '@(r,lam,th)-0.5*sqrt(3/(2*pi))*r.^l.*exp(1i*m*lam).*sin(th)*Normalization'))(), 'spherical')
         f = ballfun.solharm(l, m, 'complex')
         pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(Exact, f)), tol), 7)
         m = ml.ml_neg(2)
         l = 2
         Normalization = ml.sqrt(ml.ml_add(ml.ml_mtimes(2, l), 3))
-        Exact = ballfun((lambda Normalization=Normalization, l=l, m=m: (lambda r, lam, th: ml.ml_mtimes(ml.ml_times(ml.ml_times(ml.ml_mtimes(ml.ml_mtimes(0.25, ml.sqrt(ml.ml_mrdivide(15, ml.ml_mtimes(2, ml.pi)))), ml.ml_power(r, l)), ml.exp(ml.ml_mtimes(ml.ml_mtimes(1j, m), lam))), ml.ml_power(ml.sin(th), 2)), Normalization)))(), 'spherical')
+        Exact = ballfun((lambda Normalization=Normalization, l=l, m=m: ml.ml_anon((lambda r, lam, th: ml.ml_mtimes(ml.ml_times(ml.ml_times(ml.ml_mtimes(ml.ml_mtimes(0.25, ml.sqrt(ml.ml_mrdivide(15, ml.ml_mtimes(2, ml.pi)))), ml.ml_power(r, l)), ml.exp(ml.ml_mtimes(ml.ml_mtimes(1j, m), lam))), ml.ml_power(ml.sin(th), 2)), Normalization)), '@(r,lam,th)0.25*sqrt(15/(2*pi))*r.^l.*exp(1i*m*lam).*sin(th).^2*Normalization'))(), 'spherical')
         f = ballfun.solharm(l, m, 'complex')
         pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(Exact, f)), tol), 8)
         m = ml.ml_neg(1)
         l = 2
         Normalization = ml.sqrt(ml.ml_add(ml.ml_mtimes(2, l), 3))
-        Exact = ballfun((lambda Normalization=Normalization, l=l, m=m: (lambda r, lam, th: ml.ml_mtimes(ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_mtimes(ml.ml_mtimes(0.5, ml.sqrt(ml.ml_mrdivide(15, ml.ml_mtimes(2, ml.pi)))), ml.ml_power(r, l)), ml.exp(ml.ml_mtimes(ml.ml_mtimes(1j, m), lam))), ml.sin(th)), ml.cos(th)), Normalization)))(), 'spherical')
+        Exact = ballfun((lambda Normalization=Normalization, l=l, m=m: ml.ml_anon((lambda r, lam, th: ml.ml_mtimes(ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_mtimes(ml.ml_mtimes(0.5, ml.sqrt(ml.ml_mrdivide(15, ml.ml_mtimes(2, ml.pi)))), ml.ml_power(r, l)), ml.exp(ml.ml_mtimes(ml.ml_mtimes(1j, m), lam))), ml.sin(th)), ml.cos(th)), Normalization)), '@(r,lam,th)0.5*sqrt(15/(2*pi))*r.^l.*exp(1i*m*lam).*sin(th).*cos(th)*Normalization'))(), 'spherical')
         f = ballfun.solharm(l, m, 'complex')
         pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(Exact, f)), tol), 9)
         m = 0
         l = 2
         Normalization = ml.sqrt(ml.ml_add(ml.ml_mtimes(2, l), 3))
-        Exact = ballfun((lambda Normalization=Normalization, l=l, m=m: (lambda r, lam, th: ml.ml_mtimes(ml.ml_times(ml.ml_times(ml.ml_mtimes(ml.ml_mtimes(0.25, ml.sqrt(ml.ml_mrdivide(5, ml.pi))), ml.ml_power(r, l)), ml.exp(ml.ml_mtimes(ml.ml_mtimes(1j, m), lam))), ml.ml_sub(ml.ml_mtimes(3, ml.ml_power(ml.cos(th), 2)), 1)), Normalization)))(), 'spherical')
+        Exact = ballfun((lambda Normalization=Normalization, l=l, m=m: ml.ml_anon((lambda r, lam, th: ml.ml_mtimes(ml.ml_times(ml.ml_times(ml.ml_mtimes(ml.ml_mtimes(0.25, ml.sqrt(ml.ml_mrdivide(5, ml.pi))), ml.ml_power(r, l)), ml.exp(ml.ml_mtimes(ml.ml_mtimes(1j, m), lam))), ml.ml_sub(ml.ml_mtimes(3, ml.ml_power(ml.cos(th), 2)), 1)), Normalization)), '@(r,lam,th)0.25*sqrt(5/pi)*r.^l.*exp(1i*m*lam).*(3*cos(th).^2-1)*Normalization'))(), 'spherical')
         f = ballfun.solharm(l, m, 'complex')
         pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(Exact, f)), tol), 10)
         m = 1
         l = 2
         Normalization = ml.sqrt(ml.ml_add(ml.ml_mtimes(2, l), 3))
-        Exact = ballfun((lambda Normalization=Normalization, l=l, m=m: (lambda r, lam, th: ml.ml_mtimes(ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_mtimes(ml.ml_mtimes(ml.ml_neg(0.5), ml.sqrt(ml.ml_mrdivide(15, ml.ml_mtimes(2, ml.pi)))), ml.ml_power(r, l)), ml.exp(ml.ml_mtimes(ml.ml_mtimes(1j, m), lam))), ml.sin(th)), ml.cos(th)), Normalization)))(), 'spherical')
+        Exact = ballfun((lambda Normalization=Normalization, l=l, m=m: ml.ml_anon((lambda r, lam, th: ml.ml_mtimes(ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_mtimes(ml.ml_mtimes(ml.ml_neg(0.5), ml.sqrt(ml.ml_mrdivide(15, ml.ml_mtimes(2, ml.pi)))), ml.ml_power(r, l)), ml.exp(ml.ml_mtimes(ml.ml_mtimes(1j, m), lam))), ml.sin(th)), ml.cos(th)), Normalization)), '@(r,lam,th)-0.5*sqrt(15/(2*pi))*r.^l.*exp(1i*m*lam).*sin(th).*cos(th)*Normalization'))(), 'spherical')
         f = ballfun.solharm(l, m, 'complex')
         pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(Exact, f)), tol), 11)
         m = 2
         l = 2
         Normalization = ml.sqrt(ml.ml_add(ml.ml_mtimes(2, l), 3))
-        Exact = ballfun((lambda Normalization=Normalization, l=l, m=m: (lambda r, lam, th: ml.ml_mtimes(ml.ml_times(ml.ml_times(ml.ml_mtimes(ml.ml_mtimes(0.25, ml.sqrt(ml.ml_mrdivide(15, ml.ml_mtimes(2, ml.pi)))), ml.ml_power(r, l)), ml.exp(ml.ml_mtimes(ml.ml_mtimes(1j, m), lam))), ml.ml_power(ml.sin(th), 2)), Normalization)))(), 'spherical')
+        Exact = ballfun((lambda Normalization=Normalization, l=l, m=m: ml.ml_anon((lambda r, lam, th: ml.ml_mtimes(ml.ml_times(ml.ml_times(ml.ml_mtimes(ml.ml_mtimes(0.25, ml.sqrt(ml.ml_mrdivide(15, ml.ml_mtimes(2, ml.pi)))), ml.ml_power(r, l)), ml.exp(ml.ml_mtimes(ml.ml_mtimes(1j, m), lam))), ml.ml_power(ml.sin(th), 2)), Normalization)), '@(r,lam,th)0.25*sqrt(15/(2*pi))*r.^l.*exp(1i*m*lam).*sin(th).^2*Normalization'))(), 'spherical')
         f = ballfun.solharm(l, m, 'complex')
         pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(Exact, f)), tol), 12)
         f = ballfun.solharm(3, 2)

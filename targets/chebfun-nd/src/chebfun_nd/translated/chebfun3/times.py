@@ -21,7 +21,7 @@ def times(f: Any = _UNSET, g: Any = _UNSET) -> Any:
         elif ml.ml_bool(ml.isa(g, 'chebfun3')):
             bool = ml.ml_dispatch('domainCheck', f, g)
             if ml.ml_bool(bool):
-                h = chebfun3((lambda f=f, g=g: (lambda x, y, z: ml.ml_times(ml.feval(f, x, y, z), ml.feval(g, x, y, z))))(), ml.ml_getfield(f, 'domain'))
+                h = chebfun3((lambda f=f, g=g: ml.ml_anon((lambda x, y, z: ml.ml_times(ml.feval(f, x, y, z), ml.feval(g, x, y, z))), '@(x,y,z)feval(f,x,y,z).*feval(g,x,y,z)'))(), ml.ml_getfield(f, 'domain'))
             else:
                 ml.error('CHEBFUN:CHEBFUN3:times:domain', 'Inconsistent domains')
         elif ml.ml_bool(ml.isa(g, 'chebfun3v')):

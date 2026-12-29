@@ -23,7 +23,7 @@ def sumdisk(f: Any = _UNSET) -> Any:
     Domainf = ml.ml_getfield(f, 'domain')
     colsTechf = ml.get(ml.ml_cell_get(ml.ml_getfield(ml.ml_getfield(f, 'cols'), 'funs', False), 1), 'tech')
     if ml.ml_bool(ml.isequal(colsTechf, trigtech)):
-        f = chebfun2((lambda f=f: (lambda x, y: ml.feval(f, x, y)))(), Domainf, 'vectorize')
+        f = chebfun2((lambda f=f: ml.ml_anon((lambda x, y: ml.feval(f, x, y)), '@(x,y)feval(f,x,y)'))(), Domainf, 'vectorize')
     coeffs = ml.ml_dispatch('chebcoeffs2', f)
     coeffs = ml.ml_get(coeffs, ml.ml_colon(1, ml.ml_end(coeffs, 0, 2), 2), ml.ml_colon(1, ml.ml_end(coeffs, 1, 2), 2))
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.size, coeffs)

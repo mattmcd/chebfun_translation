@@ -19,8 +19,8 @@ def test_max(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_lt(_nargin, 1)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(1e11, ml.ml_getfield(ml.ml_getfield(pref, 'cheb3Prefs'), 'chebfun3eps'))
-    f = chebfun3((lambda x, y, z: ml.cos(ml.ml_times(ml.ml_times(x, y), z))))
-    g = chebfun2((lambda x, y: ml.ml_add(1, ml.ml_mtimes(0, x))))
+    f = chebfun3(ml.ml_anon((lambda x, y, z: ml.cos(ml.ml_times(ml.ml_times(x, y), z))), '@(x,y,z)cos(x.*y.*z)'))
+    g = chebfun2(ml.ml_anon((lambda x, y: ml.ml_add(1, ml.ml_mtimes(0, x))), '@(x,y)1+0*x'))
     h1 = ml.max(f)
     h2 = ml.max(f, ml.ml_empty())
     h3 = ml.max(f, ml.ml_empty(), 2)

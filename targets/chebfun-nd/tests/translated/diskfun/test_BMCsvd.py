@@ -15,7 +15,7 @@ _PERSIST: dict[str, Any] = {}
 def test_BMCsvd() -> Any:
     pass_ = ml.ml_empty()
     tol = ml.ml_mtimes(2e3, ml.ml_getfield(ml.ml_getfield(chebfunpref(), 'cheb2Prefs'), 'chebfun2eps'))
-    f = diskfun((lambda x, y: ml.ml_add(ml.sin(ml.ml_times(ml.ml_mtimes(ml.ml_mtimes(5, ml.pi), x), y)), ml.sin(ml.ml_times(ml.ml_mtimes(ml.pi, ml.ml_power(x, 2)), ml.cos(ml.ml_times(2, ml.ml_sub(y, 0.1))))))))
+    f = diskfun(ml.ml_anon((lambda x, y: ml.ml_add(ml.sin(ml.ml_times(ml.ml_mtimes(ml.ml_mtimes(5, ml.pi), x), y)), ml.sin(ml.ml_times(ml.ml_mtimes(ml.pi, ml.ml_power(x, 2)), ml.cos(ml.ml_times(2, ml.ml_sub(y, 0.1))))))), '@(x,y)sin(5*pi*x.*y)+sin(pi*x.^2.*cos(2.*(y-.1)))'))
     s = ml.ml_dispatch('BMCsvd', f)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.ml_get(s, ml.ml_end(s, 0, 1)), ml.ml_mtimes(1e3, tol)), 1)
     g = ml.ml_mtimes(100, f)

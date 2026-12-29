@@ -27,8 +27,8 @@ def roots(*_varargin: Any) -> Any:
         if ml.ml_bool(ml.isa(ml.ml_cell_get(varargin, 2), 'diskfun')):
             g = ml.ml_cell_get(varargin, 2)
             dom = ml.ml_horzcat(ml.ml_neg(ml.pi), ml.pi, 0, 1)
-            f = chebfun2((lambda f=f: (lambda t, r: ml.feval(f, t, r)))(), dom)
-            g = chebfun2((lambda g=g: (lambda t, r: ml.feval(g, t, r, 'polar')))(), dom)
+            f = chebfun2((lambda f=f: ml.ml_anon((lambda t, r: ml.feval(f, t, r)), '@(t,r)feval(f,t,r)'))(), dom)
+            g = chebfun2((lambda g=g: ml.ml_anon((lambda t, r: ml.feval(g, t, r, 'polar')), "@(t,r)feval(g,t,r,'polar')"))(), dom)
             r = separableApprox.roots(f, g, *ml.ml_as_csl(ml.ml_cell_get(varargin, ml.ml_colon(3, ml.ml_end(varargin, 0, 1)))))
             if ml.ml_bool(ml.ml_not(ml.isempty(r))):
                 _out_0, _out_1 = ml.ml_call_nargout(2, ml.pol2cart, ml.ml_get(r, ml.ML_COLON, 1), ml.ml_get(r, ml.ML_COLON, 2))

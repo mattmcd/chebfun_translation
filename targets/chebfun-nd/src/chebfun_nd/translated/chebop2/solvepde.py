@@ -18,10 +18,10 @@ def solvepde(N: Any = _UNSET, f: Any = _UNSET, *_varargin: Any) -> Any:
     varargin = [list(_varargin)] if _varargin else []
     u = ml.ml_empty()
     if ml.ml_bool(ml.isa(f, 'chebfun')):
-        f = (lambda f=f: (lambda x, y: ml.ml_add(ml.ml_get(f, x), ml.ml_mtimes(0, y))))()
+        f = (lambda f=f: ml.ml_anon((lambda x, y: ml.ml_add(ml.ml_get(f, x), ml.ml_mtimes(0, y))), '@(x,y)f(x)+0*y'))()
         ml.warning('CHEBFUN:CHEBOP2:solvepde:rhs', 'Univariate righthand side.')
     if ml.ml_bool(ml.isa(f, 'double')):
-        f = (lambda f=f: (lambda x, y: ml.ml_add(f, ml.ml_mtimes(0, x))))()
+        f = (lambda f=f: ml.ml_anon((lambda x, y: ml.ml_add(f, ml.ml_mtimes(0, x))), '@(x,y)f+0*x'))()
     rect = ml.ml_getfield(N, 'domain')
     f = chebfun2(f, rect)
     pref = chebfunpref()

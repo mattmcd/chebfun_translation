@@ -15,11 +15,11 @@ _PERSIST: dict[str, Any] = {}
 def test_norm() -> Any:
     pass_ = ml.ml_empty()
     tol = ml.ml_mtimes(1000, ml.ml_getfield(ml.ml_getfield(chebfunpref(), 'cheb2Prefs'), 'chebfun2eps'))
-    f = diskfun((lambda x, y: ml.ml_add(1, ml.ml_mtimes(0, x))))
+    f = diskfun(ml.ml_anon((lambda x, y: ml.ml_add(1, ml.ml_mtimes(0, x))), '@(x,y)1+0*x'))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.abs(ml.ml_sub(ml.sqrt(ml.ml_dispatch('sum2', f)), ml.norm(f))), tol), 1)
-    f = diskfun((lambda x, y: ml.cos(ml.ml_times(x, y))))
+    f = diskfun(ml.ml_anon((lambda x, y: ml.cos(ml.ml_times(x, y))), '@(x,y)cos(x.*y)'))
     s = ml.svd(f)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.abs(ml.ml_sub(ml.sum(ml.ml_power(s, 2)), ml.ml_power(ml.norm(f), 2))), tol), 2)
-    f = diskfun((lambda x, y: ml.ml_add(x, y)))
+    f = diskfun(ml.ml_anon((lambda x, y: ml.ml_add(x, y)), '@(x,y)x+y'))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.abs(ml.ml_sub(ml.norm(f, ml.inf), ml.sqrt(2))), tol), 3)
     return pass_

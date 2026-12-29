@@ -45,8 +45,8 @@ def subsref(N: Any = _UNSET, ref: Any = _UNSET) -> Any:
                 if ml.ml_bool(ml.ml_eq(ml.nargin(op), 1)):
                     varargout = ml.ml_cell((ml.ml_get(op, ml.ml_cell_get(indx, 1)),))
                 elif ml.ml_bool(ml.ml_eq(ml.nargin(op), 3)):
-                    x = chebfun2((lambda x, y: x), ml.ml_getfield(N, 'domain'))
-                    y = chebfun2((lambda x, y: y), ml.ml_getfield(N, 'domain'))
+                    x = chebfun2(ml.ml_anon((lambda x, y: x), '@(x,y)x'), ml.ml_getfield(N, 'domain'))
+                    y = chebfun2(ml.ml_anon((lambda x, y: y), '@(x,y)y'), ml.ml_getfield(N, 'domain'))
                     varargout = ml.ml_cell((ml.ml_get(op, x, y, ml.ml_cell_get(indx, 1)),))
                 else:
                     ml.error('CHEBFUN:CHEBOP2:subsref:oparguments', 'Unknown number of arguments to differential operator.')

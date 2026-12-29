@@ -22,9 +22,9 @@ def test_constructor(pref: Any = _UNSET) -> Any:
     D = ml.ml_vertcat(ml.ml_horzcat(ml.ml_neg(1), 1, ml.ml_neg(1), 1), ml.ml_horzcat(ml.ml_neg(2), 3, 0, 1))
     for kk in ml.ml_iter(ml.ml_colon(1, ml.size(D, 1))):
         d = ml.ml_get(D, kk, ml.ML_COLON)
-        f1 = (lambda x, y: ml.cos(ml.ml_times(x, y)))
-        f2 = (lambda x, y: ml.ml_add(ml.sin(x), ml.cos(y)))
-        f3 = (lambda x, y: ml.ml_add(ml.ml_sub(ml.exp(x), ml.exp(ml.ml_neg(y))), x))
+        f1 = ml.ml_anon((lambda x, y: ml.cos(ml.ml_times(x, y))), '@(x,y)cos(x.*y)')
+        f2 = ml.ml_anon((lambda x, y: ml.ml_add(ml.sin(x), ml.cos(y))), '@(x,y)sin(x)+cos(y)')
+        f3 = ml.ml_anon((lambda x, y: ml.ml_add(ml.ml_sub(ml.exp(x), ml.exp(ml.ml_neg(y))), x)), '@(x,y)exp(x)-exp(-y)+x')
         g1 = chebfun2(f1, d)
         g2 = chebfun2(f2, d)
         g3 = chebfun2(f3, d)

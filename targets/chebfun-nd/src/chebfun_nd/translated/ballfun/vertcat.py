@@ -18,7 +18,7 @@ def vertcat(*_varargin: Any) -> Any:
     if ml.ml_bool(ml.ml_eq(_nargin, 1)):
         F = ml.ml_cell_get(varargin, 1)
     elif ml.ml_bool(ml.ml_eq(_nargin, 3)):
-        if ml.ml_bool(ml.all(ml.cellfun((lambda F: ml.isa(F, 'ballfun')), varargin))):
+        if ml.ml_bool(ml.all(ml.cellfun(ml.ml_anon((lambda F: ml.isa(F, 'ballfun')), "@(F)isa(F,'ballfun')"), varargin))):
             F = ballfunv(*(varargin[0] if varargin else ()))
         else:
             ml.error('BALLFUN:vertcat:tooManyComponents', 'Only BALLFUN objects are valid to concatenate.')

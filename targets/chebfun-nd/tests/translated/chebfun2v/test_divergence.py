@@ -19,12 +19,12 @@ def test_divergence(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_eq(_nargin, 0)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(100, ml.ml_getfield(ml.ml_getfield(pref, 'cheb2Prefs'), 'chebfun2eps'))
-    F = chebfun2v((lambda x, y: ml.cos(x)), (lambda x, y: ml.sin(y)))
+    F = chebfun2v(ml.ml_anon((lambda x, y: ml.cos(x)), '@(x,y)cos(x)'), ml.ml_anon((lambda x, y: ml.sin(y)), '@(x,y)sin(y)'))
     divF = ml.ml_add(ml.diff(ml.ml_get(F, 1), 1, 2), ml.diff(ml.ml_get(F, 2), 1, 1))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(divF, ml.ml_dispatch('divergence', F))), tol), 1)
-    F = chebfun2v((lambda x, y: ml.cos(x)), (lambda x, y: ml.sin(y)), (lambda x, y: ml.cos(x)))
+    F = chebfun2v(ml.ml_anon((lambda x, y: ml.cos(x)), '@(x,y)cos(x)'), ml.ml_anon((lambda x, y: ml.sin(y)), '@(x,y)sin(y)'), ml.ml_anon((lambda x, y: ml.cos(x)), '@(x,y)cos(x)'))
     divF = ml.ml_add(ml.diff(ml.ml_get(F, 1), 1, 2), ml.diff(ml.ml_get(F, 2), 1, 1))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(divF, ml.ml_dispatch('divergence', F))), tol), 2)
-    f = chebfun2((lambda x, y: ml.cos(ml.ml_times(x, y))))
+    f = chebfun2(ml.ml_anon((lambda x, y: ml.cos(ml.ml_times(x, y))), '@(x,y)cos(x.*y)'))
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(ml.ml_dispatch('laplacian', f), ml.ml_dispatch('divergence', ml.ml_dispatch('gradient', f)))), tol), 3)
     return pass_

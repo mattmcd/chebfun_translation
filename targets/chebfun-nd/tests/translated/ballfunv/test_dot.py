@@ -21,8 +21,8 @@ def test_dot(pref: Any = _UNSET) -> Any:
         if ml.ml_bool(ml.ml_eq(_nargin, 0)):
             pref = chebfunpref()
         tol = ml.ml_mtimes(1e2, ml.ml_getfield(ml.ml_getfield(pref, 'techPrefs'), 'chebfuneps'))
-        f = ballfun((lambda r, lam, th: 1), 'spherical')
-        zero = ballfun((lambda x, y, z: 0))
+        f = ballfun(ml.ml_anon((lambda r, lam, th: 1), '@(r,lam,th)1'), 'spherical')
+        zero = ballfun(ml.ml_anon((lambda x, y, z: 0), '@(x,y,z)0'))
         F = ballfunv(f, zero, zero)
         G = ballfunv(zero, f, zero)
         H = ml.dot(F, G)

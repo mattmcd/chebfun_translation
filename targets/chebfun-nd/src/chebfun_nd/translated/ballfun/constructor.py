@@ -91,7 +91,7 @@ def constructFromDouble(f: Any = _UNSET, op: Any = _UNSET) -> Any:
     if f is not _UNSET:
         f = ml.ml_copy(f)
     if ml.ml_bool(ml.ml_eq(ml.numel(op), 1)):
-        f = ballfun((lambda op=op: (lambda x, y, z: ml.ml_add(op, ml.ml_mtimes(0, x))))())
+        f = ballfun((lambda op=op: ml.ml_anon((lambda x, y, z: ml.ml_add(op, ml.ml_mtimes(0, x))), '@(x,y,z)op+0*x'))())
         return f
     _out_0, _out_1 = ml.ml_call_nargout(2, ImposeBMC, op)
     vals = _out_0
@@ -115,7 +115,7 @@ def evaluate(op: Any = _UNSET, S: Any = _UNSET, isVectorized: Any = _UNSET) -> A
         r = chebpts(m)
         lam = ml.ml_vertcat(ml.ml_mtimes(ml.pi, trigpts(n)), ml.pi)
         th = ml.ml_vertcat(ml.ml_mtimes(ml.pi, trigpts(p)), ml.pi)
-        f1 = (lambda op=op: (lambda r, lam, th: ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_get(op, r, lam, th), ml.ml_mtimes(0, r)), ml.ml_mtimes(0, lam)), ml.ml_mtimes(0, th))))()
+        f1 = (lambda op=op: ml.ml_anon((lambda r, lam, th: ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_get(op, r, lam, th), ml.ml_mtimes(0, r)), ml.ml_mtimes(0, lam)), ml.ml_mtimes(0, th))), '@(r,lam,th)op(r,lam,th)+0*r+0*lam+0*th'))()
         _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.ndgrid, ml.ml_get(r, ml.ml_colon(ml.ml_add(ml.floor(ml.ml_mrdivide(m, 2)), 1), m)), ml.ml_get(lam, ml.ml_colon(1, ml.ml_add(ml.ml_mrdivide(n, 2), 1))), ml.ml_get(th, ml.ml_colon(ml.ml_add(ml.ml_mrdivide(p, 2), 1), ml.ml_add(p, 1))))
         rrg = _out_0
         llg = _out_1
@@ -222,7 +222,7 @@ def parseInputs(op: Any = _UNSET, *_varargin: Any) -> Any:
         isCoeffs = 0
         fixedSize = ml.ml_empty()
         pref = chebfunpref()
-        isPref = ml.find(ml.cellfun((lambda p: ml.isa(p, 'chebfunpref')), varargin))
+        isPref = ml.find(ml.cellfun(ml.ml_anon((lambda p: ml.isa(p, 'chebfunpref')), "@(p)isa(p,'chebfunpref')"), varargin))
         if ml.ml_bool(ml.any(isPref)):
             pref = ml.ml_cell_get(varargin, isPref)
             varargin = ml.ml_set_cow(varargin, ml.ml_empty(), isPref)
@@ -231,10 +231,10 @@ def parseInputs(op: Any = _UNSET, *_varargin: Any) -> Any:
         if ml.ml_bool(ml.isa(op, 'function_handle')):
             ispolar = (ml.ml_bool(ml.any(ml.find(ml.strcmp(varargin, 'polar')))) or ml.ml_bool(ml.any(ml.find(ml.strcmp(varargin, 'spherical')))))
             if ml.ml_bool(ml.ml_not(ispolar)):
-                x = (lambda r, lam, th: ml.ml_times(ml.ml_times(r, ml.sin(th)), ml.cos(lam)))
-                y = (lambda r, lam, th: ml.ml_times(ml.ml_times(r, ml.sin(th)), ml.sin(lam)))
-                z = (lambda r, lam, th: ml.ml_times(r, ml.cos(th)))
-                op = (lambda op=op, x=x, y=y, z=z: (lambda r, lam, th: ml.ml_get(op, ml.ml_get(x, r, lam, th), ml.ml_get(y, r, lam, th), ml.ml_get(z, r, lam, th))))()
+                x = ml.ml_anon((lambda r, lam, th: ml.ml_times(ml.ml_times(r, ml.sin(th)), ml.cos(lam))), '@(r,lam,th)r.*sin(th).*cos(lam)')
+                y = ml.ml_anon((lambda r, lam, th: ml.ml_times(ml.ml_times(r, ml.sin(th)), ml.sin(lam))), '@(r,lam,th)r.*sin(th).*sin(lam)')
+                z = ml.ml_anon((lambda r, lam, th: ml.ml_times(r, ml.cos(th))), '@(r,lam,th)r.*cos(th)')
+                op = (lambda op=op, x=x, y=y, z=z: ml.ml_anon((lambda r, lam, th: ml.ml_get(op, ml.ml_get(x, r, lam, th), ml.ml_get(y, r, lam, th), ml.ml_get(z, r, lam, th))), '@(r,lam,th)op(x(r,lam,th),y(r,lam,th),z(r,lam,th))'))()
         for k in ml.ml_iter(ml.ml_colon(1, ml.length(varargin))):
             if ml.ml_bool(ml.strcmpi(ml.ml_cell_get(varargin, k), 'eps')):
                 _nested_tmp = ml.ml_setfield(ml.ml_getfield_or_empty(pref, 'cheb3Prefs'), 'chebfun3eps', ml.ml_cell_get(varargin, ml.ml_add(k, 1)))
@@ -346,7 +346,7 @@ def vectorCheck(op: Any = _UNSET) -> Any:
         elif ml.ml_bool(ml.any(ml.isnan(ml.ml_get(A, ml.ML_COLON)))):
             ml.error('CHEBFUN:BALLFUN:constructor:nan', 'Function returned NaN when evaluated')
         if ml.ml_bool(ml.isscalar(A)):
-            op = (lambda op=op: (lambda x, y, z: ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_get(op, x, y, z), ml.ml_mtimes(0, x)), ml.ml_mtimes(0, y)), ml.ml_mtimes(0, z))))()
+            op = (lambda op=op: ml.ml_anon((lambda x, y, z: ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_get(op, x, y, z), ml.ml_mtimes(0, x)), ml.ml_mtimes(0, y)), ml.ml_mtimes(0, z))), '@(x,y,z)op(x,y,z)+0*x+0*y+0*z'))()
         return ml.ml_return_n(_nargout, isVectorized, op)
 
 def throwVectorWarning() -> Any:
@@ -357,7 +357,7 @@ def str2op(op: Any = _UNSET) -> Any:
     vars = ml.symvar(op)
     numVars = ml.numel(vars)
     if ml.ml_bool(ml.ml_eq(numVars, 0)):
-        op = (lambda op=op: (lambda x, y, z: ml.eval(op)))()
+        op = (lambda op=op: ml.ml_anon((lambda x, y, z: ml.eval(op)), '@(x,y,z)eval(op)'))()
     elif ml.ml_bool(ml.ml_eq(numVars, 1)):
         op = ml.eval(ml.ml_horzcat('@(', ml.ml_cell_get(vars, 1), ', myVarBeta, myVarGamma)', op))
     elif ml.ml_bool(ml.ml_eq(numVars, 2)):

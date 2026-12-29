@@ -18,7 +18,7 @@ def test_end(pref: Any = _UNSET) -> Any:
     pass_ = ml.ml_empty()
     if ml.ml_bool(ml.ml_eq(_nargin, 0)):
         pref = chebfunpref()
-    u = chebfun2((lambda x, y: ml.ml_add(x, y)), ml.ml_horzcat(0, 2, 0, 3), pref)
+    u = chebfun2(ml.ml_anon((lambda x, y: ml.ml_add(x, y)), '@(x,y)x+y'), ml.ml_horzcat(0, 2, 0, 3), pref)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.abs(ml.ml_sub(ml.ml_get(u, ml.ml_end(u, 0, 2), ml.ml_end(u, 1, 2)), ml.ml_get(u, 2, 3))), 1e-14), 1)
     x = chebfun('x', ml.ml_horzcat(0, 2))
     f = ml.ml_add(ml.ml_ctranspose(x), 3)

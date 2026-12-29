@@ -15,7 +15,7 @@ _PERSIST: dict[str, Any] = {}
 def test_svd() -> Any:
     pass_ = ml.ml_empty()
     tol = ml.ml_mtimes(1000, ml.ml_getfield(ml.ml_getfield(chebfunpref(), 'cheb2Prefs'), 'chebfun2eps'))
-    f = diskfun((lambda x, y: ml.cos(ml.ml_times(x, ml.ml_power(y, 2)))))
+    f = diskfun(ml.ml_anon((lambda x, y: ml.cos(ml.ml_times(x, ml.ml_power(y, 2)))), '@(x,y)cos(x.*y.^2)'))
     s = ml.svd(f)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.abs(ml.ml_sub(ml.ml_power(ml.norm(f), 2), ml.sum(ml.ml_power(s, 2)))), tol), 1)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.ml_get(s, ml.ml_end(s, 0, 1)), ml.ml_mtimes(1e1, tol)), 2)

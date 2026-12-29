@@ -15,6 +15,6 @@ def test_isempty() -> Any:
     pass_ = ml.ml_empty()
     f = diskfun()
     pass_ = ml.ml_set_cow(pass_, ml.isempty(f), 1)
-    f = diskfun((lambda x, y: ml.cos(x)))
+    f = diskfun(ml.ml_anon((lambda x, y: ml.cos(x)), '@(x,y)cos(x)'))
     pass_ = ml.ml_set_cow(pass_, ml.ml_not(ml.isempty(f)), 2)
     return pass_

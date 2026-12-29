@@ -21,13 +21,13 @@ def test_compose(pref: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_eq(_nargin, 0)):
         pref = chebfunpref()
     tol = ml.ml_mtimes(1e3, ml.ml_getfield(ml.ml_getfield(pref, 'cheb2Prefs'), 'chebfun2eps'))
-    F = spherefunv((lambda x, y, z: x), (lambda x, y, z: y), (lambda x, y, z: z))
-    g = chebfun3((lambda x, y, z: ml.ml_add(ml.ml_add(x, y), z)))
-    h_true = spherefun((lambda x, y, z: ml.ml_add(ml.ml_add(x, y), z)))
+    F = spherefunv(ml.ml_anon((lambda x, y, z: x), '@(x,y,z)x'), ml.ml_anon((lambda x, y, z: y), '@(x,y,z)y'), ml.ml_anon((lambda x, y, z: z), '@(x,y,z)z'))
+    g = chebfun3(ml.ml_anon((lambda x, y, z: ml.ml_add(ml.ml_add(x, y), z)), '@(x,y,z)x+y+z'))
+    h_true = spherefun(ml.ml_anon((lambda x, y, z: ml.ml_add(ml.ml_add(x, y), z)), '@(x,y,z)x+y+z'))
     h = ml.compose(F, g)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(h, h_true)), tol), 1)
-    G = chebfun3v((lambda x, y, z: x), (lambda x, y, z: y), (lambda x, y, z: z))
-    H_true = spherefunv((lambda x, y, z: x), (lambda x, y, z: y), (lambda x, y, z: z))
+    G = chebfun3v(ml.ml_anon((lambda x, y, z: x), '@(x,y,z)x'), ml.ml_anon((lambda x, y, z: y), '@(x,y,z)y'), ml.ml_anon((lambda x, y, z: z), '@(x,y,z)z'))
+    H_true = spherefunv(ml.ml_anon((lambda x, y, z: x), '@(x,y,z)x'), ml.ml_anon((lambda x, y, z: y), '@(x,y,z)y'), ml.ml_anon((lambda x, y, z: z), '@(x,y,z)z'))
     H = ml.compose(F, G)
     pass_ = ml.ml_set_cow(pass_, ml.ml_lt(ml.norm(ml.ml_sub(H, H_true)), tol), 2)
     return pass_

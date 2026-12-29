@@ -19,7 +19,7 @@ def test_transpose() -> Any:
     f = diskfunv()
     pass_ = ml.ml_set_cow(pass_, ml.isempty(ml.ml_ctranspose(f)), 1)
     pass_ = ml.ml_set_cow(pass_, ml.isempty(ml.ml_transpose(f)), 2)
-    f = diskfun((lambda x, y: ml.cos(ml.ml_times(ml.ml_add(x, 0.1), y))))
+    f = diskfun(ml.ml_anon((lambda x, y: ml.cos(ml.ml_times(ml.ml_add(x, 0.1), y))), '@(x,y)cos((x+.1).*y)'))
     u = ml.ml_dispatch('grad', f)
     _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, ml.size, ml.ml_ctranspose(u))
     m = _out_0

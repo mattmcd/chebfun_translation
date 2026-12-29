@@ -17,9 +17,9 @@ def test_surf(pref: Any = _UNSET) -> Any:
     pass_ = ml.ml_empty()
     if ml.ml_bool(ml.ml_eq(_nargin, 0)):
         pref = chebfunpref()
-    f = chebfun2((lambda x, y: ml.cos(ml.ml_times(x, y))))
-    x = chebfun2((lambda x, y: x))
-    y = chebfun2((lambda x, y: y))
+    f = chebfun2(ml.ml_anon((lambda x, y: ml.cos(ml.ml_times(x, y))), '@(x,y)cos(x.*y)'))
+    x = chebfun2(ml.ml_anon((lambda x, y: x), '@(x,y)x'))
+    y = chebfun2(ml.ml_anon((lambda x, y: y), '@(x,y)y'))
     pass_ = 1
     try:
         ml.surf(f)
