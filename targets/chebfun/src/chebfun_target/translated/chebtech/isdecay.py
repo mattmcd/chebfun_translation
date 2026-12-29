@@ -18,22 +18,22 @@ def isdecay(f: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_eq(ml.length(f), 1)):
         mask = ml.ml_or(ml.ml_lt(ml.ml_getfield(f, 'coeffs'), tol), ml.ml_eq(ml.ml_getfield(f, 'coeffs'), 0))
         if ml.ml_bool(ml.any(mask)):
-            out = ml.ml_set(out, 1, ml.ML_COLON, mask)
+            out = ml.ml_set_cow(out, 1, ml.ML_COLON, mask)
         return out
     rootsLeft = ml.zeros(2, ml.size(f, 2))
     maskLeft = ml.ml_lt(ml.abs(ml.get(f, 'lval')), tol)
     if ml.ml_bool(ml.any(maskLeft)):
-        rootsLeft = ml.ml_set(rootsLeft, 1, 1, maskLeft)
+        rootsLeft = ml.ml_set_cow(rootsLeft, 1, 1, maskLeft)
         g = ml.ml_dispatch('extractBoundaryRoots', f, rootsLeft)
         mask = ml.ml_lt(ml.abs(ml.get(g, 'lval')), ml.ml_mtimes(1e4, tol))
         if ml.ml_bool(ml.any(mask)):
-            out = ml.ml_set(out, 1, 1, mask)
+            out = ml.ml_set_cow(out, 1, 1, mask)
     rootsRight = ml.zeros(2, ml.size(f, 2))
     maskRight = ml.ml_lt(ml.abs(ml.get(f, 'rval')), tol)
     if ml.ml_bool(ml.any(maskRight)):
-        rootsRight = ml.ml_set(rootsRight, 1, 2, maskRight)
+        rootsRight = ml.ml_set_cow(rootsRight, 1, 2, maskRight)
         g = ml.ml_dispatch('extractBoundaryRoots', f, rootsRight)
         mask = ml.ml_lt(ml.abs(ml.get(g, 'rval')), ml.ml_mtimes(1e4, tol))
         if ml.ml_bool(ml.any(mask)):
-            out = ml.ml_set(out, 1, 2, mask)
+            out = ml.ml_set_cow(out, 1, 2, mask)
     return out

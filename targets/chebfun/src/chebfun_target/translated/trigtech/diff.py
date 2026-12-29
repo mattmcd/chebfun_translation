@@ -49,7 +49,7 @@ def diffContinuousDim(f: Any = _UNSET, k: Any = _UNSET) -> Any:
         waveNumber = ml.ml_transpose(ml.ml_colon(ml.ml_mrdivide(ml.ml_neg(N), 2), ml.ml_sub(ml.ml_mrdivide(N, 2), 1)))
     c = ml.bsxfun(ml.ml_times, c, ml.ml_power(ml.ml_mtimes(ml.ml_mtimes(1j, ml.pi), waveNumber), k))
     v = f.coeffs2vals(c)
-    v = ml.ml_set(v, ml.real(ml.ml_get(v, ml.ML_COLON, ml.ml_getfield(f, 'isReal'))), ml.ML_COLON, ml.ml_getfield(f, 'isReal'))
+    v = ml.ml_set_cow(v, ml.real(ml.ml_get(v, ml.ML_COLON, ml.ml_getfield(f, 'isReal'))), ml.ML_COLON, ml.ml_getfield(f, 'isReal'))
     f = ml.ml_setfield(f, 'coeffs', c)
     f = ml.ml_setfield(f, 'values', v)
     return f

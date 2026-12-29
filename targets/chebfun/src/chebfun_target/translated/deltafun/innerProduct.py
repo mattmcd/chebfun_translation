@@ -51,13 +51,13 @@ def deltaInnerProduct(g: Any = _UNSET, deltaMag: Any = _UNSET, deltaLoc: Any = _
     m = ml.size(deltaMag, 1)
     maxDiffOrder = ml.ml_sub(m, 1)
     G = ml.zeros(m, ml.length(deltaLoc))
-    G = ml.ml_set(G, ml.feval(g, deltaLoc), 1, ml.ML_COLON)
+    G = ml.ml_set_cow(G, ml.feval(g, deltaLoc), 1, ml.ML_COLON)
     for k in ml.ml_iter(ml.ml_colon(1, maxDiffOrder)):
         g = ml.diff(g)
-        G = ml.ml_set(G, ml.feval(g, deltaLoc), ml.ml_add(k, 1), ml.ML_COLON)
+        G = ml.ml_set_cow(G, ml.feval(g, deltaLoc), ml.ml_add(k, 1), ml.ML_COLON)
     deltaIP = 0
     v = ml.ones(ml.ml_add(maxDiffOrder, 1), 1)
-    v = ml.ml_set(v, ml.ml_neg(1), ml.ml_colon(2, ml.ml_end(v, 0, 1), 2))
+    v = ml.ml_set_cow(v, ml.ml_neg(1), ml.ml_colon(2, ml.ml_end(v, 0, 1), 2))
     for k in ml.ml_iter(ml.ml_colon(1, ml.length(deltaLoc))):
         ipk = ml.ml_mtimes(ml.ml_transpose(ml.ml_times(v, ml.ml_get(deltaMag, ml.ML_COLON, k))), ml.ml_get(G, ml.ML_COLON, k))
         deltaIP = ml.ml_add(deltaIP, ipk)

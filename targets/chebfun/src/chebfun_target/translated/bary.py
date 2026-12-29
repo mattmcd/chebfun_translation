@@ -40,7 +40,7 @@ def bary(x: Any = _UNSET, fvals: Any = _UNSET, xk: Any = _UNSET, vk: Any = _UNSE
         fx = ml.zeros(ml.size(x, 1), m)
         for j in ml.ml_iter(ml.ml_colon(1, ml.numel(x))):
             xx = ml.ml_rdivide(vk, ml.ml_sub(ml.ml_get(x, j), xk))
-            fx = ml.ml_set(fx, ml.ml_mrdivide(ml.ml_mtimes(ml.ml_transpose(xx), fvals), ml.sum(xx)), j, ml.ML_COLON)
+            fx = ml.ml_set_cow(fx, ml.ml_mrdivide(ml.ml_mtimes(ml.ml_transpose(xx), fvals), ml.sum(xx)), j, ml.ML_COLON)
     else:
         num = ml.zeros(ml.size(x, 1), m)
         denom = num
@@ -52,7 +52,7 @@ def bary(x: Any = _UNSET, fvals: Any = _UNSET, xk: Any = _UNSET, vk: Any = _UNSE
     for k in ml.ml_iter(ml.ml_ctranspose(ml.find(ml.isnan(ml.ml_get(fx, ml.ML_COLON, 1))))):
         index = ml.find(ml.ml_eq(ml.ml_get(x, k), xk), 1)
         if ml.ml_bool(ml.ml_not(ml.isempty(index))):
-            fx = ml.ml_set(fx, ml.ml_get(fvals, index, ml.ML_COLON), k, ml.ML_COLON)
+            fx = ml.ml_set_cow(fx, ml.ml_get(fvals, index, ml.ML_COLON), k, ml.ML_COLON)
     if ml.ml_bool((ml.ml_bool(ml.ml_eq(m, 1)) and ml.ml_bool((ml.ml_bool(ml.ml_gt(ndimsx, 2)) or ml.ml_bool(ml.ml_gt(ml.ml_get(sizex, 2), 1)))))):
         fx = ml.reshape(fx, sizex)
     elif ml.ml_bool((ml.ml_bool(ml.ml_gt(m, 1)) and ml.ml_bool((ml.ml_bool(ml.ml_eq(ndimsx, 2)) or ml.ml_bool(ml.ml_gt(ml.ml_get(sizex, 2), 1)))))):

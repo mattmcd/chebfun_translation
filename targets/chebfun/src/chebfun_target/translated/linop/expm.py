@@ -24,7 +24,7 @@ def expm(L: Any = _UNSET, t: Any = _UNSET, u0: Any = _UNSET, prefs: Any = _UNSET
         disc = ml.ml_get(discType, L)
         disc = ml.ml_setfield(disc, 'domain', domain.merge(ml.ml_getfield(disc, 'domain'), ml.ml_getfield(u0, 'domain')))
         dimVals = disc.dimensionValues(prefs)
-        dimVals = ml.ml_set(dimVals, ml.ml_empty(), ml.ml_lt(dimVals, ml.length(u0)))
+        dimVals = ml.ml_set_cow(dimVals, ml.ml_empty(), ml.ml_lt(dimVals, ml.length(u0)))
         disc = ml.ml_setfield(disc, 'dimension', ml.repmat(ml.ml_get(dimVals, 1), 1, ml.ml_sub(ml.numel(ml.ml_getfield(disc, 'domain')), 1)))
     else:
         disc = discType
@@ -45,7 +45,7 @@ def expm(L: Any = _UNSET, t: Any = _UNSET, u0: Any = _UNSET, prefs: Any = _UNSET
             allU = ml.ml_horzcat(allU, u0)
             continue
         for dim in ml.ml_iter(dimVals):
-            _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(disc, 'dimension'), dim, ml.ml_not(isDone))
+            _nested_tmp = ml.ml_set_cow(ml.ml_getfield_or_empty(disc, 'dimension'), dim, ml.ml_not(isDone))
             disc = ml.ml_setfield(disc, 'dimension', _nested_tmp)
             _out_0, _out_1 = ml.ml_call_nargout(2, ml.expm, disc, ml.ml_get(t, i))
             E = _out_0

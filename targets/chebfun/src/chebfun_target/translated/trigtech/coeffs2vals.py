@@ -26,6 +26,6 @@ def coeffs2vals(coeffs: Any = _UNSET) -> Any:
     vals = ml.ml_vertcat(values, ml.ml_get(values, 1, ml.ML_COLON))
     hermvals = ml.ml_mrdivide(ml.ml_add(vals, ml.flipud(ml.conj(vals))), 2)
     skewvals = ml.ml_mrdivide(ml.ml_sub(vals, ml.flipud(ml.conj(vals))), 2)
-    values = ml.ml_set(values, ml.ml_get(hermvals, ml.ml_colon(1, ml.ml_sub(ml.ml_end(hermvals, 0, 2), 1)), isHerm), ml.ML_COLON, isHerm)
-    values = ml.ml_set(values, ml.ml_get(skewvals, ml.ml_colon(1, ml.ml_sub(ml.ml_end(skewvals, 0, 2), 1)), isSkew), ml.ML_COLON, isSkew)
+    values = ml.ml_set_cow(values, ml.ml_get(hermvals, ml.ml_colon(1, ml.ml_sub(ml.ml_end(hermvals, 0, 2), 1)), isHerm), ml.ML_COLON, isHerm)
+    values = ml.ml_set_cow(values, ml.ml_get(skewvals, ml.ml_colon(1, ml.ml_sub(ml.ml_end(skewvals, 0, 2), 1)), isSkew), ml.ML_COLON, isSkew)
     return values

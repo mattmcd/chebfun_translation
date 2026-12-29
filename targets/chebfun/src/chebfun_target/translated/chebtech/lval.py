@@ -13,6 +13,6 @@ def lval(f: Any = _UNSET) -> Any:
     out = ml.ml_empty()
     c = ml.ml_empty()
     c = ml.ml_getfield(f, 'coeffs')
-    c = ml.ml_set(c, ml.ml_neg(ml.ml_get(c, ml.ml_colon(2, ml.ml_end(c, 0, 2), 2), ml.ML_COLON)), ml.ml_colon(2, ml.ml_end(c, 0, 2), 2), ml.ML_COLON)
+    c = ml.ml_set_cow(c, ml.ml_neg(ml.ml_get(c, ml.ml_colon(2, ml.ml_end(c, 0, 2), 2), ml.ML_COLON)), ml.ml_colon(2, ml.ml_end(c, 0, 2), 2), ml.ML_COLON)
     out = ml.sum(c, 1)
     return out

@@ -23,7 +23,7 @@ def mergeDomains(*_varargin: Any) -> Any:
             doms = ml.ml_cell_set(doms, item, argCounter)
         elif ml.ml_bool((ml.ml_bool(ml.isa(item, 'chebfun')) or ml.ml_bool(ml.isa(item, 'linBlock')))):
             doms = ml.ml_cell_set(doms, ml.ml_getfield(item, 'domain'), argCounter)
-    doms = ml.ml_set(doms, ml.ml_empty(), ml.cellfun(ml.isempty, doms))
+    doms = ml.ml_set_cow(doms, ml.ml_empty(), ml.cellfun(ml.isempty, doms))
     if ml.ml_bool(ml.ml_eq(ml.length(doms), 1)):
         d = ml.ml_cell_get(doms, 1)
         return d

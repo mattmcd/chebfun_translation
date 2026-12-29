@@ -20,7 +20,7 @@ def besselk(nu: Any = _UNSET, F: Any = _UNSET, scale: Any = _UNSET, pref: Any = 
     if ml.ml_bool(ml.ml_lt(_nargin, 3)):
         scale = 0
     for k in ml.ml_iter(ml.ml_colon(1, ml.numel(F))):
-        F = ml.ml_set(F, columnBesselk(nu, ml.ml_get(F, k), scale, pref), k)
+        F = ml.ml_set_cow(F, columnBesselk(nu, ml.ml_get(F, k), scale, pref), k)
     return F
 
 def columnBesselk(nu: Any = _UNSET, f: Any = _UNSET, scale: Any = _UNSET, pref: Any = _UNSET) -> Any:

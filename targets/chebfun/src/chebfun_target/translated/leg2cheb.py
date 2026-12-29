@@ -46,8 +46,8 @@ def leg2cheb_fast(c_leg: Any = _UNSET, trans: Any = _UNSET) -> Any:
     n = _out_1
     vals = ml.ml_vertcat(ml.sqrt(ml.pi), ml.ml_mrdivide(2, ml.sqrt(ml.pi)), ml.zeros(ml.ml_sub(ml.ml_mtimes(2, N), 2), 1))
     for i in ml.ml_iter(ml.ml_colon(2, ml.ml_mtimes(2, ml.ml_sub(N, 1)), 2)):
-        vals = ml.ml_set(vals, ml.ml_mtimes(ml.ml_get(vals, ml.ml_sub(i, 1)), ml.ml_sub(1, ml.ml_mrdivide(1, i))), ml.ml_add(i, 1))
-        vals = ml.ml_set(vals, ml.ml_mtimes(ml.ml_get(vals, i), ml.ml_sub(1, ml.ml_mrdivide(1, ml.ml_add(i, 1)))), ml.ml_add(i, 2))
+        vals = ml.ml_set_cow(vals, ml.ml_mtimes(ml.ml_get(vals, ml.ml_sub(i, 1)), ml.ml_sub(1, ml.ml_mrdivide(1, i))), ml.ml_add(i, 1))
+        vals = ml.ml_set_cow(vals, ml.ml_mtimes(ml.ml_get(vals, i), ml.ml_sub(1, ml.ml_mrdivide(1, ml.ml_add(i, 1)))), ml.ml_add(i, 2))
     d = ml.ml_get(vals, ml.ml_colon(1, ml.ml_mtimes(2, N), 2))
     pivotValues = ml.ml_empty()
     C = ml.ml_empty()
@@ -69,14 +69,14 @@ def leg2cheb_fast(c_leg: Any = _UNSET, trans: Any = _UNSET) -> Any:
     sz = ml.size(C, 2)
     C = ml.ml_mtimes(C, ml.spdiags(ml.sqrt(pivotValues), 0, sz, sz))
     T_row1 = ml.ml_get(vals, ml.ml_colon(1, N))
-    T_row1 = ml.ml_set(T_row1, 0, ml.ml_colon(2, ml.ml_end(T_row1, 0, 1), 2))
+    T_row1 = ml.ml_set_cow(T_row1, 0, ml.ml_colon(2, ml.ml_end(T_row1, 0, 1), 2))
     Z = ml.zeros(N, 1)
     if ml.ml_bool(ml.ml_not(trans)):
         a = ml.fft(ml.ml_vertcat(ml.ml_get(T_row1, 1), Z, ml.ml_get(T_row1, ml.ml_colon(N, 2, ml.ml_neg(1)))))
     else:
         a = ml.fft(ml.ml_vertcat(ml.ml_get(T_row1, ml.ml_colon(1, N)), Z))
         c_leg = ml.ml_mtimes(ml.ml_mrdivide(2, ml.pi), c_leg)
-        c_leg = ml.ml_set(c_leg, ml.ml_mrdivide(ml.ml_get(c_leg, 1, ml.ML_COLON), 2), 1, ml.ML_COLON)
+        c_leg = ml.ml_set_cow(c_leg, ml.ml_mrdivide(ml.ml_get(c_leg, 1, ml.ML_COLON), 2), 1, ml.ML_COLON)
     if ml.ml_bool(ml.ml_eq(n, 1)):
         tmp1 = ml.bsxfun(ml.ml_times, C, c_leg)
         f1 = ml.fft(tmp1, ml.ml_mtimes(2, N))
@@ -90,10 +90,10 @@ def leg2cheb_fast(c_leg: Any = _UNSET, trans: Any = _UNSET) -> Any:
             f1 = ml.fft(tmp1, ml.ml_mtimes(2, N), 1)
             tmp2 = ml.bsxfun(ml.ml_times, f1, a)
             b = ml.ifft(tmp2, ml.ml_empty(), 1)
-            c_cheb = ml.ml_set(c_cheb, ml.sum(ml.ml_times(ml.ml_get(b, ml.ml_colon(1, N), ml.ML_COLON), C), 2), ml.ML_COLON, k)
+            c_cheb = ml.ml_set_cow(c_cheb, ml.sum(ml.ml_times(ml.ml_get(b, ml.ml_colon(1, N), ml.ML_COLON), C), 2), ml.ML_COLON, k)
     if ml.ml_bool(ml.ml_not(trans)):
         c_cheb = ml.ml_mtimes(ml.ml_mrdivide(2, ml.pi), c_cheb)
-        c_cheb = ml.ml_set(c_cheb, ml.ml_mrdivide(ml.ml_get(c_cheb, 1, ml.ML_COLON), 2), 1, ml.ML_COLON)
+        c_cheb = ml.ml_set_cow(c_cheb, ml.ml_mrdivide(ml.ml_get(c_cheb, 1, ml.ML_COLON), 2), 1, ml.ML_COLON)
     return c_cheb
 
 def legvandermonde(N: Any = _UNSET, x: Any = _UNSET) -> Any:
@@ -101,16 +101,16 @@ def legvandermonde(N: Any = _UNSET, x: Any = _UNSET) -> Any:
     Pm2 = 1
     Pm1 = x
     L = ml.zeros(ml.length(x), ml.ml_add(N, 1))
-    L = ml.ml_set(L, ml.ml_horzcat(ml.ml_add(1, ml.ml_mtimes(0, x)), x), ml.ML_COLON, ml.ml_colon(1, 2))
+    L = ml.ml_set_cow(L, ml.ml_horzcat(ml.ml_add(1, ml.ml_mtimes(0, x)), x), ml.ML_COLON, ml.ml_colon(1, 2))
     for n in ml.ml_iter(ml.ml_colon(1, ml.ml_sub(N, 1))):
         P = ml.ml_sub(ml.ml_times(ml.ml_mtimes(ml.ml_sub(2, ml.ml_mrdivide(1, ml.ml_add(n, 1))), Pm1), x), ml.ml_mtimes(ml.ml_sub(1, ml.ml_mrdivide(1, ml.ml_add(n, 1))), Pm2))
         Pm2 = Pm1
         Pm1 = P
-        L = ml.ml_set(L, P, ml.ML_COLON, ml.ml_add(2, n))
+        L = ml.ml_set_cow(L, P, ml.ML_COLON, ml.ml_add(2, n))
     return L
 
 def idct1(v: Any = _UNSET) -> Any:
     c = ml.ml_empty()
     c = chebfun.idct(v, 1)
-    c = ml.ml_set(c, ml.ml_mtimes(0.5, ml.ml_get(c, ml.ml_horzcat(1, ml.ml_end(c, 0, 2)), ml.ML_COLON)), ml.ml_horzcat(1, ml.ml_end(c, 0, 2)), ml.ML_COLON)
+    c = ml.ml_set_cow(c, ml.ml_mtimes(0.5, ml.ml_get(c, ml.ml_horzcat(1, ml.ml_end(c, 0, 2)), ml.ML_COLON)), ml.ml_horzcat(1, ml.ml_end(c, 0, 2)), ml.ML_COLON)
     return c

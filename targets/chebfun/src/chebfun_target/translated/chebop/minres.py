@@ -103,8 +103,8 @@ def minres(L: Any = _UNSET, f: Any = _UNSET, tol: Any = _UNSET, maxit: Any = _UN
             basis = ml.ml_power(x, ml.ml_colon(0, 4))
             A = ml.zeros(4, ml.size(basis, 2))
             for jj in ml.ml_iter(ml.ml_colon(1, ml.size(basis, 2))):
-                A = ml.ml_set(A, ml.feval(ml.ml_get(R1, ml.ml_get(R2, ml.ml_get(L, ml.ml_get(basis, ml.ML_COLON, jj)))), ml.ml_ctranspose(ml.ml_get(dom, ml.ml_horzcat(1, ml.length(dom))))), ml.ml_colon(1, 2), jj)
-                A = ml.ml_set(A, ml.feval(ml.ml_get(basis, ml.ML_COLON, jj), ml.ml_ctranspose(ml.ml_get(dom, ml.ml_horzcat(1, ml.length(dom))))), ml.ml_colon(3, 4), jj)
+                A = ml.ml_set_cow(A, ml.feval(ml.ml_get(R1, ml.ml_get(R2, ml.ml_get(L, ml.ml_get(basis, ml.ML_COLON, jj)))), ml.ml_ctranspose(ml.ml_get(dom, ml.ml_horzcat(1, ml.length(dom))))), ml.ml_colon(1, 2), jj)
+                A = ml.ml_set_cow(A, ml.feval(ml.ml_get(basis, ml.ML_COLON, jj), ml.ml_ctranspose(ml.ml_get(dom, ml.ml_horzcat(1, ml.length(dom))))), ml.ml_colon(3, 4), jj)
             b = ml.ml_vertcat(ml.feval(ml.ml_get(R1, R2f), ml.ml_ctranspose(ml.ml_get(dom, ml.ml_horzcat(1, ml.length(dom))))), left_bc, right_bc)
             ml.warning('off', 'all')
             z = ml.ml_mtimes(basis, ml.ml_mldivide(A, b))
@@ -128,7 +128,7 @@ def minres(L: Any = _UNSET, f: Any = _UNSET, tol: Any = _UNSET, maxit: Any = _UN
             u = ml.ml_get(R1, ml.ml_get(Pi, u))
             return ml.ml_return_n(_nargout, u, flag, relres, iter, resvec)
         resvec = ml.zeros(ml.ml_add(maxit, 1), 1)
-        resvec = ml.ml_set(resvec, normr, 1)
+        resvec = ml.ml_set_cow(resvec, normr, 1)
         normrmin = normr
         vold = r
         v = vold
@@ -174,7 +174,7 @@ def minres(L: Any = _UNSET, f: Any = _UNSET, tol: Any = _UNSET, maxit: Any = _UN
         u = ml.ml_add(u, ml.ml_mtimes(ml.ml_mtimes(snprod, cs), m))
         snprod = ml.ml_mtimes(snprod, sn)
         normr = ml.abs(snprod)
-        resvec = ml.ml_set(resvec, normr, 2, 1)
+        resvec = ml.ml_set_cow(resvec, normr, 2, 1)
         if ml.ml_bool(ml.ml_le(normr, tolg)):
             flag = 0
             relres = ml.ml_mrdivide(normr, n2f)
@@ -222,11 +222,11 @@ def minres(L: Any = _UNSET, f: Any = _UNSET, tol: Any = _UNSET, maxit: Any = _UN
             u = ml.ml_add(u, ml.ml_mtimes(ml.ml_mtimes(snprod, cs), m))
             snprod = ml.ml_mtimes(snprod, sn)
             normr = ml.abs(snprod)
-            resvec = ml.ml_set(resvec, normr, ml.ml_add(ii, 1), 1)
+            resvec = ml.ml_set_cow(resvec, normr, ml.ml_add(ii, 1), 1)
             if ml.ml_bool((ml.ml_bool((ml.ml_bool(ml.ml_le(normr, tolg)) or ml.ml_bool(ml.ml_ge(stag, maxstagsteps)))) or ml.ml_bool(moresteps))):
                 r = ml.ml_sub(g, ml.ml_get(T, u))
                 normr_act = ml.norm(r)
-                resvec = ml.ml_set(resvec, normr_act, ml.ml_add(ii, 1), 1)
+                resvec = ml.ml_set_cow(resvec, normr_act, ml.ml_add(ii, 1), 1)
                 if ml.ml_bool(ml.ml_le(normr_act, tolg)):
                     flag = 0
                     iter = ii

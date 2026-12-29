@@ -73,17 +73,17 @@ def qr_householder(f: Any = _UNSET, flag: Any = _UNSET) -> Any:
         w = f.quadwts(newN)
         ip = (lambda w=w: (lambda f, g: ml.ml_mtimes(w, ml.ml_times(ml.conj(f), g))))()
         E1 = ml.cos(ml.ml_mtimes(ml.ml_mtimes(ml.pi, x), ml.ml_colon(0, ml.floor(ml.ml_mrdivide(numCols, 2)))))
-        E1 = ml.ml_set(E1, ml.ml_mrdivide(ml.ml_get(E1, ml.ML_COLON, 1), ml.sqrt(2)), ml.ML_COLON, 1)
+        E1 = ml.ml_set_cow(E1, ml.ml_mrdivide(ml.ml_get(E1, ml.ML_COLON, 1), ml.sqrt(2)), ml.ML_COLON, 1)
         E2 = ml.sin(ml.ml_mtimes(ml.ml_mtimes(ml.pi, x), ml.ml_colon(1, ml.ml_sub(ml.ceil(ml.ml_mrdivide(numCols, 2)), 1))))
         E = ml.zeros(ml.size(A))
-        E = ml.ml_set(E, E1, ml.ML_COLON, ml.ml_horzcat(1, ml.ml_colon(2, ml.ml_end(E, 1, 2), 2)))
-        E = ml.ml_set(E, E2, ml.ML_COLON, ml.ml_colon(3, ml.ml_end(E, 1, 2), 2))
+        E = ml.ml_set_cow(E, E1, ml.ML_COLON, ml.ml_horzcat(1, ml.ml_colon(2, ml.ml_end(E, 1, 2), 2)))
+        E = ml.ml_set_cow(E, E2, ml.ML_COLON, ml.ml_colon(3, ml.ml_end(E, 1, 2), 2))
         _out_0, _out_1 = ml.ml_call_nargout(2, abstractQR, A, E, ip, (lambda v: ml.norm(v, ml.inf)), tol)
         Q = _out_0
         R = _out_1
         f = ml.ml_setfield(f, 'values', Q)
         f = ml.ml_setfield(f, 'coeffs', f.vals2coeffs(Q))
-        _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(f, 'isReal'), ml.all(ml.ml_getfield(f, 'isReal')), ml.ML_COLON)
+        _nested_tmp = ml.ml_set_cow(ml.ml_getfield_or_empty(f, 'isReal'), ml.all(ml.ml_getfield(f, 'isReal')), ml.ML_COLON)
         f = ml.ml_setfield(f, 'isReal', _nested_tmp)
         f = ml.ml_dispatch('prolong', f, n)
         if ml.ml_bool(ml.ml_eq(_nargout, 3)):
@@ -122,7 +122,7 @@ def qr_builtin(f: Any = _UNSET, outputFlag: Any = _UNSET) -> Any:
             Q = _out_0
             R = _out_1
         s = ml.sign(ml.diag(R))
-        s = ml.ml_set(s, 1, ml.ml_not(s))
+        s = ml.ml_set_cow(s, 1, ml.ml_not(s))
         S = ml.spdiags(s, 0, mf, mf)
         Q = ml.ml_mtimes(Q, S)
         R = ml.ml_mtimes(S, R)
@@ -132,7 +132,7 @@ def qr_builtin(f: Any = _UNSET, outputFlag: Any = _UNSET) -> Any:
         R = ml.ml_mtimes(W, R)
         f = ml.ml_setfield(f, 'values', Q)
         f = ml.ml_setfield(f, 'coeffs', f.vals2coeffs(Q))
-        _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(f, 'isReal'), isReal, ml.ML_COLON)
+        _nested_tmp = ml.ml_set_cow(ml.ml_getfield_or_empty(f, 'isReal'), isReal, ml.ML_COLON)
         f = ml.ml_setfield(f, 'isReal', _nested_tmp)
         f = ml.ml_dispatch('prolong', f, nf)
         return ml.ml_return_n(_nargout, f, R, E)

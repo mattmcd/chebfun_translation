@@ -20,7 +20,7 @@ def replaceBoundaryRoots(f: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_not(ml.any(ind))):
         return f
     newExps = exps
-    newExps = ml.ml_set(newExps, ml.ml_sub(ml.ml_get(exps, ind), ml.floor(ml.ml_get(exps, ind))), ind)
+    newExps = ml.ml_set_cow(newExps, ml.ml_sub(ml.ml_get(exps, ind), ml.floor(ml.ml_get(exps, ind))), ind)
     pow = ml.ml_sub(exps, newExps)
     mult = singfun.constructSmoothPart((lambda pow=pow: (lambda x: ml.ml_times(ml.ml_power(ml.ml_add(x, 1), ml.ml_get(pow, 1)), ml.ml_power(ml.ml_sub(1, x), ml.ml_get(pow, 2)))))(), ml.ml_empty(), ml.ml_empty())
     f = ml.ml_setfield(f, 'smoothPart', ml.ml_times(ml.ml_getfield(f, 'smoothPart'), mult))

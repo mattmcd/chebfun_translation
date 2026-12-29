@@ -42,5 +42,5 @@ def applyVolt(u: Any = _UNSET, dom: Any = _UNSET, kernel: Any = _UNSET) -> Any:
     p = ml.ml_setfield(p, 'techPrefs', _nested_tmp)
     p = chebfunpref(p)
     breaks = ml.ml_get(dom, ml.ml_colon(2, ml.ml_sub(ml.ml_end(dom, 0, 1), 1)))
-    v = chebfun(integral, ml.ml_horzcat(ml.ml_get(dom, 1), breaks, ml.ml_get(dom, ml.ml_end(dom, 0, 1))), 'vectorize', 'sampleTest', 0, 'chebkind', 1)
+    v = chebfun(ml.integral, ml.ml_horzcat(ml.ml_get(dom, 1), breaks, ml.ml_get(dom, ml.ml_end(dom, 0, 1))), 'vectorize', 'sampleTest', 0, 'chebkind', 1)
     return v

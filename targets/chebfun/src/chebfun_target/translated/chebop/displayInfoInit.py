@@ -27,7 +27,7 @@ def displayInfoInit(u0: Any = _UNSET, pref: Any = _UNSET) -> Any:
             displayFig = ml.figure('name', 'BVP solver convergence')
             ml.plot(chebfun(u0), '.-')
             ml.title('Initial guess of solution', 'Fontsize', 12)
-            drawnow
+            ml.drawnow()
             if ml.ml_bool(ml.strcmpi(plotMode, 'pause')):
                 pause
         else:

@@ -116,8 +116,8 @@ def gmres(L: Any = _UNSET, f: Any = _UNSET, restart: Any = _UNSET, tol: Any = _U
             basis = ml.ml_power(x, ml.ml_colon(0, 4))
             A = ml.zeros(4, ml.size(basis, 2))
             for jj in ml.ml_iter(ml.ml_colon(1, ml.size(basis, 2))):
-                A = ml.ml_set(A, ml.feval(ml.ml_get(R1, ml.ml_get(R2, ml.ml_get(L, ml.ml_get(basis, ml.ML_COLON, jj)))), ml.ml_ctranspose(ml.ml_get(dom, ml.ml_horzcat(1, ml.length(dom))))), ml.ml_colon(1, 2), jj)
-                A = ml.ml_set(A, ml.feval(ml.ml_get(basis, ml.ML_COLON, jj), ml.ml_ctranspose(ml.ml_get(dom, ml.ml_horzcat(1, ml.length(dom))))), ml.ml_colon(3, 4), jj)
+                A = ml.ml_set_cow(A, ml.feval(ml.ml_get(R1, ml.ml_get(R2, ml.ml_get(L, ml.ml_get(basis, ml.ML_COLON, jj)))), ml.ml_ctranspose(ml.ml_get(dom, ml.ml_horzcat(1, ml.length(dom))))), ml.ml_colon(1, 2), jj)
+                A = ml.ml_set_cow(A, ml.feval(ml.ml_get(basis, ml.ML_COLON, jj), ml.ml_ctranspose(ml.ml_get(dom, ml.ml_horzcat(1, ml.length(dom))))), ml.ml_colon(3, 4), jj)
             b = ml.ml_vertcat(ml.feval(ml.ml_get(R1, R2f), ml.ml_ctranspose(ml.ml_get(dom, ml.ml_horzcat(1, ml.length(dom))))), left_bc, right_bc)
             ml.warning('off', 'all')
             z = ml.ml_mtimes(basis, ml.ml_mldivide(A, b))
@@ -155,7 +155,7 @@ def gmres(L: Any = _UNSET, f: Any = _UNSET, restart: Any = _UNSET, tol: Any = _U
             resvec = n2g
             return ml.ml_return_n(_nargout, u, flag, relres, iter, resvec)
         resvec = ml.zeros(ml.ml_add(ml.ml_mtimes(inner, outer), 1), 1)
-        resvec = ml.ml_set(resvec, normr, 1)
+        resvec = ml.ml_set_cow(resvec, normr, 1)
         normrmin = normr
         R = ml.zeros(inner, inner)
         for outiter in ml.ml_iter(ml.ml_colon(1, outer)):
@@ -166,16 +166,16 @@ def gmres(L: Any = _UNSET, f: Any = _UNSET, restart: Any = _UNSET, tol: Any = _U
                 q = ml.ml_get(Q, ml.ML_COLON, initer)
                 v = ml.ml_get(T, q)
                 for k in ml.ml_iter(ml.ml_colon(1, initer)):
-                    H = ml.ml_set(H, ml.ml_mtimes(ml.ml_ctranspose(ml.ml_get(Q, ml.ML_COLON, k)), v), k, initer)
+                    H = ml.ml_set_cow(H, ml.ml_mtimes(ml.ml_ctranspose(ml.ml_get(Q, ml.ML_COLON, k)), v), k, initer)
                     v = ml.ml_sub(v, ml.ml_mtimes(ml.ml_get(H, k, initer), ml.ml_get(Q, ml.ML_COLON, k)))
-                H = ml.ml_set(H, ml.norm(v), ml.ml_add(initer, 1), initer)
-                QTb = ml.ml_set(QTb, 0, ml.ml_add(initer, 1), 1)
+                H = ml.ml_set_cow(H, ml.norm(v), ml.ml_add(initer, 1), initer)
+                QTb = ml.ml_set_cow(QTb, 0, ml.ml_add(initer, 1), 1)
                 _out_0, _out_1 = ml.ml_call_nargout(2, ml.qr, H)
                 P = _out_0
                 R = _out_1
-                Q = ml.ml_set(Q, ml.ml_mrdivide(v, ml.ml_get(H, ml.ml_add(initer, 1), initer)), ml.ML_COLON, ml.ml_add(initer, 1))
+                Q = ml.ml_set_cow(Q, ml.ml_mrdivide(v, ml.ml_get(H, ml.ml_add(initer, 1), initer)), ml.ML_COLON, ml.ml_add(initer, 1))
                 normr = ml.abs(ml.ml_mtimes(ml.ml_get(P, 1, ml.ml_add(initer, 1)), ml.ml_get(QTb, 1)))
-                resvec = ml.ml_set(resvec, normr, ml.ml_add(ml.ml_add(ml.ml_mtimes(ml.ml_sub(outiter, 1), inner), initer), 1))
+                resvec = ml.ml_set_cow(resvec, normr, ml.ml_add(ml.ml_add(ml.ml_mtimes(ml.ml_sub(outiter, 1), inner), initer), 1))
                 normr_act = normr
                 if ml.ml_bool((ml.ml_bool((ml.ml_bool(ml.ml_le(normr, tolg)) or ml.ml_bool(ml.ml_ge(stag, maxstagsteps)))) or ml.ml_bool(moresteps))):
                     y = ml.ml_mldivide(ml.ml_get(R, ml.ml_colon(1, initer), ml.ml_colon(1, initer)), ml.ml_mtimes(ml.ml_ctranspose(ml.ml_get(P, ml.ML_COLON, ml.ml_colon(1, initer))), QTb))
@@ -187,7 +187,7 @@ def gmres(L: Any = _UNSET, f: Any = _UNSET, restart: Any = _UNSET, tol: Any = _U
                     um = ml.ml_add(u, additive)
                     r = ml.ml_sub(g, ml.ml_get(T, um))
                     normr_act = ml.norm(r)
-                    resvec = ml.ml_set(resvec, normr_act, ml.ml_add(ml.ml_add(ml.ml_mtimes(ml.ml_sub(outiter, 1), inner), initer), 1))
+                    resvec = ml.ml_set_cow(resvec, normr_act, ml.ml_add(ml.ml_add(ml.ml_mtimes(ml.ml_sub(outiter, 1), inner), initer), 1))
                     if ml.ml_bool(ml.ml_le(normr_act, normrmin)):
                         normrmin = normr_act
                         imin = outiter
@@ -249,5 +249,5 @@ def gmres(L: Any = _UNSET, f: Any = _UNSET, restart: Any = _UNSET, tol: Any = _U
         u = ml.ml_add(ml.ml_get(R1, u), z)
         resvec = ml.ml_get(resvec, ml.ml_colon(1, ml.ml_add(ml.ml_add(ml.ml_mtimes(ml.ml_sub(outiter, 1), inner), initer), 1)))
         if ml.ml_bool((ml.ml_bool(ml.ml_eq(flag, 2)) and ml.ml_bool(ml.ml_ne(initer, 0)))):
-            resvec = ml.ml_set(resvec, ml.ml_empty(), ml.ml_end(resvec, 0, 1))
+            resvec = ml.ml_set_cow(resvec, ml.ml_empty(), ml.ml_end(resvec, 0, 1))
         return ml.ml_return_n(_nargout, u, flag, relres, iter, resvec)

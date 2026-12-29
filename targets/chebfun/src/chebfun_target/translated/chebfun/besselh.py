@@ -27,7 +27,7 @@ def besselh(nu: Any = _UNSET, k: Any = _UNSET, F: Any = _UNSET, scale: Any = _UN
         F = k
         k = 1
     for j in ml.ml_iter(ml.ml_colon(1, ml.numel(F))):
-        F = ml.ml_set(F, columnBesselh(nu, k, ml.ml_get(F, j), scale, pref), j)
+        F = ml.ml_set_cow(F, columnBesselh(nu, k, ml.ml_get(F, j), scale, pref), j)
     return F
 
 def columnBesselh(nu: Any = _UNSET, k: Any = _UNSET, f: Any = _UNSET, scale: Any = _UNSET, pref: Any = _UNSET) -> Any:

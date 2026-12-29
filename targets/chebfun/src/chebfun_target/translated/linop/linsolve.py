@@ -46,7 +46,7 @@ def linsolve(L: Any = _UNSET, f: Any = _UNSET, *_varargin: Any) -> Any:
             dimVals = disc.dimensionValues(prefs)
             disc = ml.ml_setfield(disc, 'domain', domain.merge(ml.ml_getfield(disc, 'domain'), ml.ml_getfield(f, 'domain')))
             disc = ml.ml_setfield(disc, 'dimension', ml.repmat(ml.ml_get(dimVals, 1), 1, ml.ml_sub(ml.numel(ml.ml_getfield(disc, 'domain')), 1)))
-            dimVals = ml.ml_set(dimVals, ml.ml_empty(), 1)
+            dimVals = ml.ml_set_cow(dimVals, ml.ml_empty(), 1)
         else:
             dimVals = disc.dimensionValues(prefs)
             dim1 = ml.max(ml.ml_getfield(disc, 'dimension'))
@@ -82,7 +82,7 @@ def linsolve(L: Any = _UNSET, f: Any = _UNSET, *_varargin: Any) -> Any:
             if ml.ml_bool((ml.ml_bool(ml.all(isDone)) or ml.ml_bool(ml.isinf(dim)))):
                 break
             else:
-                _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(disc, 'dimension'), dim, ml.ml_not(isDone))
+                _nested_tmp = ml.ml_set_cow(ml.ml_getfield_or_empty(disc, 'dimension'), dim, ml.ml_not(isDone))
                 disc = ml.ml_setfield(disc, 'dimension', _nested_tmp)
         converged = ml.true
         if ml.ml_bool(ml.ml_not(ml.all(isDone))):
@@ -93,6 +93,6 @@ def linsolve(L: Any = _UNSET, f: Any = _UNSET, *_varargin: Any) -> Any:
         for k in ml.ml_iter(ml.ml_colon(1, ml.size(values, 2))):
             v = disc.toFunctionOut(ml.ml_get(values, ml.ML_COLON, k), cutoff)
             uOut = ml.ml_cell_set(uOut, v, k)
-        u = ml.ml_set(u, uOut, isFun)
+        u = ml.ml_set_cow(u, uOut, isFun)
         u = chebmatrix(u)
         return ml.ml_return_n(_nargout, u, disc, converged)

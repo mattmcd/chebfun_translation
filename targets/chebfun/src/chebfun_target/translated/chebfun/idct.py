@@ -31,17 +31,17 @@ def idct(u: Any = _UNSET, type: Any = _UNSET) -> Any:
     elif ml.ml_switch_match(_switch_val, 4):
         y = ml.ml_mtimes(ml.ml_mrdivide(2, n), chebfun.dct(u, 4))
     elif ml.ml_switch_match(_switch_val, 5):
-        u = ml.ml_set(u, ml.ml_mrdivide(ml.ml_get(u, 1, ml.ML_COLON), 2), 1, ml.ML_COLON)
+        u = ml.ml_set_cow(u, ml.ml_mrdivide(ml.ml_get(u, 1, ml.ML_COLON), 2), 1, ml.ML_COLON)
         y = ml.ml_mtimes(ml.ml_mrdivide(4, ml.ml_sub(ml.ml_mtimes(2, n), 1)), chebfun.dct(u, 5))
-        y = ml.ml_set(y, ml.ml_mrdivide(ml.ml_get(y, 1, ml.ML_COLON), 2), 1, ml.ML_COLON)
+        y = ml.ml_set_cow(y, ml.ml_mrdivide(ml.ml_get(y, 1, ml.ML_COLON), 2), 1, ml.ML_COLON)
     elif ml.ml_switch_match(_switch_val, 6):
-        u = ml.ml_set(u, ml.ml_mrdivide(ml.ml_get(u, 1, ml.ML_COLON), 2), 1, ml.ML_COLON)
+        u = ml.ml_set_cow(u, ml.ml_mrdivide(ml.ml_get(u, 1, ml.ML_COLON), 2), 1, ml.ML_COLON)
         y = ml.ml_mtimes(ml.ml_mrdivide(4, ml.ml_sub(ml.ml_mtimes(2, n), 1)), chebfun.dct(u, 7))
-        y = ml.ml_set(y, ml.ml_mrdivide(ml.ml_get(y, ml.ml_end(y, 0, 2), ml.ML_COLON), 2), ml.ml_end(y, 0, 2), ml.ML_COLON)
+        y = ml.ml_set_cow(y, ml.ml_mrdivide(ml.ml_get(y, ml.ml_end(y, 0, 2), ml.ML_COLON), 2), ml.ml_end(y, 0, 2), ml.ML_COLON)
     elif ml.ml_switch_match(_switch_val, 7):
-        u = ml.ml_set(u, ml.ml_mrdivide(ml.ml_get(u, ml.ml_end(u, 0, 2), ml.ML_COLON), 2), ml.ml_end(u, 0, 2), ml.ML_COLON)
+        u = ml.ml_set_cow(u, ml.ml_mrdivide(ml.ml_get(u, ml.ml_end(u, 0, 2), ml.ML_COLON), 2), ml.ml_end(u, 0, 2), ml.ML_COLON)
         y = ml.ml_mtimes(ml.ml_mrdivide(4, ml.ml_sub(ml.ml_mtimes(2, n), 1)), chebfun.dct(u, 6))
-        y = ml.ml_set(y, ml.ml_mrdivide(ml.ml_get(y, 1, ml.ML_COLON), 2), 1, ml.ML_COLON)
+        y = ml.ml_set_cow(y, ml.ml_mrdivide(ml.ml_get(y, 1, ml.ML_COLON), 2), 1, ml.ML_COLON)
     elif ml.ml_switch_match(_switch_val, 8):
         y = ml.ml_mtimes(ml.ml_mrdivide(4, ml.ml_add(ml.ml_mtimes(2, n), 1)), chebfun.dct(u, 8))
     else:

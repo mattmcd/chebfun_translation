@@ -38,7 +38,7 @@ def fracInt(f: Any = _UNSET, mu: Any = _UNSET, b: Any = _UNSET) -> Any:
             c_new = ml.ml_add(ml.ml_vertcat(c_scl, z), ml.ml_vertcat(z, c_scl))
             e = ml.ones(n, 1)
             D = ml.spdiags(ml.ml_horzcat(ml.ml_mtimes(0.5, e), e, ml.ml_mtimes(0.5, e)), ml.ml_colon(0, 2), n, n)
-            D = ml.ml_set(D, 1, 1)
+            D = ml.ml_set_cow(D, 1, 1)
             c_new = ml.ml_vertcat(ml.ml_mldivide(D, ml.ml_get(c_new, ml.ml_colon(2, ml.ml_end(c_new, 0, 2)), ml.ML_COLON)), z)
     else:
         c_jac1 = cheb2jac(ml.ml_getfield(f, 'coeffs'), 0, b)

@@ -81,7 +81,7 @@ def cumsum(f: Any = _UNSET, k: Any = _UNSET, dim: Any = _UNSET) -> Any:
                 if ml.ml_bool(ml.any(idx)):
                     if ml.ml_bool((ml.ml_bool(ml.ml_le(k, ml.ml_sub(nfuns, 1))) and ml.ml_bool(ml.ml_eq(ml.ml_get(lk, ml.ml_end(lk, 0, 1)), ml.ml_get(domk, 2))))):
                         lastIdx = ml.find(idx, 1, 'last')
-                        deltaMag = ml.ml_set(deltaMag, ml.ml_mrdivide(ml.ml_get(deltaMag, ml.ML_COLON, lastIdx), 2), ml.ML_COLON, lastIdx)
+                        deltaMag = ml.ml_set_cow(deltaMag, ml.ml_mrdivide(ml.ml_get(deltaMag, ml.ML_COLON, lastIdx), 2), ml.ML_COLON, lastIdx)
                     mk = ml.ml_get(deltaMag, ml.ML_COLON, idx)
                     data = ml.ml_setfield(data, 'deltaMag', mk)
                     data = ml.ml_setfield(data, 'deltaLoc', lk)

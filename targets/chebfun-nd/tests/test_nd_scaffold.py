@@ -1,4 +1,4 @@
-"""Scaffold, preferences, and coexistence tests for ``chebfun-nd`` (M10.0)."""
+"""Scaffold, preferences, and coexistence tests for ``chebfun-nd`` (M10.0 / M10.1)."""
 
 from __future__ import annotations
 
@@ -9,10 +9,18 @@ import chebfun_target as cb
 from chebfun_target import chebfunpref
 
 
-def test_chebfun_nd_version_and_scaffold_exports() -> None:
-    assert chebfun_nd.__version__ == "0.1.0"
-    assert isinstance(chebfun_nd.available_nd_classes(), tuple)
-    assert chebfun_nd.has_nd_translated() == (len(chebfun_nd.available_nd_classes()) > 0)
+def test_chebfun_nd_version_and_m10_1_exports() -> None:
+    assert chebfun_nd.__version__ == "0.2.0"
+    avail = chebfun_nd.available_nd_classes()
+    assert isinstance(avail, tuple)
+    for cls_name in ("separableApprox", "chebfun2", "chebfun2v", "adchebfun2", "chebop2"):
+        assert cls_name in avail
+        assert chebfun_nd.has_nd_translated(cls_name)
+        cls_obj = getattr(chebfun_nd, cls_name)
+        assert isinstance(cls_obj, type)
+    for fn_name in ("chebfun2eps", "chebpts2", "paduapts", "randnfun2"):
+        fn_obj = getattr(chebfun_nd, fn_name)
+        assert callable(fn_obj)
     # 1D facade remains intact and independently versioned
     assert cb.__version__ == "0.9.0"
 
@@ -31,8 +39,8 @@ def test_chebfunpref_includes_cheb2_and_cheb3_defaults() -> None:
 
 
 def test_untranslated_nd_symbol_fails_cleanly() -> None:
-    if not chebfun_nd.has_nd_translated("chebfun2"):
-        with pytest.raises(ModuleNotFoundError, match="chebfun2"):
-            _ = chebfun_nd.chebfun2
+    if not chebfun_nd.has_nd_translated("chebfun3"):
+        with pytest.raises(ModuleNotFoundError, match="chebfun3"):
+            _ = chebfun_nd.chebfun3
     with pytest.raises(AttributeError, match="nonexistent_nd_symbol"):
         _ = chebfun_nd.nonexistent_nd_symbol

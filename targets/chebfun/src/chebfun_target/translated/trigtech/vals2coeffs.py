@@ -19,8 +19,8 @@ def vals2coeffs(values: Any = _UNSET) -> Any:
     isHerm = ml.ml_eq(ml.max(ml.abs(ml.ml_sub(vals, ml.conj(ml.ml_get(vals, ml.ml_colon(ml.ml_end(vals, 0, 2), 1, ml.ml_neg(1)), ml.ML_COLON)))), ml.ml_empty(), 1), 0)
     isSkew = ml.ml_eq(ml.max(ml.abs(ml.ml_add(vals, ml.conj(ml.ml_get(vals, ml.ml_colon(ml.ml_end(vals, 0, 2), 1, ml.ml_neg(1)), ml.ML_COLON)))), ml.ml_empty(), 1), 0)
     coeffs = ml.ml_mtimes(ml.ml_mrdivide(1, n), ml.fftshift(ml.fft(values, ml.ml_empty(), 1), 1))
-    coeffs = ml.ml_set(coeffs, ml.real(ml.ml_get(coeffs, ml.ML_COLON, isHerm)), ml.ML_COLON, isHerm)
-    coeffs = ml.ml_set(coeffs, ml.ml_mtimes(1j, ml.imag(ml.ml_get(coeffs, ml.ML_COLON, isSkew))), ml.ML_COLON, isSkew)
+    coeffs = ml.ml_set_cow(coeffs, ml.real(ml.ml_get(coeffs, ml.ML_COLON, isHerm)), ml.ML_COLON, isHerm)
+    coeffs = ml.ml_set_cow(coeffs, ml.ml_mtimes(1j, ml.imag(ml.ml_get(coeffs, ml.ML_COLON, isSkew))), ml.ML_COLON, isSkew)
     if ml.ml_bool(ml.mod(n, 2)):
         even_odd_fix = ml.ml_power(ml.ml_neg(1), ml.ml_transpose(ml.ml_colon(ml.ml_mrdivide(ml.ml_neg(ml.ml_sub(n, 1)), 2), ml.ml_mrdivide(ml.ml_sub(n, 1), 2))))
     else:

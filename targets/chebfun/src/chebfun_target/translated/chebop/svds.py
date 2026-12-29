@@ -47,5 +47,5 @@ def svds(N: Any = _UNSET, *_varargin: Any) -> Any:
             varargin = ml.ml_cell_set(varargin, bcType, _nargin)
             varargin = ml.ml_cell_set(varargin, prefs, ml.ml_add(_nargin, 1))
         _cell_idx = ml.ml_colon(1, _nargout)
-        varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), ml.svds, L, *(varargin[0] if varargin else ())), _cell_idx)
+        varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(ml.ml_nargout_count(_cell_idx), ml.svds, L, *(varargin[0] if varargin else ())), _cell_idx)
         return ml.ml_unpack_varargout(varargout, _nargout)

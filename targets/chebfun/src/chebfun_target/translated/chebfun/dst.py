@@ -31,24 +31,24 @@ def dst(u: Any = _UNSET, type: Any = _UNSET) -> Any:
         elif ml.ml_bool(ml.isreal(ml.ml_mtimes(1j, u))):
             y = ml.imag(y)
     elif ml.ml_switch_match(_switch_val, 2):
-        u = ml.ml_set(u, ml.ml_neg(ml.ml_get(u, ml.ml_colon(1, ml.ml_end(u, 0, 2), 2), ml.ML_COLON)), ml.ml_colon(1, ml.ml_end(u, 0, 2), 2), ml.ML_COLON)
+        u = ml.ml_set_cow(u, ml.ml_neg(ml.ml_get(u, ml.ml_colon(1, ml.ml_end(u, 0, 2), 2), ml.ML_COLON)), ml.ml_colon(1, ml.ml_end(u, 0, 2), 2), ml.ML_COLON)
         y = chebfun.dct(ml.ml_get(u, ml.ml_colon(ml.ml_end(u, 0, 2), 1, ml.ml_neg(1)), ml.ML_COLON), 2)
-        y = ml.ml_set(y, ml.ml_neg(ml.ml_get(y, ml.ml_colon(1, ml.ml_end(y, 0, 2), 2), ml.ML_COLON)), ml.ml_colon(1, ml.ml_end(y, 0, 2), 2), ml.ML_COLON)
+        y = ml.ml_set_cow(y, ml.ml_neg(ml.ml_get(y, ml.ml_colon(1, ml.ml_end(y, 0, 2), 2), ml.ML_COLON)), ml.ml_colon(1, ml.ml_end(y, 0, 2), 2), ml.ML_COLON)
         y = ml.ml_get(y, ml.ml_colon(ml.ml_end(y, 0, 2), 1, ml.ml_neg(1)), ml.ML_COLON)
     elif ml.ml_switch_match(_switch_val, 3):
-        u = ml.ml_set(u, ml.ml_neg(ml.ml_get(u, ml.ml_colon(1, ml.ml_end(u, 0, 2), 2), ml.ML_COLON)), ml.ml_colon(1, ml.ml_end(u, 0, 2), 2), ml.ML_COLON)
+        u = ml.ml_set_cow(u, ml.ml_neg(ml.ml_get(u, ml.ml_colon(1, ml.ml_end(u, 0, 2), 2), ml.ML_COLON)), ml.ml_colon(1, ml.ml_end(u, 0, 2), 2), ml.ML_COLON)
         y = chebfun.dct(ml.ml_get(u, ml.ml_colon(ml.ml_end(u, 0, 2), 1, ml.ml_neg(1)), ml.ML_COLON), 3)
-        y = ml.ml_set(y, ml.ml_neg(ml.ml_get(y, ml.ml_colon(1, ml.ml_end(y, 0, 2), 2), ml.ML_COLON)), ml.ml_colon(1, ml.ml_end(y, 0, 2), 2), ml.ML_COLON)
+        y = ml.ml_set_cow(y, ml.ml_neg(ml.ml_get(y, ml.ml_colon(1, ml.ml_end(y, 0, 2), 2), ml.ML_COLON)), ml.ml_colon(1, ml.ml_end(y, 0, 2), 2), ml.ML_COLON)
         y = ml.ml_get(y, ml.ml_colon(ml.ml_end(y, 0, 2), 1, ml.ml_neg(1)), ml.ML_COLON)
     elif ml.ml_switch_match(_switch_val, 4):
         y = chebfun.dct(ml.ml_get(u, ml.ml_colon(ml.ml_end(u, 0, 2), 1, ml.ml_neg(1)), ml.ML_COLON), 4)
-        y = ml.ml_set(y, ml.ml_neg(ml.ml_get(y, ml.ml_colon(2, ml.ml_end(y, 0, 2), 2), ml.ML_COLON)), ml.ml_colon(2, ml.ml_end(y, 0, 2), 2), ml.ML_COLON)
+        y = ml.ml_set_cow(y, ml.ml_neg(ml.ml_get(y, ml.ml_colon(2, ml.ml_end(y, 0, 2), 2), ml.ML_COLON)), ml.ml_colon(2, ml.ml_end(y, 0, 2), 2), ml.ML_COLON)
     elif ml.ml_switch_match(_switch_val, 5):
         y = chebfun.dst(ml.ml_vertcat(u, ml.zeros(n, m)), 1)
         y = ml.ml_get(y, ml.ml_colon(2, ml.ml_end(y, 0, 2), 2), ml.ML_COLON)
     elif ml.ml_switch_match(_switch_val, 6):
         y = ml.zeros(ml.ml_mtimes(2, n), m)
-        y = ml.ml_set(y, u, ml.ml_colon(1, ml.ml_end(y, 0, 2), 2), ml.ML_COLON)
+        y = ml.ml_set_cow(y, u, ml.ml_colon(1, ml.ml_end(y, 0, 2), 2), ml.ML_COLON)
         y = chebfun.dst(y, 1)
         y = ml.ml_get(y, ml.ml_colon(1, n), ml.ML_COLON)
     elif ml.ml_switch_match(_switch_val, 7):

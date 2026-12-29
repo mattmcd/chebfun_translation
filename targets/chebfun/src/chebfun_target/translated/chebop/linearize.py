@@ -82,7 +82,7 @@ def linearize(N: Any = _UNSET, u: Any = _UNSET, x: Any = _UNSET, linCheckFlag: A
             ml.warning('CHEBFUN:CHEBOP:linearize:vertcatOp', ml.ml_horzcat('N.op should return a column vector.\\n', 'Row vectors are deprecated and may not be supported in future releases.'))
         L = linop(ml.ml_vertcat(ml.get(Nu, 'jacobian')))
         res = ml.ml_vertcat(ml.get(Nu, 'func'))
-        isLinear = ml.ml_set(isLinear, ml.all(ml.all(ml.ml_vertcat(ml.get(Nu, 'linearity')))), 1)
+        isLinear = ml.ml_set_cow(isLinear, ml.all(ml.all(ml.ml_vertcat(ml.get(Nu, 'linearity')))), 1)
         if ml.ml_bool((ml.ml_bool(linCheckFlag) and ml.ml_bool(ml.ml_not(ml.all(isLinear))))):
             L = linop()
             return ml.ml_return_n(_nargout, L, res, isLinear, u)
@@ -103,18 +103,18 @@ def linearize(N: Any = _UNSET, u: Any = _UNSET, x: Any = _UNSET, linCheckFlag: A
             _out_0, _out_1 = ml.ml_call_nargout(2, linearizeLRbc, ml.ml_getfield(N, 'lbc'), u, ml.ml_get(dom, 1), BC, cellArg)
             BC = _out_0
             isLinLeft = _out_1
-            isLinear = ml.ml_set(isLinear, isLinLeft, 2)
+            isLinear = ml.ml_set_cow(isLinear, isLinLeft, 2)
         if ml.ml_bool(ml.ml_not(ml.isempty(ml.ml_getfield(N, 'rbc')))):
             _out_0, _out_1 = ml.ml_call_nargout(2, linearizeLRbc, ml.ml_getfield(N, 'rbc'), u, ml.ml_get(dom, ml.ml_end(dom, 0, 1)), BC, cellArg)
             BC = _out_0
             isLinRight = _out_1
-            isLinear = ml.ml_set(isLinear, isLinRight, 3)
+            isLinear = ml.ml_set_cow(isLinear, isLinRight, 3)
         if ml.ml_bool(ml.ml_not(ml.isempty(ml.ml_getfield(N, 'bc')))):
             if ml.ml_bool(ml.strcmp(ml.ml_getfield(N, 'bc'), 'periodic')):
                 contConds = ml.ml_dispatch('deriveContinuity', L, dom, ml.true)
                 contConds = ml.ml_getfield(contConds, 'continuity')
                 BC = ml.ml_dispatch('append', BC, ml.ml_getfield(contConds, 'functional'), ml.ml_getfield(contConds, 'values'))
-                isLinear = ml.ml_set(isLinear, ml.true, 4)
+                isLinear = ml.ml_set_cow(isLinear, ml.true, 4)
             else:
                 if ml.ml_bool(ml.ml_not(ml.all(isFun))):
                     E = functionalBlock.feval(ml.ml_get(dom, 1), dom)
@@ -134,7 +134,7 @@ def linearize(N: Any = _UNSET, u: Any = _UNSET, x: Any = _UNSET, linCheckFlag: A
                     BC = ml.ml_dispatch('append', BC, J, ml.ml_get(vals, k))
                     jumps = ml.get(bcU, 'jumpLocations', k)
                     L = ml.ml_dispatch('addGivenJumpAt', L, jumps)
-                isLinear = ml.ml_set(isLinear, ml.all(ml.all(ml.get(bcU, 'linearity'))), 4)
+                isLinear = ml.ml_set_cow(isLinear, ml.all(ml.all(ml.get(bcU, 'linearity'))), 4)
                 L = ml.ml_setfield(L, 'domain', domain.merge(ml.ml_getfield(L, 'domain'), ml.ml_getfield(ml.ml_getfield(BC, 'functional'), 'domain')))
         if ml.ml_bool((ml.ml_bool(linCheckFlag) and ml.ml_bool(ml.ml_not(ml.all(isLinear))))):
             L = linop()

@@ -38,10 +38,10 @@ def expm(disc: Any = _UNSET, t: Any = _UNSET) -> Any:
             for jj in ml.ml_iter(ml.ml_colon(1, ml.numel(dims))):
                 newdim = ml.ml_add(olddim, ml.ml_get(dims, jj))
                 convert = ultraS.convertmat(ml.ml_get(dims, jj), 0, ml.ml_getfield(disc, 'outputSpace'))
-                S = ml.ml_set(S, convert, ml.ml_colon(ml.ml_add(olddim, 1), newdim), ml.ml_colon(ml.ml_add(olddim, 1), newdim))
+                S = ml.ml_set_cow(S, convert, ml.ml_colon(ml.ml_add(olddim, 1), newdim), ml.ml_colon(ml.ml_add(olddim, 1), newdim))
                 olddim = newdim
             Q = ml.ml_mldivide(ml.ml_vertcat(B, P), ml.ml_vertcat(ml.zeros(ml.ml_sub(mOrig, mRed), mRed), ml.eye(mRed)))
-            PA = ml.ml_set(PA, ml.ml_empty(), ml.ml_colon(1, ml.size(B, 1)), ml.ML_COLON)
+            PA = ml.ml_set_cow(PA, ml.ml_empty(), ml.ml_colon(1, ml.size(B, 1)), ml.ML_COLON)
             E = ml.expm(ml.ml_mtimes(ml.ml_mtimes(t, ml.ml_mldivide(S, PA)), Q))
             E = ml.ml_mtimes(ml.ml_mtimes(Q, E), P)
         return ml.ml_return_n(_nargout, E, P)

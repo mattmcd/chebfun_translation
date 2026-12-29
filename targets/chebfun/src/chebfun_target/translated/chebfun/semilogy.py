@@ -17,7 +17,7 @@ def semilogy(*_varargin: Any) -> Any:
         h = ml.ml_empty()
         yData = ml.ml_empty()
         _cell_idx = ml.ml_colon(1, 3)
-        h = ml.ml_cell_set(h, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), ml.plot, *(varargin[0] if varargin else ())), _cell_idx)
+        h = ml.ml_cell_set(h, ml.ml_call_nargout(ml.ml_nargout_count(_cell_idx), ml.plot, *(varargin[0] if varargin else ())), _cell_idx)
         isCheb = ml.cellfun((lambda v: ml.isa(v, 'chebfun')), varargin)
         tol = ml.max(ml.cellfun((lambda f: ml.max(ml.ml_mtimes(ml.eps, ml.ml_dispatch('vscale', f)))), ml.ml_get(varargin, isCheb)))
         for j in ml.ml_iter(ml.ml_colon(1, ml.numel(h))):

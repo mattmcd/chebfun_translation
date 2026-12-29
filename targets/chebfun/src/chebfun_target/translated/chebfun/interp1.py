@@ -73,9 +73,9 @@ def interp1Trig(x: Any = _UNSET, y: Any = _UNSET, dom: Any = _UNSET) -> Any:
         y = ml.ml_copy(y)
     p = ml.ml_empty()
     if ml.ml_bool(ml.ml_lt(ml.ml_mrdivide(ml.norm(ml.ml_sub(ml.ml_horzcat(ml.ml_get(x, 1), ml.ml_get(x, ml.ml_end(x, 0, 1))), dom)), ml.diff(dom)), ml.ml_mtimes(100, ml.eps))):
-        x = ml.ml_set(x, ml.ml_empty(), ml.ml_end(x, 0, 1))
-        y = ml.ml_set(y, ml.ml_mrdivide(ml.ml_add(ml.ml_get(y, 1, ml.ML_COLON), ml.ml_get(y, ml.ml_end(y, 0, 2), ml.ML_COLON)), 2), 1, ml.ML_COLON)
-        y = ml.ml_set(y, ml.ml_empty(), ml.ml_end(y, 0, 2), ml.ML_COLON)
+        x = ml.ml_set_cow(x, ml.ml_empty(), ml.ml_end(x, 0, 1))
+        y = ml.ml_set_cow(y, ml.ml_mrdivide(ml.ml_add(ml.ml_get(y, 1, ml.ML_COLON), ml.ml_get(y, ml.ml_end(y, 0, 2), ml.ML_COLON)), 2), 1, ml.ML_COLON)
+        y = ml.ml_set_cow(y, ml.ml_empty(), ml.ml_end(y, 0, 2), ml.ML_COLON)
     n = ml.length(x)
     xx = trigpts(n, dom)
     fx = trigBary(xx, y, x, dom)
@@ -87,7 +87,7 @@ def interp1Linear(x: Any = _UNSET, y: Any = _UNSET, dom: Any = _UNSET) -> Any:
     breaks = ml.unique(ml.ml_transpose(ml.ml_vertcat(ml.ml_get(dom, ml.ML_COLON), ml.ml_get(x, ml.ML_COLON))))
     numInts = ml.ml_sub(ml.numel(breaks), 1)
     xx = ml.ml_transpose(chebpts(ml.repmat(2, numInts, 1), breaks, 2))
-    yy = ml.ml_dispatch('interp1', x, y, ml.ml_transpose(xx), 'linear')
+    yy = ml.interp1(x, y, ml.ml_transpose(xx), 'linear')
     data = ml.mat2cell(yy, ml.repmat(2, numInts, 1), ml.size(yy, 2))
     p = chebfun(data, breaks, 'chebkind', 2)
     if ml.ml_bool((ml.ml_bool(ml.ml_gt(ml.ml_get(dom, 1), ml.ml_get(x, 1))) or ml.ml_bool(ml.ml_lt(ml.ml_get(dom, ml.ml_end(dom, 0, 1)), ml.ml_get(x, ml.ml_end(x, 0, 1)))))):

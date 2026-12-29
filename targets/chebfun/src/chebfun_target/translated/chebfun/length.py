@@ -19,7 +19,7 @@ def length(F: Any = _UNSET) -> Any:
         else:
             out = ml.zeros(1, ml.numel(F))
             for k in ml.ml_iter(ml.ml_colon(1, ml.numel(F))):
-                out = ml.ml_set(out, ml.sum(ml.cellfun(ml.length, ml.ml_getfield(ml.ml_get(F, k), 'funs'))), k)
+                out = ml.ml_set_cow(out, ml.sum(ml.cellfun(ml.length, ml.ml_getfield(ml.ml_get(F, k), 'funs'))), k)
             out = ml.max(out)
         if ml.ml_bool((ml.ml_bool(ml.ml_gt(_nargout, 1)) and ml.ml_bool(ml.ml_eq(ml.ml_dispatch('numColumns', F), 1)))):
             lengthFuns = ml.ml_transpose(ml.cellfun(ml.length, ml.ml_getfield(ml.ml_get(F, 1), 'funs')))

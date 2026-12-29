@@ -21,8 +21,8 @@ def ellipj(u: Any = _UNSET, m: Any = _UNSET, pref: Any = _UNSET) -> Any:
         def fudge(x: Any = _UNSET, tol: Any = _UNSET) -> Any:
             if x is not _UNSET:
                 x = ml.ml_copy(x)
-            x = ml.ml_set(x, 0, ml.ml_and(ml.ml_lt(x, 0), ml.ml_gt(x, ml.ml_neg(tol))), ml.ML_COLON)
-            x = ml.ml_set(x, 0, ml.ml_and(ml.ml_gt(x, 1), ml.ml_lt(x, ml.ml_add(1, tol))), ml.ML_COLON)
+            x = ml.ml_set_cow(x, 0, ml.ml_and(ml.ml_lt(x, 0), ml.ml_gt(x, ml.ml_neg(tol))), ml.ML_COLON)
+            x = ml.ml_set_cow(x, 0, ml.ml_and(ml.ml_gt(x, 1), ml.ml_lt(x, ml.ml_add(1, tol))), ml.ML_COLON)
             return x
 
         if ml.ml_bool(ml.ml_lt(_nargin, 3)):

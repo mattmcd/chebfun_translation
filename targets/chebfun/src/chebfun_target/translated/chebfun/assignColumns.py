@@ -22,12 +22,12 @@ def assignColumns(f: Any = _UNSET, colIdx: Any = _UNSET, g: Any = _UNSET) -> Any
         colIdx = ml.ml_colon(1, numColsF)
     if ml.ml_bool(ml.isempty(g)):
         if ml.ml_bool(ml.ml_gt(ml.numel(f), 1)):
-            f = ml.ml_set(f, ml.ml_empty(), colIdx)
+            f = ml.ml_set_cow(f, ml.ml_empty(), colIdx)
         else:
             for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(f, 'funs')))):
                 _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(f, 'funs'), ml.ml_dispatch('assignColumns', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), colIdx, ml.ml_empty()), k)
                 f = ml.ml_setfield(f, 'funs', _nested_tmp)
-            _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(f, 'pointValues'), ml.ml_empty(), ml.ML_COLON, colIdx)
+            _nested_tmp = ml.ml_set_cow(ml.ml_getfield_or_empty(f, 'pointValues'), ml.ml_empty(), ml.ML_COLON, colIdx)
             f = ml.ml_setfield(f, 'pointValues', _nested_tmp)
         if ml.ml_bool(ml.ml_eq(ml.numel(f), 0)):
             f = chebfun()
@@ -59,11 +59,11 @@ def assignColumns(f: Any = _UNSET, colIdx: Any = _UNSET, g: Any = _UNSET) -> Any
         for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(f, 'funs')))):
             _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(f, 'funs'), ml.ml_dispatch('assignColumns', ml.ml_cell_get(ml.ml_getfield(f, 'funs', False), k), colIdx, ml.ml_cell_get(ml.ml_getfield(g, 'funs', False), k)), k)
             f = ml.ml_setfield(f, 'funs', _nested_tmp)
-        _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(f, 'pointValues'), ml.ml_getfield(g, 'pointValues'), ml.ML_COLON, colIdx, ml.ML_COLON)
+        _nested_tmp = ml.ml_set_cow(ml.ml_getfield_or_empty(f, 'pointValues'), ml.ml_getfield(g, 'pointValues'), ml.ML_COLON, colIdx, ml.ML_COLON)
         f = ml.ml_setfield(f, 'pointValues', _nested_tmp)
     else:
         f = ml.ml_dispatch('cheb2quasi', f)
         g = ml.ml_dispatch('cheb2cell', g)
         for k in ml.ml_iter(ml.ml_colon(1, ml.numel(colIdx))):
-            f = ml.ml_set(f, ml.ml_cell_get(g, k), ml.ml_get(colIdx, k))
+            f = ml.ml_set_cow(f, ml.ml_cell_get(g, k), ml.ml_get(colIdx, k))
     return f

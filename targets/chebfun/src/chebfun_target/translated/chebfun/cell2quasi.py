@@ -32,5 +32,5 @@ def cell2quasi(F: Any = _UNSET) -> Any:
     for k in ml.ml_iter(ml.ml_colon(ml.numel(F), 1, ml.ml_neg(1))):
         if ml.ml_bool(ml.isnumeric(ml.ml_cell_get(F, k))):
             F = ml.ml_cell_set(F, ml.ml_add(zFun, ml.ml_cell_get(F, k)), k)
-        G = ml.ml_set(G, ml.ml_cell_get(F, k), k)
+        G = ml.ml_set_cow(G, ml.ml_cell_get(F, k), k)
     return G

@@ -24,19 +24,19 @@ def trigBaryWeights(x: Any = _UNSET) -> Any:
             x = ml.ml_transpose(x)
     if ml.ml_bool(ml.all(ml.ml_lt(ml.abs(ml.ml_sub(ml.diff(x), ml.ml_mrdivide(ml.ml_mtimes(2, ml.pi), n))), ml.ml_mtimes(ml.max(ml.abs(x)), ml.eps)))):
         w = ml.ones(ml.size(x))
-        w = ml.ml_set(w, ml.ml_neg(1), ml.ml_colon(2, ml.ml_end(w, 0, 1), 2))
+        w = ml.ml_set_cow(w, ml.ml_neg(1), ml.ml_colon(2, ml.ml_end(w, 0, 1), 2))
         return w
     if ml.ml_bool(ml.ml_lt(n, 2001)):
         V = ml.sin(ml.ml_mtimes(ml.ml_mrdivide(1, 2), ml.bsxfun(ml.ml_sub, x, ml.ml_transpose(x))))
-        V = ml.ml_set(V, 1, ml.ml_colon(1, ml.ml_end(V, 0, 1), ml.ml_add(n, 1)))
+        V = ml.ml_set_cow(V, 1, ml.ml_colon(1, ml.ml_end(V, 0, 1), ml.ml_add(n, 1)))
         VV = ml.exp(ml.sum(ml.log(ml.abs(V))))
         w = ml.ml_rdivide(1, ml.ml_transpose(ml.ml_times(ml.prod(ml.sign(V)), VV)))
     else:
         w = ml.ones(n, 1)
         for j in ml.ml_iter(ml.ml_colon(1, n)):
             v = ml.sin(ml.ml_mtimes(ml.ml_mrdivide(1, 2), ml.ml_sub(ml.ml_get(x, j), x)))
-            v = ml.ml_set(v, 1, j)
+            v = ml.ml_set_cow(v, 1, j)
             vv = ml.exp(ml.sum(ml.log(ml.abs(v))))
-            w = ml.ml_set(w, ml.ml_rdivide(1, ml.ml_mtimes(ml.prod(ml.sign(v)), vv)), j)
+            w = ml.ml_set_cow(w, ml.ml_rdivide(1, ml.ml_mtimes(ml.prod(ml.sign(v)), vv)), j)
     w = ml.ml_rdivide(w, ml.norm(w, ml.inf))
     return w

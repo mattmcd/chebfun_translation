@@ -22,7 +22,7 @@ def volt(k: Any = _UNSET, v: Any = _UNSET, onevar: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_eq(_nargin, 2)):
         onevar = ml.false
     for j in ml.ml_iter(ml.ml_colon(ml.numel(v), 1, ml.ml_neg(1))):
-        F = ml.ml_set(F, volt_col(k, ml.ml_get(v, j), onevar), j)
+        F = ml.ml_set_cow(F, volt_col(k, ml.ml_get(v, j), onevar), j)
     return F
 
 def volt_col(k: Any = _UNSET, v: Any = _UNSET, onevar: Any = _UNSET) -> Any:

@@ -123,7 +123,7 @@ def getSimpleNumericLocalPropArrayValued(f: Any = _UNSET, prop: Any = _UNSET) ->
             funPropVal = ml.repmat(funPropVal, 1, nCols)
         elif ml.ml_bool(ml.ml_ne(funPropValCols, nCols)):
             ml.error('CHEBFUN:CHEBFUN:get:getSimpleNumericLocalPropArrayValued:notSimple', 'Property is not simple.')
-        tmp = ml.ml_set(tmp, ml.mat2cell(funPropVal, funPropValRows, ml.ones(nCols, 1)), j, ml.ML_COLON)
+        tmp = ml.ml_set_cow(tmp, ml.mat2cell(funPropVal, funPropValRows, ml.ones(nCols, 1)), j, ml.ML_COLON)
     out = ml.cell(1, nCols)
     for k in ml.ml_iter(ml.ml_colon(1, nCols)):
         out = ml.ml_cell_set(out, ml.ml_vertcat(ml.ml_get(tmp, ml.ML_COLON, k)), k)

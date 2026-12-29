@@ -28,7 +28,8 @@ MATLAB_BUILTINS: frozenset[str] = frozenset(
         "diag", "diff", "eye", "filter", "find", "flip", "fliplr", "flipud", "hankel", "horzcat",
         "ind2sub", "ipermute", "kron", "length", "linspace", "logspace", "max", "mean", "median",
         "meshgrid", "min", "ndgrid", "ndims", "nnz", "nonzeros", "numel", "ones", "permute",
-        "prod", "repmat", "reshape", "rot90", "shiftdim", "size", "sort", "sortrows", "sparse",
+        "prod", "repelem", "repmat", "reshape", "rot90", "shiftdim", "size", "sort", "sortrows",
+        "spalloc", "sparse",
         "spdiags", "speye", "spones", "squeeze", "std", "sub2ind", "sum", "toeplitz", "tril",
         "triu", "var", "vertcat", "zeros",
         # Linear algebra & spectral
@@ -37,7 +38,8 @@ MATLAB_BUILTINS: frozenset[str] = frozenset(
         "hess", "idct", "ifft", "ifft2", "ifftn", "ifftshift", "inv", "linsolve", "logm", "lu",
         "minres", "mldivide", "mrdivide", "norm", "null", "orth", "pcg", "pinv", "polyfit",
         "polyval",
-        "qr", "qz", "rank", "rcond", "roots", "rref", "schur", "sqrtm", "svd", "svds", "sylvester",
+        "qr", "qz", "ordqz", "ordschur", "rsf2csf", "lyap", "dlyap", "rank", "rcond", "roots",
+        "rref", "schur", "sqrtm", "svd", "svds", "sylvester",
         "trace", "vecnorm",
         # Logical, relational & predicates
         "all", "and", "any", "bitand", "bitget", "bitor", "bitset", "bitshift", "bitxor", "eq",
@@ -66,7 +68,8 @@ MATLAB_BUILTINS: frozenset[str] = frozenset(
         "throw", "throwAsCaller", "validateattributes", "varargin", "varargout", "verLessThan",
         "warning", "which",
         # RNG, timing, numerical solvers
-        "fminbnd", "fminsearch", "fzero", "integral", "integral2", "interp1", "interp2",
+        "fminbnd", "fminsearch", "fzero", "optimset", "integral", "integral2", "interp1", "interp2",
+        "pol2cart", "cart2pol", "contourc",
         "deval", "ode113", "ode15s", "ode23", "ode45", "ode78", "ode89", "odeset", "quad",
         "quadgk", "rand", "randi", "randn",
         "randperm", "rng", "tic", "toc",

@@ -30,9 +30,9 @@ def sum(g: Any = _UNSET) -> Any:
     maskLeft = ml.ml_gt(ml.abs(ml.ml_get(vends, 1, ml.ML_COLON)), ml.ml_mtimes(1e5, tol))
     maskRight = ml.ml_gt(ml.abs(ml.ml_get(vends, 2, ml.ML_COLON)), ml.ml_mtimes(1e5, tol))
     if ml.ml_bool((ml.ml_bool(ml.isinf(ml.ml_get(dom, 1))) and ml.ml_bool(ml.any(maskLeft)))):
-        unbounded = ml.ml_set(unbounded, ml.ml_mtimes(ml.sign(ml.ml_get(vends, 1, maskLeft)), ml.Inf), 1, maskLeft)
+        unbounded = ml.ml_set_cow(unbounded, ml.ml_mtimes(ml.sign(ml.ml_get(vends, 1, maskLeft)), ml.Inf), 1, maskLeft)
     if ml.ml_bool((ml.ml_bool(ml.isinf(ml.ml_get(dom, 2))) and ml.ml_bool(ml.any(maskRight)))):
-        unbounded = ml.ml_set(unbounded, ml.ml_mtimes(ml.sign(ml.ml_get(vends, 2, maskRight)), ml.Inf), 2, maskRight)
+        unbounded = ml.ml_set_cow(unbounded, ml.ml_mtimes(ml.sign(ml.ml_get(vends, 2, maskRight)), ml.Inf), 2, maskRight)
     if ml.ml_bool(ml.any(ml.ml_get(unbounded, ml.ML_COLON))):
         out = ml.sum(unbounded)
     else:
@@ -57,13 +57,13 @@ def sum(g: Any = _UNSET) -> Any:
     integrand = ml.ml_get(tech, (lambda g=g: (lambda x: unbndfunIntegrand(x, g)))(), data, techPrefs)
     out = ml.sum(integrand)
     mask = ml.isinf(tmp_out)
-    out = ml.ml_set(out, ml.ml_get(tmp_out, mask), mask)
+    out = ml.ml_set_cow(out, ml.ml_get(tmp_out, mask), mask)
     return out
 
 def unbndfunIntegrand(x: Any = _UNSET, g: Any = _UNSET) -> Any:
     y = ml.ml_empty()
     tol = ml.ml_mtimes(ml.ml_mtimes(10, ml.eps), ml.get(g, 'vscale'))
     y = ml.feval(g, ml.ml_get(ml.ml_getfield(ml.ml_getfield(g, 'mapping'), 'For', False), x))
-    y = ml.ml_set(y, 0, ml.ml_lt(ml.abs(y), ml.repmat(tol, ml.size(y, 1), 1)))
+    y = ml.ml_set_cow(y, 0, ml.ml_lt(ml.abs(y), ml.repmat(tol, ml.size(y, 1), 1)))
     y = ml.ml_times(y, ml.repmat(ml.ml_get(ml.ml_getfield(ml.ml_getfield(g, 'mapping'), 'Der', False), x), 1, ml.size(y, 2)))
     return y

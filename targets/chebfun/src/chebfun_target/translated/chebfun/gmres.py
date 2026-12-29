@@ -43,7 +43,7 @@ def gmres(*_varargin: Any) -> Any:
         r = f
         if ml.ml_bool(ml.ml_not(ml.isempty(M1inv))):
             r = ml.ml_get(M1inv, r)
-        normres = ml.ml_set(normres, ml.ml_mrdivide(ml.norm(r), normb), 1)
+        normres = ml.ml_set_cow(normres, ml.ml_mrdivide(ml.norm(r), normb), 1)
         j = 1
         while ml.ml_bool((ml.ml_bool(ml.ml_gt(ml.ml_get(normres, j), tol)) and ml.ml_bool(ml.ml_lt(j, maxiter)))):
             H = ml.ml_empty()
@@ -57,15 +57,15 @@ def gmres(*_varargin: Any) -> Any:
                 if ml.ml_bool(ml.ml_not(ml.isempty(M1inv))):
                     v = ml.ml_get(M1inv, v)
                 for k in ml.ml_iter(ml.ml_colon(1, n)):
-                    H = ml.ml_set(H, ml.ml_mtimes(ml.ml_ctranspose(ml.ml_get(Q, ml.ML_COLON, k)), v), k, n)
+                    H = ml.ml_set_cow(H, ml.ml_mtimes(ml.ml_ctranspose(ml.ml_get(Q, ml.ML_COLON, k)), v), k, n)
                     v = ml.ml_sub(v, ml.ml_mtimes(ml.ml_get(H, k, n), ml.ml_get(Q, ml.ML_COLON, k)))
-                H = ml.ml_set(H, ml.norm(v), ml.ml_add(n, 1), n)
-                QTb = ml.ml_set(QTb, 0, ml.ml_add(n, 1), 1)
+                H = ml.ml_set_cow(H, ml.norm(v), ml.ml_add(n, 1), n)
+                QTb = ml.ml_set_cow(QTb, 0, ml.ml_add(n, 1), 1)
                 j = ml.ml_add(j, 1)
                 _out_0, _out_1 = ml.ml_call_nargout(2, ml.qr, H)
                 P = _out_0
                 R = _out_1
-                normres = ml.ml_set(normres, ml.ml_mrdivide(ml.abs(ml.ml_mtimes(ml.ml_get(P, 1, ml.ml_add(n, 1)), ml.ml_get(QTb, 1))), normb), j)
+                normres = ml.ml_set_cow(normres, ml.ml_mrdivide(ml.abs(ml.ml_mtimes(ml.ml_get(P, 1, ml.ml_add(n, 1)), ml.ml_get(QTb, 1))), normb), j)
                 if ml.ml_bool(ml.ml_lt(ml.ml_get(normres, j), tol)):
                     showtrace = ml.false
                     flag = 0
@@ -76,7 +76,7 @@ def gmres(*_varargin: Any) -> Any:
                     ml.warning('CHEBFUN:CHEBFUN:gmres:maxiter', 'Maximum number of iterations reached.')
                     showtrace = ml.false
                     break
-                Q = ml.ml_set(Q, ml.ml_mrdivide(v, ml.ml_get(H, ml.ml_add(n, 1), n)), ml.ML_COLON, ml.ml_add(n, 1))
+                Q = ml.ml_set_cow(Q, ml.ml_mrdivide(v, ml.ml_get(H, ml.ml_add(n, 1), n)), ml.ML_COLON, ml.ml_add(n, 1))
                 if ml.ml_bool(ml.ml_eq(ml.rem(n, ml.Inf), 0)):
                     _out_0, _out_1 = ml.ml_call_nargout(2, ml.qr, Q, 0)
                     Q = _out_0

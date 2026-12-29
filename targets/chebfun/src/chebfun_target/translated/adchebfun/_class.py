@@ -344,7 +344,7 @@ class adchebfun(ml.MatlabObject):
                 ur = ml.ml_sub(u, ml.ml_cell_get(r, rCounter))
                 currNorm2 = ml.ml_mpower(ml.norm(ur, 'fro'), 2)
                 currRecipNorm = ml.ml_mrdivide(1, currNorm2)
-                phiVec = ml.ml_set(phiVec, currRecipNorm, rCounter)
+                phiVec = ml.ml_set_cow(phiVec, currRecipNorm, rCounter)
                 defDeriv = ml.ml_add(defDeriv, ml.kron(ffunc, ml.ml_mtimes(currRecipNorm, ml.ml_ctranspose(ur)), 'op'))
         else:
             D = operatorBlock.diff(ml.ml_getfield(u, 'domain'))
@@ -353,7 +353,7 @@ class adchebfun(ml.MatlabObject):
                 dur = ml.diff(ur)
                 currNorm2 = ml.ml_add(ml.ml_mpower(ml.norm(ur, 'fro'), 2), ml.ml_mpower(ml.norm(ml.diff(ur), 'fro'), 2))
                 currRecipNorm = ml.ml_mrdivide(1, currNorm2)
-                phiVec = ml.ml_set(phiVec, currRecipNorm, rCounter)
+                phiVec = ml.ml_set_cow(phiVec, currRecipNorm, rCounter)
                 defDeriv = ml.ml_add(ml.ml_add(defDeriv, ml.kron(ffunc, ml.ml_mtimes(currRecipNorm, ml.ml_ctranspose(ur)), 'op')), ml.ml_mtimes(ml.kron(ffunc, ml.ml_mtimes(currRecipNorm, ml.ml_ctranspose(dur)), 'op'), D))
         phi = ml.prod(phiVec)
         normFun = ml.ml_mpower(phi, ml.ml_mrdivide(p, 2))
@@ -541,7 +541,7 @@ class adchebfun(ml.MatlabObject):
             varargin = [list(_varargin)] if _varargin else []
             varargout = ml.ml_cell()
             _cell_idx = ml.ml_colon(1, _nargout)
-            varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), ml.sum, *(varargin[0] if varargin else ())), _cell_idx)
+            varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(ml.ml_nargout_count(_cell_idx), ml.sum, *(varargin[0] if varargin else ())), _cell_idx)
             return ml.ml_unpack_varargout(varargout, _nargout)
 
     def isLinear(f: Any) -> Any:
@@ -603,7 +603,7 @@ class adchebfun(ml.MatlabObject):
             varargin = [list(_varargin)] if _varargin else []
             varargout = ml.ml_cell()
             _cell_idx = ml.ml_colon(1, _nargout)
-            varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), ml.ml_dispatch, 'loglog', ml.ml_getfield(f, 'func'), *(varargin[0] if varargin else ())), _cell_idx)
+            varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(ml.ml_nargout_count(_cell_idx), ml.ml_dispatch, 'loglog', ml.ml_getfield(f, 'func'), *(varargin[0] if varargin else ())), _cell_idx)
             return ml.ml_unpack_varargout(varargout, _nargout)
 
     def mean(f: Any) -> Any:
@@ -648,7 +648,7 @@ class adchebfun(ml.MatlabObject):
                 varargout = ml.ml_cell_set(varargout, f, 1)
             else:
                 _cell_idx = ml.ml_colon(1, _nargout)
-                varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), ml.norm, ml.ml_getfield(f, 'func'), *(varargin[0] if varargin else ())), _cell_idx)
+                varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(ml.ml_nargout_count(_cell_idx), ml.norm, ml.ml_getfield(f, 'func'), *(varargin[0] if varargin else ())), _cell_idx)
             return ml.ml_unpack_varargout(varargout, _nargout)
 
     def plot(f: Any, *_varargin: Any) -> Any:
@@ -657,7 +657,7 @@ class adchebfun(ml.MatlabObject):
             varargin = [list(_varargin)] if _varargin else []
             varargout = ml.ml_cell()
             _cell_idx = ml.ml_colon(1, _nargout)
-            varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), ml.ml_dispatch, 'plot', ml.ml_getfield(f, 'func'), *(varargin[0] if varargin else ())), _cell_idx)
+            varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(ml.ml_nargout_count(_cell_idx), ml.ml_dispatch, 'plot', ml.ml_getfield(f, 'func'), *(varargin[0] if varargin else ())), _cell_idx)
             return ml.ml_unpack_varargout(varargout, _nargout)
 
     def plus(f: Any, g: Any = _UNSET) -> Any:
@@ -763,8 +763,8 @@ class adchebfun(ml.MatlabObject):
             else:
                 m = ml.numel(v)
             blocks = ml.cell(1, m)
-            blocks = ml.ml_set(blocks, ml.ml_cell((operatorBlock.zeros(dom),)), 1, v)
-            blocks = ml.ml_set(blocks, ml.ml_cell((chebfun(0, dom),)), 1, ml.ml_not(v))
+            blocks = ml.ml_set_cow(blocks, ml.ml_cell((operatorBlock.zeros(dom),)), 1, v)
+            blocks = ml.ml_set_cow(blocks, ml.ml_cell((chebfun(0, dom),)), 1, ml.ml_not(v))
             if ml.ml_bool(ml.ml_get(v, k)):
                 blocks = ml.ml_cell_set(blocks, operatorBlock.eye(dom), 1, k)
             else:
@@ -809,7 +809,7 @@ class adchebfun(ml.MatlabObject):
             varargin = [list(_varargin)] if _varargin else []
             varargout = ml.ml_cell()
             _cell_idx = ml.ml_colon(1, _nargout)
-            varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), ml.ml_dispatch, 'semilogx', ml.ml_getfield(f, 'func'), *(varargin[0] if varargin else ())), _cell_idx)
+            varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(ml.ml_nargout_count(_cell_idx), ml.ml_dispatch, 'semilogx', ml.ml_getfield(f, 'func'), *(varargin[0] if varargin else ())), _cell_idx)
             return ml.ml_unpack_varargout(varargout, _nargout)
 
     def semilogy(f: Any, *_varargin: Any) -> Any:
@@ -818,7 +818,7 @@ class adchebfun(ml.MatlabObject):
             varargin = [list(_varargin)] if _varargin else []
             varargout = ml.ml_cell()
             _cell_idx = ml.ml_colon(1, _nargout)
-            varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), ml.ml_dispatch, 'semilogy', ml.ml_getfield(f, 'func'), *(varargin[0] if varargin else ())), _cell_idx)
+            varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(ml.ml_nargout_count(_cell_idx), ml.ml_dispatch, 'semilogy', ml.ml_getfield(f, 'func'), *(varargin[0] if varargin else ())), _cell_idx)
             return ml.ml_unpack_varargout(varargout, _nargout)
 
     def sin(f: Any) -> Any:
@@ -870,8 +870,8 @@ class adchebfun(ml.MatlabObject):
         elif ml.ml_switch_match(_switch_val, '.'):
             out = ml.ml_getfield(f, str(ml.ml_getfield(ml.ml_get(index, 1), 'subs')))
             if ml.ml_bool(ml.ml_gt(ml.numel(index), 1)):
-                index = ml.ml_set(index, ml.ml_empty(), 1)
-                out = ml.ml_dispatch('subsref', out, index)
+                index = ml.ml_set_cow(index, ml.ml_empty(), 1)
+                out = ml.subsref(out, index)
         return out
 
     def sum(f: Any, a: Any = _UNSET, b: Any = _UNSET) -> Any:
@@ -950,9 +950,9 @@ class adchebfun(ml.MatlabObject):
             f = ml.ml_copy(f)
         for k in ml.ml_iter(ml.ml_colon(1, ml.numel(f))):
             _nested_tmp = ml.ml_setfield(ml.ml_get(f, k), 'func', ml.ml_neg(ml.ml_getfield(ml.ml_get(f, k), 'func')))
-            f = ml.ml_set(f, _nested_tmp, k)
+            f = ml.ml_set_cow(f, _nested_tmp, k)
             _nested_tmp = ml.ml_setfield(ml.ml_get(f, k), 'jacobian', ml.ml_neg(ml.ml_getfield(ml.ml_get(f, k), 'jacobian')))
-            f = ml.ml_set(f, _nested_tmp, k)
+            f = ml.ml_set_cow(f, _nested_tmp, k)
         return f
 
     def uplus(f: Any) -> Any:
@@ -998,13 +998,13 @@ class adchebfun(ml.MatlabObject):
         ng = ml.numel(g)
         if ml.ml_bool(ml.ml_eq(ng, nf)):
             for k in ml.ml_iter(ml.ml_colon(1, ng)):
-                out = ml.ml_set(out, ml.ml_get(op, ml.ml_get(f, k), ml.ml_get(g, k)), k)
+                out = ml.ml_set_cow(out, ml.ml_get(op, ml.ml_get(f, k), ml.ml_get(g, k)), k)
         elif ml.ml_bool(ml.ml_eq(ng, 1)):
             for k in ml.ml_iter(ml.ml_colon(1, nf)):
-                out = ml.ml_set(out, ml.ml_get(op, ml.ml_get(f, k), g), k)
+                out = ml.ml_set_cow(out, ml.ml_get(op, ml.ml_get(f, k), g), k)
         elif ml.ml_bool(ml.ml_eq(nf, 1)):
             for k in ml.ml_iter(ml.ml_colon(1, ng)):
-                out = ml.ml_set(out, ml.ml_get(op, f, ml.ml_get(g, k)), k)
+                out = ml.ml_set_cow(out, ml.ml_get(op, f, ml.ml_get(g, k)), k)
         else:
             ml.error('CHEBFUN:ADCHEBFUN:vectorizeOp:dimagree', 'Matrix dimensions must agree.')
         return out

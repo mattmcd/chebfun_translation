@@ -24,13 +24,13 @@ def diffbarytrig(zz: Any = _UNSET, zj: Any = _UNSET, fj: Any = _UNSET, wj: Any =
         ml.isinteger(ml.ml_cell_get(varargin, 1))
         if ml.ml_bool(ml.strncmpi(ml.ml_cell_get(varargin, 1), 'even', 4)):
             form = 'even'
-            varargin = ml.ml_set(varargin, ml.ml_empty(), 1)
+            varargin = ml.ml_set_cow(varargin, ml.ml_empty(), 1)
         elif ml.ml_bool(ml.strncmpi(ml.ml_cell_get(varargin, 1), 'odd', 3)):
             form = 'odd'
-            varargin = ml.ml_set(varargin, ml.ml_empty(), 1)
+            varargin = ml.ml_set_cow(varargin, ml.ml_empty(), 1)
         elif ml.ml_bool(ml.isfloat(ml.ml_cell_get(varargin, 1))):
             N = ml.ml_cell_get(varargin, 1)
-            varargin = ml.ml_set(varargin, ml.ml_empty(), 1)
+            varargin = ml.ml_set_cow(varargin, ml.ml_empty(), 1)
             if ml.ml_bool(ml.ml_eq(N, 0)):
                 ml.error('Use revaltrig.m for function evaluation')
     m = ml.numel(zj)
@@ -46,28 +46,28 @@ def diffbarytrig(zz: Any = _UNSET, zj: Any = _UNSET, fj: Any = _UNSET, wj: Any =
     rn = ml.ml_rdivide(ml.ml_mtimes(CC, ml.ml_times(wj, fj)), ml.ml_mtimes(CC, wj))
     rp = ml.zeros(npts, ml.ml_add(N, 1))
     D = ml.zeros(m, m, ml.ml_add(N, 1))
-    D = ml.ml_set(D, ml.eye(m), ml.ML_COLON, ml.ML_COLON, 1)
-    rp = ml.ml_set(rp, rn, ml.ML_COLON, 1)
+    D = ml.ml_set_cow(D, ml.eye(m), ml.ML_COLON, ml.ML_COLON, 1)
+    rp = ml.ml_set_cow(rp, rn, ml.ML_COLON, 1)
     for p in ml.ml_iter(ml.ml_colon(1, N)):
         DR = ml.zeros(npts, m, p)
         q = ml.permute(ml.ml_colon(0, ml.ml_sub(p, 1)), ml.ml_horzcat(1, 3, 2))
-        DR = ml.ml_set(DR, ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_rdivide(ml.factorial(p), ml.ml_times(ml.factorial(q), ml.factorial(ml.ml_sub(p, q)))), ml.ml_power(2, ml.ml_sub(q, p))), diffCst(ml.ml_mrdivide(ml.ml_sub(zvp, ml.ml_transpose(zj)), 2), ml.ml_sub(p, q), form)), ml.ml_sub(ml.ml_times(ml.ml_dispatch('heaviside', ml.ml_sub(0.5, q)), ml.ml_transpose(fj)), ml.permute(ml.ml_get(rp, ml.ML_COLON, ml.ml_add(q, 1)), ml.ml_horzcat(1, 3, 2)))), ml.ml_transpose(wj)), ml.ML_COLON, ml.ML_COLON, ml.ml_add(q, 1))
-        rp = ml.ml_set(rp, ml.ml_rdivide(ml.sum(ml.sum(DR, 2), 3), rpDen), ml.ML_COLON, ml.ml_add(p, 1))
+        DR = ml.ml_set_cow(DR, ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_rdivide(ml.factorial(p), ml.ml_times(ml.factorial(q), ml.factorial(ml.ml_sub(p, q)))), ml.ml_power(2, ml.ml_sub(q, p))), diffCst(ml.ml_mrdivide(ml.ml_sub(zvp, ml.ml_transpose(zj)), 2), ml.ml_sub(p, q), form)), ml.ml_sub(ml.ml_times(ml.ml_dispatch('heaviside', ml.ml_sub(0.5, q)), ml.ml_transpose(fj)), ml.permute(ml.ml_get(rp, ml.ML_COLON, ml.ml_add(q, 1)), ml.ml_horzcat(1, 3, 2)))), ml.ml_transpose(wj)), ml.ML_COLON, ml.ML_COLON, ml.ml_add(q, 1))
+        rp = ml.ml_set_cow(rp, ml.ml_rdivide(ml.sum(ml.sum(DR, 2), 3), rpDen), ml.ML_COLON, ml.ml_add(p, 1))
         q = ml.permute(ml.ml_colon(1, p), ml.ml_horzcat(1, 3, 2))
         firstSum = ml.ml_times(ml.ml_times(ml.ml_times(ml.ml_rdivide(ml.ml_transpose(wj), wj), ml.sum(ml.bsxfun(ml.ml_times, ml.eye(m), ml.ml_get(D, ml.ML_COLON, ml.ML_COLON, ml.flip(ml.ml_colon(1, p)))), 2)), ml.ml_power(2, ml.ml_neg(q))), diffCstInv(ml.ml_mrdivide(ml.ml_sub(zj, zj), 2), q, form))
         secondSum = ml.ml_times(ml.ml_times(ml.ml_get(D, ml.ML_COLON, ml.ML_COLON, ml.flip(ml.ml_colon(1, p))), ml.ml_power(2, ml.ml_neg(q))), diffCstInv(ml.ml_mrdivide(ml.ml_sub(zj, ml.ml_transpose(zj)), 2), q, form))
         D1 = ml.ml_times(ml.ml_get(cst, ml.ml_mrdivide(ml.ml_sub(zj, ml.ml_transpose(zj)), 2)), ml.sum(ml.ml_times(ml.ml_rdivide(ml.factorial(p), ml.ml_times(ml.factorial(q), ml.factorial(ml.ml_sub(p, q)))), ml.ml_sub(firstSum, secondSum)), 3))
-        D1 = ml.ml_set(D1, 0, ml.ml_colon(1, ml.ml_mpower(m, 2), ml.ml_add(m, 1)))
+        D1 = ml.ml_set_cow(D1, 0, ml.ml_colon(1, ml.ml_mpower(m, 2), ml.ml_add(m, 1)))
         D1 = ml.ml_sub(D1, ml.diag(ml.sum(ml.ml_get(D1, ml.ML_COLON, ml.ML_COLON), 2)))
-        D = ml.ml_set(D, D1, ml.ML_COLON, ml.ML_COLON, ml.ml_add(p, 1))
+        D = ml.ml_set_cow(D, D1, ml.ML_COLON, ml.ML_COLON, ml.ml_add(p, 1))
     ii = ml.find(ml.isnan(ml.ml_get(rp, ml.ML_COLON, ml.ml_add(N, 1))))
     DZJ = ml.ml_mtimes(ml.ml_get(D, ml.ML_COLON, ml.ML_COLON, ml.ml_end(D, 2, 3)), fj)
     for jj in ml.ml_iter(ml.ml_colon(1, ml.length(ii))):
         if ml.ml_bool((ml.ml_bool(ml.isnan(ml.ml_get(zvp, ml.ml_get(ii, jj)))) or ml.ml_bool(ml.ml_not(ml.any(ml.ml_eq(ml.ml_get(zvp, ml.ml_get(ii, jj)), zj)))))):
             pass
         else:
-            rp = ml.ml_set(rp, ml.ml_get(DZJ, ml.ml_eq(ml.ml_get(zvp, ml.ml_get(ii, jj)), zj)), ml.ml_get(ii, jj), ml.ml_add(N, 1))
-    rp = ml.ml_set(rp, 0, ml.isinf(ml.real(ml.ml_mrdivide(zvp, 1j))), ml.ml_add(N, 1))
+            rp = ml.ml_set_cow(rp, ml.ml_get(DZJ, ml.ml_eq(ml.ml_get(zvp, ml.ml_get(ii, jj)), zj)), ml.ml_get(ii, jj), ml.ml_add(N, 1))
+    rp = ml.ml_set_cow(rp, 0, ml.isinf(ml.real(ml.ml_mrdivide(zvp, 1j))), ml.ml_add(N, 1))
     d = ml.reshape(ml.ml_get(rp, ml.ML_COLON, ml.ml_add(N, 1)), ml.size(zz))
     return d
 
@@ -87,14 +87,14 @@ def diffCot(t: Any = _UNSET, n: Any = _UNSET) -> Any:
     inds2 = inds1
     inds3 = inds1
     inds1 = ml.ml_cell_set(inds1, 1, nDim)
-    P = ml.ml_set(P, ml.ml_neg(x), ml.ml_cell_get(inds1, ml.ML_COLON))
+    P = ml.ml_set_cow(P, ml.ml_neg(x), ml.ml_cell_get(inds1, ml.ML_COLON))
     for k in ml.ml_iter(ml.ml_colon(0, ml.ml_sub(ml.max(n), 1))):
         inds0 = ml.ml_cell_set(inds0, ml.ml_add(k, 1), ml.numel(Psz))
         l = ml.reshape(ml.ml_ctranspose(ml.ml_colon(0, k)), *ml.ml_cell_expand(inds0))
         inds1 = ml.ml_cell_set(inds1, ml.ml_add(k, 2), nDim)
         inds2 = ml.ml_cell_set(inds2, ml.ml_add(l, 1), nDim)
         inds3 = ml.ml_cell_set(inds3, ml.ml_sub(ml.ml_add(1, k), l), nDim)
-        P = ml.ml_set(P, ml.ml_sub(ml.ml_neg(ml.sum(ml.ml_times(ml.ml_times(ml.ml_rdivide(ml.factorial(k), ml.ml_times(ml.factorial(l), ml.factorial(ml.ml_sub(k, l)))), ml.ml_get(P, ml.ml_cell_get(inds2, ml.ML_COLON))), ml.ml_get(P, ml.ml_cell_get(inds3, ml.ML_COLON))), ml.numel(Psz))), ml.ml_dispatch('heaviside', ml.ml_sub(ml.eps, k))), ml.ml_cell_get(inds1, ml.ML_COLON))
+        P = ml.ml_set_cow(P, ml.ml_sub(ml.ml_neg(ml.sum(ml.ml_times(ml.ml_times(ml.ml_rdivide(ml.factorial(k), ml.ml_times(ml.factorial(l), ml.factorial(ml.ml_sub(k, l)))), ml.ml_get(P, ml.ml_cell_get(inds2, ml.ML_COLON))), ml.ml_get(P, ml.ml_cell_get(inds3, ml.ML_COLON))), ml.numel(Psz))), ml.ml_dispatch('heaviside', ml.ml_sub(ml.eps, k))), ml.ml_cell_get(inds1, ml.ML_COLON))
     inds1 = ml.ml_cell_set(inds1, ml.ml_add(n, 1), nDim)
     d = ml.ml_get(P, ml.ml_cell_get(inds1, ml.ML_COLON))
     return d

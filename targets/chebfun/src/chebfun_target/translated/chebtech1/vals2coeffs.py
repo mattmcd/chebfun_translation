@@ -24,11 +24,11 @@ def vals2coeffs(values: Any = _UNSET) -> Any:
     tmp = ml.ml_vertcat(ml.ml_get(values, ml.ml_colon(n, 1, ml.ml_neg(1)), ml.ML_COLON), values)
     coeffs = ml.ifft(tmp)
     coeffs = ml.bsxfun(ml.ml_times, w, ml.ml_get(coeffs, ml.ml_colon(1, n), ml.ML_COLON))
-    coeffs = ml.ml_set(coeffs, ml.ml_mrdivide(ml.ml_get(coeffs, 1, ml.ML_COLON), 2), 1, ml.ML_COLON)
+    coeffs = ml.ml_set_cow(coeffs, ml.ml_mrdivide(ml.ml_get(coeffs, 1, ml.ML_COLON), 2), 1, ml.ML_COLON)
     if ml.ml_bool(ml.isreal(values)):
         coeffs = ml.real(coeffs)
     elif ml.ml_bool(ml.isreal(ml.ml_mtimes(1j, values))):
         coeffs = ml.ml_mtimes(1j, ml.imag(coeffs))
-    coeffs = ml.ml_set(coeffs, 0, ml.ml_colon(2, ml.ml_end(coeffs, 0, 2), 2), isEven)
-    coeffs = ml.ml_set(coeffs, 0, ml.ml_colon(1, ml.ml_end(coeffs, 0, 2), 2), isOdd)
+    coeffs = ml.ml_set_cow(coeffs, 0, ml.ml_colon(2, ml.ml_end(coeffs, 0, 2), 2), isEven)
+    coeffs = ml.ml_set_cow(coeffs, 0, ml.ml_colon(1, ml.ml_end(coeffs, 0, 2), 2), isOdd)
     return coeffs

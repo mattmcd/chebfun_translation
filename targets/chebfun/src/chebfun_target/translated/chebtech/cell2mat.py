@@ -22,7 +22,7 @@ def cell2mat(f: Any = _UNSET) -> Any:
     maxlength = ml.max(lengths)
     if ml.ml_bool(ml.ml_ne(minlength, maxlength)):
         for k in ml.ml_iter(ml.ml_colon(1, ml.numel(f))):
-            f = ml.ml_set(f, ml.ml_dispatch('prolong', ml.ml_get(f, k), maxlength), k)
+            f = ml.ml_set_cow(f, ml.ml_dispatch('prolong', ml.ml_get(f, k), maxlength), k)
         coeffs = ml.ml_cell((ml.ml_getfield(f, 'coeffs'),))
     g = f.make()
     g = ml.ml_setfield(g, 'ishappy', ml.min(ml.ml_array(ml.ml_getfield(f, 'ishappy'))))

@@ -25,7 +25,7 @@ def populate(f: Any = _UNSET, op: Any = _UNSET, data: Any = _UNSET, pref: Any = 
         f = ml.ml_setfield(f, 'ishappy', ml.true)
         vscl = ml.max(ml.ml_getfield(data, 'vscale'), ml.ml_dispatch('vscale', f))
         f = ml.ml_setfield(f, 'isReal', ml.ml_le(ml.max(ml.abs(ml.imag(ml.ml_getfield(f, 'values')))), ml.ml_mtimes(3, ml.ml_mtimes(ml.eps, vscl))))
-        _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(f, 'values'), ml.real(ml.ml_get(ml.ml_getfield(f, 'values', False), ml.ML_COLON, ml.ml_getfield(f, 'isReal'))), ml.ML_COLON, ml.ml_getfield(f, 'isReal'))
+        _nested_tmp = ml.ml_set_cow(ml.ml_getfield_or_empty(f, 'values'), ml.real(ml.ml_get(ml.ml_getfield(f, 'values', False), ml.ML_COLON, ml.ml_getfield(f, 'isReal'))), ml.ML_COLON, ml.ml_getfield(f, 'isReal'))
         f = ml.ml_setfield(f, 'values', _nested_tmp)
         return f
     f = ml.ml_setfield(f, 'values', ml.ml_empty())
@@ -35,7 +35,7 @@ def populate(f: Any = _UNSET, op: Any = _UNSET, data: Any = _UNSET, pref: Any = 
         ml.error('CHEBFUN:TRIGTECH:populate:isNan', 'Cannot handle functions that evaluate to Inf or NaN.')
     f = ml.ml_setfield(f, 'isReal', ml.ml_false(ml.size(rndVal)))
     for k in ml.ml_iter(ml.ml_colon(1, ml.numel(rndVal))):
-        _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(f, 'isReal'), ml.isreal(ml.ml_get(rndVal, k)), k)
+        _nested_tmp = ml.ml_set_cow(ml.ml_getfield_or_empty(f, 'isReal'), ml.isreal(ml.ml_get(rndVal, k)), k)
         f = ml.ml_setfield(f, 'isReal', _nested_tmp)
     while ml.ml_bool(1):
         _out_0, _out_1 = ml.ml_call_nargout(2, f.refine, op, ml.ml_getfield(f, 'values'), pref)
@@ -44,7 +44,7 @@ def populate(f: Any = _UNSET, op: Any = _UNSET, data: Any = _UNSET, pref: Any = 
         if ml.ml_bool(giveUp):
             break
         valuesTemp = ml.ml_getfield(f, 'values')
-        valuesTemp = ml.ml_set(valuesTemp, 0, ml.ml_not(ml.isfinite(ml.ml_getfield(f, 'values'))))
+        valuesTemp = ml.ml_set_cow(valuesTemp, 0, ml.ml_not(ml.isfinite(ml.ml_getfield(f, 'values'))))
         data = ml.ml_setfield(data, 'vscale', ml.max(ml.ml_getfield(data, 'vscale'), ml.max(ml.abs(valuesTemp))))
         coeffs = f.vals2coeffs(ml.ml_getfield(f, 'values'))
         f = ml.ml_setfield(f, 'coeffs', coeffs)
@@ -55,7 +55,7 @@ def populate(f: Any = _UNSET, op: Any = _UNSET, data: Any = _UNSET, pref: Any = 
             f = ml.ml_dispatch('prolong', f, cutoff)
             break
     f = ml.ml_setfield(f, 'ishappy', ishappy)
-    _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(f, 'values'), ml.real(ml.ml_get(ml.ml_getfield(f, 'values', False), ml.ML_COLON, ml.ml_getfield(f, 'isReal'))), ml.ML_COLON, ml.ml_getfield(f, 'isReal'))
+    _nested_tmp = ml.ml_set_cow(ml.ml_getfield_or_empty(f, 'values'), ml.real(ml.ml_get(ml.ml_getfield(f, 'values', False), ml.ML_COLON, ml.ml_getfield(f, 'isReal'))), ml.ML_COLON, ml.ml_getfield(f, 'isReal'))
     f = ml.ml_setfield(f, 'values', _nested_tmp)
     if ml.ml_bool(ishappy):
         return f

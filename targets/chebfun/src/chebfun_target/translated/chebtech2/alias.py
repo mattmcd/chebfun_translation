@@ -19,15 +19,15 @@ def alias(coeffs: Any = _UNSET, m: Any = _UNSET) -> Any:
         return coeffs
     if ml.ml_bool(ml.ml_eq(m, 1)):
         e = ml.ones(1, ml.ceil(ml.ml_mrdivide(n, 2)))
-        e = ml.ml_set(e, ml.ml_neg(1), ml.ml_colon(2, ml.ml_end(e, 0, 1), 2))
+        e = ml.ml_set_cow(e, ml.ml_neg(1), ml.ml_colon(2, ml.ml_end(e, 0, 1), 2))
         coeffs = ml.ml_mtimes(e, ml.ml_get(coeffs, ml.ml_colon(1, ml.ml_end(coeffs, 0, 2), 2), ml.ML_COLON))
     elif ml.ml_bool(ml.ml_gt(m, ml.ml_mrdivide(n, 2))):
         j = ml.ml_colon(ml.ml_add(m, 1), n)
         k = ml.ml_add(ml.abs(ml.ml_add(ml.ml_sub(ml.mod(ml.ml_sub(ml.ml_add(j, m), 3), ml.ml_sub(ml.ml_mtimes(2, m), 2)), m), 2)), 1)
-        coeffs = ml.ml_set(coeffs, ml.ml_add(ml.ml_get(coeffs, k, ml.ML_COLON), ml.ml_get(coeffs, j, ml.ML_COLON)), k, ml.ML_COLON)
+        coeffs = ml.ml_set_cow(coeffs, ml.ml_add(ml.ml_get(coeffs, k, ml.ML_COLON), ml.ml_get(coeffs, j, ml.ML_COLON)), k, ml.ML_COLON)
     else:
         for j in ml.ml_iter(ml.ml_colon(ml.ml_add(m, 1), n)):
             k = ml.ml_add(ml.abs(ml.ml_add(ml.ml_sub(ml.mod(ml.ml_sub(ml.ml_add(j, m), 3), ml.ml_sub(ml.ml_mtimes(2, m), 2)), m), 2)), 1)
-            coeffs = ml.ml_set(coeffs, ml.ml_add(ml.ml_get(coeffs, k, ml.ML_COLON), ml.ml_get(coeffs, j, ml.ML_COLON)), k, ml.ML_COLON)
+            coeffs = ml.ml_set_cow(coeffs, ml.ml_add(ml.ml_get(coeffs, k, ml.ML_COLON), ml.ml_get(coeffs, j, ml.ML_COLON)), k, ml.ML_COLON)
     coeffs = ml.ml_get(coeffs, ml.ml_colon(1, m), ml.ML_COLON)
     return coeffs

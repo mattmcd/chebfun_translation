@@ -28,25 +28,25 @@ def VAorthog(Z: Any = _UNSET, n: Any = _UNSET, *_varargin: Any) -> Any:
         for k in ml.ml_iter(ml.ml_colon(1, n)):
             q = ml.ml_times(Z, ml.ml_get(Q, ml.ML_COLON, k))
             for j in ml.ml_iter(ml.ml_colon(1, k)):
-                H = ml.ml_set(H, ml.ml_mrdivide(ml.ml_mtimes(ml.ml_ctranspose(ml.ml_get(Q, ml.ML_COLON, j)), q), M), j, k)
+                H = ml.ml_set_cow(H, ml.ml_mrdivide(ml.ml_mtimes(ml.ml_ctranspose(ml.ml_get(Q, ml.ML_COLON, j)), q), M), j, k)
                 q = ml.ml_sub(q, ml.ml_mtimes(ml.ml_get(H, j, k), ml.ml_get(Q, ml.ML_COLON, j)))
-            H = ml.ml_set(H, ml.ml_mrdivide(ml.norm(q), ml.sqrt(M)), ml.ml_add(k, 1), k)
-            Q = ml.ml_set(Q, ml.ml_mrdivide(q, ml.ml_get(H, ml.ml_add(k, 1), k)), ml.ML_COLON, ml.ml_add(k, 1))
+            H = ml.ml_set_cow(H, ml.ml_mrdivide(ml.norm(q), ml.sqrt(M)), ml.ml_add(k, 1), k)
+            Q = ml.ml_set_cow(Q, ml.ml_mrdivide(q, ml.ml_get(H, ml.ml_add(k, 1), k)), ml.ML_COLON, ml.ml_add(k, 1))
         Hes = ml.ml_cell_set(Hes, H, 1)
         R = Q
         while ml.ml_bool(ml.ml_not(ml.isempty(Pol))):
             pol = ml.ml_cell_get(Pol, 1)
-            Pol = ml.ml_set(Pol, ml.ml_empty(), 1)
+            Pol = ml.ml_set_cow(Pol, ml.ml_empty(), 1)
             np = ml.length(pol)
             H = ml.zeros(np, ml.ml_sub(np, 1))
             Q = ml.ones(M, 1)
             for k in ml.ml_iter(ml.ml_colon(1, np)):
                 q = ml.ml_rdivide(ml.ml_get(Q, ml.ML_COLON, k), ml.ml_sub(Z, ml.ml_get(pol, k)))
                 for j in ml.ml_iter(ml.ml_colon(1, k)):
-                    H = ml.ml_set(H, ml.ml_mrdivide(ml.ml_mtimes(ml.ml_ctranspose(ml.ml_get(Q, ml.ML_COLON, j)), q), M), j, k)
+                    H = ml.ml_set_cow(H, ml.ml_mrdivide(ml.ml_mtimes(ml.ml_ctranspose(ml.ml_get(Q, ml.ML_COLON, j)), q), M), j, k)
                     q = ml.ml_sub(q, ml.ml_mtimes(ml.ml_get(H, j, k), ml.ml_get(Q, ml.ML_COLON, j)))
-                H = ml.ml_set(H, ml.ml_mrdivide(ml.norm(q), ml.sqrt(M)), ml.ml_add(k, 1), k)
-                Q = ml.ml_set(Q, ml.ml_mrdivide(q, ml.ml_get(H, ml.ml_add(k, 1), k)), ml.ML_COLON, ml.ml_add(k, 1))
+                H = ml.ml_set_cow(H, ml.ml_mrdivide(ml.norm(q), ml.sqrt(M)), ml.ml_add(k, 1), k)
+                Q = ml.ml_set_cow(Q, ml.ml_mrdivide(q, ml.ml_get(H, ml.ml_add(k, 1), k)), ml.ML_COLON, ml.ml_add(k, 1))
             Hes = ml.ml_cell_set(Hes, H, ml.ml_add(ml.length(Hes), 1))
             R = ml.ml_horzcat(R, ml.ml_get(Q, ml.ML_COLON, ml.ml_colon(2, ml.ml_end(Q, 1, 2))))
         return ml.ml_return_n(_nargout, Hes, R)

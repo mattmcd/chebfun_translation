@@ -22,7 +22,7 @@ def chebfuneps(val: Any = _UNSET) -> Any:
             if ml.ml_bool(ml.strcmpi(val, 'factory')):
                 chebfunpref.setDefaults('chebfuneps', 'factory')
             else:
-                ml.eval(ml.ml_horzcat('val=', val, ';'))
+                val = ml.eval(ml.ml_horzcat('val=', val, ';'))
                 if ml.ml_bool(ml.isnumeric(val)):
                     chebfunpref.setDefaults('chebfuneps', val)
                 else:

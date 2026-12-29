@@ -38,16 +38,16 @@ def poly(v: Any = _UNSET, d: Any = _UNSET) -> Any:
     ignored = _out_0
     j = _out_1
     z = ml.ml_get(v, j)
-    v = ml.ml_set(v, ml.ml_empty(), j)
+    v = ml.ml_set_cow(v, ml.ml_empty(), j)
     for k in ml.ml_iter(ml.ml_colon(1, ml.ml_sub(N, 1))):
         P = ml.zeros(ml.ml_sub(N, k), 1)
         for l in ml.ml_iter(ml.ml_colon(1, ml.ml_sub(N, k))):
-            P = ml.ml_set(P, ml.prod(ml.ml_sub(z, ml.ml_get(v, l))), l)
+            P = ml.ml_set_cow(P, ml.prod(ml.ml_sub(z, ml.ml_get(v, l))), l)
         _out_0, _out_1 = ml.ml_call_nargout(2, ml.max, ml.abs(P))
         ignored = _out_0
         j = _out_1
-        z = ml.ml_set(z, ml.ml_get(v, j), ml.ml_add(k, 1))
-        v = ml.ml_set(v, ml.ml_empty(), j)
+        z = ml.ml_set_cow(z, ml.ml_get(v, j), ml.ml_add(k, 1))
+        v = ml.ml_set_cow(v, ml.ml_empty(), j)
     v = z
     x = chebpts(ml.ml_add(N, 1), d)
     p = ml.ones(ml.ml_add(N, 1), 1)

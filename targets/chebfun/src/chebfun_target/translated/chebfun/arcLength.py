@@ -22,8 +22,8 @@ def arcLength(f: Any = _UNSET, a: Any = _UNSET, b: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_not(ml.isa(f, 'chebfun'))):
         ml.error('CHEBFUN:CHEBFUN:arcLength:Input', 'The first argument must be a chebfun object.')
     if ml.ml_bool(ml.ml_eq(_nargin, 3)):
-        dom = ml.ml_set(dom, a, 1)
-        dom = ml.ml_set(dom, b, 2)
+        dom = ml.ml_set_cow(dom, a, 1)
+        dom = ml.ml_set_cow(dom, b, 2)
     elif ml.ml_bool(ml.ml_eq(_nargin, 2)):
         if ml.ml_bool(ml.ml_ne(ml.max(ml.size(a)), 2)):
             ml.error('CHEBFUN:CHEBFUN:arcLength:Input', 'The second argument must be a 1x2 vector.')

@@ -52,7 +52,7 @@ def trigpade(f: Any = _UNSET, m: Any = _UNSET, n: Any = _UNSET, *_varargin: Any)
             varargout = ml.ml_cell_set(varargout, r_h, 1)
         elif ml.ml_bool(ml.ml_le(_nargout, 7)):
             _cell_idx = ml.ml_colon(1, _nargout)
-            varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), ml.ml_cell_get, outArgs, ml.ml_colon(1, _nargout)), _cell_idx)
+            varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(ml.ml_nargout_count(_cell_idx), ml.ml_cell_get, outArgs, ml.ml_colon(1, _nargout)), _cell_idx)
         else:
             ml.error('CHEBFUN:CHEBFUN:trigpade:nargout', 'Incorrect number of output arguments.')
         return ml.ml_unpack_varargout(varargout, _nargout)
@@ -121,8 +121,8 @@ def laurent_pade(c: Any = _UNSET, m: Any = _UNSET, n: Any = _UNSET, tol: Any = _
             bm = 1
             ap = ml.ml_get(c, ml.ml_colon(ml.ml_add(N, 1), ml.ml_add(ml.ml_add(N, 1), m)))
             am = ml.ml_get(c, ml.ml_colon(ml.ml_add(N, 1), ml.ml_sub(ml.ml_add(N, 1), m), ml.ml_neg(1)))
-            ap = ml.ml_set(ap, ml.ml_mrdivide(ml.ml_get(ap, 1), 2), 1)
-            am = ml.ml_set(am, ml.ml_mrdivide(ml.ml_get(am, 1), 2), 1)
+            ap = ml.ml_set_cow(ap, ml.ml_mrdivide(ml.ml_get(ap, 1), 2), 1)
+            am = ml.ml_set_cow(am, ml.ml_mrdivide(ml.ml_get(am, 1), 2), 1)
             ap = ml.ml_vertcat(ml.zeros(ml.ml_sub(ml.length(ap), 1), 1), ap)
             am = ml.ml_vertcat(ml.zeros(ml.ml_sub(ml.length(am), 1), 1), am)
             return ml.ml_return_n(_nargout, ap, bp, am, bm)
@@ -163,7 +163,7 @@ def laurent_approx(c: Any = _UNSET, m: Any = _UNSET, n: Any = _UNSET, N: Any = _
             b = ml.ml_mrdivide(b, ml.ml_get(b, 1))
         M = ml.max(ml.ml_horzcat(m, n))
         col = ml.ml_get(c, ml.ml_colon(ml.ml_add(0, ml.ml_add(N, 1)), ml.ml_add(M, ml.ml_add(N, 1))))
-        col = ml.ml_set(col, ml.ml_mrdivide(ml.ml_get(col, 1), 2), 1)
+        col = ml.ml_set_cow(col, ml.ml_mrdivide(ml.ml_get(col, 1), 2), 1)
         C = ml.toeplitz(col, col)
         C = ml.tril(C)
         bb = ml.ml_vertcat(b, ml.zeros(ml.ml_sub(ml.ml_add(M, 1), ml.length(b)), 1))

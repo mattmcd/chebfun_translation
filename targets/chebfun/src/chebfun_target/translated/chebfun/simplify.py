@@ -31,7 +31,7 @@ def simplify(F: Any = _UNSET, tol: Any = _UNSET, useGlobalTol: Any = _UNSET) -> 
         vscaleLocal = ml.get(F, 'vscale-local', 2)
         vscaleGlobal = ml.max(vscaleLocal, ml.ml_empty(), 1)
         if ml.ml_bool(useGlobalTol):
-            vscaleGlobal = ml.ml_set(vscaleGlobal, ml.max(vscaleGlobal, ml.ml_empty(), 2), ml.ML_COLON)
+            vscaleGlobal = ml.ml_set_cow(vscaleGlobal, ml.max(vscaleGlobal, ml.ml_empty(), 2), ml.ML_COLON)
         for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(F, 'funs')))):
             tolk = ml.ml_rdivide(ml.ml_mtimes(tol, vscaleGlobal), ml.ml_get(vscaleLocal, k, ml.ML_COLON))
             _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(F, 'funs'), ml.ml_dispatch('simplify', ml.ml_cell_get(ml.ml_getfield(F, 'funs', False), k), tolk), k)
@@ -44,13 +44,13 @@ def simplify(F: Any = _UNSET, tol: Any = _UNSET, useGlobalTol: Any = _UNSET) -> 
         else:
             vscaleGlobal = ml.zeros(1, m)
             for j in ml.ml_iter(ml.ml_colon(1, m)):
-                vscaleGlobal = ml.ml_set(vscaleGlobal, ml.max(ml.cell2mat(ml.ml_cell_get(vscaleLocal, j))), j)
+                vscaleGlobal = ml.ml_set_cow(vscaleGlobal, ml.max(ml.cell2mat(ml.ml_cell_get(vscaleLocal, j))), j)
         for j in ml.ml_iter(ml.ml_colon(1, m)):
             for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(ml.ml_get(F, j), 'funs')))):
                 toljk = ml.ml_rdivide(ml.ml_mtimes(tol, ml.ml_get(vscaleGlobal, j)), ml.ml_cell_get(ml.ml_cell_get(vscaleLocal, j), k))
                 _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(ml.ml_get(F, j), 'funs'), ml.ml_dispatch('simplify', ml.ml_cell_get(ml.ml_getfield(ml.ml_get(F, j), 'funs', False), k), toljk), k)
                 _nested_tmp = ml.ml_setfield(ml.ml_get(F, j), 'funs', _nested_tmp)
-                F = ml.ml_set(F, _nested_tmp, j)
+                F = ml.ml_set_cow(F, _nested_tmp, j)
     if ml.ml_bool(isTrans):
         F = ml.ml_transpose(F)
     return F

@@ -27,6 +27,6 @@ def sum(f: Any = _UNSET, dim: Any = _UNSET) -> Any:
         out = ml.ml_mtimes(2, ml.ml_getfield(f, 'coeffs'))
         return out
     c = ml.ml_getfield(f, 'coeffs')
-    c = ml.ml_set(c, 0, ml.ml_colon(2, ml.ml_end(c, 0, 2), 2), ml.ML_COLON)
+    c = ml.ml_set_cow(c, 0, ml.ml_colon(2, ml.ml_end(c, 0, 2), 2), ml.ML_COLON)
     out = ml.ml_mtimes(ml.ml_horzcat(2, 0, ml.ml_rdivide(2, ml.ml_sub(1, ml.ml_power(ml.ml_colon(2, ml.ml_sub(n, 1)), 2)))), c)
     return out

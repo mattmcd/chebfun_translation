@@ -36,38 +36,38 @@ def extractBoundaryRoots(f: Any = _UNSET, numRoots: Any = _UNSET) -> Any:
                 if ml.ml_bool(ml.any(ml.ml_le(ml.ml_get(endValues, 1, ml.ML_COLON), tol))):
                     sgn = 1
                     ind = ml.find(ml.ml_le(ml.ml_get(endValues, 1, ml.ML_COLON), tol))
-                    rootsLeft = ml.ml_set(rootsLeft, ml.ml_add(ml.ml_get(rootsLeft, ind), 1), ind)
+                    rootsLeft = ml.ml_set_cow(rootsLeft, ml.ml_add(ml.ml_get(rootsLeft, ind), 1), ind)
                 else:
                     sgn = ml.ml_neg(1)
                     ind = ml.find(ml.ml_le(ml.ml_get(endValues, 2, ml.ML_COLON), tol))
-                    rootsRight = ml.ml_set(rootsRight, ml.ml_add(ml.ml_get(rootsRight, ind), 1), ind)
+                    rootsRight = ml.ml_set_cow(rootsRight, ml.ml_add(ml.ml_get(rootsRight, ind), 1), ind)
             else:
                 if ml.ml_bool(ml.any(ml.ml_get(numRoots, 1, ml.ML_COLON))):
                     ind = ml.ml_le(ml.ml_get(endValues, 1, ml.ML_COLON), tol)
                     indNumRoots = ml.ml_gt(ml.ml_get(numRoots, 1, ml.ML_COLON), 0)
                     if ml.ml_bool(ml.ml_eq(ind, indNumRoots)):
                         sgn = 1
-                        numRoots = ml.ml_set(numRoots, ml.ml_sub(ml.ml_get(numRoots, 1, ind), 1), 1, ind)
+                        numRoots = ml.ml_set_cow(numRoots, ml.ml_sub(ml.ml_get(numRoots, 1, ind), 1), 1, ind)
                         rootsLeft = ml.ml_add(rootsLeft, 1)
                     else:
-                        numRoots = ml.ml_set(numRoots, 0, 1, ml.ML_COLON)
+                        numRoots = ml.ml_set_cow(numRoots, 0, 1, ml.ML_COLON)
                         continue
                 elif ml.ml_bool(ml.any(ml.ml_get(numRoots, 2, ml.ML_COLON))):
                     ind = ml.ml_le(ml.ml_get(endValues, 2, ml.ML_COLON), tol)
                     indNumRoots = ml.ml_gt(ml.ml_get(numRoots, 2, ml.ML_COLON), 0)
                     if ml.ml_bool(ml.ml_eq(ind, indNumRoots)):
                         sgn = ml.ml_neg(1)
-                        numRoots = ml.ml_set(numRoots, ml.ml_sub(ml.ml_get(numRoots, 2, ind), 1), 2, ind)
+                        numRoots = ml.ml_set_cow(numRoots, ml.ml_sub(ml.ml_get(numRoots, 2, ind), 1), 2, ind)
                         rootsRight = ml.ml_add(rootsRight, 1)
                     else:
-                        numRoots = ml.ml_set(numRoots, 0, 2, ml.ML_COLON)
+                        numRoots = ml.ml_set_cow(numRoots, 0, 2, ml.ML_COLON)
                         continue
             n = ml.length(f)
             e = ml.ones(ml.ml_sub(n, 1), 1)
             D = ml.spdiags(ml.ml_horzcat(ml.ml_mtimes(0.5, e), ml.ml_mtimes(sgn, e), ml.ml_mtimes(0.5, e)), ml.ml_colon(0, 2), ml.ml_sub(n, 1), ml.ml_sub(n, 1))
-            D = ml.ml_set(D, 1, 1)
-            c = ml.ml_set(c, ml.ml_mtimes(sgn, ml.ml_mldivide(D, ml.ml_get(c, ml.ml_colon(2, ml.ml_end(c, 0, 2)), ind))), ml.ml_colon(1, ml.ml_sub(ml.ml_end(c, 0, 2), 1)), ind)
-            c = ml.ml_set(c, 0, ml.ml_end(c, 0, 2), ind)
+            D = ml.ml_set_cow(D, 1, 1)
+            c = ml.ml_set_cow(c, ml.ml_mtimes(sgn, ml.ml_mldivide(D, ml.ml_get(c, ml.ml_colon(2, ml.ml_end(c, 0, 2)), ind))), ml.ml_colon(1, ml.ml_sub(ml.ml_end(c, 0, 2), 1)), ind)
+            c = ml.ml_set_cow(c, 0, ml.ml_end(c, 0, 2), ind)
             f = ml.ml_setfield(f, 'coeffs', c)
             endValues = ml.abs(ml.feval(f, ml.ml_vertcat(ml.ml_neg(1), 1)))
             tol = ml.ml_mtimes(1e2, tol)

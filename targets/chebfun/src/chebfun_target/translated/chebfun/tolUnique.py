@@ -16,6 +16,6 @@ def tolUnique(A: Any = _UNSET, tol: Any = _UNSET) -> Any:
         tol = ml.ml_mtimes(ml.ml_mtimes(100, ml.eps), ml.max(ml.norm(A, ml.Inf)))
     C = ml.unique(A)
     ind = ml.find(ml.ml_lt(ml.diff(C), tol))
-    C = ml.ml_set(C, ml.ml_mrdivide(ml.ml_add(ml.ml_get(C, ind), ml.ml_get(C, ml.ml_add(ind, 1))), 2), ind)
-    C = ml.ml_set(C, ml.ml_empty(), ml.ml_add(ind, 1))
+    C = ml.ml_set_cow(C, ml.ml_mrdivide(ml.ml_add(ml.ml_get(C, ind), ml.ml_get(C, ml.ml_add(ind, 1))), 2), ind)
+    C = ml.ml_set_cow(C, ml.ml_empty(), ml.ml_add(ind, 1))
     return C

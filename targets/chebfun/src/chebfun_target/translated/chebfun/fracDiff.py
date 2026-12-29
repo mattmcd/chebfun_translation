@@ -24,7 +24,7 @@ def fracDiff(f: Any = _UNSET, mu: Any = _UNSET, type: Any = _UNSET) -> Any:
     if ml.ml_bool(ml.ml_gt(ml.numel(f), 0)):
         f = quasimatrix(f)
         for k in ml.ml_iter(ml.ml_colon(1, ml.numel(f))):
-            f = ml.ml_set(f, fracDiffcol(ml.ml_get(f, k), mu, type), k)
+            f = ml.ml_set_cow(f, fracDiffcol(ml.ml_get(f, k), mu, type), k)
     else:
         f = fracDiffcol(f, mu, type)
     return f

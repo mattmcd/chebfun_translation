@@ -37,7 +37,7 @@ def fov(A: Any = _UNSET, pref: Any = _UNSET) -> Any:
             delta = ml.ml_mrdivide(ml.min(ml.diff(ends)), 3)
         m = ml.ml_sub(ml.length(ends), 1)
         lVal = ml.feval(f, ml.ml_get(ends, ml.ml_colon(1, ml.ml_sub(ml.ml_end(ends, 0, 1), 1))), 'left')
-        lVal = ml.ml_set(lVal, ml.feval(f, ml.ml_get(ends, ml.ml_end(ends, 0, 1)), 'left'), 1)
+        lVal = ml.ml_set_cow(lVal, ml.feval(f, ml.ml_get(ends, ml.ml_end(ends, 0, 1)), 'left'), 1)
         rVal = ml.feval(f, ml.ml_get(ends, ml.ml_colon(1, ml.ml_sub(ml.ml_end(ends, 0, 1), 1))), 'right')
         tol = ml.ml_mtimes(ml.ml_mtimes(10, delta), ml.max(ml.abs(ml.ml_horzcat(lVal, rVal)), ml.ml_empty(), 2))
         discont = ml.ml_gt(ml.abs(ml.ml_sub(lVal, rVal)), tol)
@@ -59,5 +59,5 @@ def fovCurve(theta: Any = _UNSET, A: Any = _UNSET) -> Any:
         ignored = _out_0
         k = _out_1
         v = ml.ml_get(X, ml.ML_COLON, k)
-        z = ml.ml_set(z, ml.ml_mrdivide(ml.ml_mtimes(ml.ml_mtimes(ml.ml_ctranspose(v), A), v), ml.ml_mtimes(ml.ml_ctranspose(v), v)), j)
+        z = ml.ml_set_cow(z, ml.ml_mrdivide(ml.ml_mtimes(ml.ml_mtimes(ml.ml_ctranspose(v), A), v), ml.ml_mtimes(ml.ml_ctranspose(v), v)), j)
     return z

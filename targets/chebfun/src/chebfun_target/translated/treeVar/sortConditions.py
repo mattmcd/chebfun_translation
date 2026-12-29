@@ -22,7 +22,7 @@ def sortConditions(funIn: Any = _UNSET, domain: Any = _UNSET, maxDiffOrders: Any
     args = ml.cell(numArgs, 1)
     argsVec = ml.zeros(1, numArgs)
     for argCount in ml.ml_iter(ml.ml_colon(1, numArgs)):
-        argsVec = ml.ml_set(argsVec, 1, argCount)
+        argsVec = ml.ml_set_cow(argsVec, 1, argCount)
         args = ml.ml_cell_set(args, treeVar(argsVec, domain), argCount)
         argsVec = ml.ml_mtimes(0, argsVec)
     if ml.ml_bool((ml.ml_bool(ml.ml_eq(ml.nargin(funIn), 1)) and ml.ml_bool(ml.ml_gt(ml.length(args), 1)))):

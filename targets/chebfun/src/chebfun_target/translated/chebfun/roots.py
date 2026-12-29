@@ -40,13 +40,13 @@ def columnRoots(f: Any = _UNSET, rootsPref: Any = _UNSET) -> Any:
     r = NaNRow
     index = ml.ml_lt(ml.abs(ml.ml_get(ml.ml_getfield(f, 'pointValues', False), 1, ml.ML_COLON)), ml.ml_mtimes(vs, ml.eps))
     if ml.ml_bool(ml.any(index)):
-        r = ml.ml_set(r, ml.ml_get(dom, 1), index)
+        r = ml.ml_set_cow(r, ml.ml_get(dom, 1), index)
     funs = ml.ml_getfield(f, 'funs')
     numFuns = ml.numel(funs)
     for k in ml.ml_iter(ml.ml_colon(1, numFuns)):
         rk = ml.roots(ml.ml_cell_get(funs, k), rootsPref)
         if ml.ml_bool(ml.ml_not(ml.isempty(r))):
-            rk = ml.ml_set(rk, ml.NaN, ml.ml_lt(ml.abs(ml.bsxfun(ml.ml_sub, ml.max(r, ml.ml_empty(), 1), rk)), htol))
+            rk = ml.ml_set_cow(rk, ml.NaN, ml.ml_lt(ml.abs(ml.bsxfun(ml.ml_sub, ml.max(r, ml.ml_empty(), 1), rk)), htol))
         r = ml.ml_vertcat(r, rk)
         index = ml.ml_false(1, numCols)
         if ml.ml_bool(ml.ml_getfield(rootsPref, 'breakRoot')):
@@ -56,10 +56,10 @@ def columnRoots(f: Any = _UNSET, rootsPref: Any = _UNSET) -> Any:
         if ml.ml_bool(ml.ml_not(ml.isempty(r))):
             index = ml.ml_and(index, ml.ml_not(ml.ml_lt(ml.abs(ml.ml_sub(ml.max(r, ml.ml_empty(), 1), ml.ml_get(dom, ml.ml_add(k, 1)))), htol)))
         rk = NaNRow
-        rk = ml.ml_set(rk, ml.ml_get(dom, ml.ml_add(k, 1)), index)
+        rk = ml.ml_set_cow(rk, ml.ml_get(dom, ml.ml_add(k, 1)), index)
         r = ml.ml_vertcat(r, rk)
     r = ml.sort(r, 1)
-    r = ml.ml_set(r, ml.ml_empty(), ml.all(ml.isnan(r), 2), ml.ML_COLON)
+    r = ml.ml_set_cow(r, ml.ml_empty(), ml.all(ml.isnan(r), 2), ml.ML_COLON)
     return r
 
 def parseInputs(f: Any = _UNSET, *_varargin: Any) -> Any:

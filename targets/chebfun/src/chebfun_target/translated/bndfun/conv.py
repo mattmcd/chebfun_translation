@@ -98,12 +98,12 @@ def conv(f: Any = _UNSET, g: Any = _UNSET) -> Any:
         else:
             z = ml.ml_get(map, ml.ml_get(x, ind), dk_left, dk_mid)
             tmp = clenshawLegendre(z, hLegL)
-            y = ml.ml_set(y, ml.ml_add(ml.ml_get(y, ind), tmp), ind)
+            y = ml.ml_set_cow(y, ml.ml_add(ml.ml_get(y, ind), tmp), ind)
         if ml.ml_bool(ml.ml_lt(k, numPatches)):
             ind = ml.ml_and(ml.ml_le(dk_mid, x), ml.ml_lt(x, dk_right))
             z = ml.ml_get(map, ml.ml_get(x, ind), dk_mid, dk_right)
             tmp = clenshawLegendre(z, hLegR)
-            y = ml.ml_set(y, ml.ml_add(ml.ml_get(y, ind), tmp), ind)
+            y = ml.ml_set_cow(y, ml.ml_add(ml.ml_get(y, ind), tmp), ind)
     if ml.ml_bool(ml.ml_lt(ml.abs(ml.ml_sub(ml.ml_sub(b, a), ml.ml_sub(d, c))), ml.ml_mtimes(10, ml.ml_eps(ml.norm(ml.ml_horzcat(a, b, c, d), ml.inf))))):
         hLegR = leg2cheb(hLegR)
         data = ml.ml_setfield(data, 'domain', ml.ml_add(d, ml.ml_horzcat(a, b)))
@@ -122,16 +122,16 @@ def conv(f: Any = _UNSET, g: Any = _UNSET) -> Any:
         h_right = bndfun(ml.ml_cell((ml.ml_empty(), hLegR)), data)
         remainderWidth = ml.ml_sub(ml.ml_add(d, a), finishLocation)
         domfk = ml.ml_add(b, ml.ml_horzcat(ml.ml_neg(remainderWidth), 0))
-        domfk = ml.ml_set(domfk, ml.max(ml.ml_get(domfk, 1), ml.ml_get(ml.ml_getfield(f, 'domain', False), 1)), 1)
-        domfk = ml.ml_set(domfk, ml.min(ml.ml_get(domfk, ml.ml_end(domfk, 0, 1)), ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_end(ml.ml_getfield(f, 'domain', False), 0, 1))), ml.ml_end(domfk, 0, 1))
+        domfk = ml.ml_set_cow(domfk, ml.max(ml.ml_get(domfk, 1), ml.ml_get(ml.ml_getfield(f, 'domain', False), 1)), 1)
+        domfk = ml.ml_set_cow(domfk, ml.min(ml.ml_get(domfk, ml.ml_end(domfk, 0, 1)), ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_end(ml.ml_getfield(f, 'domain', False), 0, 1))), ml.ml_end(domfk, 0, 1))
         domgk = ml.ml_sub(ml.ml_horzcat(finishLocation, ml.ml_add(d, a)), b)
-        domgk = ml.ml_set(domgk, ml.max(ml.ml_get(domgk, 1), ml.ml_get(ml.ml_getfield(g, 'domain', False), 1)), 1)
-        domgk = ml.ml_set(domgk, ml.min(ml.ml_get(domgk, ml.ml_end(domgk, 0, 1)), ml.ml_get(ml.ml_getfield(g, 'domain', False), ml.ml_end(ml.ml_getfield(g, 'domain', False), 0, 1))), ml.ml_end(domgk, 0, 1))
+        domgk = ml.ml_set_cow(domgk, ml.max(ml.ml_get(domgk, 1), ml.ml_get(ml.ml_getfield(g, 'domain', False), 1)), 1)
+        domgk = ml.ml_set_cow(domgk, ml.min(ml.ml_get(domgk, ml.ml_end(domgk, 0, 1)), ml.ml_get(ml.ml_getfield(g, 'domain', False), ml.ml_end(ml.ml_getfield(g, 'domain', False), 0, 1))), ml.ml_end(domgk, 0, 1))
         if ml.ml_bool(ml.ml_gt(ml.max(ml.diff(domfk), ml.diff(domgk)), ml.eps)):
             ind = ml.ml_le(finishLocation, x)
             z = ml.ml_get(map, ml.ml_get(x, ind), ml.ml_add(ml.ml_sub(d, b), ml.ml_mtimes(2, a)), ml.ml_add(d, a))
             tmp = clenshawLegendre(z, hLegL)
-            y = ml.ml_set(y, tmp, ind)
+            y = ml.ml_set_cow(y, tmp, ind)
             fk = ml.ml_dispatch('restrict', f, domfk)
             fk = ml.ml_dispatch('simplify', fk)
             fk_leg = cheb2leg(ml.get(fk, 'coeffs'))
@@ -142,7 +142,7 @@ def conv(f: Any = _UNSET, g: Any = _UNSET) -> Any:
             hLegR = _out_1
             z = ml.ml_get(map, ml.ml_get(x, ind), finishLocation, ml.ml_add(d, a))
             tmp = clenshawLegendre(z, hLegR)
-            y = ml.ml_set(y, ml.ml_add(ml.ml_get(y, ind), ml.ml_mrdivide(ml.ml_mtimes(tmp, remainderWidth), ml.ml_sub(b, a))), ind)
+            y = ml.ml_set_cow(y, ml.ml_add(ml.ml_get(y, ind), ml.ml_mrdivide(ml.ml_mtimes(tmp, remainderWidth), ml.ml_sub(b, a))), ind)
         y = chebtech1.vals2coeffs(y)
         data = ml.ml_setfield(data, 'domain', ml.ml_horzcat(ml.ml_add(b, c), ml.ml_add(a, d)))
         h_mid = bndfun(ml.ml_cell((ml.ml_empty(), y)), data)
@@ -183,30 +183,30 @@ def easyConv(alpha: Any = _UNSET, beta: Any = _UNSET) -> Any:
             vNew = ml.ml_empty()
             N = ml.length(beta)
             scl = ml.ml_rdivide(1, ml.ml_sub(ml.ml_mtimes(2, ml.ml_transpose(ml.ml_colon(1, N))), 1))
-            scl = ml.ml_set(scl, ml.ml_neg(ml.ml_get(scl, ml.ml_colon(2, ml.ml_end(scl, 0, 1), 2))), ml.ml_colon(2, ml.ml_end(scl, 0, 1), 2))
+            scl = ml.ml_set_cow(scl, ml.ml_neg(ml.ml_get(scl, ml.ml_colon(2, ml.ml_end(scl, 0, 1), 2))), ml.ml_colon(2, ml.ml_end(scl, 0, 1), 2))
             vNew = ml.ml_mtimes(S, alpha)
             v = vNew
             gamma = ml.ml_mtimes(ml.ml_get(beta, 1), vNew)
             beta_scl = ml.ml_times(scl, beta)
-            beta_scl = ml.ml_set(beta_scl, 0, 1)
-            gamma = ml.ml_set(gamma, ml.ml_add(ml.ml_get(gamma, 1), ml.ml_mtimes(ml.ml_transpose(ml.ml_get(vNew, ml.ml_colon(1, N))), beta_scl)), 1)
+            beta_scl = ml.ml_set_cow(beta_scl, 0, 1)
+            gamma = ml.ml_set_cow(gamma, ml.ml_add(ml.ml_get(gamma, 1), ml.ml_mtimes(ml.ml_transpose(ml.ml_get(vNew, ml.ml_colon(1, N))), beta_scl)), 1)
             if ml.ml_bool(ml.ml_eq(ml.length(beta), 1)):
                 return gamma
             vNew = ml.ml_add(ml.ml_mtimes(S, v), ml.ml_mtimes(sgn, v))
             vOld = v
             v = vNew
-            vNew = ml.ml_set(vNew, 0, 1)
+            vNew = ml.ml_set_cow(vNew, 0, 1)
             gamma = ml.ml_add(gamma, ml.ml_mtimes(ml.ml_get(beta, 2), vNew))
             beta_scl = ml.ml_mtimes(ml.ml_neg(beta_scl), ml.ml_mrdivide(ml.ml_sub(2, 0.5), ml.ml_sub(2, 1.5)))
-            beta_scl = ml.ml_set(beta_scl, 0, 2)
-            gamma = ml.ml_set(gamma, ml.ml_add(ml.ml_get(gamma, 2), ml.ml_mtimes(ml.ml_transpose(ml.ml_get(vNew, ml.ml_colon(1, N))), beta_scl)), 2)
+            beta_scl = ml.ml_set_cow(beta_scl, 0, 2)
+            gamma = ml.ml_set_cow(gamma, ml.ml_add(ml.ml_get(gamma, 2), ml.ml_mtimes(ml.ml_transpose(ml.ml_get(vNew, ml.ml_colon(1, N))), beta_scl)), 2)
             for n in ml.ml_iter(ml.ml_colon(3, N)):
                 vNew = ml.ml_add(ml.ml_mtimes(ml.ml_sub(ml.ml_mtimes(2, n), 3), ml.ml_mtimes(S, v)), vOld)
-                vNew = ml.ml_set(vNew, 0, ml.ml_colon(1, ml.ml_sub(n, 1)))
+                vNew = ml.ml_set_cow(vNew, 0, ml.ml_colon(1, ml.ml_sub(n, 1)))
                 gamma = ml.ml_add(gamma, ml.ml_mtimes(vNew, ml.ml_get(beta, n)))
                 beta_scl = ml.ml_mtimes(ml.ml_neg(beta_scl), ml.ml_mrdivide(ml.ml_sub(n, 0.5), ml.ml_sub(n, 1.5)))
-                beta_scl = ml.ml_set(beta_scl, 0, n)
-                gamma = ml.ml_set(gamma, ml.ml_add(ml.ml_get(gamma, n), ml.ml_mtimes(ml.ml_transpose(ml.ml_get(vNew, ml.ml_colon(1, N))), beta_scl)), n)
+                beta_scl = ml.ml_set_cow(beta_scl, 0, n)
+                gamma = ml.ml_set_cow(gamma, ml.ml_add(ml.ml_get(gamma, n), ml.ml_mtimes(ml.ml_transpose(ml.ml_get(vNew, ml.ml_colon(1, N))), beta_scl)), n)
                 vOld = v
                 v = vNew
             ag = ml.abs(gamma)
@@ -224,7 +224,7 @@ def easyConv(alpha: Any = _UNSET, beta: Any = _UNSET) -> Any:
         e = ml.ml_horzcat(ml.ml_vertcat(1, ml.ml_rdivide(1, ml.ml_add(ml.ml_mtimes(2, ml.ml_transpose(ml.ml_colon(1, ml.ml_sub(MN, 1)))), 1))), ml.ml_vertcat(1, ml.zeros(ml.ml_sub(MN, 1), 1)), ml.ml_rdivide(ml.ml_neg(1), ml.ml_add(ml.ml_mtimes(2, ml.ml_transpose(ml.ml_colon(0, ml.ml_sub(MN, 1)))), 1)))
         S = ml.spdiags(e, ml.ml_colon(ml.ml_neg(1), 1), MN, MN)
         gammaL = rec(S, alpha, beta, ml.ml_neg(1))
-        S = ml.ml_set(S, ml.ml_neg(1), 1, 1)
+        S = ml.ml_set_cow(S, ml.ml_neg(1), 1, 1)
         gammaR = rec(S, ml.ml_neg(alpha), beta, 1)
         return ml.ml_return_n(_nargout, gammaL, gammaR)
 

@@ -33,6 +33,6 @@ def displayInfoIter(u: Any = _UNSET, delta: Any = _UNSET, iterNo: Any = _UNSET, 
         ml.subplot(2, 1, 2)
         ml.plot(chebfun(delta), '.-')
         ml.title('Current correction step', 'Fontsize', 12)
-        drawnow
+        ml.drawnow()
         displayTimer = ml.tic()
     return displayTimer

@@ -36,13 +36,13 @@ def cov(f: Any = _UNSET, g: Any = _UNSET, *_varargin: Any) -> Any:
             Y = ml.mat2cell(Y)
             for j in ml.ml_iter(ml.ml_colon(1, ml.numel(Y))):
                 for k in ml.ml_iter(ml.ml_colon(ml.ml_add(j, 1), ml.numel(Y))):
-                    out = ml.ml_set(out, ml.mean(ml.ml_times(ml.ml_cell_get(Y, j), ml.conj(ml.ml_cell_get(Y, k)))), j, k)
-                    out = ml.ml_set(out, ml.conj(ml.ml_get(out, j, k)), k, j)
+                    out = ml.ml_set_cow(out, ml.mean(ml.ml_times(ml.ml_cell_get(Y, j), ml.conj(ml.ml_cell_get(Y, k)))), j, k)
+                    out = ml.ml_set_cow(out, ml.conj(ml.ml_get(out, j, k)), k, j)
     else:
         Y = ml.ml_dispatch('cheb2cell', ml.ml_sub(f, ml.mean(f)))
         Z = ml.ml_dispatch('cheb2cell', ml.ml_sub(g, ml.mean(g)))
         out = ml.zeros(ml.numel(f))
         for j in ml.ml_iter(ml.ml_colon(1, ml.numel(Y))):
             for k in ml.ml_iter(ml.ml_colon(1, ml.numel(Y))):
-                out = ml.ml_set(out, ml.mean(ml.ml_times(ml.ml_cell_get(Y, j), ml.conj(ml.ml_cell_get(Z, k)))), j, k)
+                out = ml.ml_set_cow(out, ml.mean(ml.ml_times(ml.ml_cell_get(Y, j), ml.conj(ml.ml_cell_get(Z, k)))), j, k)
     return out

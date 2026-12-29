@@ -37,7 +37,7 @@ def defineInterval(f: Any = _UNSET, subInt: Any = _UNSET, g: Any = _UNSET) -> An
         f = ml.ml_dispatch('cheb2cell', f)
         g = ml.ml_dispatch('cheb2cell', g)
         for k in ml.ml_iter(ml.ml_colon(ml.numel(f), 1, ml.ml_neg(1))):
-            h = ml.ml_set(h, columnsDefineInterval(ml.ml_cell_get(f, k), subInt, ml.ml_cell_get(g, k)), k)
+            h = ml.ml_set_cow(h, columnsDefineInterval(ml.ml_cell_get(f, k), subInt, ml.ml_cell_get(g, k)), k)
         f = h
     return f
 

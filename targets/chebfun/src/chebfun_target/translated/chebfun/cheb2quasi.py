@@ -16,5 +16,5 @@ def cheb2quasi(F: Any = _UNSET) -> Any:
         return G
     F = ml.num2cell(F)
     for k in ml.ml_iter(ml.ml_colon(ml.numel(F), 1, ml.ml_neg(1))):
-        G = ml.ml_set(G, ml.ml_cell_get(F, k), k)
+        G = ml.ml_set_cow(G, ml.ml_cell_get(F, k), k)
     return G

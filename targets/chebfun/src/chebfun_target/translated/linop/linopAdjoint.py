@@ -98,7 +98,7 @@ def adjointFormal(L: Any = _UNSET, pref: Any = _UNSET) -> Any:
                 adjCoeffs = ml.ml_mtimes(0, coeffs)
                 for k in ml.ml_iter(ml.ml_colon(0, dor)):
                     for l in ml.ml_iter(ml.ml_colon(0, k)):
-                        adjCoeffs = ml.ml_set(adjCoeffs, ml.ml_add(ml.ml_cell_get(adjCoeffs, ml.ml_sub(ml.ml_add(dor, 1), l)), ml.ml_mtimes(ml.ml_mtimes(ml.ml_mpower(ml.ml_neg(1), k), ml.nchoosek(k, l)), ml.conj(ml.diff(ml.ml_cell_get(coeffs, ml.ml_sub(ml.ml_add(dor, 1), k)), ml.ml_sub(k, l))))), ml.ml_sub(ml.ml_add(dor, 1), l))
+                        adjCoeffs = ml.ml_set_cow(adjCoeffs, ml.ml_add(ml.ml_cell_get(adjCoeffs, ml.ml_sub(ml.ml_add(dor, 1), l)), ml.ml_mtimes(ml.ml_mtimes(ml.ml_mpower(ml.ml_neg(1), k), ml.nchoosek(k, l)), ml.conj(ml.diff(ml.ml_cell_get(coeffs, ml.ml_sub(ml.ml_add(dor, 1), k)), ml.ml_sub(k, l))))), ml.ml_sub(ml.ml_add(dor, 1), l))
                 _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(Lstar, 'blocks'), 0, ii, jj)
                 Lstar = ml.ml_setfield(Lstar, 'blocks', _nested_tmp)
                 M = (lambda dom=dom: (lambda f: operatorBlock.mult(f, dom)))()
@@ -210,14 +210,14 @@ def adjointBCs(L: Any = _UNSET, bcType: Any = _UNSET) -> Any:
             if ml.ml_bool(ml.ml_ne(ml.rank(B), nbcs)):
                 ml.error('CHEBFUN:LINOP:adjoint:boundaryconditions', 'Boundary conditions of L are not linearly independent.')
             B = ml.rref(B)
-            B = ml.ml_set(B, 1, ml.ml_lt(ml.abs(ml.ml_sub(B, 1)), ml.ml_mtimes(10, ml.eps)))
-            B = ml.ml_set(B, 0, ml.ml_lt(ml.abs(B), ml.ml_mtimes(10, ml.eps)))
+            B = ml.ml_set_cow(B, 1, ml.ml_lt(ml.abs(ml.ml_sub(B, 1)), ml.ml_mtimes(10, ml.eps)))
+            B = ml.ml_set_cow(B, 0, ml.ml_lt(ml.abs(B), ml.ml_mtimes(10, ml.eps)))
             bcTypes = ml.ml_mtimes(2, ml.ones(nbcs, 1))
             for ii in ml.ml_iter(ml.ml_colon(1, nbcs)):
                 if ml.ml_bool(ml.ml_eq(ml.max(ml.abs(ml.ml_get(B, ii, ml.ml_colon(1, ml.sum(dor))))), 0)):
-                    bcTypes = ml.ml_set(bcTypes, 1, ii, ml.ML_COLON)
+                    bcTypes = ml.ml_set_cow(bcTypes, 1, ii, ml.ML_COLON)
                 elif ml.ml_bool(ml.ml_eq(ml.max(ml.abs(ml.ml_get(B, ii, ml.ml_colon(ml.ml_add(ml.sum(dor), 1), ml.ml_end(B, 1, 2))))), 0)):
-                    bcTypes = ml.ml_set(bcTypes, 0, ii, ml.ML_COLON)
+                    bcTypes = ml.ml_set_cow(bcTypes, 0, ii, ml.ML_COLON)
             _out_0, _out_1 = ml.ml_call_nargout(2, ml.qr, ml.ml_ctranspose(B))
             qB = _out_0
             nulB = ml.ml_ctranspose(ml.ml_get(qB, ml.ML_COLON, ml.ml_colon(ml.ml_add(nbcs, 1), ml.ml_end(qB, 1, 2))))
@@ -232,14 +232,14 @@ def adjointBCs(L: Any = _UNSET, bcType: Any = _UNSET) -> Any:
             compM = ml.blkdiag(ml.ml_neg(ml.cell2mat(compML)), ml.cell2mat(compMR))
             Bstar = ml.ml_mtimes(nulB, compM)
             Bstar = ml.rref(Bstar)
-            Bstar = ml.ml_set(Bstar, 1, ml.ml_lt(ml.abs(ml.ml_sub(Bstar, 1)), ml.ml_mtimes(10, ml.eps)))
-            Bstar = ml.ml_set(Bstar, 0, ml.ml_lt(ml.abs(Bstar), ml.ml_mtimes(10, ml.eps)))
+            Bstar = ml.ml_set_cow(Bstar, 1, ml.ml_lt(ml.abs(ml.ml_sub(Bstar, 1)), ml.ml_mtimes(10, ml.eps)))
+            Bstar = ml.ml_set_cow(Bstar, 0, ml.ml_lt(ml.abs(Bstar), ml.ml_mtimes(10, ml.eps)))
             starTypes = ml.ml_mtimes(2, ml.ones(nadjbcs, 1))
             for ii in ml.ml_iter(ml.ml_colon(1, nadjbcs)):
                 if ml.ml_bool(ml.ml_eq(ml.max(ml.abs(ml.ml_get(Bstar, ii, ml.ml_colon(1, ml.sum(dor))))), 0)):
-                    starTypes = ml.ml_set(starTypes, 1, ii, ml.ML_COLON)
+                    starTypes = ml.ml_set_cow(starTypes, 1, ii, ml.ML_COLON)
                 elif ml.ml_bool(ml.ml_eq(ml.max(ml.abs(ml.ml_get(Bstar, ii, ml.ml_colon(ml.ml_add(ml.sum(dor), 1), ml.ml_end(Bstar, 1, 2))))), 0)):
-                    starTypes = ml.ml_set(starTypes, 0, ii, ml.ML_COLON)
+                    starTypes = ml.ml_set_cow(starTypes, 0, ii, ml.ML_COLON)
             _out_0, _out_1 = ml.ml_call_nargout(2, ml.sort, starTypes, 'ascend')
             starTypes = _out_0
             ind = _out_1
@@ -413,5 +413,5 @@ def compmat(x: Any = _UNSET, coeffs: Any = _UNSET) -> Any:
         for ii in ml.ml_iter(ml.ml_colon(0, ml.ml_sub(kk, 1))):
             for jj in ml.ml_iter(ml.ml_colon(0, ml.ml_sub(ml.ml_sub(kk, 1), ii))):
                 if ml.ml_bool(ml.ml_le(ml.ml_add(ii, jj), ml.ml_sub(kk, 1))):
-                    A = ml.ml_set(A, ml.ml_add(ml.ml_get(A, ml.ml_add(ii, 1), ml.ml_add(jj, 1)), ml.ml_mtimes(ml.ml_mtimes(ml.ml_mpower(ml.ml_neg(1), ml.ml_sub(ml.ml_sub(kk, ii), 1)), ml.nchoosek(ml.ml_sub(ml.ml_sub(kk, ii), 1), jj)), ml.feval(ml.diff(cf, ml.ml_sub(ml.ml_sub(ml.ml_sub(kk, ii), jj), 1)), x))), ml.ml_add(ii, 1), ml.ml_add(jj, 1))
+                    A = ml.ml_set_cow(A, ml.ml_add(ml.ml_get(A, ml.ml_add(ii, 1), ml.ml_add(jj, 1)), ml.ml_mtimes(ml.ml_mtimes(ml.ml_mpower(ml.ml_neg(1), ml.ml_sub(ml.ml_sub(kk, ii), 1)), ml.nchoosek(ml.ml_sub(ml.ml_sub(kk, ii), 1), jj)), ml.feval(ml.diff(cf, ml.ml_sub(ml.ml_sub(ml.ml_sub(kk, ii), jj), 1)), x))), ml.ml_add(ii, 1), ml.ml_add(jj, 1))
     return A

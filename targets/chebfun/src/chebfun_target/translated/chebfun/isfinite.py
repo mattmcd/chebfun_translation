@@ -13,7 +13,7 @@ def isfinite(F: Any = _UNSET) -> Any:
     out = ml.ml_empty()
     out = ml.zeros(1, ml.numel(F))
     for k in ml.ml_iter(ml.ml_colon(1, ml.numel(F))):
-        out = ml.ml_set(out, columnIsfinite(ml.ml_get(F, k)), k)
+        out = ml.ml_set_cow(out, columnIsfinite(ml.ml_get(F, k)), k)
     out = ml.any(out)
     return out
 

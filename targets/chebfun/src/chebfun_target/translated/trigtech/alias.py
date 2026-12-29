@@ -29,7 +29,7 @@ def alias(coeffs: Any = _UNSET, m: Any = _UNSET) -> Any:
                 coeffs = ml.ml_get(coeffs, ml.ml_colon(1, ml.ml_sub(ml.ml_end(coeffs, 0, 2), 1)), ml.ML_COLON)
         return coeffs
     if ml.ml_bool(ml.ml_not(ml.mod(n, 2))):
-        coeffs = ml.ml_set(coeffs, ml.ml_mtimes(0.5, ml.ml_get(coeffs, 1, ml.ML_COLON)), 1, ml.ML_COLON)
+        coeffs = ml.ml_set_cow(coeffs, ml.ml_mtimes(0.5, ml.ml_get(coeffs, 1, ml.ML_COLON)), 1, ml.ML_COLON)
         coeffs = ml.ml_vertcat(coeffs, ml.ml_get(coeffs, 1, ml.ML_COLON))
         n = ml.ml_add(n, 1)
     if ml.ml_bool(ml.mod(m, 2)):
@@ -38,7 +38,7 @@ def alias(coeffs: Any = _UNSET, m: Any = _UNSET) -> Any:
             posCoeffs = ml.ml_get(coeffs, ml.ml_colon(ml.ml_mrdivide(ml.ml_sub(n, 1), 2), 1, ml.ml_neg(1)), ml.ML_COLON)
             negCoeffs = ml.ml_get(coeffs, ml.ml_colon(ml.ml_add(ml.ml_mrdivide(ml.ml_sub(n, 1), 2), 2), n), ml.ML_COLON)
             e = ml.ones(1, ml.ceil(ml.ml_mrdivide(ml.ml_sub(n, 1), 2)))
-            e = ml.ml_set(e, ml.ml_neg(1), ml.ml_colon(1, ml.ml_end(e, 0, 1), 2))
+            e = ml.ml_set_cow(e, ml.ml_neg(1), ml.ml_colon(1, ml.ml_end(e, 0, 1), 2))
             coeffs = ml.ml_add(constCoeffs, ml.ml_add(ml.ml_mtimes(e, posCoeffs), ml.ml_mtimes(e, negCoeffs)))
         else:
             m2 = ml.ml_mrdivide(ml.ml_sub(m, 1), 2)
@@ -49,10 +49,10 @@ def alias(coeffs: Any = _UNSET, m: Any = _UNSET) -> Any:
                 coeffIndexK = ml.ml_add(ml.ml_add(k, m2), 1)
                 coeffIndexJ = ml.ml_add(ml.ml_add(j, n2), 1)
                 sgn = ml.ml_mpower(ml.ml_neg(1), ml.mod(ml.ml_add(j, k), 2))
-                aliasedCoeffs = ml.ml_set(aliasedCoeffs, ml.ml_add(ml.ml_get(aliasedCoeffs, coeffIndexK, ml.ML_COLON), ml.ml_mtimes(sgn, ml.ml_get(coeffs, coeffIndexJ, ml.ML_COLON))), coeffIndexK, ml.ML_COLON)
+                aliasedCoeffs = ml.ml_set_cow(aliasedCoeffs, ml.ml_add(ml.ml_get(aliasedCoeffs, coeffIndexK, ml.ML_COLON), ml.ml_mtimes(sgn, ml.ml_get(coeffs, coeffIndexJ, ml.ML_COLON))), coeffIndexK, ml.ML_COLON)
                 coeffIndexK = ml.ml_add(ml.ml_add(ml.ml_neg(k), m2), 1)
                 coeffIndexJ = ml.ml_add(ml.ml_add(ml.ml_neg(j), n2), 1)
-                aliasedCoeffs = ml.ml_set(aliasedCoeffs, ml.ml_add(ml.ml_get(aliasedCoeffs, coeffIndexK, ml.ML_COLON), ml.ml_mtimes(sgn, ml.ml_get(coeffs, coeffIndexJ, ml.ML_COLON))), coeffIndexK, ml.ML_COLON)
+                aliasedCoeffs = ml.ml_set_cow(aliasedCoeffs, ml.ml_add(ml.ml_get(aliasedCoeffs, coeffIndexK, ml.ML_COLON), ml.ml_mtimes(sgn, ml.ml_get(coeffs, coeffIndexJ, ml.ML_COLON))), coeffIndexK, ml.ML_COLON)
             coeffs = aliasedCoeffs
     else:
         m2 = ml.ml_mrdivide(m, 2)
@@ -63,11 +63,11 @@ def alias(coeffs: Any = _UNSET, m: Any = _UNSET) -> Any:
             k = ml.ml_add(ml.mod(ml.ml_add(j, m2), ml.ml_neg(m)), m2)
             coeffIndexK = ml.ml_add(ml.ml_add(k, m2), 1)
             coeffIndexJ = ml.ml_add(ml.ml_add(j, n2), 1)
-            aliasedCoeffs = ml.ml_set(aliasedCoeffs, ml.ml_add(ml.ml_get(aliasedCoeffs, coeffIndexK, ml.ML_COLON), ml.ml_get(coeffs, coeffIndexJ, ml.ML_COLON)), coeffIndexK, ml.ML_COLON)
+            aliasedCoeffs = ml.ml_set_cow(aliasedCoeffs, ml.ml_add(ml.ml_get(aliasedCoeffs, coeffIndexK, ml.ML_COLON), ml.ml_get(coeffs, coeffIndexJ, ml.ML_COLON)), coeffIndexK, ml.ML_COLON)
             coeffIndexK = ml.ml_add(ml.ml_add(ml.ml_neg(k), m2), 1)
             coeffIndexJ = ml.ml_add(ml.ml_add(ml.ml_neg(j), n2), 1)
-            aliasedCoeffs = ml.ml_set(aliasedCoeffs, ml.ml_add(ml.ml_get(aliasedCoeffs, coeffIndexK, ml.ML_COLON), ml.ml_get(coeffs, coeffIndexJ, ml.ML_COLON)), coeffIndexK, ml.ML_COLON)
-        aliasedCoeffs = ml.ml_set(aliasedCoeffs, ml.ml_add(ml.ml_get(aliasedCoeffs, 1, ml.ML_COLON), ml.ml_get(aliasedCoeffs, ml.ml_end(aliasedCoeffs, 0, 2), ml.ML_COLON)), 1, ml.ML_COLON)
-        aliasedCoeffs = ml.ml_set(aliasedCoeffs, ml.ml_empty(), ml.ml_end(aliasedCoeffs, 0, 2), ml.ML_COLON)
+            aliasedCoeffs = ml.ml_set_cow(aliasedCoeffs, ml.ml_add(ml.ml_get(aliasedCoeffs, coeffIndexK, ml.ML_COLON), ml.ml_get(coeffs, coeffIndexJ, ml.ML_COLON)), coeffIndexK, ml.ML_COLON)
+        aliasedCoeffs = ml.ml_set_cow(aliasedCoeffs, ml.ml_add(ml.ml_get(aliasedCoeffs, 1, ml.ML_COLON), ml.ml_get(aliasedCoeffs, ml.ml_end(aliasedCoeffs, 0, 2), ml.ML_COLON)), 1, ml.ML_COLON)
+        aliasedCoeffs = ml.ml_set_cow(aliasedCoeffs, ml.ml_empty(), ml.ml_end(aliasedCoeffs, 0, 2), ml.ML_COLON)
         coeffs = aliasedCoeffs
     return coeffs

@@ -33,6 +33,7 @@ class blockCoeff(ml.MatlabObject):
     def _matlab_ctor(A: Any, *_varargin: Any) -> Any:
         _nargin = 0 + len(_varargin)
         varargin = [list(_varargin)] if _varargin else []
+        dummy = ml.ml_empty()
         if ml.ml_bool(ml.isempty(ml.ml_cell_get(varargin, 1))):
             pref = cheboppref()
             A = ml.ml_setfield(A, 'domain', ml.ml_getfield(pref, 'domain'))

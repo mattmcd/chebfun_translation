@@ -58,7 +58,7 @@ def trigcoeffs(f: Any = _UNSET, N: Any = _UNSET) -> Any:
                 for k in ml.ml_iter(modes):
                     F = ml.exp(ml.ml_mtimes(ml.ml_mtimes(ml.ml_mtimes(ml.ml_neg(1j), k), omega), x))
                     I = ml.ml_times(ml.ml_cell_get(f, j), F)
-                    C = ml.ml_set(C, ml.ml_mtimes(ml.ml_mrdivide(1, L), ml.sum(I)), coeffsIndex, j)
+                    C = ml.ml_set_cow(C, ml.ml_mtimes(ml.ml_mrdivide(1, L), ml.sum(I)), coeffsIndex, j)
                     coeffsIndex = ml.ml_add(coeffsIndex, 1)
         change_variables = ml.exp(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_mtimes(ml.ml_mtimes(ml.ml_mtimes(ml.ml_neg(1j), modes), 2), ml.pi), ml.ml_add(ml.ml_get(d, 1), ml.ml_mrdivide(L, 2))), L))
         C = ml.bsxfun(ml.ml_times, C, ml.ml_transpose(change_variables))

@@ -47,9 +47,9 @@ def linopV4Check(f: Any = _UNSET, values: Any = _UNSET, pref: Any = _UNSET) -> A
         cutoff = ml.zeros(1, numCol)
         for m in ml.ml_iter(ml.ml_colon(1, numCol)):
             _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, checkColumn, ml.ml_get(absCoeff, ml.ML_COLON, m), ml.ml_getfield(pref, 'chebfuneps'))
-            ishappy = ml.ml_set(ishappy, _out_0, m)
-            epslevel = ml.ml_set(epslevel, _out_1, m)
-            cutoff = ml.ml_set(cutoff, _out_2, m)
+            ishappy = ml.ml_set_cow(ishappy, _out_0, m)
+            epslevel = ml.ml_set_cow(epslevel, _out_1, m)
+            cutoff = ml.ml_set_cow(cutoff, _out_2, m)
             if ml.ml_bool(ml.ml_not(ml.ml_get(ishappy, m))):
                 break
         epslevel = ml.max(epslevel)

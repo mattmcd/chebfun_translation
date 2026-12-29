@@ -34,7 +34,7 @@ def trigcoeffs(f: Any = _UNSET, N: Any = _UNSET) -> Any:
         id = ml.ml_colon(ml.ml_sub(constIndex, ml.ml_mrdivide(N, 2)), ml.ml_add(constIndex, ml.ml_sub(ml.ml_mrdivide(N, 2), 1)))
         out = ml.ml_get(c, id, ml.ML_COLON)
         if ml.ml_bool(ml.ml_lt(ml.ml_get(id, ml.ml_end(id, 0, 1)), numCoeffs)):
-            out = ml.ml_set(out, ml.ml_add(ml.ml_get(out, 1, ml.ML_COLON), ml.ml_get(c, ml.ml_add(ml.ml_get(id, ml.ml_end(id, 0, 1)), 1), ml.ML_COLON)), 1, ml.ML_COLON)
+            out = ml.ml_set_cow(out, ml.ml_add(ml.ml_get(out, 1, ml.ML_COLON), ml.ml_get(c, ml.ml_add(ml.ml_get(id, ml.ml_end(id, 0, 1)), 1), ml.ML_COLON)), 1, ml.ML_COLON)
     else:
         id = ml.ml_colon(ml.ml_sub(constIndex, ml.ml_mrdivide(ml.ml_sub(N, 1), 2)), ml.ml_add(constIndex, ml.ml_mrdivide(ml.ml_sub(N, 1), 2)))
         out = ml.ml_get(c, id, ml.ML_COLON)

@@ -61,11 +61,11 @@ def pswf(N: Any = _UNSET, c: Any = _UNSET, dom: Any = _UNSET, output_type: Any =
             idx = _out_1
             Vo = ml.ml_get(Vo, ml.ML_COLON, idx)
             V = ml.zeros(ml.ml_add(M, 1), ml.ml_add(M, 1))
-            V = ml.ml_set(V, Ve, ml.ml_colon(1, ml.ml_end(V, 0, 2), 2), ml.ml_colon(1, ml.ml_end(V, 1, 2), 2))
-            V = ml.ml_set(V, Vo, ml.ml_colon(2, ml.ml_end(V, 0, 2), 2), ml.ml_colon(2, ml.ml_end(V, 1, 2), 2))
+            V = ml.ml_set_cow(V, Ve, ml.ml_colon(1, ml.ml_end(V, 0, 2), 2), ml.ml_colon(1, ml.ml_end(V, 1, 2), 2))
+            V = ml.ml_set_cow(V, Vo, ml.ml_colon(2, ml.ml_end(V, 0, 2), 2), ml.ml_colon(2, ml.ml_end(V, 1, 2), 2))
             lam = ml.zeros(ml.ml_add(M, 1), 1)
-            lam = ml.ml_set(lam, lame, ml.ml_colon(1, ml.ml_end(lam, 0, 1), 2))
-            lam = ml.ml_set(lam, lamo, ml.ml_colon(2, ml.ml_end(lam, 0, 1), 2))
+            lam = ml.ml_set_cow(lam, lame, ml.ml_colon(1, ml.ml_end(lam, 0, 1), 2))
+            lam = ml.ml_set_cow(lam, lamo, ml.ml_colon(2, ml.ml_end(lam, 0, 1), 2))
             ishappy = ml.ml_lt(ml.ml_mrdivide(ml.sum(ml.abs(ml.ml_get(V, ml.ml_colon(ml.ml_sub(ml.ml_end(V, 0, 2), 3), ml.ml_end(V, 0, 2)), ml.ml_add(N, 1)))), ml.ml_mtimes(2, ml.length(N))), tol)
             if ml.ml_bool(ml.ml_not(ishappy)):
                 M = ml.ml_mtimes(2, M)
@@ -82,12 +82,12 @@ def pswf(N: Any = _UNSET, c: Any = _UNSET, dom: Any = _UNSET, output_type: Any =
         idx = ml.ml_not(ml.mod(N, 2))
         if ml.ml_bool(ml.any(idx)):
             L0 = ml.ml_rdivide(ml.ml_power(ml.ml_neg(1), m), ml.ml_times(ml.beta(m, 0.5), m))
-            L0 = ml.ml_set(L0, 1, 1)
+            L0 = ml.ml_set_cow(L0, 1, 1)
             V0 = ml.ml_mtimes(L0, ml.ml_get(V, ml.ml_colon(1, ml.ml_end(V, 0, 2), 2), idx))
             currentSign = ml.sign(V0)
             desiredSign = ml.ml_sub(1, ml.mod(ml.ml_get(N, idx), 4))
             scl = ml.ml_times(currentSign, desiredSign)
-            V = ml.ml_set(V, ml.ml_times(scl, ml.ml_get(V, ml.ML_COLON, idx)), ml.ML_COLON, idx)
+            V = ml.ml_set_cow(V, ml.ml_times(scl, ml.ml_get(V, ml.ML_COLON, idx)), ml.ML_COLON, idx)
         if ml.ml_bool(ml.ml_not(ml.all(idx))):
             Lp0 = ml.ml_rdivide(ml.ml_mtimes(2, ml.ml_power(ml.ml_neg(1), m)), ml.beta(ml.ml_add(m, 1), 0.5))
             Lp0 = ml.ml_get(Lp0, ml.ml_colon(1, ml.length(ml.ml_get(V, ml.ml_colon(2, ml.ml_end(V, 0, 2), 2), 1))))
@@ -95,13 +95,13 @@ def pswf(N: Any = _UNSET, c: Any = _UNSET, dom: Any = _UNSET, output_type: Any =
             currentSign = ml.sign(Vp0)
             desiredSign = ml.ml_sub(1, ml.mod(ml.ml_sub(ml.ml_get(N, ml.ml_not(idx)), 1), 4))
             scl = ml.ml_times(currentSign, desiredSign)
-            V = ml.ml_set(V, ml.ml_times(scl, ml.ml_get(V, ml.ML_COLON, ml.ml_not(idx))), ml.ML_COLON, ml.ml_not(idx))
+            V = ml.ml_set_cow(V, ml.ml_times(scl, ml.ml_get(V, ml.ML_COLON, ml.ml_not(idx))), ml.ML_COLON, ml.ml_not(idx))
         if ml.ml_bool(ml.strcmpi(output_type, 'coeffs')):
             P = V
             return ml.ml_return_n(_nargout, P, lam)
         W = leg2cheb(V)
         idx = ml.logical(ml.mod(N, 2))
-        W = ml.ml_set(W, 0, ml.ml_colon(1, ml.ml_end(W, 0, 2), 2), idx)
-        W = ml.ml_set(W, 0, ml.ml_colon(2, ml.ml_end(W, 0, 2), 2), ml.ml_not(idx))
+        W = ml.ml_set_cow(W, 0, ml.ml_colon(1, ml.ml_end(W, 0, 2), 2), idx)
+        W = ml.ml_set_cow(W, 0, ml.ml_colon(2, ml.ml_end(W, 0, 2), 2), ml.ml_not(idx))
         P = chebfun(W, dom, 'coeffs')
         return ml.ml_return_n(_nargout, P, lam)

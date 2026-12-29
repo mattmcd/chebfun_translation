@@ -26,7 +26,7 @@ def horner(x: Any = _UNSET, c: Any = _UNSET, isReal: Any = _UNSET) -> Any:
         y = horner_scl_cmplx(x, c)
     else:
         y = horner_vec_cmplx(x, c)
-        y = ml.ml_set(y, ml.real(ml.ml_get(y, ml.ML_COLON, isReal)), ml.ML_COLON, isReal)
+        y = ml.ml_set_cow(y, ml.real(ml.ml_get(y, ml.ML_COLON, isReal)), ml.ML_COLON, isReal)
     return y
 
 def horner_scl_cmplx(x: Any = _UNSET, c: Any = _UNSET) -> Any:
@@ -84,8 +84,8 @@ def horner_scl_real(x: Any = _UNSET, c: Any = _UNSET) -> Any:
     a = ml.real(c)
     b = ml.imag(c)
     if ml.ml_bool(ml.ml_eq(ml.mod(N, 2), 0)):
-        a = ml.ml_set(a, ml.ml_mrdivide(ml.ml_get(a, n), 2), n)
-        b = ml.ml_set(b, 0, n)
+        a = ml.ml_set_cow(a, ml.ml_mrdivide(ml.ml_get(a, n), 2), n)
+        b = ml.ml_set_cow(b, 0, n)
     if ml.ml_bool(ml.ml_eq(N, 1)):
         q = ml.ml_mtimes(ml.ones(ml.size(x, 1), 1), a)
         return q
@@ -113,8 +113,8 @@ def horner_vec_real(x: Any = _UNSET, c: Any = _UNSET) -> Any:
     b = ml.imag(c)
     e = ml.ones(nValsX, 1)
     if ml.ml_bool(ml.ml_eq(ml.mod(N, 2), 0)):
-        a = ml.ml_set(a, ml.ml_mrdivide(ml.ml_get(a, n, ml.ML_COLON), 2), n, ml.ML_COLON)
-        b = ml.ml_set(b, 0, n, ml.ML_COLON)
+        a = ml.ml_set_cow(a, ml.ml_mrdivide(ml.ml_get(a, n, ml.ML_COLON), 2), n, ml.ML_COLON)
+        b = ml.ml_set_cow(b, 0, n, ml.ML_COLON)
     if ml.ml_bool(ml.ml_eq(N, 1)):
         q = ml.ml_mtimes(e, a)
         return q

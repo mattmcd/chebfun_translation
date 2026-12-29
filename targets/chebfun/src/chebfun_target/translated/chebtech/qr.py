@@ -105,7 +105,7 @@ def qr_builtin(f: Any = _UNSET, outputFlag: Any = _UNSET) -> Any:
                 Q = _out_0
                 R = _out_1
             s = ml.sign(ml.diag(R))
-            s = ml.ml_set(s, 1, ml.ml_not(s))
+            s = ml.ml_set_cow(s, 1, ml.ml_not(s))
             S = ml.spdiags(s, 0, m, m)
             Q = ml.ml_mtimes(ml.ml_mtimes(invWP, Q), S)
             Q_coeffs = f.vals2coeffs(Q)
@@ -133,7 +133,7 @@ def qr_builtin(f: Any = _UNSET, outputFlag: Any = _UNSET) -> Any:
                 Q = _out_0
                 R = _out_1
             s = ml.sign(ml.diag(R))
-            s = ml.ml_set(s, 1, ml.ml_not(s))
+            s = ml.ml_set_cow(s, 1, ml.ml_not(s))
             S = ml.spdiags(s, 0, m, m)
             Q = ml.ml_mtimes(ml.ml_mtimes(Winv, Q), S)
             Q_coeffs = leg2cheb(chebfun.idlt(Q))
@@ -160,16 +160,16 @@ def qr_householder(f: Any = _UNSET, flag: Any = _UNSET) -> Any:
         w = f.quadwts(newN)
         ip = (lambda w=w: (lambda f, g: ml.ml_mtimes(w, ml.ml_times(ml.conj(f), g))))()
         E = ml.ones(ml.size(A))
-        E = ml.ml_set(E, x, ml.ML_COLON, 2)
+        E = ml.ml_set_cow(E, x, ml.ML_COLON, 2)
         for k in ml.ml_iter(ml.ml_colon(3, numCols)):
-            E = ml.ml_set(E, ml.ml_mrdivide(ml.ml_sub(ml.ml_times(ml.ml_mtimes(ml.ml_sub(ml.ml_mtimes(2, k), 3), x), ml.ml_get(E, ml.ML_COLON, ml.ml_sub(k, 1))), ml.ml_mtimes(ml.ml_sub(k, 2), ml.ml_get(E, ml.ML_COLON, ml.ml_sub(k, 2)))), ml.ml_sub(k, 1)), ml.ML_COLON, k)
+            E = ml.ml_set_cow(E, ml.ml_mrdivide(ml.ml_sub(ml.ml_times(ml.ml_mtimes(ml.ml_sub(ml.ml_mtimes(2, k), 3), x), ml.ml_get(E, ml.ML_COLON, ml.ml_sub(k, 1))), ml.ml_mtimes(ml.ml_sub(k, 2), ml.ml_get(E, ml.ML_COLON, ml.ml_sub(k, 2)))), ml.ml_sub(k, 1)), ml.ML_COLON, k)
         for k in ml.ml_iter(ml.ml_colon(1, numCols)):
-            E = ml.ml_set(E, ml.ml_mtimes(ml.ml_get(E, ml.ML_COLON, k), ml.sqrt(ml.ml_mrdivide(ml.ml_sub(ml.ml_mtimes(2, k), 1), 2))), ml.ML_COLON, k)
+            E = ml.ml_set_cow(E, ml.ml_mtimes(ml.ml_get(E, ml.ML_COLON, k), ml.sqrt(ml.ml_mrdivide(ml.ml_sub(ml.ml_mtimes(2, k), 1), 2))), ml.ML_COLON, k)
         _out_0, _out_1 = ml.ml_call_nargout(2, abstractQR, A, E, ip, (lambda v: ml.norm(v, ml.inf)), tol)
         Q = _out_0
         R = _out_1
         f = ml.ml_setfield(f, 'coeffs', f.vals2coeffs(Q))
-        _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(f, 'coeffs'), ml.ml_empty(), ml.ml_colon(ml.ml_add(ml.ml_mrdivide(newN, 2), 1), ml.ml_end(ml.ml_getfield_or_empty(f, 'coeffs'), 0, 2)), ml.ML_COLON)
+        _nested_tmp = ml.ml_set_cow(ml.ml_getfield_or_empty(f, 'coeffs'), ml.ml_empty(), ml.ml_colon(ml.ml_add(ml.ml_mrdivide(newN, 2), 1), ml.ml_end(ml.ml_getfield_or_empty(f, 'coeffs'), 0, 2)), ml.ML_COLON)
         f = ml.ml_setfield(f, 'coeffs', _nested_tmp)
         if ml.ml_bool(ml.ml_eq(_nargout, 3)):
             if ml.ml_bool((ml.ml_bool(ml.ml_eq(_nargin, 2)) and ml.ml_bool(ml.strcmp(flag, 'vector')))):

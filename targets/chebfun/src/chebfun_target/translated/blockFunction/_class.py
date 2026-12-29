@@ -30,6 +30,7 @@ class blockFunction(ml.MatlabObject):
     @staticmethod
     def _matlab_ctor(A: Any, *_varargin: Any) -> Any:
         varargin = [list(_varargin)] if _varargin else []
+        dummy = ml.ml_empty()
         if ml.ml_bool(ml.isempty(ml.ml_cell_get(varargin, 1))):
             pref = cheboppref()
             A = ml.ml_setfield(A, 'domain', ml.ml_getfield(pref, 'domain'))
@@ -94,7 +95,7 @@ class blockFunction(ml.MatlabObject):
             out = ml.ml_empty()
             if ml.ml_bool(ml.ml_eq(ml.size(f, 2), 1)):
                 for k in ml.ml_iter(ml.ml_colon(1, ml.size(z, 2))):
-                    z = ml.ml_set(z, ml.ml_times(f, ml.ml_get(z, ml.ML_COLON, k)), ml.ML_COLON, k)
+                    z = ml.ml_set_cow(z, ml.ml_times(f, ml.ml_get(z, ml.ML_COLON, k)), ml.ML_COLON, k)
                 out = z
             else:
                 out = ml.ml_times(f, z)

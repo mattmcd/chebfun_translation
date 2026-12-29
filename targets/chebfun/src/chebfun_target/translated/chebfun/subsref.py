@@ -23,7 +23,7 @@ def subsref(f: Any = _UNSET, index: Any = _UNSET) -> Any:
             if ml.ml_bool(isTransposed):
                 f = ml.ml_transpose(f)
                 if ml.ml_bool(ml.ml_gt(ml.length(idx), 1)):
-                    idx = ml.ml_set(idx, ml.ml_get(idx, ml.ml_horzcat(2, 1)), ml.ml_colon(1, 2))
+                    idx = ml.ml_set_cow(idx, ml.ml_get(idx, ml.ml_horzcat(2, 1)), ml.ml_colon(1, 2))
             x = ml.ml_cell_get(idx, 1)
             numCols = ml.ml_dispatch('numColumns', f)
             columnIndex = ml.ml_colon(1, numCols)
@@ -67,12 +67,12 @@ def subsref(f: Any = _UNSET, index: Any = _UNSET) -> Any:
             if ml.ml_bool(isTransposed):
                 out = ml.permute(out, ml.ml_horzcat(2, 1, ml.ml_colon(3, ml.ndims(out))))
             if ml.ml_bool(ml.ml_gt(ml.numel(index), 1)):
-                out = ml.ml_dispatch('subsref', out, ml.ml_get(index, ml.ml_colon(2, ml.ml_end(index, 0, 1))))
+                out = ml.subsref(out, ml.ml_get(index, ml.ml_colon(2, ml.ml_end(index, 0, 1))))
         elif ml.ml_switch_match(_switch_val, '.'):
             out = ml.get(f, idx)
             if ml.ml_bool(ml.ml_gt(ml.numel(index), 1)):
-                index = ml.ml_set(index, ml.ml_empty(), 1)
-                out = ml.ml_dispatch('subsref', out, index)
+                index = ml.ml_set_cow(index, ml.ml_empty(), 1)
+                out = ml.subsref(out, index)
         elif ml.ml_switch_match(_switch_val, '{}'):
             if ml.ml_bool(ml.ml_eq(ml.length(idx), 1)):
                 if ml.ml_bool(ml.isequal(ml.ml_cell_get(idx, 1), ':')):

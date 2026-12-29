@@ -28,6 +28,7 @@ class chebtech2(chebtech):
     @staticmethod
     def _matlab_ctor(obj: Any, op: Any = _UNSET, data: Any = _UNSET, pref: Any = _UNSET) -> Any:
         _nargin = len([_a for _a in (op, data, pref) if _a is not _UNSET])
+        valuesTemp = ml.ml_empty()
         if ml.ml_bool((ml.ml_bool(ml.ml_eq(_nargin, 0)) or ml.ml_bool(ml.isempty(op)))):
             return obj
         if ml.ml_bool((ml.ml_bool(ml.ml_lt(_nargin, 2)) or ml.ml_bool(ml.isempty(data)))):
@@ -54,7 +55,7 @@ class chebtech2(chebtech):
             if ml.ml_bool(ml.any(ml.any(ml.isnan(ml.ml_get(ml.ml_getfield(obj, 'coeffs', False), ml.ml_colon(2, ml.ml_sub(ml.ml_end(ml.ml_getfield(obj, 'coeffs', False), 0, 2), 1)), ml.ML_COLON))))):
                 ml.error('CHEBFUN:CHEBTECH2:chebtech2:nanEval', 'Function returned NaN when evaluated.')
             valuesTemp = ml.ml_dispatch('extrapolate', obj, values)
-            valuesTemp = ml.ml_set(valuesTemp, ml.ml_get(valuesTemp, ml.ml_horzcat(1, ml.ml_end(valuesTemp, 0, 2)), ml.ML_COLON), ml.ml_horzcat(1, ml.ml_end(valuesTemp, 0, 2)), ml.ML_COLON)
+            valuesTemp = ml.ml_set_cow(valuesTemp, ml.ml_get(valuesTemp, ml.ml_horzcat(1, ml.ml_end(valuesTemp, 0, 2)), ml.ML_COLON), ml.ml_horzcat(1, ml.ml_end(valuesTemp, 0, 2)), ml.ML_COLON)
             obj = ml.ml_setfield(obj, 'coeffs', obj.vals2coeffs(valuesTemp))
         elif ml.ml_bool(ml.any(ml.isnan(ml.ml_get(ml.ml_getfield(obj, 'coeffs', False), ml.ML_COLON)))):
             ml.error('CHEBFUN:CHEBTECH2:chebtech2:nanEval2', 'Function returned NaN when evaluated.')

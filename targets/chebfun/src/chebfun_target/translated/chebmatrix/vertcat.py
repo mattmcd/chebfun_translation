@@ -20,7 +20,7 @@ def vertcat(*_varargin: Any) -> Any:
     B = ml.ml_empty()
     blocks = ml.ml_empty()
     isemp = ml.cellfun(ml.isempty, varargin)
-    varargin = ml.ml_set(varargin, ml.ml_empty(), isemp)
+    varargin = ml.ml_set_cow(varargin, ml.ml_empty(), isemp)
     _nargin = ml.length(varargin)
     blocks = ml.cell(1, _nargin)
     for j in ml.ml_iter(ml.ml_colon(1, _nargin)):
@@ -40,7 +40,7 @@ def vertcat(*_varargin: Any) -> Any:
         ml.error('CHEBFUN:CHEBMATRIX:vertcat:sizeMismatch', 'Incompatible column sizes.')
     cs = ml.ml_horzcat(0, ml.cumsum(m))
     for j in ml.ml_iter(ml.ml_colon(1, _nargin)):
-        B = ml.ml_set(B, ml.ml_cell_get(blocks, j), ml.ml_add(ml.ml_get(cs, j), ml.ml_colon(1, ml.ml_get(m, j))), ml.ML_COLON)
+        B = ml.ml_set_cow(B, ml.ml_cell_get(blocks, j), ml.ml_add(ml.ml_get(cs, j), ml.ml_colon(1, ml.ml_get(m, j))), ml.ML_COLON)
     C = chebmatrix(B)
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.ml_dispatch, 'blockSizes', C)
     row = _out_0

@@ -33,14 +33,14 @@ def numIntersect(V: Any = _UNSET, W: Any = _UNSET, tol: Any = _UNSET) -> Any:
             for j in ml.ml_iter(ml.ml_colon(1, ml.length(W))):
                 absWj = ml.abs(ml.ml_get(W, j))
                 if ml.ml_bool(ml.ml_eq(ml.ml_get(V, i), ml.ml_get(W, j))):
-                    x = ml.ml_set(x, ml.ml_get(V, i), ml.ml_add(k, 1))
-                    idxV = ml.ml_set(idxV, i, ml.ml_add(k, 1))
-                    idxW = ml.ml_set(idxW, j, ml.ml_add(k, 1))
+                    x = ml.ml_set_cow(x, ml.ml_get(V, i), ml.ml_add(k, 1))
+                    idxV = ml.ml_set_cow(idxV, i, ml.ml_add(k, 1))
+                    idxW = ml.ml_set_cow(idxW, j, ml.ml_add(k, 1))
                     k = ml.ml_add(k, 1)
                 elif ml.ml_bool(ml.ml_lt(ml.ml_mrdivide(ml.abs(ml.ml_sub(ml.ml_get(V, i), ml.ml_get(W, j))), ml.max(absWj, absVi)), tol)):
-                    x = ml.ml_set(x, ml.ml_get(V, i), ml.ml_add(k, 1))
-                    idxV = ml.ml_set(idxV, i, ml.ml_add(k, 1))
-                    idxW = ml.ml_set(idxW, j, ml.ml_add(k, 1))
+                    x = ml.ml_set_cow(x, ml.ml_get(V, i), ml.ml_add(k, 1))
+                    idxV = ml.ml_set_cow(idxV, i, ml.ml_add(k, 1))
+                    idxW = ml.ml_set_cow(idxW, j, ml.ml_add(k, 1))
                     k = ml.ml_add(k, 1)
         if ml.ml_bool(ml.ml_eq(k, 0)):
             x = ml.ml_empty()

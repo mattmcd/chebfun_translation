@@ -56,7 +56,7 @@ def computeDerCoeffs(c: Any = _UNSET) -> Any:
     cout = ml.zeros(ml.ml_sub(n, 1), m)
     w = ml.repmat(ml.ml_mtimes(2, ml.ml_ctranspose(ml.ml_colon(1, ml.ml_sub(n, 1)))), 1, m)
     v = ml.ml_times(w, ml.ml_get(c, ml.ml_colon(2, ml.ml_end(c, 0, 2)), ml.ML_COLON))
-    cout = ml.ml_set(cout, ml.cumsum(ml.ml_get(v, ml.ml_colon(ml.ml_sub(n, 1), 1, ml.ml_neg(2)), ml.ML_COLON), 1), ml.ml_colon(ml.ml_sub(n, 1), 1, ml.ml_neg(2)), ml.ML_COLON)
-    cout = ml.ml_set(cout, ml.cumsum(ml.ml_get(v, ml.ml_colon(ml.ml_sub(n, 2), 1, ml.ml_neg(2)), ml.ML_COLON), 1), ml.ml_colon(ml.ml_sub(n, 2), 1, ml.ml_neg(2)), ml.ML_COLON)
-    cout = ml.ml_set(cout, ml.ml_mtimes(0.5, ml.ml_get(cout, 1, ml.ML_COLON)), 1, ml.ML_COLON)
+    cout = ml.ml_set_cow(cout, ml.cumsum(ml.ml_get(v, ml.ml_colon(ml.ml_sub(n, 1), 1, ml.ml_neg(2)), ml.ML_COLON), 1), ml.ml_colon(ml.ml_sub(n, 1), 1, ml.ml_neg(2)), ml.ML_COLON)
+    cout = ml.ml_set_cow(cout, ml.cumsum(ml.ml_get(v, ml.ml_colon(ml.ml_sub(n, 2), 1, ml.ml_neg(2)), ml.ML_COLON), 1), ml.ml_colon(ml.ml_sub(n, 2), 1, ml.ml_neg(2)), ml.ML_COLON)
+    cout = ml.ml_set_cow(cout, ml.ml_mtimes(0.5, ml.ml_get(cout, 1, ml.ML_COLON)), 1, ml.ML_COLON)
     return cout

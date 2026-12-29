@@ -26,7 +26,7 @@ def subsref(N: Any = _UNSET, index: Any = _UNSET) -> Any:
                 return ml.ml_unpack_varargout(varargout, _nargout)
             varargout = ml.ml_cell((ml.ml_getfield(N, str(idx)),))
             if ml.ml_bool(ml.ml_gt(ml.length(index), 1)):
-                fun = (lambda index=index: (lambda v: ml.ml_dispatch('subsref', v, ml.ml_get(index, ml.ml_colon(2, ml.ml_end(index, 0, 1))))))()
+                fun = (lambda index=index: (lambda v: ml.subsref(v, ml.ml_get(index, ml.ml_colon(2, ml.ml_end(index, 0, 1))))))()
                 varargout = ml.cellfun(fun, varargout, 'uniform', ml.false)
         elif ml.ml_switch_match(_switch_val, '()'):
             varargout = ml.ml_cell_set(varargout, ml.feval(N, *ml.ml_cell_expand(idx)), 1)

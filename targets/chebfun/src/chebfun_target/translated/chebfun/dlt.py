@@ -56,7 +56,7 @@ def ndct_legpts(c: Any = _UNSET) -> Any:
     t_leg = ml.ml_get(t_leg, ml.ml_colon(ml.ml_end(t_leg, 0, 1), 1, ml.ml_neg(1)))
     t_cheb = ml.ml_rdivide(ml.ml_mtimes(ml.ml_add(ml.ml_transpose(ml.ml_colon(0, ml.ml_sub(n, 1))), 0.5), ml.pi), n)
     dt = ml.ml_sub(t_leg, t_cheb)
-    dt = ml.ml_set(dt, ml.ml_neg(ml.ml_get(dt, ml.ml_colon(1, ml.ceil(ml.ml_mrdivide(n, 2))))), ml.ml_colon(n, ml.ceil(ml.ml_mrdivide(ml.ml_add(n, 1), 2)), ml.ml_neg(1)))
+    dt = ml.ml_set_cow(dt, ml.ml_neg(ml.ml_get(dt, ml.ml_colon(1, ml.ceil(ml.ml_mrdivide(n, 2))))), ml.ml_colon(n, ml.ceil(ml.ml_mrdivide(ml.ml_add(n, 1), 2)), ml.ml_neg(1)))
     dt = ml.repmat(dt, 1, m)
     nn = ml.repmat(nn, 1, m)
     Dt = 1
@@ -85,7 +85,7 @@ def dct3_scaled(c: Any = _UNSET) -> Any:
     if c is not _UNSET:
         c = ml.ml_copy(c)
     v = ml.ml_empty()
-    c = ml.ml_set(c, ml.ml_mtimes(2, ml.ml_get(c, 1, ml.ML_COLON)), 1, ml.ML_COLON)
+    c = ml.ml_set_cow(c, ml.ml_mtimes(2, ml.ml_get(c, 1, ml.ML_COLON)), 1, ml.ML_COLON)
     v = chebfun.dct(c, 3)
     return v
 

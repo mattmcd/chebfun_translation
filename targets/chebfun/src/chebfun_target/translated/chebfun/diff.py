@@ -37,7 +37,7 @@ def diff(F: Any = _UNSET, n: Any = _UNSET, dim: Any = _UNSET) -> Any:
         F = diffFiniteDim(F, n)
     else:
         for k in ml.ml_iter(ml.ml_colon(1, ml.numel(F))):
-            F = ml.ml_set(F, diffContinuousDim(ml.ml_get(F, k), n), k)
+            F = ml.ml_set_cow(F, diffContinuousDim(ml.ml_get(F, k), n), k)
     return F
 
 def diffFiniteDim(f: Any = _UNSET, n: Any = _UNSET) -> Any:
@@ -54,7 +54,7 @@ def diffFiniteDim(f: Any = _UNSET, n: Any = _UNSET) -> Any:
         else:
             for j in ml.ml_iter(ml.ml_colon(1, n)):
                 for k in ml.ml_iter(ml.ml_colon(1, ml.ml_sub(numCols, j))):
-                    f = ml.ml_set(f, ml.ml_sub(ml.ml_get(f, ml.ml_add(k, 1)), ml.ml_get(f, k)), k)
+                    f = ml.ml_set_cow(f, ml.ml_sub(ml.ml_get(f, ml.ml_add(k, 1)), ml.ml_get(f, k)), k)
         f = ml.ml_get(f, ml.ml_colon(1, ml.ml_sub(numCols, n)))
     return f
 
@@ -69,7 +69,7 @@ def diffContinuousDim(f: Any = _UNSET, n: Any = _UNSET) -> Any:
         for l in ml.ml_iter(ml.ml_colon(1, ml.ml_sub(numFuns, 1))):
             jmp = ml.ml_sub(ml.get(ml.ml_cell_get(funs, ml.ml_add(l, 1)), 'lval'), ml.get(ml.ml_cell_get(funs, l), 'rval'))
             if ml.ml_bool(ml.any(ml.ml_gt(ml.abs(jmp), deltaTol))):
-                deltaMag = ml.ml_set(deltaMag, jmp, ml.ml_add(l, 1), ml.ML_COLON)
+                deltaMag = ml.ml_set_cow(deltaMag, jmp, ml.ml_add(l, 1), ml.ML_COLON)
         return deltaMag
 
     def makeDeltaFun(f: Any = _UNSET, deltaMag: Any = _UNSET) -> Any:
@@ -102,7 +102,7 @@ def diffContinuousDim(f: Any = _UNSET, n: Any = _UNSET) -> Any:
                 funs = ml.ml_cell_set(funs, makeDeltaFun(ml.ml_cell_get(funs, k), ml.ml_get(deltaMag, ml.ml_colon(k, ml.ml_add(k, 1)), ml.ML_COLON)), k)
     pointValues = chebfun.getValuesAtBreakpoints(funs)
     I = ml.isinf(infVals)
-    pointValues = ml.ml_set(pointValues, ml.ml_get(infVals, I), I)
+    pointValues = ml.ml_set_cow(pointValues, ml.ml_get(infVals, I), I)
     f = ml.ml_setfield(f, 'funs', funs)
     f = ml.ml_setfield(f, 'pointValues', pointValues)
     return f

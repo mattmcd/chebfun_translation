@@ -58,7 +58,7 @@ class chebmatrix(ml.MatlabObject):
         d = ml.zeros(ml.size(A))
         for j in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(A, 'blocks')))):
             if ml.ml_bool(ml.isa(ml.ml_cell_get(ml.ml_getfield(A, 'blocks', False), j), 'operatorBlock')):
-                d = ml.ml_set(d, ml.ml_getfield(ml.ml_cell_get(ml.ml_getfield(A, 'blocks', False), j), 'diffOrder'), j)
+                d = ml.ml_set_cow(d, ml.ml_getfield(ml.ml_cell_get(ml.ml_getfield(A, 'blocks', False), j), 'diffOrder'), j)
         return d
 
     def get_isNotDiffOrInt(L: Any) -> Any:
@@ -71,7 +71,7 @@ class chebmatrix(ml.MatlabObject):
         d = ml.zeros(ml.size(A))
         for j in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_getfield(A, 'blocks')))):
             if ml.ml_bool(ml.isa(ml.ml_cell_get(ml.ml_getfield(A, 'blocks', False), j), 'operatorBlock')):
-                d = ml.ml_set(d, ml.ml_getfield(ml.ml_cell_get(ml.ml_getfield(A, 'blocks', False), j), 'isNotDiffOrInt'), j)
+                d = ml.ml_set_cow(d, ml.ml_getfield(ml.ml_cell_get(ml.ml_getfield(A, 'blocks', False), j), 'isNotDiffOrInt'), j)
         return d
 
     def end(A: Any, k: Any = _UNSET, n: Any = _UNSET) -> Any:
@@ -122,14 +122,14 @@ class chebmatrix(ml.MatlabObject):
             if ml.ml_bool(ml.ml_not(ml.all(ml.isfinite(ml.ml_get(s, ml.ML_COLON))))):
                 ml.error('CHEBFUN:CHEBMATRIX:loglog:infBlock', 'LOGLOG plot of infinite blocks is not supported.')
             _cell_idx = ml.ml_colon(1, 3)
-            h = ml.ml_cell_set(h, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), ml.plot, A, *(varargin[0] if varargin else ())), _cell_idx)
+            h = ml.ml_cell_set(h, ml.ml_call_nargout(ml.ml_nargout_count(_cell_idx), ml.plot, A, *(varargin[0] if varargin else ())), _cell_idx)
             for j in ml.ml_iter(ml.ml_colon(1, 3)):
                 for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_cell_get(h, j)))):
                     xData = ml.get(ml.ml_get(ml.ml_cell_get(h, j), k), 'xData')
-                    xData = ml.ml_set(xData, 0, ml.ml_lt(xData, 0))
+                    xData = ml.ml_set_cow(xData, 0, ml.ml_lt(xData, 0))
                     ml.set(ml.ml_get(ml.ml_cell_get(h, j), k), 'yData', xData)
                     yData = ml.get(ml.ml_get(ml.ml_cell_get(h, j), k), 'yData')
-                    yData = ml.ml_set(yData, 0, ml.ml_lt(yData, 0))
+                    yData = ml.ml_set_cow(yData, 0, ml.ml_lt(yData, 0))
                     ml.set(ml.ml_get(ml.ml_cell_get(h, j), k), 'yData', yData)
             ml.set(gca, 'XScale', 'log', 'YScale', 'log')
             if ml.ml_bool(ml.ml_gt(_nargout, 0)):
@@ -152,11 +152,11 @@ class chebmatrix(ml.MatlabObject):
             if ml.ml_bool(ml.ml_not(ml.all(ml.isfinite(ml.ml_get(s, ml.ML_COLON))))):
                 ml.error('CHEBFUN:CHEBMATRIX:semilogx:infBlock', 'SEMILOGX plot of infinite blocks is not supported.')
             _cell_idx = ml.ml_colon(1, 3)
-            h = ml.ml_cell_set(h, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), ml.plot, A, *(varargin[0] if varargin else ())), _cell_idx)
+            h = ml.ml_cell_set(h, ml.ml_call_nargout(ml.ml_nargout_count(_cell_idx), ml.plot, A, *(varargin[0] if varargin else ())), _cell_idx)
             for j in ml.ml_iter(ml.ml_colon(1, 3)):
                 for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_cell_get(h, j)))):
                     xData = ml.get(ml.ml_get(ml.ml_cell_get(h, j), k), 'xData')
-                    xData = ml.ml_set(xData, 0, ml.ml_lt(xData, 0))
+                    xData = ml.ml_set_cow(xData, 0, ml.ml_lt(xData, 0))
                     ml.set(ml.ml_get(ml.ml_cell_get(h, j), k), 'xData', xData)
             ml.set(gca, 'XScale', 'log')
             if ml.ml_bool(ml.ml_gt(_nargout, 0)):
@@ -174,11 +174,11 @@ class chebmatrix(ml.MatlabObject):
             if ml.ml_bool(ml.ml_not(ml.all(ml.isfinite(ml.ml_get(s, ml.ML_COLON))))):
                 ml.error('CHEBFUN:CHEBMATRIX:semilogy:infBlock', 'SEMILOGY plot of infinite blocks is not supported.')
             _cell_idx = ml.ml_colon(1, 3)
-            h = ml.ml_cell_set(h, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), ml.plot, A, *(varargin[0] if varargin else ())), _cell_idx)
+            h = ml.ml_cell_set(h, ml.ml_call_nargout(ml.ml_nargout_count(_cell_idx), ml.plot, A, *(varargin[0] if varargin else ())), _cell_idx)
             for j in ml.ml_iter(ml.ml_colon(1, 3)):
                 for k in ml.ml_iter(ml.ml_colon(1, ml.numel(ml.ml_cell_get(h, j)))):
                     yData = ml.get(ml.ml_get(ml.ml_cell_get(h, j), k), 'yData')
-                    yData = ml.ml_set(yData, 0, ml.ml_lt(yData, 0))
+                    yData = ml.ml_set_cow(yData, 0, ml.ml_lt(yData, 0))
                     ml.set(ml.ml_get(ml.ml_cell_get(h, j), k), 'yData', yData)
             ml.set(gca, 'YScale', 'log')
             if ml.ml_bool(ml.ml_gt(_nargout, 0)):
@@ -190,7 +190,7 @@ class chebmatrix(ml.MatlabObject):
         if A is not _UNSET:
             A = ml.ml_copy(A)
         isCheb = ml.cellfun((lambda v: ml.isa(v, 'chebfun')), ml.ml_getfield(A, 'blocks'))
-        _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(A, 'blocks'), ml.cellfun((lambda varargin=varargin: (lambda v: ml.ml_dispatch('simplify', v, *(varargin[0] if varargin else ()))))(), ml.ml_get(ml.ml_getfield(A, 'blocks', False), isCheb), 'UniformOutput', ml.false), isCheb)
+        _nested_tmp = ml.ml_set_cow(ml.ml_getfield_or_empty(A, 'blocks'), ml.cellfun((lambda varargin=varargin: (lambda v: ml.ml_dispatch('simplify', v, *(varargin[0] if varargin else ()))))(), ml.ml_get(ml.ml_getfield(A, 'blocks', False), isCheb), 'UniformOutput', ml.false), isCheb)
         A = ml.ml_setfield(A, 'blocks', _nested_tmp)
         return A
 
@@ -205,8 +205,8 @@ class chebmatrix(ml.MatlabObject):
         isDoub = ml.cellfun((lambda v: ml.isfinite(ml.max(ml.size(v)))), ml.ml_getfield(A, 'blocks'))
         isCheb = ml.ml_and(ml.cellfun((lambda v: ml.isfinite(ml.min(ml.size(v)))), ml.ml_getfield(A, 'blocks')), ml.ml_not(isDoub))
         out = ml.ml_nan(ml.size(ml.ml_getfield(A, 'blocks')))
-        out = ml.ml_set(out, ml.cellfun((lambda v: ml.abs(v)), ml.ml_get(ml.ml_getfield(A, 'blocks', False), isDoub)), isDoub)
-        out = ml.ml_set(out, ml.cellfun((lambda v: ml.ml_dispatch('vscale', v)), ml.ml_get(ml.ml_getfield(A, 'blocks', False), isCheb)), isCheb)
+        out = ml.ml_set_cow(out, ml.cellfun((lambda v: ml.abs(v)), ml.ml_get(ml.ml_getfield(A, 'blocks', False), isDoub)), isDoub)
+        out = ml.ml_set_cow(out, ml.cellfun((lambda v: ml.ml_dispatch('vscale', v)), ml.ml_get(ml.ml_getfield(A, 'blocks', False), isCheb)), isCheb)
         return out
 
     def cellfun(op: Any, A: Any = _UNSET, *_varargin: Any) -> Any:
@@ -219,7 +219,7 @@ class chebmatrix(ml.MatlabObject):
         for k in ml.ml_iter(ml.ml_colon(ml.ml_sub(ml.numel(varargin), 1), 1, ml.ml_neg(1))):
             if ml.ml_bool(ml.strcmpi(ml.ml_cell_get(varargin, k), 'UniformOutput')):
                 uniOut = ml.ml_cell_get(varargin, ml.ml_add(k, 1))
-                varargin = ml.ml_set(varargin, ml.ml_empty(), ml.ml_colon(k, ml.ml_add(k, 1)))
+                varargin = ml.ml_set_cow(varargin, ml.ml_empty(), ml.ml_colon(k, ml.ml_add(k, 1)))
                 break
         varargin = ml.cellfun((lambda v: ml.ml_getfield(v, 'blocks')), varargin, 'UniformOutput', ml.false)
         if ml.ml_bool(ml.ml_not(uniOut)):
@@ -395,7 +395,7 @@ class chebmatrix(ml.MatlabObject):
         return A
 
     def integral(A: Any) -> Any:
-        A = ml.cellfun((lambda *_a: ml.ml_dispatch('integral', *_a)), A, 'UniformOutput', ml.true)
+        A = ml.cellfun(ml.integral, A, 'UniformOutput', ml.true)
         return A
 
     def imag(A: Any) -> Any:

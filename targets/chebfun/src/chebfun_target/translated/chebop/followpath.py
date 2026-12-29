@@ -66,7 +66,7 @@ def followpath(N: Any = _UNSET, lam0: Any = _UNSET, *_varargin: Any) -> Any:
                 stopfun = val
             elif ml.ml_switch_match(_switch_val, 'prefs'):
                 prefs = val
-            varargin = ml.ml_set(varargin, ml.ml_empty(), ml.ml_colon(1, 2))
+            varargin = ml.ml_set_cow(varargin, ml.ml_empty(), ml.ml_colon(1, 2))
         if ml.ml_bool(ml.isempty(stepinit)):
             stepinit = stepmax
         if ml.ml_bool(ml.isempty(uinit)):
@@ -97,11 +97,11 @@ def followpath(N: Any = _UNSET, lam0: Any = _UNSET, *_varargin: Any) -> Any:
         uquasi = ml.cell(1, ml.ml_add(maxstepno, 1))
         uquasi = ml.ml_cell_set(uquasi, uinit, 1)
         lamvec = ml.zeros(ml.ml_add(maxstepno, 1), 1)
-        lamvec = ml.ml_set(lamvec, lam0, 1)
+        lamvec = ml.ml_set_cow(lamvec, lam0, 1)
         mvec = ml.zeros(ml.ml_add(maxstepno, 1), 1)
         if ml.ml_bool(haveMeasure):
             measu = ml.ml_get(measure, uinit)
-            mvec = ml.ml_set(mvec, measu, 1)
+            mvec = ml.ml_set_cow(mvec, measu, 1)
             mstring = ml.func2str(measure)
             mstring = ml.ml_get(mstring, ml.ml_colon(ml.ml_add(ml.min(ml.strfind(mstring, ')')), 1), ml.ml_end(mstring, 0, 1)))
         if ml.ml_bool((ml.ml_bool(plotting) and ml.ml_bool(ml.ml_not(haveMeasure)))):
@@ -117,7 +117,7 @@ def followpath(N: Any = _UNSET, lam0: Any = _UNSET, *_varargin: Any) -> Any:
             ml.title('Bifurcation diagram')
             ml.xlabel('\\lambda')
             ml.ylabel(mstring)
-            drawnow
+            ml.drawnow()
             shg
         dom = domain(uinit)
         x = chebfun((lambda x: x), domain(uinit))
@@ -164,8 +164,8 @@ def followpath(N: Any = _UNSET, lam0: Any = _UNSET, *_varargin: Any) -> Any:
             counter = ml.ml_add(counter, 1)
             if ml.ml_bool(haveMeasure):
                 measu = ml.ml_get(measure, u)
-                mvec = ml.ml_set(mvec, measu, counter)
-            lamvec = ml.ml_set(lamvec, lam, counter)
+                mvec = ml.ml_set_cow(mvec, measu, counter)
+            lamvec = ml.ml_set_cow(lamvec, lam, counter)
             if ml.ml_bool(printing):
                 if ml.ml_bool(haveMeasure):
                     ml.fprintf('%3i \\t   %2i \\t   %6.2e \\t %6.4f     %6.2e \\n', counter, newtonIter, lam, sl, measu)
@@ -188,7 +188,7 @@ def followpath(N: Any = _UNSET, lam0: Any = _UNSET, *_varargin: Any) -> Any:
                 ml.title('Bifurcation diagram')
                 ml.xlabel('\\lambda')
                 ml.ylabel(mstring)
-                drawnow
+                ml.drawnow()
                 shg
             if ml.ml_bool(ml.ml_le(newtonIter, 3)):
                 sl = ml.min(ml.ml_mtimes(sl, 2), stepmax)
@@ -199,9 +199,9 @@ def followpath(N: Any = _UNSET, lam0: Any = _UNSET, *_varargin: Any) -> Any:
             uquasi = ml.ml_cell_set(uquasi, u, counter)
             if ml.ml_bool(ml.ml_get(stopfun, u, lam)):
                 break
-        uquasi = ml.ml_set(uquasi, ml.ml_empty(), ml.ml_colon(ml.ml_add(counter, 1), ml.ml_end(uquasi, 0, 1)))
-        lamvec = ml.ml_set(lamvec, ml.ml_empty(), ml.ml_colon(ml.ml_add(counter, 1), ml.ml_end(lamvec, 0, 1)))
-        mvec = ml.ml_set(mvec, ml.ml_empty(), ml.ml_colon(ml.ml_add(counter, 1), ml.ml_end(mvec, 0, 1)))
+        uquasi = ml.ml_set_cow(uquasi, ml.ml_empty(), ml.ml_colon(ml.ml_add(counter, 1), ml.ml_end(uquasi, 0, 1)))
+        lamvec = ml.ml_set_cow(lamvec, ml.ml_empty(), ml.ml_colon(ml.ml_add(counter, 1), ml.ml_end(lamvec, 0, 1)))
+        mvec = ml.ml_set_cow(mvec, ml.ml_empty(), ml.ml_colon(ml.ml_add(counter, 1), ml.ml_end(mvec, 0, 1)))
         uquasi = chebfun(chebmatrix(uquasi))
         lamfun = chebfun.spline(ml.linspace(0, 1, ml.length(lamvec)), lamvec)
         mfun = chebfun.spline(ml.linspace(0, 1, ml.length(lamvec)), mvec)

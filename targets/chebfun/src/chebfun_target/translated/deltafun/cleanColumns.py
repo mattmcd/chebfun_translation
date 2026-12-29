@@ -28,8 +28,8 @@ def cleanColumns(A: Any = _UNSET, v: Any = _UNSET, pref: Any = _UNSET) -> Any:
         j = 1
         for k in ml.ml_iter(ml.ml_colon(1, m)):
             if ml.ml_bool(ml.ml_lt(ml.max(ml.abs(ml.ml_get(A, ml.ML_COLON, j))), deltaTol)):
-                v = ml.ml_set(v, ml.ml_empty(), j)
-                A = ml.ml_set(A, ml.ml_empty(), ml.ML_COLON, j)
+                v = ml.ml_set_cow(v, ml.ml_empty(), j)
+                A = ml.ml_set_cow(A, ml.ml_empty(), ml.ML_COLON, j)
             else:
                 j = ml.ml_add(j, 1)
         return ml.ml_return_n(_nargout, A, v)

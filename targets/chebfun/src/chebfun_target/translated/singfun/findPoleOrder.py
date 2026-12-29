@@ -32,8 +32,8 @@ def poleOrderFinder(fvals: Any = _UNSET, x: Any = _UNSET) -> Any:
     smoothVals = ml.ml_empty()
     smoothVals = ml.abs(fvals)
     ind = ml.isinf(smoothVals)
-    smoothVals = ml.ml_set(smoothVals, ml.ml_empty(), ind)
-    x = ml.ml_set(x, ml.ml_empty(), ind)
+    smoothVals = ml.ml_set_cow(smoothVals, ml.ml_empty(), ind)
+    x = ml.ml_set_cow(x, ml.ml_empty(), ind)
     if ml.ml_bool(ml.any(ml.isinf(smoothVals))):
         ml.error('CHEBFUN:SINGFUN:findPoleOrder:infEval', 'Function returned inf value.')
     if ml.ml_bool(ml.any(ml.isnan(smoothVals))):

@@ -109,7 +109,7 @@ def svds(A: Any = _UNSET, *_varargin: Any) -> Any:
         if ml.ml_bool(ml.any(ml.ml_ne(ml.imag(ml.diag(D)), 0))):
             ml.error('CHEBFUN:LINOP:svds:real', 'Computed singular values are not strictly real.')
         D = ml.diag(D)
-        D = ml.ml_set(D, 0, ml.ml_lt(ml.abs(D), ml.ml_mtimes(ml.ml_getfield(prefs, 'bvpTol'), ml.max(ml.abs(D)))))
+        D = ml.ml_set_cow(D, 0, ml.ml_lt(ml.abs(D), ml.ml_mtimes(ml.ml_getfield(prefs, 'bvpTol'), ml.max(ml.abs(D)))))
         _out_0, _out_1 = ml.ml_call_nargout(2, ml.sort, ml.ml_rdivide(1, D), 'descend')
         D = _out_0
         id = _out_1
@@ -118,11 +118,11 @@ def svds(A: Any = _UNSET, *_varargin: Any) -> Any:
         Q = ml.ml_get(Q, ml.ML_COLON, ml.ml_colon(k, 1, ml.ml_neg(1)))
         V = ml.ml_get(Q, ml.ml_colon(1, n), ml.ML_COLON)
         nrmV = ml.sqrt(ml.diag(ml.ml_mtimes(ml.ml_ctranspose(V), V)))
-        nrmV = ml.ml_set(nrmV, 1, ml.ml_lt(nrmV, ml.ml_getfield(prefs, 'bvpTol')))
+        nrmV = ml.ml_set_cow(nrmV, 1, ml.ml_lt(nrmV, ml.ml_getfield(prefs, 'bvpTol')))
         V = ml.ml_mtimes(V, ml.diag(ml.ml_rdivide(1, nrmV)))
         U = ml.ml_get(Q, ml.ml_colon(ml.ml_add(n, 1), ml.ml_end(Q, 0, 2)), ml.ML_COLON)
         nrmU = ml.sqrt(ml.diag(ml.ml_mtimes(ml.ml_ctranspose(U), U)))
-        nrmU = ml.ml_set(nrmU, 1, ml.ml_lt(nrmU, ml.ml_getfield(prefs, 'bvpTol')))
+        nrmU = ml.ml_set_cow(nrmU, 1, ml.ml_lt(nrmU, ml.ml_getfield(prefs, 'bvpTol')))
         nrmU = ml.ml_rdivide(1, nrmU)
         U = ml.ml_mtimes(U, ml.diag(nrmU))
         if ml.ml_bool(ml.ml_le(_nargout, 1)):

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from collections.abc import Iterator
 from typing import Any
 
@@ -29,7 +30,14 @@ ML_COLON: slice = slice(None)
 
 
 def _is_matlab_obj(x: Any) -> bool:
-    return isinstance(x, (MatlabObject, MatlabStruct)) or ml_object_class(x) is not None
+    t = type(x)
+    if t is float or t is int or t is bool or t is complex or t is str:
+        return False
+    if t is np.ndarray:
+        if x.dtype.kind != "O":
+            return False
+        return x.size > 0 and isinstance(x.flat[0], MatlabObject)
+    return isinstance(x, (MatlabObject, MatlabStruct))
 
 
 def ml_empty(dtype: Any = np.float64) -> NDArray[Any]:
@@ -129,6 +137,17 @@ def ml_bool(x: Any) -> bool:
     Empty arrays are ``False``; non-empty arrays are ``True`` iff every element
     is non-zero.
     """
+    t = type(x)
+    if t is bool:
+        return bool(x)
+    if t is np.ndarray:
+        if x.size == 1:
+            return bool(x.item() != 0)
+        if x.size == 0:
+            return False
+        return bool(np.all(x != 0))
+    if t is int or t is float or t is complex:
+        return bool(x != 0)
     if isinstance(x, (bool, np.bool_)):
         return bool(x)
     if isinstance(x, (int, float, complex, np.number)):
@@ -529,6 +548,22 @@ def ml_get(arr: Any, *indices: Any) -> Any:
         if isinstance(idx, slice) and idx == ML_COLON:
             return a.reshape((-1, 1), order="F")
 
+        # Fast O(1) path for 1D scalar indexing on 2D numeric/bool arrays
+        if a.ndim == 2 and a.dtype.kind in ("b", "i", "u", "f", "c"):
+            pos_fast = _try_scalar_pos(idx)
+            if pos_fast is not None:
+                if pos_fast < 0 or pos_fast >= a.size:
+                    msg = f"Linear index {pos_fast + 1} exceeds array size {a.size}"
+                    raise IndexError(msg)
+                nr, nc = a.shape
+                if nr == 1:
+                    val_item = a[0, pos_fast]
+                elif nc == 1:
+                    val_item = a[pos_fast, 0]
+                else:
+                    val_item = a[pos_fast % nr, pos_fast // nr]
+                return np.array([[val_item]], dtype=a.dtype)
+
         flat = a.ravel(order="F")
         if isinstance(idx, np.ndarray) and idx.dtype == np.bool_:
             mask = idx.ravel(order="F")
@@ -560,11 +595,24 @@ def ml_get(arr: Any, *indices: Any) -> Any:
         return selected.reshape(idx_arr.shape, order="F")
 
     if len(indices) == 2:
+        if a.ndim == 2 and a.dtype.kind in ("b", "i", "u", "f", "c"):
+            r_fast = _try_scalar_pos(indices[0])
+            c_fast = _try_scalar_pos(indices[1])
+            if r_fast is not None and c_fast is not None:
+                if r_fast < 0 or r_fast >= a.shape[0] or c_fast < 0 or c_fast >= a.shape[1]:
+                    msg = (
+                        f"Index ({r_fast + 1}, {c_fast + 1}) exceeds array dimensions "
+                        f"{a.shape}"
+                    )
+                    raise IndexError(msg)
+                return np.array([[a[r_fast, c_fast]]], dtype=a.dtype)
         if a.ndim > 2:
             a = a.reshape((a.shape[0], -1), order="F")
         rows, _ = _normalize_1d_index(indices[0], a.shape[0])
         cols, _ = _normalize_1d_index(indices[1], a.shape[1])
         sub = a[np.ix_(rows, cols)]
+        if sub.dtype.kind in ("U", "S") and sub.size == 1:
+            return str(sub.flat[0])
         if (
             sub.dtype == object
             and sub.size == 1
@@ -637,11 +685,117 @@ def _grow_2d(arr: NDArray[Any], new_rows: int, new_cols: int) -> NDArray[Any]:
     return grown
 
 
+def _try_scalar_pos(idx: Any) -> int | None:
+    """Return 0-based int index if *idx* is a non-boolean numeric scalar, else None."""
+    if isinstance(idx, (bool, np.bool_, slice)):
+        return None
+    if isinstance(idx, (int, np.integer)):
+        return int(idx) - 1
+    if isinstance(idx, (float, np.floating)):
+        return int(round(float(idx))) - 1
+    if isinstance(idx, np.ndarray):
+        if idx.size == 1 and idx.dtype.kind in ("i", "u", "f", "c"):
+            v = idx.item()
+            if isinstance(v, complex):
+                v = v.real
+            return int(round(float(v))) - 1
+    return None
+
+
+def _try_scalar_val(value: Any, target_dtype: np.dtype[Any]) -> tuple[bool, Any]:
+    """Return ``(True, scalar)`` if *value* fits *target_dtype* without upcasting."""
+    if isinstance(value, (bool, np.bool_)):
+        if np.result_type(target_dtype, np.bool_) == target_dtype:
+            return True, value
+        return False, None
+    if isinstance(value, (int, np.integer)):
+        if (
+            target_dtype.kind in ("f", "c")
+            or np.result_type(target_dtype, np.int64) == target_dtype
+        ):
+            return True, value
+        return False, None
+    if isinstance(value, (float, np.floating)):
+        if (
+            target_dtype.kind in ("f", "c")
+            and np.result_type(target_dtype, np.float64) == target_dtype
+        ):
+            return True, value
+        return False, None
+    if isinstance(value, (complex, np.complexfloating)):
+        if (
+            target_dtype.kind == "c"
+            and np.result_type(target_dtype, np.complex128) == target_dtype
+        ):
+            return True, value
+        return False, None
+    if isinstance(value, np.ndarray):
+        if (
+            value.size == 1
+            and value.dtype.kind in ("b", "i", "u", "f", "c")
+            and np.result_type(target_dtype, value.dtype) == target_dtype
+        ):
+            return True, value.item()
+    return False, None
+
+
+def ml_set_cow(arr: Any, value: Any, *indices: Any) -> Any:
+    """Copy-on-write ``ml_set`` for compiler-emitted ``x = ml_set_cow(x, ...)`` writes.
+
+    Mutates *arr* in place in O(1) when *arr* is an unaliased, writeable, owned numeric
+    ``ndarray`` (``sys.getrefcount(arr) <= 3`` and ``arr.base is None``); otherwise falls
+    back to copy-preserving semantics identical to :func:`ml_set`.
+    """
+    can_mutate = (
+        isinstance(arr, np.ndarray)
+        and arr.base is None
+        and arr.flags.writeable
+        and arr.dtype.kind in ("b", "i", "u", "f", "c")
+        and hasattr(sys, "getrefcount")
+        and sys.getrefcount(arr) <= 3
+    )
+    if can_mutate and arr.ndim == 2:
+        n_idx = len(indices)
+        if n_idx == 1:
+            pos = _try_scalar_pos(indices[0])
+            if pos is not None and 0 <= pos < arr.size:
+                ok, sval = _try_scalar_val(value, arr.dtype)
+                if ok:
+                    nr, nc = arr.shape
+                    if nr == 1:
+                        arr[0, pos] = sval
+                    elif nc == 1:
+                        arr[pos, 0] = sval
+                    else:
+                        arr[pos % nr, pos // nr] = sval
+                    return arr
+        elif n_idx == 2:
+            r_pos = _try_scalar_pos(indices[0])
+            c_pos = _try_scalar_pos(indices[1])
+            if (
+                r_pos is not None
+                and c_pos is not None
+                and 0 <= r_pos < arr.shape[0]
+                and 0 <= c_pos < arr.shape[1]
+            ):
+                ok, sval = _try_scalar_val(value, arr.dtype)
+                if ok:
+                    arr[r_pos, c_pos] = sval
+                    return arr
+    return _ml_set_impl(arr, value, indices, can_mutate=can_mutate)
+
+
 def ml_set(arr: Any, value: Any, *indices: Any) -> Any:
     """1-based MATLAB indexed assignment ``a(i) = v`` or ``a(i, j) = v`` with auto-growth/delete."""
+    return _ml_set_impl(arr, value, indices, can_mutate=False)
+
+
+def _ml_set_impl(
+    arr: Any, value: Any, indices: tuple[Any, ...], *, can_mutate: bool
+) -> Any:
     indices = tuple(_flatten_csl(indices))
     if isinstance(arr, MatlabObject):
-        if _caller_inside_class(arr):
+        if _caller_inside_class(arr, depth=3):
             if len(indices) == 1 and (
                 (isinstance(indices[0], slice) and indices[0] == ML_COLON)
                 or _is_scalar_one(indices[0])
@@ -650,8 +804,32 @@ def ml_set(arr: Any, value: Any, *indices: Any) -> Any:
         else:
             return ml_subsasgn(arr, value, *indices)
     obj_cls = ml_object_class(arr)
-    if obj_cls is not None and not _caller_inside_class(arr) and hasattr(obj_cls, "subsasgn"):
+    if (
+        obj_cls is not None
+        and not _caller_inside_class(arr, depth=3)
+        and hasattr(obj_cls, "subsasgn")
+    ):
         return ml_subsasgn(arr, value, *indices)
+    if isinstance(arr, str):
+        val_empty = (isinstance(value, np.ndarray) and value.size == 0) or (
+            isinstance(value, str) and len(value) == 0
+        ) or (isinstance(value, list) and len(value) == 0)
+        if len(indices) == 1:
+            idx = indices[0]
+            if val_empty:
+                if isinstance(idx, slice) and idx == ML_COLON:
+                    return ""
+                positions, _ = _normalize_1d_index(idx, len(arr))
+                drop = set(int(p) for p in positions)
+                return "".join(ch for i, ch in enumerate(arr) if i not in drop)
+            positions, req = _extract_1d_write_positions(idx, len(arr))
+            chars = list(arr)
+            while len(chars) < req:
+                chars.append(" ")
+            rep = str(value)
+            for k_i, pos in enumerate(positions):
+                chars[int(pos)] = rep[k_i] if k_i < len(rep) else (rep[0] if rep else " ")
+            return "".join(chars)
     if sp_sparse.issparse(arr):
         val_arr = ml_array(value)
         if len(indices) == 2 and val_arr.size == 0:
@@ -805,13 +983,17 @@ def ml_set(arr: Any, value: Any, *indices: Any) -> Any:
             if len(non_colon) == 0:
                 return np.empty((0, 0), dtype=a.dtype)
 
-    a = _promote_dtype_for_set(a, val)
+    a_promoted = _promote_dtype_for_set(a, val)
+    if a_promoted is not a:
+        can_mutate = True
+    a = a_promoted
 
     if len(indices) == 1:
         idx = indices[0]
         if isinstance(idx, slice) and idx == ML_COLON:
             if val.size == 1:
-                a = a.copy()
+                if not can_mutate:
+                    a = a.copy()
                 a[...] = val.reshape(-1)[0]
                 return a
             return val.reshape(a.shape, order="F")
@@ -827,6 +1009,7 @@ def ml_set(arr: Any, value: Any, *indices: Any) -> Any:
             ):
                 return value
             a = np.zeros((1, req), dtype=a.dtype)
+            can_mutate = True
         elif req > a.size:
             if a.shape[0] <= 1:
                 a = _grow_2d(a, 1, req)
@@ -834,10 +1017,19 @@ def ml_set(arr: Any, value: Any, *indices: Any) -> Any:
                 a = _grow_2d(a, req, 1)
             else:
                 a = _grow_2d(a, 1, req)
-        else:
+            can_mutate = True
+        elif not can_mutate:
             a = a.copy()
 
         if positions.size == 0:
+            return a
+
+        if a.ndim == 2 and (a.shape[0] == 1 or a.shape[1] == 1):
+            flat_view = a.reshape(-1)
+            if val.size == 1:
+                flat_view[positions] = val.reshape(-1)[0]
+            else:
+                flat_view[positions] = val.ravel(order="F")
             return a
 
         flat = a.ravel(order="F")
@@ -858,7 +1050,11 @@ def ml_set(arr: Any, value: Any, *indices: Any) -> Any:
 
         rows, req_r = _extract_1d_write_positions(row_idx, cur_r)
         cols, req_c = _extract_1d_write_positions(col_idx, cur_c)
-        a = _grow_2d(a, req_r, req_c).copy()
+        grown = _grow_2d(a, req_r, req_c)
+        if grown is not a:
+            a = grown
+        elif not can_mutate:
+            a = a.copy()
 
         if rows.size == 0 or cols.size == 0:
             return a
@@ -869,7 +1065,20 @@ def ml_set(arr: Any, value: Any, *indices: Any) -> Any:
             a[np.ix_(rows, cols)] = val.reshape((rows.size, cols.size), order="F")
         return a
 
-    # General N-D indexed assignment (3D+ with MATLAB auto-growth)
+    # General N-D indexed assignment (3D+ with MATLAB auto-growth / deletion)
+    if val.size == 0:
+        non_colon_axes = [
+            d for d, idx_d in enumerate(indices) if not _is_colon_index(idx_d)
+        ]
+        if len(non_colon_axes) == 1:
+            ax = non_colon_axes[0]
+            if ax < a.ndim:
+                pos_del, _ = _extract_1d_write_positions(indices[ax], a.shape[ax])
+                valid = pos_del[(pos_del >= 0) & (pos_del < a.shape[ax])]
+                if valid.size > 0:
+                    return np.delete(a, valid.astype(np.int32), axis=ax)
+            return a.copy()
+        return a.copy()
     nd = len(indices)
     if a.ndim < nd:
         a = a.reshape(a.shape + (1,) * (nd - a.ndim))
@@ -1071,7 +1280,51 @@ def _dispatch_unop(method_name: str, a: Any) -> tuple[bool, Any]:
     return False, None
 
 
+def _complex_div_fixup(
+    aa: NDArray[Any], bb: NDArray[Any], res: NDArray[Any]
+) -> NDArray[Any]:
+    """Apply C99 Annex G / MATLAB complex infinity division rules where NumPy produces NaN."""
+    a_bc, b_bc = np.broadcast_arrays(aa, bb)
+    out = np.asarray(res, dtype=np.complex128).copy()
+    nan_mask = np.isnan(out)
+    finite_over_inf = nan_mask & np.isfinite(a_bc) & np.isinf(b_bc)
+    if np.any(finite_over_inf):
+        out[finite_over_inf] = 0.0 + 0.0j
+    inf_over_finite = nan_mask & np.isinf(a_bc) & np.isfinite(b_bc) & (b_bc != 0)
+    if np.any(inf_over_finite):
+        ar = np.real(a_bc[inf_over_finite])
+        ai = np.imag(a_bc[inf_over_finite])
+        br = np.real(b_bc[inf_over_finite])
+        bi = np.imag(b_bc[inf_over_finite])
+        denom = br * br + bi * bi
+        with np.errstate(invalid="ignore"):
+            p1 = np.where((ar == 0) | (br == 0), 0.0, ar * br)
+            p2 = np.where((ai == 0) | (bi == 0), 0.0, ai * bi)
+            p3 = np.where((ai == 0) | (br == 0), 0.0, ai * br)
+            p4 = np.where((ar == 0) | (bi == 0), 0.0, ar * bi)
+        c_out = np.empty(denom.shape, dtype=np.complex128)
+        c_out.real = (p1 + p2) / denom
+        c_out.imag = (p3 - p4) / denom
+        out[inf_over_finite] = c_out
+    return out
+
+
 def ml_add(a: Any, b: Any) -> Any:
+    ta, tb = type(a), type(b)
+    if ta is np.ndarray and a.ndim == 2 and a.dtype.kind in ("f", "c"):
+        if tb is np.ndarray and b.ndim == 2 and b.dtype.kind in ("f", "c"):
+            return a + b
+        if tb is int or tb is float:
+            return a + b
+    elif (
+        (ta is int or ta is float)
+        and tb is np.ndarray
+        and b.ndim == 2
+        and b.dtype.kind in ("f", "c")
+    ):
+        return a + b
+    elif (ta is int or ta is float) and (tb is int or tb is float):
+        return np.array([[float(a + b)]], dtype=np.float64)
     if _is_matlab_obj(a) or _is_matlab_obj(b):
         ok, res = _dispatch_binop("plus", a, b)
         if ok:
@@ -1087,6 +1340,21 @@ def ml_add(a: Any, b: Any) -> Any:
 
 
 def ml_sub(a: Any, b: Any) -> Any:
+    ta, tb = type(a), type(b)
+    if ta is np.ndarray and a.ndim == 2 and a.dtype.kind in ("f", "c"):
+        if tb is np.ndarray and b.ndim == 2 and b.dtype.kind in ("f", "c"):
+            return a - b
+        if tb is int or tb is float:
+            return a - b
+    elif (
+        (ta is int or ta is float)
+        and tb is np.ndarray
+        and b.ndim == 2
+        and b.dtype.kind in ("f", "c")
+    ):
+        return a - b
+    elif (ta is int or ta is float) and (tb is int or tb is float):
+        return np.array([[float(a - b)]], dtype=np.float64)
     if _is_matlab_obj(a) or _is_matlab_obj(b):
         ok, res = _dispatch_binop("minus", a, b)
         if ok:
@@ -1102,6 +1370,11 @@ def ml_sub(a: Any, b: Any) -> Any:
 
 
 def ml_neg(a: Any) -> Any:
+    ta = type(a)
+    if ta is np.ndarray and a.ndim == 2 and a.dtype.kind in ("f", "c"):
+        return -a
+    if ta is int or ta is float:
+        return np.array([[float(-a)]], dtype=np.float64)
     if _is_matlab_obj(a):
         ok, res = _dispatch_unop("uminus", a)
         if ok:
@@ -1130,6 +1403,21 @@ def ml_pos(a: Any) -> Any:
 
 
 def ml_times(a: Any, b: Any) -> Any:
+    ta, tb = type(a), type(b)
+    if ta is np.ndarray and a.ndim == 2 and a.dtype.kind in ("f", "c"):
+        if tb is np.ndarray and b.ndim == 2 and b.dtype.kind in ("f", "c"):
+            return a * b
+        if tb is int or tb is float:
+            return a * b
+    elif (
+        (ta is int or ta is float)
+        and tb is np.ndarray
+        and b.ndim == 2
+        and b.dtype.kind in ("f", "c")
+    ):
+        return a * b
+    elif (ta is int or ta is float) and (tb is int or tb is float):
+        return np.array([[float(a * b)]], dtype=np.float64)
     if _is_matlab_obj(a) or _is_matlab_obj(b):
         ok, res = _dispatch_binop("times", a, b)
         if ok:
@@ -1151,6 +1439,23 @@ def ml_times(a: Any, b: Any) -> Any:
 
 
 def ml_mtimes(a: Any, b: Any) -> Any:
+    ta, tb = type(a), type(b)
+    if ta is np.ndarray and a.ndim == 2 and a.dtype.kind in ("f", "c"):
+        if tb is np.ndarray and b.ndim == 2 and b.dtype.kind in ("f", "c"):
+            if a.size == 1 or b.size == 1:
+                return a * b
+            return a @ b
+        if tb is int or tb is float:
+            return a * b
+    elif (
+        (ta is int or ta is float)
+        and tb is np.ndarray
+        and b.ndim == 2
+        and b.dtype.kind in ("f", "c")
+    ):
+        return a * b
+    elif (ta is int or ta is float) and (tb is int or tb is float):
+        return np.array([[float(a * b)]], dtype=np.float64)
     if _is_matlab_obj(a) or _is_matlab_obj(b):
         ok, res = _dispatch_binop("mtimes", a, b)
         if ok:
@@ -1180,8 +1485,12 @@ def ml_rdivide(a: Any, b: Any) -> Any:
         if ok:
             return res
         return a / b
+    aa, bb = ml_array(a), ml_array(b)
     with np.errstate(divide="ignore", invalid="ignore"):
-        return ml_array(a) / ml_array(b)
+        res = aa / bb
+    if np.iscomplexobj(res) and np.isnan(res).any():
+        res = _complex_div_fixup(aa, bb, res)
+    return res
 
 
 def ml_ldivide(a: Any, b: Any) -> Any:
@@ -1190,8 +1499,12 @@ def ml_ldivide(a: Any, b: Any) -> Any:
         if ok:
             return res
         return b / a
+    aa, bb = ml_array(a), ml_array(b)
     with np.errstate(divide="ignore", invalid="ignore"):
-        return ml_array(b) / ml_array(a)
+        res = bb / aa
+    if np.iscomplexobj(res) and np.isnan(res).any():
+        res = _complex_div_fixup(bb, aa, res)
+    return res
 
 
 def ml_mrdivide(a: Any, b: Any, *extra: Any) -> Any:
@@ -1203,7 +1516,10 @@ def ml_mrdivide(a: Any, b: Any, *extra: Any) -> Any:
     aa, bb = ml_array(a), ml_array(b)
     if _is_scalar_array(bb):
         with np.errstate(divide="ignore", invalid="ignore"):
-            return aa / bb
+            res = aa / bb
+        if np.iscomplexobj(res) and np.isnan(res).any():
+            res = _complex_div_fixup(aa, bb, res)
+        return res
     return ml_mldivide(bb.T, aa.T).T
 
 

@@ -39,9 +39,9 @@ def mergeColumns(A: Any = _UNSET, v: Any = _UNSET, pref: Any = _UNSET) -> Any:
             vcMax = ml.max(ml.abs(ml.ml_horzcat(ml.ml_get(v, j), ml.ml_get(v, ml.ml_sub(j, 1)))))
             p = ml.ml_or(p, ml.ml_lt(ml.ml_mrdivide(ml.abs(ml.ml_sub(ml.ml_get(v, j), ml.ml_get(v, ml.ml_sub(j, 1)))), vcMax), tol))
             if ml.ml_bool(p):
-                A = ml.ml_set(A, ml.ml_add(ml.ml_get(A, ml.ML_COLON, ml.ml_sub(j, 1)), ml.ml_get(A, ml.ML_COLON, j)), ml.ML_COLON, ml.ml_sub(j, 1))
-                A = ml.ml_set(A, ml.ml_empty(), ml.ML_COLON, j)
-                v = ml.ml_set(v, ml.ml_empty(), j)
+                A = ml.ml_set_cow(A, ml.ml_add(ml.ml_get(A, ml.ML_COLON, ml.ml_sub(j, 1)), ml.ml_get(A, ml.ML_COLON, j)), ml.ML_COLON, ml.ml_sub(j, 1))
+                A = ml.ml_set_cow(A, ml.ml_empty(), ml.ML_COLON, j)
+                v = ml.ml_set_cow(v, ml.ml_empty(), j)
                 I = ml.ml_horzcat(I, k)
             else:
                 j = ml.ml_add(j, 1)

@@ -101,8 +101,8 @@ def pcg(L: Any = _UNSET, f: Any = _UNSET, tol: Any = _UNSET, maxit: Any = _UNSET
             basis = ml.ml_power(x, ml.ml_colon(0, 4))
             A = ml.zeros(4, ml.size(basis, 2))
             for jj in ml.ml_iter(ml.ml_colon(1, ml.size(basis, 2))):
-                A = ml.ml_set(A, ml.feval(ml.ml_get(R1, ml.ml_get(R2, ml.ml_get(L, ml.ml_get(basis, ml.ML_COLON, jj)))), ml.ml_ctranspose(ml.ml_get(dom, ml.ml_horzcat(1, ml.length(dom))))), ml.ml_colon(1, 2), jj)
-                A = ml.ml_set(A, ml.feval(ml.ml_get(basis, ml.ML_COLON, jj), ml.ml_ctranspose(ml.ml_get(dom, ml.ml_horzcat(1, ml.length(dom))))), ml.ml_colon(3, 4), jj)
+                A = ml.ml_set_cow(A, ml.feval(ml.ml_get(R1, ml.ml_get(R2, ml.ml_get(L, ml.ml_get(basis, ml.ML_COLON, jj)))), ml.ml_ctranspose(ml.ml_get(dom, ml.ml_horzcat(1, ml.length(dom))))), ml.ml_colon(1, 2), jj)
+                A = ml.ml_set_cow(A, ml.feval(ml.ml_get(basis, ml.ML_COLON, jj), ml.ml_ctranspose(ml.ml_get(dom, ml.ml_horzcat(1, ml.length(dom))))), ml.ml_colon(3, 4), jj)
             b = ml.ml_vertcat(ml.feval(ml.ml_get(R1, R2f), ml.ml_ctranspose(ml.ml_get(dom, ml.ml_horzcat(1, ml.length(dom))))), left_bc, right_bc)
             ml.warning('off', 'all')
             z = ml.ml_mtimes(basis, ml.ml_mldivide(A, b))
@@ -127,7 +127,7 @@ def pcg(L: Any = _UNSET, f: Any = _UNSET, tol: Any = _UNSET, maxit: Any = _UNSET
             u = ml.ml_get(R1, ml.ml_get(Pi, u))
             return ml.ml_return_n(_nargout, u, flag, relres, iter, resvec)
         resvec = ml.zeros(ml.ml_add(maxit, 1), 1)
-        resvec = ml.ml_set(resvec, normr, 1, ml.ML_COLON)
+        resvec = ml.ml_set_cow(resvec, normr, 1, ml.ML_COLON)
         normrmin = normr
         stag = 0
         moresteps = 0
@@ -159,11 +159,11 @@ def pcg(L: Any = _UNSET, f: Any = _UNSET, tol: Any = _UNSET, maxit: Any = _UNSET
                 stag = 0
             normr = ml.sqrt(rho)
             normr_act = normr
-            resvec = ml.ml_set(resvec, normr, ml.ml_add(ii, 1), 1)
+            resvec = ml.ml_set_cow(resvec, normr, ml.ml_add(ii, 1), 1)
             if ml.ml_bool((ml.ml_bool((ml.ml_bool(ml.ml_le(normr, tolf)) or ml.ml_bool(ml.ml_ge(stag, maxstagsteps)))) or ml.ml_bool(moresteps))):
                 r = ml.ml_sub(g, ml.ml_get(T, u))
                 normr_act = ml.norm(r)
-                resvec = ml.ml_set(resvec, normr_act, ml.ml_add(ii, 1), 1)
+                resvec = ml.ml_set_cow(resvec, normr_act, ml.ml_add(ii, 1), 1)
                 if ml.ml_bool(ml.ml_le(normr_act, tolf)):
                     flag = 0
                     iter = ii

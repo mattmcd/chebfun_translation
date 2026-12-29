@@ -66,8 +66,8 @@ def sum(f: Any = _UNSET) -> Any:
             m0 = ml.ml_mrdivide(ml.ml_mtimes(ml.gamma(ml.ml_add(r, 0.5)), ml.sqrt(ml.pi)), ml.gamma(ml.ml_add(r, 1)))
             k = ml.ml_colon(1, ml.floor(ml.ml_mrdivide(ml.ml_sub(n, 1), 2)))
             m = ml.ml_mtimes(m0, ml.ml_horzcat(1, ml.cumprod(ml.ml_rdivide(ml.ml_sub(ml.ml_sub(k, r), 1), ml.ml_add(k, r)))))
-            M = ml.ml_set(M, m, ml.ml_colon(1, n, 2))
-            M = ml.ml_set(M, 0, ml.ml_colon(2, n, 2))
+            M = ml.ml_set_cow(M, m, ml.ml_colon(1, n, 2))
+            M = ml.ml_set_cow(M, 0, ml.ml_colon(2, n, 2))
         else:
             b = ml.ml_get(ml.ml_getfield(f, 'exponents', False), 2)
             c1 = ml.ml_add(a, 1)
@@ -77,11 +77,11 @@ def sum(f: Any = _UNSET) -> Any:
             c5 = ml.ml_sub(a, b)
             c0 = ml.ml_mtimes(ml.ml_mpower(2, c3), ml.beta(c1, c2))
             M = ml.zeros(1, n)
-            M = ml.ml_set(M, 1, 1)
+            M = ml.ml_set_cow(M, 1, 1)
             if ml.ml_bool(ml.ml_gt(n, 1)):
-                M = ml.ml_set(M, ml.ml_mrdivide(c5, c4), 2)
+                M = ml.ml_set_cow(M, ml.ml_mrdivide(c5, c4), 2)
                 for j in ml.ml_iter(ml.ml_colon(3, n)):
-                    M = ml.ml_set(M, ml.ml_mrdivide(ml.ml_add(ml.ml_mtimes(ml.ml_mtimes(2, c5), ml.ml_get(M, ml.ml_sub(j, 1))), ml.ml_mtimes(ml.ml_sub(ml.ml_sub(j, 2), c4), ml.ml_get(M, ml.ml_sub(j, 2)))), ml.ml_sub(ml.ml_add(c3, j), 1)), j)
+                    M = ml.ml_set_cow(M, ml.ml_mrdivide(ml.ml_add(ml.ml_mtimes(ml.ml_mtimes(2, c5), ml.ml_get(M, ml.ml_sub(j, 1))), ml.ml_mtimes(ml.ml_sub(ml.ml_sub(j, 2), c4), ml.ml_get(M, ml.ml_sub(j, 2)))), ml.ml_sub(ml.ml_add(c3, j), 1)), j)
             M = ml.ml_mtimes(c0, M)
         coeffs = ml.get(f, 'coeffs')
         out = ml.ml_mtimes(M, coeffs)

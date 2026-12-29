@@ -20,6 +20,6 @@ def toValues(disc: Any = _UNSET, f: Any = _UNSET, *_varargin: Any) -> Any:
     n = ml.ml_getfield(disc, 'dimension')
     csn = ml.ml_horzcat(0, ml.cumsum(n))
     dxloc = ml.ml_get(csn, ml.ml_colon(2, ml.ml_sub(ml.ml_end(csn, 0, 1), 1)))
-    fx = ml.ml_set(fx, ml.feval(f, ml.ml_get(x, dxloc), 'left'), dxloc)
-    fx = ml.ml_set(fx, ml.feval(f, ml.ml_get(x, dxloc), 'right'), ml.ml_add(dxloc, 1))
+    fx = ml.ml_set_cow(fx, ml.feval(f, ml.ml_get(x, dxloc), 'left'), dxloc)
+    fx = ml.ml_set_cow(fx, ml.feval(f, ml.ml_get(x, dxloc), 'right'), ml.ml_add(dxloc, 1))
     return fx

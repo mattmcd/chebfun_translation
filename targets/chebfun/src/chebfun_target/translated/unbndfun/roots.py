@@ -39,7 +39,7 @@ def unbndFilter(r: Any = _UNSET, f: Any = _UNSET) -> Any:
                 continue
             testGrid = ml.linspace(ml.ml_neg(1), ml.ml_get(r, k), n)
             if ml.ml_bool(ml.ml_lt(ml.norm(ml.feval(f, testGrid), ml.Inf), tol)):
-                mask = ml.ml_set(mask, ml.true, k)
+                mask = ml.ml_set_cow(mask, ml.true, k)
             else:
                 break
     if ml.ml_bool(ml.ml_lt(ml.abs(ml.feval(f, 1)), tol)):
@@ -48,8 +48,8 @@ def unbndFilter(r: Any = _UNSET, f: Any = _UNSET) -> Any:
                 continue
             testGrid = ml.linspace(ml.ml_get(r, k), 1, n)
             if ml.ml_bool(ml.ml_lt(ml.norm(ml.feval(f, testGrid), ml.Inf), tol)):
-                mask = ml.ml_set(mask, ml.true, k)
+                mask = ml.ml_set_cow(mask, ml.true, k)
             else:
                 break
-    r = ml.ml_set(r, ml.ml_empty(), mask)
+    r = ml.ml_set_cow(r, ml.ml_empty(), mask)
     return r

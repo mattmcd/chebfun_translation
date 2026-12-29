@@ -43,9 +43,9 @@ def legcoeffsPiecewise(f: Any = _UNSET, n: Any = _UNSET) -> Any:
             w = _out_1
             x = ml.ml_add(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_add(z, 1), ml.ml_sub(b, a)), 2), a)
             vals = ml.feval(yfun, x)
-            out = ml.ml_set(out, ml.ml_add(ml.ml_get(out, 1, ml.ML_COLON), ml.sum(ml.ml_mtimes(ml.diag(w), vals))), 1, ml.ML_COLON)
+            out = ml.ml_set_cow(out, ml.ml_add(ml.ml_get(out, 1, ml.ML_COLON), ml.sum(ml.ml_mtimes(ml.diag(w), vals))), 1, ml.ML_COLON)
             if ml.ml_bool(ml.ml_gt(n, 1)):
-                out = ml.ml_set(out, ml.ml_add(ml.ml_get(out, 2, ml.ML_COLON), ml.sum(ml.ml_mtimes(ml.diag(ml.ml_times(w, ml.ml_transpose(z))), vals))), 2, ml.ML_COLON)
+                out = ml.ml_set_cow(out, ml.ml_add(ml.ml_get(out, 2, ml.ML_COLON), ml.sum(ml.ml_mtimes(ml.diag(ml.ml_times(w, ml.ml_transpose(z))), vals))), 2, ml.ML_COLON)
             Pm2 = 1
             Pm1 = z
             for kk in ml.ml_iter(ml.ml_colon(1, ml.ml_sub(n, 2))):
@@ -53,9 +53,9 @@ def legcoeffsPiecewise(f: Any = _UNSET, n: Any = _UNSET) -> Any:
                 Pm2 = Pm1
                 Pm1 = P
                 if ml.ml_bool(ml.ml_gt(ml.size(vals, 2), 1)):
-                    out = ml.ml_set(out, ml.ml_add(ml.ml_get(out, ml.ml_add(kk, 2), ml.ML_COLON), ml.sum(ml.ml_transpose(ml.bsxfun((lambda u, v: ml.ml_mtimes(u, v)), ml.ml_times(w, ml.ml_transpose(P)), ml.ml_transpose(vals))))), ml.ml_add(kk, 2), ml.ML_COLON)
+                    out = ml.ml_set_cow(out, ml.ml_add(ml.ml_get(out, ml.ml_add(kk, 2), ml.ML_COLON), ml.sum(ml.ml_transpose(ml.bsxfun((lambda u, v: ml.ml_mtimes(u, v)), ml.ml_times(w, ml.ml_transpose(P)), ml.ml_transpose(vals))))), ml.ml_add(kk, 2), ml.ML_COLON)
                 else:
-                    out = ml.ml_set(out, ml.ml_add(ml.ml_get(out, ml.ml_add(kk, 2), ml.ML_COLON), ml.ml_mtimes(ml.ml_times(w, ml.ml_transpose(P)), vals)), ml.ml_add(kk, 2), ml.ML_COLON)
+                    out = ml.ml_set_cow(out, ml.ml_add(ml.ml_get(out, ml.ml_add(kk, 2), ml.ML_COLON), ml.ml_mtimes(ml.ml_times(w, ml.ml_transpose(P)), vals)), ml.ml_add(kk, 2), ml.ML_COLON)
     else:
         Enorm = legpoly(ml.ml_colon(0, ml.ml_sub(n, 1)), ml.ml_horzcat(a, b))
         out = ml.ml_mtimes(ml.ml_transpose(Enorm), f)

@@ -56,8 +56,8 @@ def myFun(x: Any = _UNSET, f: Any = _UNSET, g: Any = _UNSET, dom: Any = _UNSET) 
     y = ml.ml_empty()
     idxF = ml.ml_le(x, ml.ml_get(dom, 2))
     if ml.ml_bool(ml.any(idxF)):
-        y = ml.ml_set(y, ml.feval(f, ml.ml_get(x, idxF)), idxF, ml.ML_COLON)
+        y = ml.ml_set_cow(y, ml.feval(f, ml.ml_get(x, idxF)), idxF, ml.ML_COLON)
     idxG = ml.ml_ge(x, ml.ml_get(dom, 3))
     if ml.ml_bool(ml.any(idxG)):
-        y = ml.ml_set(y, ml.feval(g, ml.ml_get(x, idxG)), idxG, ml.ML_COLON)
+        y = ml.ml_set_cow(y, ml.feval(g, ml.ml_get(x, idxG)), idxG, ml.ML_COLON)
     return y

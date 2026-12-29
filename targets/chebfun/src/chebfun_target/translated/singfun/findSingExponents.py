@@ -19,11 +19,11 @@ def findSingExponents(op: Any = _UNSET, singType: Any = _UNSET) -> Any:
     singEnd = ml.ml_cell(('left', 'right'))
     for k in ml.ml_iter(ml.ml_colon(1, 2)):
         if ml.ml_bool(ml.strcmpi(ml.ml_cell_get(singType, k), 'pole')):
-            exponents = ml.ml_set(exponents, singfun.findPoleOrder(op, ml.ml_cell_get(singEnd, k)), k)
+            exponents = ml.ml_set_cow(exponents, singfun.findPoleOrder(op, ml.ml_cell_get(singEnd, k)), k)
         elif ml.ml_bool(ml.any(ml.strcmpi(ml.ml_cell_get(singType, k), ml.ml_cell(('sing', 'root'))))):
-            exponents = ml.ml_set(exponents, singfun.findSingOrder(op, ml.ml_cell_get(singEnd, k)), k)
+            exponents = ml.ml_set_cow(exponents, singfun.findSingOrder(op, ml.ml_cell_get(singEnd, k)), k)
         elif ml.ml_bool(ml.strcmpi(ml.ml_cell_get(singType, k), 'none')):
-            exponents = ml.ml_set(exponents, 0, k)
+            exponents = ml.ml_set_cow(exponents, 0, k)
         else:
             ml.error('CHEBFUN:SINGFUN:findSingExponents:unknownPref', 'singType "%s" unknown.', ml.ml_cell_get(singType, k))
     return exponents

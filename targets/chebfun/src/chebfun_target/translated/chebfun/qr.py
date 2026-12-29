@@ -58,7 +58,7 @@ def qr(A: Any = _UNSET, econ: Any = _UNSET) -> Any:
             R = ml.ml_get(R, ml.ml_colon(1, numCols), ml.ML_COLON)
             Qhat = ml.ml_get(Qhat, ml.ML_COLON, ml.ml_colon(1, numCols))
             s = ml.sign(ml.diag(R))
-            s = ml.ml_set(s, 1, ml.ml_not(s))
+            s = ml.ml_set_cow(s, 1, ml.ml_not(s))
             S = ml.spdiags(s, 0, numCols, numCols)
             Qhat = ml.ml_mtimes(Qhat, S)
             R = ml.ml_mtimes(S, R)

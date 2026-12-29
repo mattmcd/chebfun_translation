@@ -82,7 +82,7 @@ def inufft1(f: Any = _UNSET, omega: Any = _UNSET, tol: Any = _UNSET) -> Any:
         N = ml.size(omega, 1)
         col = chebfun.nufft(ml.ones(N, 1), omega, 1)
         row = ml.conj(col)
-        row = ml.ml_set(row, ml.ml_get(col, 1), 1)
+        row = ml.ml_set_cow(row, ml.ml_get(col, 1), 1)
         _out_0, _out_1 = ml.ml_call_nargout(2, chebfun.nufft, f, ml.ml_mrdivide(omega, N), 2)
         pt = _out_1
         pt = (lambda pt=pt: (lambda f: ml.conj(ml.ml_get(pt, ml.conj(f)))))()
@@ -112,7 +112,7 @@ def inufft2(f: Any = _UNSET, x: Any = _UNSET, tol: Any = _UNSET) -> Any:
         row = _out_0
         pct = _out_1
         col = ml.conj(row)
-        row = ml.ml_set(row, ml.ml_get(col, 1), 1)
+        row = ml.ml_set_cow(row, ml.ml_get(col, 1), 1)
         pct = (lambda pct=pct: (lambda f: ml.conj(ml.ml_get(pct, ml.conj(f)))))()
         AFun = (lambda col=col, row=row: (lambda c: fastToeplitz(col, row, c)))()
         c = plan2(f)

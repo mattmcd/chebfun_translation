@@ -15,6 +15,6 @@ def feval(f: Any = _UNSET, x: Any = _UNSET, *_varargin: Any) -> Any:
     z = ml.ml_empty()
     z = ml.ml_get(ml.ml_getfield(ml.ml_getfield(f, 'mapping'), 'Inv', False), x)
     mask = ml.isinf(x)
-    z = ml.ml_set(z, ml.sign(ml.ml_get(x, mask)), mask)
+    z = ml.ml_set_cow(z, ml.sign(ml.ml_get(x, mask)), mask)
     out = ml.feval(ml.ml_getfield(f, 'onefun'), z)
     return out

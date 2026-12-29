@@ -34,7 +34,7 @@ def minimax(f: Any = _UNSET, *_varargin: Any) -> Any:
             if ml.ml_bool(ml.isempty(dom)):
                 dom = ml.ml_horzcat(ml.ml_neg(1), 1)
             else:
-                varargin = ml.ml_set(varargin, ml.ml_empty(), domIndex)
+                varargin = ml.ml_set_cow(varargin, ml.ml_empty(), domIndex)
             if ml.ml_bool(ml.ischar(f)):
                 fHandle = str2op(ml.vectorize(f))
             else:
@@ -470,7 +470,7 @@ def parseInputs(f: Any = _UNSET, *_varargin: Any) -> Any:
                 opts = ml.ml_setfield(opts, 'silentFlag', k)
                 isSilent = 1
         if ml.ml_bool(ml.ml_getfield(opts, 'silentFlag')):
-            varargin = ml.ml_set(varargin, ml.ml_empty(), ml.ml_getfield(opts, 'silentFlag'))
+            varargin = ml.ml_set_cow(varargin, ml.ml_empty(), ml.ml_getfield(opts, 'silentFlag'))
         polyOutput = ml.true
         if ml.ml_bool(ml.ml_not(ml.mod(ml.ml_sub(_nargin, isSilent), 2))):
             m = ml.ml_cell_get(varargin, 1)
@@ -527,7 +527,7 @@ def adjustDegreesForSymmetries(f: Any = _UNSET, m: Any = _UNSET, n: Any = _UNSET
             f = chebfun(f, ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_horzcat(1, ml.ml_end(ml.ml_getfield(f, 'domain', False), 0, 1))), 128)
         symFlag = 0
         c = ml.chebcoeffs(f, ml.length(f))
-        c = ml.ml_set(c, ml.ml_mtimes(2, ml.ml_get(c, 1)), 1)
+        c = ml.ml_set_cow(c, ml.ml_mtimes(2, ml.ml_get(c, 1)), 1)
         if ml.ml_bool(ml.ml_lt(ml.ml_mrdivide(ml.max(ml.abs(ml.ml_get(c, ml.ml_colon(2, ml.ml_end(c, 0, 1), 2)))), ml.ml_dispatch('vscale', f)), ml.eps)):
             symFlag = 1
             if ml.ml_bool(ml.ml_eq(ml.mod(m, 2), 1)):
@@ -549,7 +549,7 @@ def computeTrialFunctionPolynomial(fk: Any = _UNSET, xk: Any = _UNSET, w: Any = 
         h = ml.ml_empty()
         sigma = ml.ml_empty()
         sigma = ml.ones(ml.ml_add(N, 2), 1)
-        sigma = ml.ml_set(sigma, ml.ml_neg(1), ml.ml_colon(2, ml.ml_end(sigma, 0, 1), 2))
+        sigma = ml.ml_set_cow(sigma, ml.ml_neg(1), ml.ml_colon(2, ml.ml_end(sigma, 0, 1), 2))
         h = ml.ml_mrdivide(ml.ml_mtimes(ml.ml_ctranspose(w), fk), ml.ml_mtimes(ml.ml_ctranspose(w), sigma))
         pk = ml.ml_sub(fk, ml.ml_mtimes(h, sigma))
         p = chebfun((lambda pk=pk, w=w, xk=xk: (lambda x: bary(x, pk, xk, w)))(), dom, ml.ml_add(m, 1))
@@ -600,11 +600,11 @@ def computeTrialFunctionRational(f: Any = _UNSET, fHandle: Any = _UNSET, xk: Any
             isupp = 1
             for ii in ml.ml_iter(ml.ml_colon(1, ml.length(xk))):
                 if ml.ml_bool(ml.ml_not(ml.ismember(ml.ml_get(xk, ii), xsupport))):
-                    xother = ml.ml_set(xother, ml.ml_get(xk, ii), iother)
-                    xotherind = ml.ml_set(xotherind, ii, iother)
+                    xother = ml.ml_set_cow(xother, ml.ml_get(xk, ii), iother)
+                    xotherind = ml.ml_set_cow(xotherind, ii, iother)
                     iother = ml.ml_add(iother, 1)
                 else:
-                    xsuppind = ml.ml_set(xsuppind, ii, isupp)
+                    xsuppind = ml.ml_set_cow(xsuppind, ii, isupp)
                     isupp = ml.ml_add(isupp, 1)
         xsupport = ml.sort(xsupport, 'ascend')
         if ml.ml_bool(ml.ml_ne(m, n)):
@@ -613,7 +613,7 @@ def computeTrialFunctionRational(f: Any = _UNSET, fHandle: Any = _UNSET, xk: Any
             Qmnall = _out_0
         C = ml.ml_rdivide(1, ml.bsxfun(ml.ml_sub, xk, ml.ml_transpose(xsupport)))
         Xkdiff = ml.abs(ml.bsxfun(ml.ml_sub, xk, ml.ml_transpose(xk)))
-        Xkdiff = ml.ml_set(Xkdiff, 1, ml.ml_ne(ml.eye(ml.size(Xkdiff)), 0))
+        Xkdiff = ml.ml_set_cow(Xkdiff, 1, ml.ml_ne(ml.eye(ml.size(Xkdiff)), 0))
         Xtdiff = ml.abs(ml.bsxfun(ml.ml_sub, xother, ml.ml_transpose(xsupport)))
         ST = ml.sum(ml.log(ml.ml_transpose(Xtdiff)))
         SX = ml.sum(ml.log(Xkdiff))
@@ -622,28 +622,28 @@ def computeTrialFunctionRational(f: Any = _UNSET, fHandle: Any = _UNSET, xk: Any
         Div = ml.bsxfun(ml.ml_sub, xother, ml.ml_transpose(xsupport))
         C1 = ml.ml_rdivide(VV, Div)
         Xtdiff = ml.abs(ml.bsxfun(ml.ml_sub, xsupport, ml.ml_transpose(xsupport)))
-        Xtdiff = ml.ml_set(Xtdiff, 1, ml.ml_ne(ml.eye(ml.size(Xtdiff)), 0))
+        Xtdiff = ml.ml_set_cow(Xtdiff, 1, ml.ml_ne(ml.eye(ml.size(Xtdiff)), 0))
         ST = ml.sum(ml.log(ml.ml_transpose(Xtdiff)))
         SX = ml.sum(ml.log(Xkdiff))
         C2 = ml.diag(ml.exp(ml.ml_sub(ml.ml_transpose(ST), ml.ml_mtimes(0.5, ml.ml_transpose(ml.ml_get(SX, xsuppind))))))
         Cstar = ml.ml_vertcat(C1, C2)
-        Cstar = ml.ml_set(Cstar, C2, xsuppind, ml.ML_COLON)
-        Cstar = ml.ml_set(Cstar, C1, xotherind, ml.ML_COLON)
+        Cstar = ml.ml_set_cow(Cstar, C2, xsuppind, ml.ML_COLON)
+        Cstar = ml.ml_set_cow(Cstar, C1, xotherind, ml.ML_COLON)
         if ml.ml_bool(ml.ml_eq(m, n)):
             nrm = ml.zeros(1, ml.size(Cstar, 1))
             for ii in ml.ml_iter(ml.ml_colon(1, ml.length(nrm))):
-                nrm = ml.ml_set(nrm, ml.norm(ml.ml_get(Cstar, ii, ml.ML_COLON)), ii)
+                nrm = ml.ml_set_cow(nrm, ml.norm(ml.ml_get(Cstar, ii, ml.ML_COLON)), ii)
             _out_0, _out_1 = ml.ml_call_nargout(2, ml.sort, nrm, 'descend')
             ix = _out_1
             _out_0, _out_1 = ml.ml_call_nargout(2, ml.qr, ml.ml_get(Cstar, ix, ml.ML_COLON), 0)
             Q = _out_0
             R = _out_1
-            ixx = ml.ml_set(ixx, ml.ml_colon(1, ml.length(ix)), ix)
+            ixx = ml.ml_set_cow(ixx, ml.ml_colon(1, ml.length(ix)), ix)
             Q = ml.ml_get(Q, ixx, ml.ML_COLON)
         elif ml.ml_bool(ml.ml_gt(m, n)):
             nrm = ml.zeros(1, ml.size(Cstar, 1))
             for ii in ml.ml_iter(ml.ml_colon(1, ml.length(nrm))):
-                nrm = ml.ml_set(nrm, ml.norm(ml.ml_get(Cstar, ii, ml.ML_COLON)), ii)
+                nrm = ml.ml_set_cow(nrm, ml.norm(ml.ml_get(Cstar, ii, ml.ML_COLON)), ii)
             _out_0, _out_1 = ml.ml_call_nargout(2, ml.sort, nrm, 'descend')
             ix = _out_1
             _out_0, _out_1 = ml.ml_call_nargout(2, ml.qr, ml.ml_mtimes(ml.ml_get(Cstar, ix, ml.ML_COLON), Qmn), 0)
@@ -652,13 +652,13 @@ def computeTrialFunctionRational(f: Any = _UNSET, fHandle: Any = _UNSET, xk: Any
             _out_0, _out_1 = ml.ml_call_nargout(2, ml.qr, ml.ml_mtimes(ml.ml_get(Cstar, ix, ml.ML_COLON), Qmnall), 0)
             Qall = _out_0
             Rall = _out_1
-            ixx = ml.ml_set(ixx, ml.ml_colon(1, ml.length(ix)), ix)
+            ixx = ml.ml_set_cow(ixx, ml.ml_colon(1, ml.length(ix)), ix)
             Q = ml.ml_get(Q, ixx, ml.ML_COLON)
             Qall = ml.ml_get(Qall, ixx, ml.ML_COLON)
         else:
             nrm = ml.zeros(1, ml.size(Cstar, 1))
             for ii in ml.ml_iter(ml.ml_colon(1, ml.length(nrm))):
-                nrm = ml.ml_set(nrm, ml.norm(ml.ml_get(Cstar, ii, ml.ML_COLON)), ii)
+                nrm = ml.ml_set_cow(nrm, ml.norm(ml.ml_get(Cstar, ii, ml.ML_COLON)), ii)
             _out_0, _out_1 = ml.ml_call_nargout(2, ml.sort, nrm, 'descend')
             ix = _out_1
             _out_0, _out_1 = ml.ml_call_nargout(2, ml.qr, ml.ml_get(Cstar, ix, ml.ML_COLON), 0)
@@ -667,7 +667,7 @@ def computeTrialFunctionRational(f: Any = _UNSET, fHandle: Any = _UNSET, xk: Any
             _out_0, _out_1 = ml.ml_call_nargout(2, ml.qr, ml.ml_mtimes(ml.ml_get(Cstar, ix, ml.ML_COLON), Qmn), 0)
             Qpart = _out_0
             Rpart = _out_1
-            ixx = ml.ml_set(ixx, ml.ml_colon(1, ml.length(ix)), ix)
+            ixx = ml.ml_set_cow(ixx, ml.ml_colon(1, ml.length(ix)), ix)
             Q = ml.ml_get(Q, ixx, ml.ML_COLON)
             Qpart = ml.ml_get(Qpart, ixx, ml.ML_COLON)
         S = ml.diag(ml.ml_power(ml.ml_neg(1), ml.ml_colon(0, ml.ml_sub(ml.length(xk), 1))))
@@ -692,11 +692,11 @@ def computeTrialFunctionRational(f: Any = _UNSET, fHandle: Any = _UNSET, xk: Any
         node = (lambda xsupport=xsupport: (lambda z: ml.prod(ml.ml_sub(z, xsupport))))()
         nodevec = xother
         for ii in ml.ml_iter(ml.ml_colon(1, ml.length(xother))):
-            nodevec = ml.ml_set(nodevec, ml.ml_get(node, ml.ml_get(xother, ii)), ii)
+            nodevec = ml.ml_set_cow(nodevec, ml.ml_get(node, ml.ml_get(xother, ii)), ii)
         checksign = ml.zeros(ml.length(xk), ml.ml_add(n, 1))
-        checksign = ml.ml_set(checksign, ml.ml_mtimes(ml.diag(ml.ml_power(ml.ml_neg(1), ml.ml_colon(ml.max(m, n), ml.ml_sub(ml.ml_add(ml.max(m, n), ml.length(xsupport)), 1)))), bet), ml.ml_colon(1, ml.length(xsupport)), ml.ML_COLON)
+        checksign = ml.ml_set_cow(checksign, ml.ml_mtimes(ml.diag(ml.ml_power(ml.ml_neg(1), ml.ml_colon(ml.max(m, n), ml.ml_sub(ml.ml_add(ml.max(m, n), ml.length(xsupport)), 1)))), bet), ml.ml_colon(1, ml.length(xsupport)), ml.ML_COLON)
         signs = ml.sign(ml.ml_mtimes(ml.diag(nodevec), ml.ml_get(Dvals, xotherind, ml.ML_COLON)))
-        checksign = ml.ml_set(checksign, signs, ml.ml_colon(ml.ml_add(ml.length(xsupport), 1), ml.ml_end(checksign, 0, 2)), ml.ML_COLON)
+        checksign = ml.ml_set_cow(checksign, signs, ml.ml_colon(ml.ml_add(ml.length(xsupport), 1), ml.ml_end(checksign, 0, 2)), ml.ML_COLON)
         pos = ml.find(ml.ml_and(ml.ml_eq(ml.abs(ml.sum(ml.sign(checksign))), ml.ml_add(ml.ml_add(m, n), 2)), ml.ml_gt(ml.sum(ml.abs(Dvals)), 1e-7)))
         if ml.ml_bool(ml.isempty(pos)):
             xsupport = ml.ml_mrdivide(ml.ml_add(ml.ml_get(xk, ml.ml_colon(1, ml.ml_sub(ml.ml_end(xk, 0, 1), 1), 2)), ml.ml_get(xk, ml.ml_colon(2, ml.ml_end(xk, 0, 1), 2))), 2)
@@ -714,7 +714,7 @@ def computeTrialFunctionRational(f: Any = _UNSET, fHandle: Any = _UNSET, xk: Any
             C = ml.ml_rdivide(1, ml.bsxfun(ml.ml_sub, xk, ml.ml_transpose(xsupport)))
             Delta = ml.zeros(1, ml.length(xk))
             for ii in ml.ml_iter(ml.ml_colon(1, ml.length(xk))):
-                Delta = ml.ml_set(Delta, ml.ml_neg(ml.exp(ml.ml_sub(ml.ml_mtimes(2, ml.sum(ml.log(ml.abs(ml.prod(ml.ml_sub(ml.ml_get(xk, ii), xsupport)))))), ml.sum(ml.log(ml.abs(ml.ml_sub(ml.ml_get(xk, ii), ml.ml_get(xk, ml.ml_horzcat(ml.ml_colon(1, ml.ml_sub(ii, 1)), ml.ml_colon(ml.ml_add(ii, 1), ml.ml_end(xk, 0, 1))))))))))), ii)
+                Delta = ml.ml_set_cow(Delta, ml.ml_neg(ml.exp(ml.ml_sub(ml.ml_mtimes(2, ml.sum(ml.log(ml.abs(ml.prod(ml.ml_sub(ml.ml_get(xk, ii), xsupport)))))), ml.sum(ml.log(ml.abs(ml.ml_sub(ml.ml_get(xk, ii), ml.ml_get(xk, ml.ml_horzcat(ml.ml_colon(1, ml.ml_sub(ii, 1)), ml.ml_colon(ml.ml_add(ii, 1), ml.ml_end(xk, 0, 1))))))))))), ii)
             Delta = ml.diag(Delta)
             DD = ml.eye(ml.size(C, 2))
             if ml.ml_bool(ml.ml_eq(m, n)):
@@ -756,7 +756,7 @@ def computeTrialFunctionRational(f: Any = _UNSET, fHandle: Any = _UNSET, xk: Any
             node = (lambda xsupport=xsupport: (lambda z: ml.prod(ml.ml_sub(z, xsupport))))()
             nodevec = xk
             for ii in ml.ml_iter(ml.ml_colon(1, ml.length(xk))):
-                nodevec = ml.ml_set(nodevec, ml.ml_get(node, ml.ml_get(xk, ii)), ii)
+                nodevec = ml.ml_set_cow(nodevec, ml.ml_get(node, ml.ml_get(xk, ii)), ii)
             pos = ml.find(ml.ml_and(ml.ml_eq(ml.abs(ml.sum(ml.sign(ml.ml_mtimes(ml.diag(nodevec), Dvals)))), ml.ml_add(ml.ml_add(m, n), 2)), ml.ml_gt(ml.sum(ml.abs(Dvals)), 1e-4)))
             if ml.ml_bool(ml.isempty(pos)):
                 if ml.ml_bool((ml.ml_bool(dialogFlag) and ml.ml_bool(ml.ml_not(silentFlag)))):
@@ -794,7 +794,7 @@ def computeTrialFunctionRational(f: Any = _UNSET, fHandle: Any = _UNSET, xk: Any
             x = chebpts(ml.ml_add(ml.ml_add(m, n), 1), ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_horzcat(1, ml.ml_end(ml.ml_getfield(f, 'domain', False), 0, 1))))
             nodex = ml.zeros(ml.length(x), 1)
             for ii in ml.ml_iter(ml.ml_colon(1, ml.length(x))):
-                nodex = ml.ml_set(nodex, ml.ml_get(node, ml.ml_get(x, ii)), ii)
+                nodex = ml.ml_set_cow(nodex, ml.ml_get(node, ml.ml_get(x, ii)), ii)
             qvals = ml.ml_times(nodex, ml.feval(D, x))
             pvals = ml.ml_times(nodex, ml.feval(N, x))
             for ii in ml.ml_iter(ml.ml_colon(1, ml.length(xsupport))):
@@ -804,8 +804,8 @@ def computeTrialFunctionRational(f: Any = _UNSET, fHandle: Any = _UNSET, xk: Any
                         for kk in ml.ml_iter(ml.ml_colon(1, ml.length(xsupport))):
                             if ml.ml_bool(ml.ml_not(ml.ml_eq(kk, ii))):
                                 nodei = ml.ml_mtimes(nodei, ml.ml_sub(ml.ml_get(x, jj), ml.ml_get(xsupport, kk)))
-                        qvals = ml.ml_set(qvals, ml.ml_mtimes(ml.ml_neg(nodei), ml.ml_get(wD, ii)), jj)
-                        pvals = ml.ml_set(pvals, ml.ml_mtimes(nodei, ml.ml_get(wN, ii)), jj)
+                        qvals = ml.ml_set_cow(qvals, ml.ml_mtimes(ml.ml_neg(nodei), ml.ml_get(wD, ii)), jj)
+                        pvals = ml.ml_set_cow(pvals, ml.ml_mtimes(nodei, ml.ml_get(wN, ii)), jj)
             p = chebfun(pvals, ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_horzcat(1, ml.ml_end(ml.ml_getfield(f, 'domain', False), 0, 1))))
             q = chebfun(qvals, ml.ml_get(ml.ml_getfield(f, 'domain', False), ml.ml_horzcat(1, ml.ml_end(ml.ml_getfield(f, 'domain', False), 0, 1))))
             p = ml.ml_dispatch('simplify', p)
@@ -825,7 +825,7 @@ def reval(zz: Any = _UNSET, xsupport: Any = _UNSET, N: Any = _UNSET, D: Any = _U
             pass
         else:
             pos = ml.ml_eq(ml.ml_get(zv, ml.ml_get(ii, jj)), xsupport)
-            r = ml.ml_set(r, ml.ml_rdivide(ml.ml_neg(ml.ml_get(wN, pos)), ml.ml_get(wD, pos)), ml.ml_get(ii, jj))
+            r = ml.ml_set_cow(r, ml.ml_rdivide(ml.ml_neg(ml.ml_get(wN, pos)), ml.ml_get(wD, pos)), ml.ml_get(ii, jj))
     r = ml.reshape(r, ml.size(zz))
     return r
 
@@ -839,14 +839,14 @@ def leja(x: Any = _UNSET, startIndex: Any = _UNSET, nPts: Any = _UNSET) -> Any:
         p = ml.zeros(n, 1)
         pos = ml.zeros(nPts, 1)
         xx = ml.zeros(nPts, 1)
-        xx = ml.ml_set(xx, ml.ml_get(x, startIndex), 1)
-        pos = ml.ml_set(pos, startIndex, 1)
+        xx = ml.ml_set_cow(xx, ml.ml_get(x, startIndex), 1)
+        pos = ml.ml_set_cow(pos, startIndex, 1)
         for j in ml.ml_iter(ml.ml_colon(2, nPts)):
             for i in ml.ml_iter(ml.ml_colon(1, n)):
-                p = ml.ml_set(p, ml.sum(ml.log(ml.abs(ml.ml_sub(ml.ml_get(x, i), ml.ml_get(xx, ml.ml_colon(1, ml.ml_sub(j, 1))))))), i)
+                p = ml.ml_set_cow(p, ml.sum(ml.log(ml.abs(ml.ml_sub(ml.ml_get(x, i), ml.ml_get(xx, ml.ml_colon(1, ml.ml_sub(j, 1))))))), i)
             _out_0, _out_1 = ml.ml_call_nargout(2, ml.max, p)
-            pos = ml.ml_set(pos, _out_1, j)
-            xx = ml.ml_set(xx, ml.ml_get(x, ml.ml_get(pos, j)), j)
+            pos = ml.ml_set_cow(pos, _out_1, j)
+            xx = ml.ml_set_cow(xx, ml.ml_get(x, ml.ml_get(pos, j)), j)
         return ml.ml_return_n(_nargout, xx, pos)
 
 def exchange(xk: Any = _UNSET, h: Any = _UNSET, method: Any = _UNSET, f: Any = _UNSET, fHandle: Any = _UNSET, p: Any = _UNSET, rh: Any = _UNSET, Npts: Any = _UNSET, n: Any = _UNSET) -> Any:
@@ -877,18 +877,18 @@ def exchange(xk: Any = _UNSET, h: Any = _UNSET, method: Any = _UNSET, f: Any = _
         r = _out_0
         m = _out_1
         v = ml.ones(Npts, 1)
-        v = ml.ml_set(v, ml.ml_neg(1), ml.ml_colon(2, ml.ml_end(v, 0, 1), 2))
+        v = ml.ml_set_cow(v, ml.ml_neg(1), ml.ml_colon(2, ml.ml_end(v, 0, 1), 2))
         er = ml.ml_vertcat(ml.feval(err_handle, ml.ml_get(rr, pos)), ml.ml_mtimes(v, h))
         er = ml.ml_get(er, m)
         repeated = ml.ml_eq(ml.diff(r), 0)
-        r = ml.ml_set(r, ml.ml_empty(), repeated)
-        er = ml.ml_set(er, ml.ml_empty(), repeated)
+        r = ml.ml_set_cow(r, ml.ml_empty(), repeated)
+        er = ml.ml_set_cow(er, ml.ml_empty(), repeated)
         s = ml.ml_get(r, 1)
         es = ml.ml_get(er, 1)
         for i in ml.ml_iter(ml.ml_colon(2, ml.length(r))):
             if ml.ml_bool((ml.ml_bool(ml.ml_eq(ml.sign(ml.ml_get(er, i)), ml.sign(ml.ml_get(es, ml.ml_end(es, 0, 1))))) and ml.ml_bool(ml.ml_gt(ml.abs(ml.ml_get(er, i)), ml.abs(ml.ml_get(es, ml.ml_end(es, 0, 1))))))):
-                s = ml.ml_set(s, ml.ml_get(r, i), ml.ml_end(s, 0, 1))
-                es = ml.ml_set(es, ml.ml_get(er, i), ml.ml_end(es, 0, 1))
+                s = ml.ml_set_cow(s, ml.ml_get(r, i), ml.ml_end(s, 0, 1))
+                es = ml.ml_set_cow(es, ml.ml_get(er, i), ml.ml_end(es, 0, 1))
             elif ml.ml_bool(ml.ml_ne(ml.sign(ml.ml_get(er, i)), ml.sign(ml.ml_get(es, ml.ml_end(es, 0, 1))))):
                 s = ml.ml_vertcat(s, ml.ml_get(r, i))
                 es = ml.ml_vertcat(es, ml.ml_get(er, i))
@@ -929,9 +929,9 @@ def findExtrema(f: Any = _UNSET, fHandle: Any = _UNSET, rh: Any = _UNSET, xk: An
         pos = 1
         for k in ml.ml_iter(ml.ml_colon(1, ml.ml_sub(ml.length(doms), 1))):
             rnow = rootsdiff(ml.ml_get(valerr, ml.ML_COLON, k), ml.ml_horzcat(ml.ml_get(doms, k), ml.ml_get(doms, ml.ml_add(k, 1))), err_handle)
-            rts = ml.ml_set(rts, rnow, ml.ml_colon(pos, ml.ml_sub(ml.ml_add(pos, ml.length(rnow)), 1)))
+            rts = ml.ml_set_cow(rts, rnow, ml.ml_colon(pos, ml.ml_sub(ml.ml_add(pos, ml.length(rnow)), 1)))
             pos = ml.ml_add(pos, ml.length(rnow))
-        rts = ml.ml_set(rts, ml.ml_empty(), ml.ml_colon(pos, ml.ml_end(rts, 0, 1)))
+        rts = ml.ml_set_cow(rts, ml.ml_empty(), ml.ml_colon(pos, ml.ml_end(rts, 0, 1)))
     rts = ml.unique(ml.ml_vertcat(ml.ml_ctranspose(ml.ml_getfield(f, 'domain')), rts))
     rts = ml.sort(rts, 'ascend')
     return rts
@@ -957,7 +957,7 @@ def findReference(f: Any = _UNSET, fHandle: Any = _UNSET, r: Any = _UNSET, m: An
 def doPlotIter(xo: Any = _UNSET, xk: Any = _UNSET, err_handle: Any = _UNSET, h: Any = _UNSET, dom: Any = _UNSET) -> Any:
     xxk = ml.linspace(ml.ml_get(dom, 1), ml.ml_get(dom, ml.ml_end(dom, 0, 1)), 10000)
     ml.plot(xo, ml.ml_get(err_handle, xo), 'or', 'MarkerSize', 4)
-    holdState = ishold
+    holdState = ml.ishold()
     # command: hold on
     ml.plot(xk, ml.ml_get(err_handle, xk), '*k', 'MarkerSize', 4)
     ml.plot(xxk, ml.ml_get(err_handle, xxk))
@@ -970,7 +970,7 @@ def doPlotIter(xo: Any = _UNSET, xk: Any = _UNSET, err_handle: Any = _UNSET, h: 
     err = ml.norm(ml.ml_get(err_handle, xk), 'inf')
     ml.ylim(ml.ml_mtimes(2, ml.ml_horzcat(ml.ml_neg(err), err)))
     ml.legend('Current Ref.', 'Next Ref.', 'Error')
-    drawnow
+    ml.drawnow()
     return None
 
 def doDisplayIter(iter: Any = _UNSET, err: Any = _UNSET, h: Any = _UNSET, delta: Any = _UNSET, normf: Any = _UNSET, diffx: Any = _UNSET, m: Any = _UNSET, n: Any = _UNSET) -> Any:
@@ -985,12 +985,12 @@ def pwiselin(xd: Any = _UNSET, yd: Any = _UNSET, ni: Any = _UNSET, xi: Any = _UN
     yd = ml.ml_get(yd, ml.ML_COLON)
     xi = ml.ml_get(xi, ml.ML_COLON)
     if ml.ml_bool(ml.ml_eq(nd, 1)):
-        yi = ml.ml_set(yi, yd, ml.ml_colon(1, ni), 1)
+        yi = ml.ml_set_cow(yi, yd, ml.ml_colon(1, ni), 1)
         return yi
     _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, histcounts, xi, xd)
     k = _out_2
-    k = ml.ml_set(k, 1, ml.ml_eq(k, 0))
-    k = ml.ml_set(k, ml.ml_sub(nd, 1), ml.ml_eq(k, nd))
+    k = ml.ml_set_cow(k, 1, ml.ml_eq(k, 0))
+    k = ml.ml_set_cow(k, ml.ml_sub(nd, 1), ml.ml_eq(k, nd))
     t = ml.ml_rdivide(ml.ml_sub(xi, ml.ml_get(xd, k, 1)), ml.ml_sub(ml.ml_get(xd, ml.ml_add(k, 1), 1), ml.ml_get(xd, k, 1)))
     yi = ml.ml_add(ml.ml_times(ml.ml_sub(1, t), ml.ml_get(yd, k)), ml.ml_times(t, ml.ml_get(yd, ml.ml_add(k, 1))))
     return yi
@@ -1082,7 +1082,7 @@ def aaamn_lawson(F: Any = _UNSET, *_varargin: Any) -> Any:
             j = _out_1
             z = ml.ml_vertcat(z, ml.ml_get(Z, j))
             f = ml.ml_vertcat(f, ml.ml_get(F, j))
-            J = ml.ml_set(J, ml.ml_empty(), ml.ml_eq(J, j))
+            J = ml.ml_set_cow(J, ml.ml_empty(), ml.ml_eq(J, j))
             C = ml.ml_horzcat(C, ml.ml_rdivide(1, ml.ml_sub(Z, ml.ml_get(Z, j))))
             Sf = ml.diag(f)
             A = ml.ml_sub(ml.ml_mtimes(SF, C), ml.ml_mtimes(C, Sf))
@@ -1103,7 +1103,7 @@ def aaamn_lawson(F: Any = _UNSET, *_varargin: Any) -> Any:
             N = ml.ml_mtimes(C, ml.ml_times(w, f))
             D = ml.ml_mtimes(C, w)
             R = F
-            R = ml.ml_set(R, ml.ml_rdivide(ml.ml_get(N, J), ml.ml_get(D, J)), J)
+            R = ml.ml_set_cow(R, ml.ml_rdivide(ml.ml_get(N, J), ml.ml_get(D, J)), J)
             err = ml.norm(ml.ml_sub(F, R), ml.inf)
             errvec = ml.ml_vertcat(errvec, err)
             if ml.ml_bool(ml.ml_lt(err, ml.ml_mtimes(tol, ml.norm(F, ml.inf)))):
@@ -1146,7 +1146,7 @@ def aaamn_lawson(F: Any = _UNSET, *_varargin: Any) -> Any:
             N = ml.ml_mtimes(C, wf)
             D = ml.ml_mtimes(C, w)
             R = F
-            R = ml.ml_set(R, ml.ml_rdivide(ml.ml_get(N, J), ml.ml_get(D, J)), J)
+            R = ml.ml_set_cow(R, ml.ml_rdivide(ml.ml_get(N, J), ml.ml_get(D, J)), J)
             err = ml.norm(ml.ml_sub(F, R), ml.inf)
             errvec = ml.ml_vertcat(errvec, err)
             if ml.ml_bool(ml.ml_lt(err, nrmbest)):
@@ -1175,12 +1175,12 @@ def aaamn_lawson(F: Any = _UNSET, *_varargin: Any) -> Any:
                 # command: hold on
                 h2 = ml.plot(z, ml.ml_mtimes(0, z), 'm.', 'markersize', 12)
                 ml.ylim(ml.ml_mtimes(err, ml.ml_horzcat(ml.ml_neg(1), 1)))
-                drawnow
+                ml.drawnow()
                 shg
                 if ml.ml_bool(ml.ml_eq(it, Lawsoniter)):
                     ml.plot(Z, ml.ml_sub(F, ml.ml_get(r, Z)), 'b.', 'markersize', 10)
         B = ml.eye(ml.ml_add(mn, 1))
-        B = ml.ml_set(B, 0, 1, 1)
+        B = ml.ml_set_cow(B, 0, 1, 1)
         E = ml.ml_vertcat(ml.ml_horzcat(0, ml.ml_transpose(wf)), ml.ml_horzcat(ml.ones(mn, 1), ml.diag(z)))
         zer = ml.eig(E, B)
         zer = ml.ml_get(zer, ml.ml_not(ml.isinf(zer)))
@@ -1200,7 +1200,7 @@ def aaamn_lawson(F: Any = _UNSET, *_varargin: Any) -> Any:
             node = (lambda z=z: (lambda x: ml.prod(ml.ml_sub(x, z))))()
             nodex = ml.zeros(ml.length(x), 1)
             for ii in ml.ml_iter(ml.ml_colon(1, ml.length(x))):
-                nodex = ml.ml_set(nodex, ml.ml_get(node, ml.ml_get(x, ii)), ii)
+                nodex = ml.ml_set_cow(nodex, ml.ml_get(node, ml.ml_get(x, ii)), ii)
             qvals = ml.ml_times(nodex, ml.feval(D, x))
             pvals = ml.ml_times(nodex, ml.feval(N, x))
             p = chebfun(pvals, dom)
@@ -1232,21 +1232,21 @@ def parseInputslawson(F: Any = _UNSET, *_varargin: Any) -> Any:
         if ml.ml_bool((ml.ml_bool(ml.ml_not(ml.isempty(varargin))) and ml.ml_bool(ml.isfloat(ml.ml_cell_get(varargin, 1))))):
             if ml.ml_bool(ml.ml_gt(ml.length(ml.ml_cell_get(varargin, 1)), 2)):
                 Z = ml.ml_cell_get(varargin, 1)
-                varargin = ml.ml_set(varargin, ml.ml_empty(), 1)
+                varargin = ml.ml_set_cow(varargin, ml.ml_empty(), 1)
         if ml.ml_bool((ml.ml_bool(ml.ml_not(ml.isempty(varargin))) and ml.ml_bool(ml.isfloat(ml.ml_cell_get(varargin, 1))))):
             if ml.ml_bool(ml.ml_gt(ml.length(ml.ml_cell_get(varargin, 1)), 1)):
                 mn = ml.ml_cell_get(varargin, 1)
                 m = ml.ml_get(mn, 1)
                 n = ml.ml_get(mn, 2)
-                varargin = ml.ml_set(varargin, ml.ml_empty(), 1)
+                varargin = ml.ml_set_cow(varargin, ml.ml_empty(), 1)
             elif ml.ml_bool(ml.isfloat(ml.ml_cell_get(varargin, 2))):
                 m = ml.ml_cell_get(varargin, 1)
                 n = ml.ml_cell_get(varargin, 2)
-                varargin = ml.ml_set(varargin, ml.ml_empty(), ml.ml_horzcat(1, 2))
+                varargin = ml.ml_set_cow(varargin, ml.ml_empty(), ml.ml_horzcat(1, 2))
             else:
                 m = ml.ml_cell_get(varargin, 1)
                 n = m
-                varargin = ml.ml_set(varargin, ml.ml_empty(), 1)
+                varargin = ml.ml_set_cow(varargin, ml.ml_empty(), 1)
         if ml.ml_bool(ml.ml_not(ml.exist('m', 'var'))):
             ml.warning(ml.ml_horzcat('CHEBFUN:aaamn_lawson: type (m,n) not specified,', ' default to (10,10)'))
             m = 10
@@ -1259,17 +1259,17 @@ def parseInputslawson(F: Any = _UNSET, *_varargin: Any) -> Any:
             if ml.ml_bool((ml.ml_bool(ml.strncmpi(ml.ml_cell_get(varargin, 1), 'tol', 3)) or ml.ml_bool(ml.strncmpi(ml.ml_cell_get(varargin, 1), 'tolLawson', 3)))):
                 if ml.ml_bool((ml.ml_bool(ml.isfloat(ml.ml_cell_get(varargin, 2))) and ml.ml_bool(ml.isequal(ml.size(ml.ml_cell_get(varargin, 2)), ml.ml_horzcat(1, 1))))):
                     tolLawson = ml.ml_cell_get(varargin, 2)
-                varargin = ml.ml_set(varargin, ml.ml_empty(), ml.ml_horzcat(1, 2))
+                varargin = ml.ml_set_cow(varargin, ml.ml_empty(), ml.ml_horzcat(1, 2))
             elif ml.ml_bool((ml.ml_bool(ml.strncmpi(ml.ml_cell_get(varargin, 1), 'iter', 4)) or ml.ml_bool(ml.strncmpi(ml.ml_cell_get(varargin, 1), 'maxit', 5)))):
                 if ml.ml_bool((ml.ml_bool(ml.isfloat(ml.ml_cell_get(varargin, 2))) and ml.ml_bool(ml.isequal(ml.size(ml.ml_cell_get(varargin, 2)), ml.ml_horzcat(1, 1))))):
                     Lawsoniter = ml.ml_cell_get(varargin, 2)
                 else:
                     ml.warning(ml.ml_horzcat('CHEBFUN:aaamn_lawson:iter unspecified,', ' use default itermax ', ml.num2str(Lawsoniter)))
-                varargin = ml.ml_set(varargin, ml.ml_empty(), ml.ml_horzcat(1, 2))
+                varargin = ml.ml_set_cow(varargin, ml.ml_empty(), ml.ml_horzcat(1, 2))
             elif ml.ml_bool(ml.strncmpi(ml.ml_cell_get(varargin, 1), 'dom', 3)):
                 if ml.ml_bool((ml.ml_bool(ml.isfloat(ml.ml_cell_get(varargin, 2))) and ml.ml_bool(ml.isequal(ml.size(ml.ml_cell_get(varargin, 2)), ml.ml_horzcat(1, 2))))):
                     dom = ml.ml_cell_get(varargin, 2)
-                varargin = ml.ml_set(varargin, ml.ml_empty(), ml.ml_horzcat(1, 2))
+                varargin = ml.ml_set_cow(varargin, ml.ml_empty(), ml.ml_horzcat(1, 2))
                 if ml.ml_bool(ml.isa(F, 'chebfun')):
                     if ml.ml_bool(ml.ml_not(ml.isequal(dom, ml.ml_get(ml.ml_getfield(F, 'domain', False), ml.ml_horzcat(1, ml.ml_end(ml.ml_getfield(F, 'domain', False), 0, 1)))))):
                         ml.warning('CHEBFUN:aaamn_lawson:dom', ml.ml_horzcat('Given domain does not match the domain ', 'of the chebfun.\\n', 'Results may be inaccurate.'))
@@ -1278,7 +1278,7 @@ def parseInputslawson(F: Any = _UNSET, *_varargin: Any) -> Any:
                     doplot = ml.ml_cell_get(varargin, 2)
                 elif ml.ml_bool((ml.ml_bool(ml.strncmpi(ml.ml_cell_get(varargin, 2), 'true', 4)) or ml.ml_bool(ml.strncmpi(ml.ml_cell_get(varargin, 2), 'on', 2)))):
                     doplot = 1
-                varargin = ml.ml_set(varargin, ml.ml_empty(), ml.ml_horzcat(1, 2))
+                varargin = ml.ml_set_cow(varargin, ml.ml_empty(), ml.ml_horzcat(1, 2))
             else:
                 ml.error('CHEBFUN:aaamn_lawson:UnknownArg', 'Argument unknown.')
         if ml.ml_bool((ml.ml_bool(ml.ml_not(ml.exist('Z', 'var'))) and ml.ml_bool(ml.isfloat(F)))):
@@ -1305,7 +1305,7 @@ def rrint(zz: Any = _UNSET, z: Any = _UNSET, w: Any = _UNSET, f: Any = _UNSET) -
     r = ml.ml_rdivide(ml.ml_mtimes(CC, ml.ml_times(w, f)), ml.ml_mtimes(CC, w))
     ii = ml.find(ml.isnan(r))
     for j in ml.ml_iter(ml.ml_colon(1, ml.length(ii))):
-        r = ml.ml_set(r, ml.ml_get(f, ml.find(ml.ml_eq(ml.ml_get(zv, ml.ml_get(ii, j)), z))), ml.ml_get(ii, j))
+        r = ml.ml_set_cow(r, ml.ml_get(f, ml.find(ml.ml_eq(ml.ml_get(zv, ml.ml_get(ii, j)), z))), ml.ml_get(ii, j))
     r = ml.reshape(r, ml.size(zz))
     return r
 
@@ -1316,7 +1316,7 @@ def rrab(zz: Any = _UNSET, z: Any = _UNSET, w: Any = _UNSET, wf: Any = _UNSET, f
     r = ml.ml_rdivide(ml.ml_mtimes(CC, wf), ml.ml_mtimes(CC, w))
     ii = ml.find(ml.isnan(r))
     for j in ml.ml_iter(ml.ml_colon(1, ml.length(ii))):
-        r = ml.ml_set(r, ml.ml_get(f, ml.find(ml.ml_eq(ml.ml_get(zv, ml.ml_get(ii, j)), z))), ml.ml_get(ii, j))
+        r = ml.ml_set_cow(r, ml.ml_get(f, ml.find(ml.ml_eq(ml.ml_get(zv, ml.ml_get(ii, j)), z))), ml.ml_get(ii, j))
     r = ml.reshape(r, ml.size(zz))
     return r
 
@@ -1356,7 +1356,7 @@ def rootsdiff(vals: Any = _UNSET, dom: Any = _UNSET, err_handle: Any = _UNSET) -
     c = 1
     while ml.ml_bool((ml.ml_bool(ml.ml_gt(ml.abs(ml.ml_mrdivide(ml.ml_get(c, ml.ml_end(c, 0, 1)), ml.ml_get(c, 1))), tol)) and ml.ml_bool(ml.ml_le(n, ml.ml_mpower(2, 6))))):
         cc = ml.ml_mrdivide(ml.fft(ml.ml_vertcat(ml.ml_get(vals, ml.ml_colon(ml.ml_end(vals, 0, 1), 1, ml.ml_neg(1))), ml.ml_get(vals, ml.ml_colon(2, ml.ml_sub(ml.ml_end(vals, 0, 1), 1))))), n)
-        cc = ml.ml_set(cc, ml.ml_mrdivide(ml.ml_get(cc, 1), 2), 1)
+        cc = ml.ml_set_cow(cc, ml.ml_mrdivide(ml.ml_get(cc, 1), 2), 1)
         c = ml.real(ml.ml_get(cc, ml.ml_colon(1, ml.ml_add(n, 1))))
         cU = ml.ml_times(ml.ml_get(c, ml.ml_colon(2, ml.ml_end(c, 0, 1))), ml.ml_transpose(ml.ml_colon(1, ml.ml_sub(ml.length(c), 1))))
         len_ = ml.max(ml.find(ml.ml_gt(ml.ml_mrdivide(ml.abs(cU), ml.norm(cU)), 1e-14)))
@@ -1377,8 +1377,8 @@ def rootsdiff(vals: Any = _UNSET, dom: Any = _UNSET, err_handle: Any = _UNSET) -
         oh = ml.ml_mrdivide(ml.ones(ml.ml_sub(len_, 2), 1), 2)
         C = ml.ml_add(ml.diag(oh, 1), ml.diag(oh, ml.ml_neg(1)))
         cU = ml.ml_mrdivide(ml.ml_mrdivide(ml.ml_neg(ml.ml_get(cU, ml.ml_colon(2, ml.ml_end(cU, 0, 1)))), ml.ml_get(cU, 1)), 2)
-        cU = ml.ml_set(cU, ml.ml_add(ml.ml_get(cU, 2), 0.5), 2)
-        C = ml.ml_set(C, ml.ml_transpose(cU), 1, ml.ML_COLON)
+        cU = ml.ml_set_cow(cU, ml.ml_add(ml.ml_get(cU, 2), 0.5), 2)
+        C = ml.ml_set_cow(C, ml.ml_transpose(cU), 1, ml.ML_COLON)
         ei = ml.eig(C)
         ei = ml.real(ml.ml_get(ei, ml.ml_and(ml.ml_lt(ml.abs(ml.imag(ei)), 1e-5), ml.ml_le(ml.abs(ei), ml.ml_add(1, 1e-7)))))
     r = ml.ml_add(ml.ml_mrdivide(ml.ml_add(ml.ml_get(dom, 1), ml.ml_get(dom, 2)), 2), ml.ml_mrdivide(ml.ml_mtimes(ei, ml.ml_sub(ml.ml_get(dom, 2), ml.ml_get(dom, 1))), 2))
@@ -1395,7 +1395,7 @@ def pzeros(zj: Any = _UNSET, alpha: Any = _UNSET, beta: Any = _UNSET, rh: Any = 
         else:
             l = ml.length(beta)
             B = ml.eye(ml.ml_add(l, 1))
-            B = ml.ml_set(B, 0, 1, 1)
+            B = ml.ml_set_cow(B, 0, 1, 1)
             E = ml.ml_vertcat(ml.ml_horzcat(0, ml.ml_transpose(beta)), ml.ml_horzcat(ml.ones(l, 1), ml.diag(zj)))
             pol = ml.eig(E, B)
             pol = ml.ml_get(pol, ml.ml_not(ml.isinf(pol)))
@@ -1414,7 +1414,7 @@ def pzeros(zj: Any = _UNSET, alpha: Any = _UNSET, beta: Any = _UNSET, rh: Any = 
         else:
             l = ml.length(alpha)
             B = ml.eye(ml.ml_add(l, 1))
-            B = ml.ml_set(B, 0, 1, 1)
+            B = ml.ml_set_cow(B, 0, 1, 1)
             E = ml.ml_vertcat(ml.ml_horzcat(0, ml.ml_transpose(alpha)), ml.ml_horzcat(ml.ones(l, 1), ml.diag(zj)))
             zer = ml.eig(E, B)
             zer = ml.ml_get(zer, ml.ml_not(ml.isinf(zer)))

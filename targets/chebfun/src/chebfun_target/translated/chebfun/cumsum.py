@@ -27,8 +27,8 @@ def cumsum(f: Any = _UNSET, m: Any = _UNSET, dim: Any = _UNSET) -> Any:
     if ml.ml_bool((ml.ml_bool((ml.ml_bool(ml.ml_eq(dim, 1)) and ml.ml_bool(ml.ml_not(ml.ml_getfield(ml.ml_get(f, 1), 'isTransposed'))))) or ml.ml_bool((ml.ml_bool(ml.ml_eq(dim, 2)) and ml.ml_bool(ml.ml_getfield(ml.ml_get(f, 1), 'isTransposed')))))):
         for k in ml.ml_iter(ml.ml_colon(1, ml.numel(f))):
             if ml.ml_bool(ml.ml_dispatch('isdelta', ml.ml_get(f, k))):
-                f = ml.ml_set(f, pruneDeltas(ml.ml_get(f, k)), k)
-            f = ml.ml_set(f, cumsumContinousDim(ml.ml_get(f, k), m), k)
+                f = ml.ml_set_cow(f, pruneDeltas(ml.ml_get(f, k)), k)
+            f = ml.ml_set_cow(f, cumsumContinousDim(ml.ml_get(f, k), m), k)
     else:
         f = cumsumFiniteDim(f, m)
     return f
@@ -73,7 +73,7 @@ def cumsumFiniteDim(f: Any = _UNSET, m: Any = _UNSET) -> Any:
         numCols = ml.numel(f)
         for j in ml.ml_iter(ml.ml_colon(1, m)):
             for k in ml.ml_iter(ml.ml_colon(2, ml.ml_sub(numCols, j))):
-                f = ml.ml_set(f, ml.ml_add(ml.ml_get(f, k), ml.ml_get(f, ml.ml_sub(k, 1))), k)
+                f = ml.ml_set_cow(f, ml.ml_add(ml.ml_get(f, k), ml.ml_get(f, ml.ml_sub(k, 1))), k)
     return f
 
 def pruneDeltas(f: Any = _UNSET) -> Any:

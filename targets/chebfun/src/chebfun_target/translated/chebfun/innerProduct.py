@@ -39,5 +39,5 @@ def innerProduct(f: Any = _UNSET, g: Any = _UNSET) -> Any:
         g = ml.mat2cell(g)
         for j in ml.ml_iter(ml.ml_colon(1, numColsF)):
             for k in ml.ml_iter(ml.ml_colon(1, numColsG)):
-                out = ml.ml_set(out, ml.ml_dispatch('innerProduct', ml.ml_cell_get(f, j), ml.ml_cell_get(g, k)), j, k)
+                out = ml.ml_set_cow(out, ml.ml_dispatch('innerProduct', ml.ml_cell_get(f, j), ml.ml_cell_get(g, k)), j, k)
     return out

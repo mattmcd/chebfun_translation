@@ -47,7 +47,10 @@ def _caller_inside_class(obj: Any, depth: int = 2) -> bool:
         return False
     if not mod_name:
         return False
-    parts = set(mod_name.split("."))
+    mod_parts = mod_name.split(".")
+    if mod_parts[-1].startswith("test_") or "tests" in mod_parts:
+        return False
+    parts = set(mod_parts)
     obj_cls = ml_object_class(obj)
     if obj_cls is None:
         return False
@@ -404,6 +407,32 @@ def ml_dispatch(
     raise AttributeError(msg)
 
 
+def ml_nargout_count(idx: Any) -> int:
+    """Return ``max(1, numel(idx))`` for ``[varargout{1:nargout}]`` without shadowing ``max``."""
+    from matlab_runtime_numpy.array import ml_array
+
+    if isinstance(idx, (int, float)):
+        return 1
+    n = int(ml_array(idx).size)
+    return n if n > 1 else 1
+
+
+def subsref(obj: Any, s: Any) -> Any:
+    """MATLAB ``subsref(A, S)`` dispatching to object method or builtin."""
+    cls = ml_object_class(obj)
+    if cls is not None and hasattr(cls, "subsref"):
+        return cls.subsref(obj, s)
+    return ml_builtin_subsref(obj, s)
+
+
+def subsasgn(obj: Any, s: Any, val: Any) -> Any:
+    """MATLAB ``subsasgn(A, S, B)`` dispatching to object method or builtin."""
+    cls = ml_object_class(obj)
+    if cls is not None and hasattr(cls, "subsasgn"):
+        return cls.subsasgn(obj, s, val)
+    return ml_builtin_subsasgn(obj, s, val)
+
+
 def ml_subsref(obj: Any, *indices: Any) -> Any:
     """Invoke MATLAB ``subsref`` on *obj* for ``()`` indexing."""
     norm = _normalize_subsref_indices(indices)
@@ -483,6 +512,16 @@ def ml_setfield(obj: Any, field: str, value: Any) -> Any:
             _ACTIVE_PROP_SETTERS.add((cls, field))
             try:
                 return setter(obj, value)
+            finally:
+                _ACTIVE_PROP_SETTERS.discard((cls, field))
+        if (
+            not _caller_inside_class(obj)
+            and hasattr(cls, "subsasgn")
+            and (cls, field) not in _ACTIVE_PROP_SETTERS
+        ):
+            _ACTIVE_PROP_SETTERS.add((cls, field))
+            try:
+                return cls.subsasgn(obj, MatlabStruct(type=".", subs=field), value)
             finally:
                 _ACTIVE_PROP_SETTERS.discard((cls, field))
     setattr(obj, field, value)

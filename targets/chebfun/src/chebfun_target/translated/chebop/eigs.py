@@ -48,7 +48,7 @@ def eigs(N: Any = _UNSET, *_varargin: Any) -> Any:
         else:
             varargin = ml.ml_cell_set(varargin, prefs, _nargin)
         _cell_idx = ml.ml_colon(1, _nargout)
-        varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), ml.eigs, L, *(varargin[0] if varargin else ())), _cell_idx)
+        varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(ml.ml_nargout_count(_cell_idx), ml.eigs, L, *(varargin[0] if varargin else ())), _cell_idx)
         if ml.ml_bool((ml.ml_bool(ml.ml_gt(_nargout, 1)) and ml.ml_bool(ml.isa(ml.ml_cell_get(varargout, 1), 'chebmatrix')))):
             u = ml.ml_cell_get(varargout, 1)
             if ml.ml_bool(ml.all(ml.ml_eq(ml.size(u), ml.ml_horzcat(1, 1)))):

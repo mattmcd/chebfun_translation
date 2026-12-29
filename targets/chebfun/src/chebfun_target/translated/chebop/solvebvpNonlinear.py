@@ -94,7 +94,7 @@ def solvebvpNonlinear(N: Any = _UNSET, rhs: Any = _UNSET, L: Any = _UNSET, u0: A
                         u = ml.ml_add(u, delta)
             newtonCounter = ml.ml_add(newtonCounter, 1)
             dampingInfo = ml.ml_setfield(dampingInfo, 'newtonCounter', newtonCounter)
-            normDeltaVec = ml.ml_set(normDeltaVec, normDelta, newtonCounter)
+            normDeltaVec = ml.ml_set_cow(normDeltaVec, normDelta, newtonCounter)
             normDeltaOld = normDelta
             dampingInfo = ml.ml_setfield(dampingInfo, 'normDeltaOld', normDeltaOld)
             len_ = ml.max(ml.cellfun(ml.length, ml.ml_get(ml.ml_getfield(u, 'blocks', False), ml.ML_COLON)))

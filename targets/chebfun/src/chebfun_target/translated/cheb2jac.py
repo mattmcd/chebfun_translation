@@ -48,8 +48,8 @@ def cheb2jac_direct(c_cheb: Any = _UNSET, a: Any = _UNSET, b: Any = _UNSET) -> A
     aa = ml.ml_mtimes(a, a)
     bb = ml.ml_mtimes(b, b)
     P = ml.zeros(ml.ml_add(ml.ml_mtimes(2, N), 1), ml.ml_add(N, 1))
-    P = ml.ml_set(P, 1, ml.ML_COLON, 1)
-    P = ml.ml_set(P, ml.ml_mtimes(0.5, ml.ml_add(ml.ml_mtimes(2, ml.ml_add(a, 1)), ml.ml_mtimes(ml.ml_add(apb, 2), ml.ml_sub(x, 1)))), ml.ML_COLON, 2)
+    P = ml.ml_set_cow(P, 1, ml.ML_COLON, 1)
+    P = ml.ml_set_cow(P, ml.ml_mtimes(0.5, ml.ml_add(ml.ml_mtimes(2, ml.ml_add(a, 1)), ml.ml_mtimes(ml.ml_add(apb, 2), ml.ml_sub(x, 1)))), ml.ML_COLON, 2)
     for k in ml.ml_iter(ml.ml_colon(2, N)):
         k2 = ml.ml_mtimes(2, k)
         k2apb = ml.ml_add(k2, apb)
@@ -57,11 +57,11 @@ def cheb2jac_direct(c_cheb: Any = _UNSET, a: Any = _UNSET, b: Any = _UNSET) -> A
         q2 = ml.ml_mtimes(ml.ml_sub(k2apb, 1), ml.ml_sub(aa, bb))
         q3 = ml.ml_mtimes(ml.ml_mtimes(ml.ml_sub(k2apb, 2), ml.ml_sub(k2apb, 1)), k2apb)
         q4 = ml.ml_mtimes(ml.ml_mtimes(ml.ml_mtimes(2, ml.ml_sub(ml.ml_add(k, a), 1)), ml.ml_sub(ml.ml_add(k, b), 1)), k2apb)
-        P = ml.ml_set(P, ml.ml_mrdivide(ml.ml_sub(ml.ml_times(ml.ml_add(q2, ml.ml_mtimes(q3, x)), ml.ml_get(P, ml.ML_COLON, k)), ml.ml_mtimes(q4, ml.ml_get(P, ml.ML_COLON, ml.ml_sub(k, 1)))), q1), ml.ML_COLON, ml.ml_add(k, 1))
+        P = ml.ml_set_cow(P, ml.ml_mrdivide(ml.ml_sub(ml.ml_times(ml.ml_add(q2, ml.ml_mtimes(q3, x)), ml.ml_get(P, ml.ML_COLON, k)), ml.ml_mtimes(q4, ml.ml_get(P, ml.ML_COLON, ml.ml_sub(k, 1)))), q1), ml.ML_COLON, ml.ml_add(k, 1))
     scale = ml.zeros(ml.ml_add(N, 1), 1)
-    scale = ml.ml_set(scale, ml.beta(ml.ml_add(a, 1), ml.ml_add(b, 1)), 1)
+    scale = ml.ml_set_cow(scale, ml.beta(ml.ml_add(a, 1), ml.ml_add(b, 1)), 1)
     for n in ml.ml_iter(ml.ml_colon(0, ml.ml_sub(N, 1))):
-        scale = ml.ml_set(scale, ml.ml_mtimes(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_mtimes(ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_mtimes(2, n), a), b), 1), ml.ml_add(ml.ml_add(n, a), 1)), ml.ml_add(ml.ml_add(n, b), 1)), ml.ml_mtimes(ml.ml_mtimes(ml.ml_add(n, 1), ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_mtimes(2, n), a), b), 3)), ml.ml_add(ml.ml_add(ml.ml_add(n, a), b), 1))), ml.ml_get(scale, ml.ml_add(n, 1))), ml.ml_add(n, 2))
+        scale = ml.ml_set_cow(scale, ml.ml_mtimes(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_mtimes(ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_mtimes(2, n), a), b), 1), ml.ml_add(ml.ml_add(n, a), 1)), ml.ml_add(ml.ml_add(n, b), 1)), ml.ml_mtimes(ml.ml_mtimes(ml.ml_add(n, 1), ml.ml_add(ml.ml_add(ml.ml_add(ml.ml_mtimes(2, n), a), b), 3)), ml.ml_add(ml.ml_add(ml.ml_add(n, a), b), 1))), ml.ml_get(scale, ml.ml_add(n, 1))), ml.ml_add(n, 2))
     scale = ml.ml_mtimes(ml.ml_mpower(2, ml.ml_add(ml.ml_add(a, b), 1)), scale)
     c_jac = ml.bsxfun(ml.ml_times, ml.ml_mtimes(ml.ml_transpose(P), ml.bsxfun(ml.ml_times, f, ml.ml_transpose(w))), ml.ml_rdivide(1, scale))
     return c_jac
@@ -76,7 +76,7 @@ def ccjQuadwts(n: Any = _UNSET, a: Any = _UNSET, b: Any = _UNSET) -> Any:
             c = ml.ml_rdivide(2, ml.ml_horzcat(1, ml.ml_sub(1, ml.ml_power(ml.ml_colon(2, ml.ml_sub(n, 1), 2), 2))))
             c = ml.ml_horzcat(c, ml.ml_get(c, ml.ml_colon(ml.floor(ml.ml_mrdivide(n, 2)), 2, ml.ml_neg(1))))
             w = ml.ifft(c)
-            w = ml.ml_set(w, ml.ml_mrdivide(ml.ml_get(w, 1), 2), ml.ml_horzcat(1, n))
+            w = ml.ml_set_cow(w, ml.ml_mrdivide(ml.ml_get(w, 1), 2), ml.ml_horzcat(1, n))
         elif ml.ml_bool(ml.ml_eq(a, b)):
             l = ml.ml_add(a, 0.5)
             g0 = ml.ml_mrdivide(ml.ml_mtimes(ml.gamma(ml.ml_add(l, 0.5)), ml.sqrt(ml.pi)), ml.gamma(ml.ml_add(l, 1)))
@@ -84,11 +84,11 @@ def ccjQuadwts(n: Any = _UNSET, a: Any = _UNSET, b: Any = _UNSET) -> Any:
             c = ml.ml_mtimes(g0, ml.ml_horzcat(1, ml.cumprod(ml.ml_rdivide(ml.ml_sub(ml.ml_sub(k, l), 1), ml.ml_add(k, l)))))
             c = ml.ml_horzcat(c, ml.ml_get(c, ml.ml_colon(ml.floor(ml.ml_mrdivide(n, 2)), 2, ml.ml_neg(1))))
             w = ml.ifft(c)
-            w = ml.ml_set(w, ml.ml_mrdivide(ml.ml_get(w, 1), 2), ml.ml_horzcat(1, n))
+            w = ml.ml_set_cow(w, ml.ml_mrdivide(ml.ml_get(w, 1), 2), ml.ml_horzcat(1, n))
         else:
             c = ml.ml_horzcat(1, ml.ml_mrdivide(ml.ml_sub(a, b), ml.ml_add(ml.ml_add(a, b), 2)), ml.zeros(1, ml.ml_sub(n, 2)))
             for r in ml.ml_iter(ml.ml_colon(1, n)):
-                c = ml.ml_set(c, ml.ml_mrdivide(ml.ml_neg(ml.ml_add(ml.ml_mtimes(ml.ml_mtimes(2, ml.ml_sub(b, a)), ml.ml_get(c, ml.ml_add(r, 1))), ml.ml_mtimes(ml.ml_sub(ml.ml_add(ml.ml_add(a, b), 2), r), ml.ml_get(c, r)))), ml.ml_add(ml.ml_add(ml.ml_add(a, b), 2), r)), ml.ml_add(r, 2))
+                c = ml.ml_set_cow(c, ml.ml_mrdivide(ml.ml_neg(ml.ml_add(ml.ml_mtimes(ml.ml_mtimes(2, ml.ml_sub(b, a)), ml.ml_get(c, ml.ml_add(r, 1))), ml.ml_mtimes(ml.ml_sub(ml.ml_add(ml.ml_add(a, b), 2), r), ml.ml_get(c, r)))), ml.ml_add(ml.ml_add(ml.ml_add(a, b), 2), r)), ml.ml_add(r, 2))
             c = ml.ml_mtimes(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_mtimes(ml.ml_mpower(2, ml.ml_add(ml.ml_add(a, b), 1)), ml.gamma(ml.ml_add(a, 1))), ml.gamma(ml.ml_add(b, 1))), ml.gamma(ml.ml_add(ml.ml_add(a, b), 2))), c)
             v = ml.ifft(ml.ml_horzcat(ml.ml_get(c, ml.ml_colon(1, n)), ml.ml_get(c, ml.ml_colon(ml.ml_sub(n, 1), 2, ml.ml_neg(1)))))
             w = ml.ml_horzcat(ml.ml_get(v, 1), ml.ml_mtimes(2, ml.ml_get(v, ml.ml_colon(2, ml.ml_sub(n, 1)))), ml.ml_get(v, n))

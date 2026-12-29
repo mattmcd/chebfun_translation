@@ -28,15 +28,15 @@ def baryWeights(x: Any = _UNSET) -> Any:
         C = 1
     if ml.ml_bool(ml.ml_lt(n, 2001)):
         V = ml.ml_mtimes(C, ml.bsxfun(ml.ml_sub, x, ml.ml_transpose(x)))
-        V = ml.ml_set(V, 1, ml.ml_colon(1, ml.ml_end(V, 0, 1), ml.ml_add(n, 1)))
+        V = ml.ml_set_cow(V, 1, ml.ml_colon(1, ml.ml_end(V, 0, 1), ml.ml_add(n, 1)))
         VV = ml.exp(ml.sum(ml.log(ml.abs(V))))
         w = ml.ml_rdivide(1, ml.ml_transpose(ml.ml_times(ml.prod(ml.sign(V)), VV)))
     else:
         w = ml.ones(n, 1)
         for j in ml.ml_iter(ml.ml_colon(1, n)):
             v = ml.ml_mtimes(C, ml.ml_sub(ml.ml_get(x, j), x))
-            v = ml.ml_set(v, 1, j)
+            v = ml.ml_set_cow(v, 1, j)
             vv = ml.exp(ml.sum(ml.log(ml.abs(v))))
-            w = ml.ml_set(w, ml.ml_rdivide(1, ml.ml_mtimes(ml.prod(ml.sign(v)), vv)), j)
+            w = ml.ml_set_cow(w, ml.ml_rdivide(1, ml.ml_mtimes(ml.prod(ml.sign(v)), vv)), j)
     w = ml.ml_rdivide(w, ml.norm(w, ml.inf))
     return w

@@ -6,6 +6,10 @@ import importlib
 from pathlib import Path
 from typing import Any
 
+__manifest_name__: str = 'chebfun_m8'
+__compiler_version__: str = '0.10.0'
+__runtime_version__: str = '0.10.0'
+
 _PKG_DIR: Path = Path(__file__).resolve().parent
 
 _CLASSES: tuple[str, ...] = ('domain', 'mapping', 'onefun', 'smoothfun', 'chebtech', 'chebtech1', 'chebtech2', 'trigtech', 'singfun', 'fun', 'classicfun', 'bndfun', 'unbndfun', 'deltafun', 'chebfun', 'linBlock', 'operatorBlock', 'functionalBlock', 'blockFunction', 'blockCoeff', 'chebmatrix', 'linopConstraint', 'linop', 'opDiscretization', 'valsDiscretization', 'chebcolloc', 'chebcolloc1', 'chebcolloc2', 'trigcolloc', 'coeffsDiscretization', 'ultraS', 'trigspec', 'adchebfun', 'treeVar', 'chebop')

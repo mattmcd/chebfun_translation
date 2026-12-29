@@ -16,7 +16,7 @@ def isnan(F: Any = _UNSET) -> Any:
         return out
     out = ml.zeros(1, ml.numel(F))
     for k in ml.ml_iter(ml.ml_colon(1, ml.numel(F))):
-        out = ml.ml_set(out, columnIsnan(F), k)
+        out = ml.ml_set_cow(out, columnIsnan(F), k)
     out = ml.any(out)
     return out
 

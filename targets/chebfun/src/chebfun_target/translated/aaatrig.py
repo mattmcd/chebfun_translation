@@ -65,8 +65,8 @@ def aaatrig(F: Any = _UNSET, *_varargin: Any) -> Any:
         infM = ml.find(ml.ml_eq(Z, ml.ml_mtimes(ml.ml_neg(1j), ml.Inf)))
         finfP = ml.ml_get(F, infP)
         finfM = ml.ml_get(F, infM)
-        F = ml.ml_set(F, ml.ml_empty(), ml.ml_horzcat(infP, infM))
-        Z = ml.ml_set(Z, ml.ml_empty(), ml.ml_horzcat(infP, infM))
+        F = ml.ml_set_cow(F, ml.ml_empty(), ml.ml_horzcat(infP, infM))
+        Z = ml.ml_set_cow(Z, ml.ml_empty(), ml.ml_horzcat(infP, infM))
         if ml.ml_bool((ml.ml_bool((ml.ml_bool(ml.strcmp(form, 'even')) and ml.ml_bool(ml.ml_eq(ml.numel(ml.ml_horzcat(finfP, finfM)), 2)))) and ml.ml_bool(ml.ml_ne(finfP, finfM)))):
             ml.error('The even representation must take the same values at +/-i*Inf.')
         if ml.ml_bool(ml.strcmp(form, 'even')):
@@ -92,7 +92,7 @@ def aaatrig(F: Any = _UNSET, *_varargin: Any) -> Any:
             jj = _out_1
             zj = ml.ml_vertcat(zj, ml.ml_get(Z, jj))
             fj = ml.ml_vertcat(fj, ml.ml_get(F, jj))
-            J = ml.ml_set(J, ml.ml_empty(), ml.ml_eq(J, jj))
+            J = ml.ml_set_cow(J, ml.ml_empty(), ml.ml_eq(J, jj))
             C = ml.ml_horzcat(C, ml.ml_get(cst, ml.ml_mrdivide(ml.ml_sub(Z, ml.ml_get(Z, jj)), 2)))
             Sf = ml.diag(fj)
             A = ml.ml_sub(ml.ml_mtimes(SF, C), ml.ml_mtimes(C, Sf))
@@ -114,7 +114,7 @@ def aaatrig(F: Any = _UNSET, *_varargin: Any) -> Any:
             N = ml.ml_mtimes(C, ml.ml_times(wj, fj))
             D = ml.ml_mtimes(C, wj)
             R = F
-            R = ml.ml_set(R, ml.ml_rdivide(ml.ml_get(N, J), ml.ml_get(D, J)), J)
+            R = ml.ml_set_cow(R, ml.ml_rdivide(ml.ml_get(N, J), ml.ml_get(D, J)), J)
             err = ml.ml_sub(F, R)
             if ml.ml_bool(ml.isempty(ml.ml_horzcat(finfP, finfM))):
                 maxerr = ml.norm(1, ml.inf)
@@ -139,7 +139,7 @@ def aaatrig(F: Any = _UNSET, *_varargin: Any) -> Any:
             fj = F
             wj = ml.ml_vertcat(1, ml.ml_neg(1))
             wj = ml.ml_mrdivide(wj, ml.norm(wj))
-            errvec = ml.ml_set(errvec, 0, 2)
+            errvec = ml.ml_set_cow(errvec, 0, 2)
             maxerrAAA = 0
         wj0 = wj
         fj0 = fj
@@ -157,9 +157,9 @@ def aaatrig(F: Any = _UNSET, *_varargin: Any) -> Any:
             for j in ml.ml_iter(ml.ml_colon(1, nj)):
                 _out_0, _out_1 = ml.ml_call_nargout(2, ml.find, ml.ml_eq(Z, ml.ml_get(zj, j)))
                 i = _out_0
-                A = ml.ml_set(A, 0, i, ml.ML_COLON)
-                A = ml.ml_set(A, 2, i, ml.ml_sub(ml.ml_mtimes(2, j), 1))
-                A = ml.ml_set(A, ml.ml_mtimes(2, ml.ml_get(F, i)), i, ml.ml_mtimes(2, j))
+                A = ml.ml_set_cow(A, 0, i, ml.ML_COLON)
+                A = ml.ml_set_cow(A, 2, i, ml.ml_sub(ml.ml_mtimes(2, j), 1))
+                A = ml.ml_set_cow(A, ml.ml_mtimes(2, ml.ml_get(F, i)), i, ml.ml_mtimes(2, j))
             stepno = 0
             while ml.ml_bool((ml.ml_bool((ml.ml_bool((ml.ml_bool(ml.ml_lt(nlawson, ml.inf)) and ml.ml_bool(ml.ml_lt(stepno, nlawson)))) or ml.ml_bool((ml.ml_bool(ml.ml_eq(nlawson, ml.inf)) and ml.ml_bool(ml.ml_lt(stepno, 20)))))) or ml.ml_bool((ml.ml_bool((ml.ml_bool(ml.ml_eq(nlawson, ml.inf)) and ml.ml_bool(ml.ml_lt(ml.ml_mrdivide(maxerr, maxerrold), 0.999)))) and ml.ml_bool(ml.ml_lt(stepno, 1000)))))):
                 stepno = ml.ml_add(stepno, 1)
@@ -179,7 +179,7 @@ def aaatrig(F: Any = _UNSET, *_varargin: Any) -> Any:
                 for j in ml.ml_iter(ml.ml_colon(1, nj)):
                     _out_0, _out_1 = ml.ml_call_nargout(2, ml.find, ml.ml_eq(Z, ml.ml_get(zj, j)))
                     i = _out_0
-                    R = ml.ml_set(R, ml.ml_mrdivide(ml.ml_neg(ml.ml_get(c, ml.ml_sub(ml.ml_mtimes(2, j), 1))), ml.ml_get(c, ml.ml_mtimes(2, j))), i)
+                    R = ml.ml_set_cow(R, ml.ml_mrdivide(ml.ml_neg(ml.ml_get(c, ml.ml_sub(ml.ml_mtimes(2, j), 1))), ml.ml_get(c, ml.ml_mtimes(2, j))), i)
                 err = ml.ml_sub(F, R)
                 abserr = ml.abs(err)
                 wt_new = ml.ml_times(wt, abserr)
@@ -192,9 +192,9 @@ def aaatrig(F: Any = _UNSET, *_varargin: Any) -> Any:
                 wj = wj0
                 fj = fj0
         I = ml.find(ml.ml_eq(wj, 0))
-        zj = ml.ml_set(zj, ml.ml_empty(), I)
-        wj = ml.ml_set(wj, ml.ml_empty(), I)
-        fj = ml.ml_set(fj, ml.ml_empty(), I)
+        zj = ml.ml_set_cow(zj, ml.ml_empty(), I)
+        wj = ml.ml_set_cow(wj, ml.ml_empty(), I)
+        fj = ml.ml_set_cow(fj, ml.ml_empty(), I)
         r = (lambda fj=fj, form=form, wj=wj, zj=zj: (lambda zz: revaltrig(zz, zj, fj, wj, form)))()
         _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, prztrig, zj, fj, wj, form)
         pol = _out_0
@@ -237,7 +237,7 @@ def parseInputs(F: Any = _UNSET, *_varargin: Any) -> Any:
             Z = ml.ml_cell_get(varargin, 1)
             if ml.ml_bool(ml.isempty(Z)):
                 ml.error('CHEBFUN:aaatrig:emptyZ', 'If sample set is provided, it must be nonempty.')
-            varargin = ml.ml_set(varargin, ml.ml_empty(), 1)
+            varargin = ml.ml_set_cow(varargin, ml.ml_empty(), 1)
         tol = 1e-13
         mmax = 100
         cleanup_tol = 1e-13
@@ -253,38 +253,38 @@ def parseInputs(F: Any = _UNSET, *_varargin: Any) -> Any:
         while ml.ml_bool(ml.ml_not(ml.isempty(varargin))):
             if ml.ml_bool(ml.strncmpi(ml.ml_cell_get(varargin, 1), 'even', 4)):
                 form = 'even'
-                varargin = ml.ml_set(varargin, ml.ml_empty(), 1)
+                varargin = ml.ml_set_cow(varargin, ml.ml_empty(), 1)
             elif ml.ml_bool(ml.strncmpi(ml.ml_cell_get(varargin, 1), 'odd', 3)):
                 form = 'odd'
-                varargin = ml.ml_set(varargin, ml.ml_empty(), 1)
+                varargin = ml.ml_set_cow(varargin, ml.ml_empty(), 1)
             elif ml.ml_bool(ml.strncmpi(ml.ml_cell_get(varargin, 1), 'tol', 3)):
                 if ml.ml_bool((ml.ml_bool(ml.isfloat(ml.ml_cell_get(varargin, 2))) and ml.ml_bool(ml.isequal(ml.size(ml.ml_cell_get(varargin, 2)), ml.ml_horzcat(1, 1))))):
                     tol = ml.ml_cell_get(varargin, 2)
                     if ml.ml_bool((ml.ml_bool(ml.ml_not(cleanup_set)) and ml.ml_bool(ml.ml_gt(tol, 0)))):
                         cleanup_tol = tol
-                varargin = ml.ml_set(varargin, ml.ml_empty(), ml.ml_horzcat(1, 2))
+                varargin = ml.ml_set_cow(varargin, ml.ml_empty(), ml.ml_horzcat(1, 2))
             elif ml.ml_bool(ml.strncmpi(ml.ml_cell_get(varargin, 1), 'degree', 6)):
                 if ml.ml_bool((ml.ml_bool(ml.isfloat(ml.ml_cell_get(varargin, 2))) and ml.ml_bool(ml.isequal(ml.size(ml.ml_cell_get(varargin, 2)), ml.ml_horzcat(1, 1))))):
                     if ml.ml_bool((ml.ml_bool(ml.ml_eq(mmax_flag, 1)) and ml.ml_bool(ml.ml_ne(mmax, ml.ml_add(ml.ml_cell_get(varargin, 2), 1))))):
                         ml.error('CHEBFUN:aaatrig:degmmaxmismatch', ' mmax must equal degree+1.')
                     mmax = ml.ml_add(ml.ml_cell_get(varargin, 2), 1)
                     mmax_flag = 1
-                varargin = ml.ml_set(varargin, ml.ml_empty(), ml.ml_horzcat(1, 2))
+                varargin = ml.ml_set_cow(varargin, ml.ml_empty(), ml.ml_horzcat(1, 2))
             elif ml.ml_bool(ml.strncmpi(ml.ml_cell_get(varargin, 1), 'mmax', 4)):
                 if ml.ml_bool((ml.ml_bool(ml.isfloat(ml.ml_cell_get(varargin, 2))) and ml.ml_bool(ml.isequal(ml.size(ml.ml_cell_get(varargin, 2)), ml.ml_horzcat(1, 1))))):
                     if ml.ml_bool((ml.ml_bool(ml.ml_eq(mmax_flag, 1)) and ml.ml_bool(ml.ml_ne(mmax, ml.ml_cell_get(varargin, 2))))):
                         ml.error('CHEBFUN:aaatrig:degmmaxmismatch', ' mmax must equal degree+1.')
                     mmax = ml.ml_cell_get(varargin, 2)
                     mmax_flag = 1
-                varargin = ml.ml_set(varargin, ml.ml_empty(), ml.ml_horzcat(1, 2))
+                varargin = ml.ml_set_cow(varargin, ml.ml_empty(), ml.ml_horzcat(1, 2))
             elif ml.ml_bool(ml.strncmpi(ml.ml_cell_get(varargin, 1), 'lawson', 6)):
                 if ml.ml_bool((ml.ml_bool(ml.isfloat(ml.ml_cell_get(varargin, 2))) and ml.ml_bool(ml.isequal(ml.size(ml.ml_cell_get(varargin, 2)), ml.ml_horzcat(1, 1))))):
                     nlawson = ml.ml_cell_get(varargin, 2)
-                varargin = ml.ml_set(varargin, ml.ml_empty(), ml.ml_horzcat(1, 2))
+                varargin = ml.ml_set_cow(varargin, ml.ml_empty(), ml.ml_horzcat(1, 2))
             elif ml.ml_bool(ml.strncmpi(ml.ml_cell_get(varargin, 1), 'dom', 3)):
                 if ml.ml_bool((ml.ml_bool(ml.isfloat(ml.ml_cell_get(varargin, 2))) and ml.ml_bool(ml.isequal(ml.size(ml.ml_cell_get(varargin, 2)), ml.ml_horzcat(1, 2))))):
                     dom = ml.ml_cell_get(varargin, 2)
-                varargin = ml.ml_set(varargin, ml.ml_empty(), ml.ml_horzcat(1, 2))
+                varargin = ml.ml_set_cow(varargin, ml.ml_empty(), ml.ml_horzcat(1, 2))
                 if ml.ml_bool(ml.isa(F, 'chebfun')):
                     if ml.ml_bool(ml.ml_not(ml.isequal(dom, ml.ml_get(ml.ml_getfield(F, 'domain', False), ml.ml_horzcat(1, ml.ml_end(ml.ml_getfield(F, 'domain', False), 0, 1)))))):
                         ml.warning('CHEBFUN:aaatrig:dom', ml.ml_horzcat('Given domain does not match the domain of the chebfun.\\n', 'Results may be inaccurate.'))
@@ -292,11 +292,11 @@ def parseInputs(F: Any = _UNSET, *_varargin: Any) -> Any:
                 if ml.ml_bool((ml.ml_bool(ml.isfloat(ml.ml_cell_get(varargin, 2))) and ml.ml_bool(ml.isequal(ml.size(ml.ml_cell_get(varargin, 2)), ml.ml_horzcat(1, 1))))):
                     cleanup_tol = ml.ml_cell_get(varargin, 2)
                     cleanup_set = 1
-                varargin = ml.ml_set(varargin, ml.ml_empty(), ml.ml_horzcat(1, 2))
+                varargin = ml.ml_set_cow(varargin, ml.ml_empty(), ml.ml_horzcat(1, 2))
             elif ml.ml_bool(ml.strncmpi(ml.ml_cell_get(varargin, 1), 'cleanup', 7)):
                 if ml.ml_bool((ml.ml_bool(ml.strncmpi(ml.ml_cell_get(varargin, 2), 'off', 3)) or ml.ml_bool(ml.ml_eq(ml.ml_cell_get(varargin, 2), 0)))):
                     cleanup_flag = 0
-                varargin = ml.ml_set(varargin, ml.ml_empty(), ml.ml_horzcat(1, 2))
+                varargin = ml.ml_set_cow(varargin, ml.ml_empty(), ml.ml_horzcat(1, 2))
             else:
                 ml.error('CHEBFUN:aaatrig:UnknownArg', 'Argument unknown.')
         if ml.ml_bool((ml.ml_bool(ml.ml_not(ml.exist('Z', 'var'))) and ml.ml_bool(ml.isfloat(F)))):
@@ -342,7 +342,7 @@ def cleanuptrig(r: Any = _UNSET, form: Any = _UNSET, finfP: Any = _UNSET, finfM:
             geometric_mean_of_absF = 0
         Zdistances = ml.ml_nan(ml.size(pol))
         for j in ml.ml_iter(ml.ml_colon(1, ml.length(Zdistances))):
-            Zdistances = ml.ml_set(Zdistances, ml.min(ml.abs(ml.ml_sub(ml.ml_get(pol, j), Z))), j)
+            Zdistances = ml.ml_set_cow(Zdistances, ml.min(ml.abs(ml.ml_sub(ml.ml_get(pol, j), Z))), j)
         ii = ml.find(ml.ml_lt(ml.ml_rdivide(ml.abs(res), Zdistances), ml.ml_mtimes(cleanup_tol, geometric_mean_of_absF)))
         ni = ml.length(ii)
         if ml.ml_bool(ml.ml_eq(ni, 0)):
@@ -355,11 +355,11 @@ def cleanuptrig(r: Any = _UNSET, form: Any = _UNSET, finfP: Any = _UNSET, finfM:
             np = ml.fix(ml.real(ml.ml_mrdivide(ml.ml_sub(z, ml.ml_get(pol, ml.ml_get(ii, j))), ml.pi)))
             azp = ml.abs(ml.ml_sub(z, ml.ml_add(ml.ml_get(pol, ml.ml_get(ii, j)), ml.ml_mtimes(ml.ml_mtimes(np, 2), ml.pi))))
             jj = ml.find(ml.ml_eq(azp, ml.min(azp)), 1)
-            z = ml.ml_set(z, ml.ml_empty(), jj)
-            f = ml.ml_set(f, ml.ml_empty(), jj)
+            z = ml.ml_set_cow(z, ml.ml_empty(), jj)
+            f = ml.ml_set_cow(f, ml.ml_empty(), jj)
         for jj in ml.ml_iter(ml.ml_colon(1, ml.length(z))):
-            F = ml.ml_set(F, ml.ml_empty(), ml.ml_eq(Z, ml.ml_get(z, jj)))
-            Z = ml.ml_set(Z, ml.ml_empty(), ml.ml_eq(Z, ml.ml_get(z, jj)))
+            F = ml.ml_set_cow(F, ml.ml_empty(), ml.ml_eq(Z, ml.ml_get(z, jj)))
+            Z = ml.ml_set_cow(Z, ml.ml_empty(), ml.ml_eq(Z, ml.ml_get(z, jj)))
         m = ml.length(z)
         M = ml.length(Z)
         if ml.ml_bool(ml.strcmp(form, 'even')):
@@ -405,7 +405,7 @@ def aaatrig_autoZ(F: Any = _UNSET, form: Any = _UNSET, dom: Any = _UNSET, tol: A
         isResolved = 0
         for n in ml.ml_iter(ml.ml_colon(5, 14)):
             Z = ml.ml_transpose(ml.linspace(ml.ml_add(ml.ml_get(dom, 1), ml.ml_mtimes(1.37e-7, ml.diff(dom))), ml.ml_get(dom, 2), ml.ml_add(2, ml.ml_mpower(2, n))))
-            Z = ml.ml_set(Z, ml.ml_empty(), ml.ml_end(Z, 0, 1))
+            Z = ml.ml_set_cow(Z, ml.ml_empty(), ml.ml_end(Z, 0, 1))
             _out_0, _out_1, _out_2, _out_3, _out_4, _out_5, _out_6, _out_7 = ml.ml_call_nargout(8, aaatrig, F, Z, form, 'tol', tol, 'mmax', mmax, 'cleanup', cleanup_flag, 'cleanuptol', cleanup_tol, 'lawson', nlawson)
             r = _out_0
             pol = _out_1
@@ -416,10 +416,10 @@ def aaatrig_autoZ(F: Any = _UNSET, form: Any = _UNSET, dom: Any = _UNSET, tol: A
             wj = _out_6
             errvec = _out_7
             reltol = ml.ml_mtimes(tol, ml.norm(ml.ml_get(F, Z), ml.inf))
-            err = ml.ml_set(err, ml.norm(ml.ml_sub(ml.ml_get(F, Z), ml.ml_get(r, Z)), ml.inf), 1, 1)
+            err = ml.ml_set_cow(err, ml.norm(ml.ml_sub(ml.ml_get(F, Z), ml.ml_get(r, Z)), ml.inf), 1, 1)
             Zrefined = ml.ml_transpose(ml.linspace(ml.ml_add(ml.ml_get(dom, 1), ml.ml_mtimes(1.37e-8, ml.diff(dom))), ml.ml_sub(ml.ml_get(dom, 2), ml.ml_mtimes(3.08e-9, ml.diff(dom))), ml.ml_add(1, ml.round(ml.ml_mtimes(1.5, ml.ml_add(1, ml.ml_mpower(2, ml.ml_add(n, 1))))))))
-            Zrefined = ml.ml_set(Zrefined, ml.ml_empty(), ml.ml_end(Zrefined, 0, 1))
-            err = ml.ml_set(err, ml.norm(ml.ml_sub(ml.ml_get(F, Zrefined), ml.ml_get(r, Zrefined)), ml.inf), 2, 1)
+            Zrefined = ml.ml_set_cow(Zrefined, ml.ml_empty(), ml.ml_end(Zrefined, 0, 1))
+            err = ml.ml_set_cow(err, ml.norm(ml.ml_sub(ml.ml_get(F, Zrefined), ml.ml_get(r, Zrefined)), ml.inf), 2, 1)
             if ml.ml_bool(ml.all(ml.ml_lt(err, reltol))):
                 xeval = ml.ml_vertcat(ml.ml_neg(0.357998918959666), 0.036785641195074)
                 xeval = ml.ml_add(ml.ml_mtimes(ml.ml_mrdivide(ml.ml_sub(ml.ml_get(dom, 2), ml.ml_get(dom, 1)), 2), xeval), ml.ml_mrdivide(ml.ml_add(ml.ml_get(dom, 2), ml.ml_get(dom, 1)), 2))

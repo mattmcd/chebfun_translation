@@ -16,6 +16,6 @@ def scale(disc: Any = _UNSET, uFun: Any = _UNSET) -> Any:
     tech = tech()
     for j in ml.ml_iter(ml.ml_colon(1, ml.numel(uFun))):
         tmp = tech.coeffs2vals(ml.ml_cell_get(uFun, j))
-        scl = ml.ml_set(scl, ml.max(ml.abs(tmp)), j)
+        scl = ml.ml_set_cow(scl, ml.max(ml.abs(tmp)), j)
     scl = ml.max(scl)
     return scl

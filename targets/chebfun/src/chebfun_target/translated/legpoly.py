@@ -75,9 +75,9 @@ def legpoly(n: Any = _UNSET, dom: Any = _UNSET, normalize: Any = _UNSET, method:
             if ml.ml_bool(ml.ml_eq(ml.ml_get(aa, ind), ml.ml_sub(k, 2))):
                 if ml.ml_bool(normalize):
                     invnrm = ml.sqrt(ml.ml_mrdivide(ml.ml_sub(ml.ml_mtimes(2, k), 3), ml.diff(dom)))
-                    P = ml.ml_set(P, ml.ml_mtimes(L0, invnrm), ml.ML_COLON, ind)
+                    P = ml.ml_set_cow(P, ml.ml_mtimes(L0, invnrm), ml.ML_COLON, ind)
                 else:
-                    P = ml.ml_set(P, L0, ml.ML_COLON, ind)
+                    P = ml.ml_set_cow(P, L0, ml.ML_COLON, ind)
                 ind = ml.ml_add(ind, 1)
             tmp = L1
             L1 = ml.ml_sub(ml.ml_times(ml.ml_mtimes(ml.ml_sub(2, ml.ml_mrdivide(1, k)), x), L1), ml.ml_mtimes(ml.ml_sub(1, ml.ml_mrdivide(1, k)), L0))
@@ -101,10 +101,10 @@ def legpoly(n: Any = _UNSET, dom: Any = _UNSET, normalize: Any = _UNSET, method:
         else:
             PP = ml.ml_mtimes(ml.ml_get(P, ml.ML_COLON, ml.ml_add(n, 1)), ml.diag(ml.ml_rdivide(1, ml.ml_get(P, ml.ml_end(P, 0, 2), ml.ml_add(n, 1)))))
         C = chebtech2.vals2coeffs(PP)
-        C = ml.ml_set(C, ml.ml_empty(), ml.ml_colon(ml.ml_add(nMax1, 1), ml.ml_end(C, 0, 2)), ml.ML_COLON)
+        C = ml.ml_set_cow(C, ml.ml_empty(), ml.ml_colon(ml.ml_add(nMax1, 1), ml.ml_end(C, 0, 2)), ml.ML_COLON)
     elif ml.ml_switch_match(_switch_val, 3):
         c_leg = ml.zeros(ml.ml_add(nMax, 1), ml.numel(n))
-        c_leg = ml.ml_set(c_leg, ml.eye(ml.numel(n)), ml.ml_add(n, 1), ml.ML_COLON)
+        c_leg = ml.ml_set_cow(c_leg, ml.eye(ml.numel(n)), ml.ml_add(n, 1), ml.ML_COLON)
         if ml.ml_bool(normalize):
             C = leg2cheb(c_leg, 'norm')
         else:

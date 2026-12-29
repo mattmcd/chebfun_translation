@@ -30,7 +30,7 @@ def join(*_varargin: Any) -> Any:
         except Exception:
             ml.error('CHEBFUN:CHEBFUN:join:dim', 'Matrix dimensions must agree.')
         for k in ml.ml_iter(ml.ml_colon(ml.ml_get(numCols, 1), 1, ml.ml_neg(1))):
-            f = ml.ml_set(f, columnJoin(*ml.ml_as_csl(ml.ml_cell_get(args, k, ml.ML_COLON))), k)
+            f = ml.ml_set_cow(f, columnJoin(*ml.ml_as_csl(ml.ml_cell_get(args, k, ml.ML_COLON))), k)
         if ml.ml_bool(ml.all(ml.ml_eq(numEls, 1))):
             f = ml.ml_dispatch('quasi2cheb', f)
     else:
@@ -52,7 +52,7 @@ def columnJoin(*_varargin: Any) -> Any:
     lengths = ml.diff(oldDom, ml.ml_empty(), 2)
     newDom = oldDom
     for k in ml.ml_iter(ml.ml_colon(2, ml.numel(funs))):
-        newDom = ml.ml_set(newDom, ml.ml_add(ml.ml_get(newDom, ml.ml_sub(k, 1), 2), ml.ml_horzcat(0, ml.ml_get(lengths, k))), k, ml.ML_COLON)
+        newDom = ml.ml_set_cow(newDom, ml.ml_add(ml.ml_get(newDom, ml.ml_sub(k, 1), 2), ml.ml_horzcat(0, ml.ml_get(lengths, k))), k, ml.ML_COLON)
         funs = ml.ml_cell_set(funs, ml.ml_dispatch('changeMap', ml.ml_cell_get(funs, k), ml.ml_get(newDom, k, ml.ML_COLON)), k)
     f = chebfun(funs)
     f = ml.ml_setfield(f, 'isTransposed', transState)

@@ -28,7 +28,7 @@ def pdeset(*_varargin: Any) -> Any:
         pdeOpts = ml.ml_cell()
         if ml.ml_bool(ml.ml_eq(_nargin, 0)):
             if ml.ml_bool(ml.ml_eq(_nargout, 0)):
-                odeset
+                ml.odeset()
                 ml.fprintf('             Eps: [ positive scalar {1e-6} ]\\n')
                 ml.fprintf('               N: [ {NaN} | positive integer  ]\\n')
                 ml.fprintf('            Plot: [ on | {off} ]\\n')
@@ -46,18 +46,18 @@ def pdeset(*_varargin: Any) -> Any:
             return ml.ml_unpack_varargout(varargout, _nargout)
         if ml.ml_bool(ml.isstruct(ml.ml_cell_get(varargin, 1))):
             opts = ml.ml_cell_get(varargin, 1)
-            varargin = ml.ml_set(varargin, ml.ml_empty(), 1)
+            varargin = ml.ml_set_cow(varargin, ml.ml_empty(), 1)
         for k in ml.ml_iter(ml.ml_colon(1, m)):
             namek = ml.ml_cell_get(shortNames, k)
             if ml.ml_bool(ml.isfield(opts, namek)):
                 pdeOpts = ml.ml_horzcat(pdeOpts, ml.ml_cell((namek, ml.ml_getfield(opts, str(namek)))))
         k = 1
         while ml.ml_bool(ml.ml_lt(k, ml.length(varargin))):
-            if ml.ml_bool(ml.ml_not(ml.any(ml.strcmpi(ml.fieldnames(odeset), ml.ml_cell_get(varargin, k))))):
+            if ml.ml_bool(ml.ml_not(ml.any(ml.strcmpi(ml.fieldnames(ml.odeset()), ml.ml_cell_get(varargin, k))))):
                 if ml.ml_bool((ml.ml_bool(ml.strcmpi(ml.ml_cell_get(varargin, k), 'Plot')) or ml.ml_bool(ml.strcmpi(ml.ml_cell_get(varargin, k), 'HoldPlot')))):
                     varargin = ml.ml_cell_set(varargin, onoff(ml.ml_cell_get(varargin, ml.ml_add(k, 1))), ml.ml_add(k, 1))
                 pdeOpts = ml.ml_horzcat(pdeOpts, ml.ml_get(varargin, ml.ml_colon(k, ml.ml_add(k, 1))))
-                varargin = ml.ml_set(varargin, ml.ml_empty(), ml.ml_colon(k, ml.ml_add(k, 1)))
+                varargin = ml.ml_set_cow(varargin, ml.ml_empty(), ml.ml_colon(k, ml.ml_add(k, 1)))
             else:
                 k = ml.ml_add(k, 2)
         opts = ml.odeset(opts, *(varargin[0] if varargin else ()))

@@ -21,7 +21,7 @@ def horzcat(*_varargin: Any) -> Any:
         out = ml.ml_cell_get(varargin, 1)
         return out
     else:
-        varargin = ml.ml_set(varargin, ml.ml_empty(), empties)
+        varargin = ml.ml_set_cow(varargin, ml.ml_empty(), empties)
     if ml.ml_bool(ml.ml_eq(ml.numel(varargin), 1)):
         out = ml.ml_cell_get(varargin, 1)
         return out
@@ -69,9 +69,9 @@ def horzcat(*_varargin: Any) -> Any:
             args = varargin
         numCols = ml.numel(args)
         # command: clear out
-        out = ml.ml_set(out, chebfun(), 1, numCols)
+        out = ml.ml_set_cow(out, chebfun(), 1, numCols)
         for k in ml.ml_iter(ml.ml_colon(1, numCols)):
-            out = ml.ml_set(out, ml.ml_cell_get(args, k), k)
+            out = ml.ml_set_cow(out, ml.ml_cell_get(args, k), k)
     else:
         out = ml.ml_cell_get(varargin, 1)
         numInts = ml.ml_sub(ml.numel(ml.ml_getfield(out, 'domain')), 1)

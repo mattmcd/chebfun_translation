@@ -34,7 +34,7 @@ def expm(N: Any = _UNSET, t: Any = _UNSET, u0: Any = _UNSET, prefs: Any = _UNSET
             L = _out_1
         if ml.ml_bool(ml.ml_ge(_nargin, 3)):
             _cell_idx = ml.ml_colon(1, _nargout)
-            varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(max(1, ml.ml_int(ml.numel(_cell_idx))), ml.expm, L, t, u0, prefs), _cell_idx)
+            varargout = ml.ml_cell_set(varargout, ml.ml_call_nargout(ml.ml_nargout_count(_cell_idx), ml.expm, L, t, u0, prefs), _cell_idx)
         else:
             ml.warning('CHEBFUN:CHEBOP:expm:deprecated', ml.ml_horzcat('The E = expm(L) syntax is deprecated and may not behave as expected.\\n', 'Please review EXPM documentation for details.'))
             varargout = ml.ml_cell_set(varargout, chebop((lambda L=L, prefs=prefs: (lambda u: ml.expm(L, 1, u, prefs)))(), ml.ml_getfield(N, 'domain')), 1)

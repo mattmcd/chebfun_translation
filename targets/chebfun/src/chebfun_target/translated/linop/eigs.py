@@ -95,7 +95,7 @@ def eigs(A: Any = _UNSET, *_varargin: Any) -> Any:
             _out_0, _out_1 = ml.ml_call_nargout(2, getEigenvalues, discA, discB, 33, 0)
             V1 = _out_0
             D1 = _out_1
-            _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(discA, 'dimension'), 65, ml.ML_COLON)
+            _nested_tmp = ml.ml_set_cow(ml.ml_getfield_or_empty(discA, 'dimension'), 65, ml.ML_COLON)
             discA = ml.ml_setfield(discA, 'dimension', _nested_tmp)
             _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, getEigenvalues, discA, discB, 33, 0)
             V2 = _out_0
@@ -107,7 +107,7 @@ def eigs(A: Any = _UNSET, *_varargin: Any) -> Any:
             delta = ml.min(ml.abs(dif))
             bigDel = ml.ml_gt(delta, ml.ml_mtimes(1e-12, ml.norm(lam1, ml.Inf)))
             lam1b = lam1
-            lam1b = ml.ml_set(lam1b, 0, bigDel)
+            lam1b = ml.ml_set_cow(lam1b, 0, bigDel)
             bigDel = ml.logical(ml.ml_add(ml.ml_gt(delta, ml.ml_mtimes(1e-3, ml.norm(lam1b, ml.inf))), bigDel))
             if ml.ml_bool(ml.all(bigDel)):
                 _out_0, _out_1 = ml.ml_call_nargout(2, ml.min, delta)
@@ -143,7 +143,7 @@ def eigs(A: Any = _UNSET, *_varargin: Any) -> Any:
             if ml.ml_bool(ml.all(isDone)):
                 break
             elif ml.ml_bool(ml.ml_not(ml.isnan(dim))):
-                _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(discA, 'dimension'), dim, ml.ml_not(isDone))
+                _nested_tmp = ml.ml_set_cow(ml.ml_getfield_or_empty(discA, 'dimension'), dim, ml.ml_not(isDone))
                 discA = ml.ml_setfield(discA, 'dimension', _nested_tmp)
         if ml.ml_bool(ml.ml_not(isDone)):
             ml.warning('LINOP:EIGS:convergence', ml.ml_horzcat('Maximimum dimension reached. Solution may not have converged.\\n', 'Please see help cheboppref.maxDimension for more details.'))
@@ -227,7 +227,7 @@ def deflate(lam: Any = _UNSET, m: Any = _UNSET) -> Any:
     _out_0, _out_1 = ml.ml_call_nargout(2, ml.sort, ml.abs(lam), 'descend')
     junk = _out_0
     idx = _out_1
-    lam = ml.ml_set(lam, ml.inf, ml.ml_get(idx, ml.ml_colon(1, m)))
+    lam = ml.ml_set_cow(lam, ml.inf, ml.ml_get(idx, ml.ml_colon(1, m)))
     return lam
 
 def nearest(lam: Any = _UNSET, sigma: Any = _UNSET) -> Any:
@@ -269,7 +269,7 @@ def nearest(lam: Any = _UNSET, sigma: Any = _UNSET) -> Any:
             idx = _out_1
         else:
             ml.error('CHEBFUN:LINOP:eigs:sigma', "Unidentified input 'sigma'.")
-    idx = ml.ml_set(idx, ml.ml_empty(), ml.ml_not(ml.isfinite(ml.ml_get(lam, idx))))
+    idx = ml.ml_set_cow(idx, ml.ml_empty(), ml.ml_not(ml.isfinite(ml.ml_get(lam, idx))))
     return idx
 
 def filter(idx: Any = _UNSET, V: Any = _UNSET, k: Any = _UNSET, disc: Any = _UNSET) -> Any:
@@ -281,7 +281,7 @@ def filter(idx: Any = _UNSET, V: Any = _UNSET, k: Any = _UNSET, disc: Any = _UNS
     k = ml.min(k, N)
     queue = ml.ml_colon(1, ml.min(k, ml.length(idx)))
     keeper = ml.ml_false(ml.size(idx))
-    keeper = ml.ml_set(keeper, ml.true, queue)
+    keeper = ml.ml_set_cow(keeper, ml.true, queue)
     tenPercent = ml.ceil(ml.ml_mrdivide(N, 10))
     iif10 = ml.ml_colon(1, tenPercent)
     ii90 = ml.ml_colon(tenPercent, N)
@@ -303,18 +303,18 @@ def filter(idx: Any = _UNSET, V: Any = _UNSET, k: Any = _UNSET, disc: Any = _UNS
                     vcoeffsq = ml.ml_vertcat(ml.zeros(ml.ml_sub(lnc2, lvcs), 1), vcoeffsq)
                     lvcs = ml.length(vcoeffsq)
                 rows = ml.ml_colon(ml.ml_add(ml.ml_sub(lvcs, lnc2), 1), lvcs)
-                vcoeffsq = ml.ml_set(vcoeffsq, ml.ml_add(ml.ml_get(vcoeffsq, rows), newcoeff2), rows)
+                vcoeffsq = ml.ml_set_cow(vcoeffsq, ml.ml_add(ml.ml_get(vcoeffsq, rows), newcoeff2), rows)
         vcoeff = ml.sqrt(ml.flipud(ml.sum(vcoeffsq, 2)))
         norm90 = ml.norm(ml.ml_get(vcoeff, ii90))
         norm10 = ml.norm(ml.ml_get(vcoeff, ii10))
         normFirst10 = ml.norm(ml.ml_get(vcoeff, iif10))
         if ml.ml_bool((ml.ml_bool(ml.ml_gt(norm10, ml.ml_mtimes(0.5, norm90))) and ml.ml_bool(ml.ml_gt(norm90, ml.ml_mtimes(1e-8, normFirst10))))):
-            keeper = ml.ml_set(keeper, ml.false, j)
+            keeper = ml.ml_set_cow(keeper, ml.false, j)
             if ml.ml_bool(ml.ml_lt(ml.ml_get(queue, ml.ml_end(queue, 0, 1)), ml.length(idx))):
                 m = ml.ml_add(ml.ml_get(queue, ml.ml_end(queue, 0, 1)), 1)
-                keeper = ml.ml_set(keeper, ml.true, m)
+                keeper = ml.ml_set_cow(keeper, ml.true, m)
                 queue = ml.ml_vertcat(ml.ml_get(queue, ml.ML_COLON), m)
-        queue = ml.ml_set(queue, ml.ml_empty(), 1)
+        queue = ml.ml_set_cow(queue, ml.ml_empty(), 1)
     idx = ml.ml_get(idx, keeper)
     return idx
 
@@ -340,7 +340,7 @@ def rayleighQI(A: Any = _UNSET, B: Any = _UNSET, u: Any = _UNSET, D: Any = _UNSE
             L = ml.ml_setfield(L, 'constraint', ml.ml_getfield(A, 'constraint'))
             rhs = ml.ml_mtimes(B, ml.ml_get(u, ml.ML_COLON, ii))
             v = ml.linsolve(L, rhs, prefs)
-            u = ml.ml_set(u, ml.ml_mrdivide(v, ml.norm(v)), ml.ML_COLON, ii)
+            u = ml.ml_set_cow(u, ml.ml_mrdivide(v, ml.norm(v)), ml.ML_COLON, ii)
         d = ml.ml_rdivide(ml.diag(ml.ml_mtimes(ml.ml_ctranspose(u), ml.ml_mtimes(A, u))), ml.diag(ml.ml_mtimes(ml.ml_ctranspose(u), ml.ml_mtimes(B, u))))
         D = ml.diag(d)
         return ml.ml_return_n(_nargout, u, D)

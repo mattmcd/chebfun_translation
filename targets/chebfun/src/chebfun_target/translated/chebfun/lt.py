@@ -25,7 +25,7 @@ def lt(f: Any = _UNSET, g: Any = _UNSET) -> Any:
         if ml.ml_bool(ml.ml_eq(ml.ml_get(vals, k), 0.5)):
             _nested_tmp = ml.ml_cell_set(ml.ml_getfield_or_empty(h, 'funs'), ml.ml_mtimes(0, ml.ml_cell_get(ml.ml_getfield(h, 'funs', False), k)), k)
             h = ml.ml_setfield(h, 'funs', _nested_tmp)
-    _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(h, 'pointValues'), 0, ml.ml_eq(ml.ml_getfield(h, 'pointValues'), 0.5))
+    _nested_tmp = ml.ml_set_cow(ml.ml_getfield_or_empty(h, 'pointValues'), 0, ml.ml_eq(ml.ml_getfield(h, 'pointValues'), 0.5))
     h = ml.ml_setfield(h, 'pointValues', _nested_tmp)
     h = ml.ml_dispatch('merge', h)
     return h

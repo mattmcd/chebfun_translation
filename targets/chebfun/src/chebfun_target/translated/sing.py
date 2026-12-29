@@ -267,7 +267,7 @@ def sing(str_: Any = _UNSET, bpm: Any = _UNSET) -> Any:
             if ml.ml_bool((ml.ml_bool(ml.strcmp(ml.ml_get(str_, k), ' ')) or ml.ml_bool(ml.strcmp(ml.ml_get(str_, k), ',')))):
                 break
         strk = ml.ml_get(str_, ml.ml_colon(1, k))
-        str_ = ml.ml_set(str_, ml.ml_empty(), ml.ml_colon(1, k))
+        str_ = ml.ml_set_cow(str_, ml.ml_empty(), ml.ml_colon(1, k))
         if ml.ml_bool(isstrprop(ml.ml_get(strk, 1), 'upper')):
             strk = ml.upper(strk)
             songtmp = ml.ml_mtimes(0, A)
@@ -279,13 +279,13 @@ def sing(str_: Any = _UNSET, bpm: Any = _UNSET) -> Any:
             if ml.ml_bool((ml.ml_bool(ml.ml_gt(ml.length(strk), 1)) and ml.ml_bool(ml.any(ml.strcmpi(ml.ml_get(strk, 2), ml.ml_cell(('+', '-', '#', '*'))))))):
                 if ml.ml_bool((ml.ml_bool(ml.ml_gt(ml.length(strk), 2)) and ml.ml_bool(ml.any(ml.strcmpi(ml.ml_get(strk, 3), ml.ml_cell(('#', '*'))))))):
                     strjk = ml.ml_get(strk, ml.ml_colon(1, 3))
-                    strk = ml.ml_set(strk, ml.ml_empty(), ml.ml_colon(1, 3))
+                    strk = ml.ml_set_cow(strk, ml.ml_empty(), ml.ml_colon(1, 3))
                 else:
                     strjk = ml.ml_get(strk, ml.ml_colon(1, 2))
-                    strk = ml.ml_set(strk, ml.ml_empty(), ml.ml_colon(1, 2))
+                    strk = ml.ml_set_cow(strk, ml.ml_empty(), ml.ml_colon(1, 2))
             else:
                 strjk = ml.ml_get(strk, 1)
-                strk = ml.ml_set(strk, ml.ml_empty(), 1)
+                strk = ml.ml_set_cow(strk, ml.ml_empty(), 1)
             j = ml.ml_add(j, 1)
             amp = ml.ml_mrdivide(0.4, j)
             if ml.ml_bool((ml.ml_bool(ml.strcmp(strjk, 'r')) or ml.ml_bool(ml.strcmp(strjk, ' ')))):

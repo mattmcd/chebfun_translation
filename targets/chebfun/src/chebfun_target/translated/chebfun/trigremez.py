@@ -131,7 +131,7 @@ def parseInputs(f: Any = _UNSET, *_varargin: Any) -> Any:
         rationalMode = ml.ml_empty()
         opts = ml.ml_empty()
         m = ml.ml_cell_get(varargin, 1)
-        varargin = ml.ml_set(varargin, ml.ml_empty(), 1)
+        varargin = ml.ml_set_cow(varargin, ml.ml_empty(), 1)
         rationalMode = ml.false
         if ml.ml_bool(ml.ml_ge(ml.length(varargin), 1)):
             n = ml.ml_cell_get(varargin, 1)
@@ -171,7 +171,7 @@ def computeTrialFunctionPolynomial(fk: Any = _UNSET, xk: Any = _UNSET, w: Any = 
         h = ml.ml_empty()
         sigma = ml.ml_empty()
         sigma = ml.ones(N, 1)
-        sigma = ml.ml_set(sigma, ml.ml_neg(1), ml.ml_colon(2, ml.ml_end(sigma, 0, 1), 2))
+        sigma = ml.ml_set_cow(sigma, ml.ml_neg(1), ml.ml_colon(2, ml.ml_end(sigma, 0, 1), 2))
         h = ml.ml_mrdivide(ml.ml_mtimes(ml.ml_ctranspose(w), fk), ml.ml_mtimes(ml.ml_ctranspose(w), sigma))
         pk = ml.ml_sub(fk, ml.ml_mtimes(h, sigma))
         p = chebfun((lambda dom=dom, pk=pk, xk=xk: (lambda x: trigBary(x, pk, xk, dom)))(), dom, ml.ml_add(ml.ml_mtimes(2, m), 1), 'trig')
@@ -188,14 +188,14 @@ def computeTrialFunctionRational(f_th: Any = _UNSET, th: Any = _UNSET, m: Any = 
         Q = ml.ml_empty()
         imag_tol = 1e-13
         T = ml.ml_sub(ml.ml_get(dom, ml.ml_end(dom, 0, 1)), ml.ml_get(dom, 1))
-        P = ml.ml_set(P, ml.ones(ml.length(th), 1), ml.ML_COLON, 1)
+        P = ml.ml_set_cow(P, ml.ones(ml.length(th), 1), ml.ML_COLON, 1)
         for j in ml.ml_iter(ml.ml_colon(1, m)):
-            P = ml.ml_set(P, ml.cos(ml.ml_mtimes(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_mtimes(2, j), ml.pi), T), th)), ml.ML_COLON, ml.ml_mtimes(2, j))
-            P = ml.ml_set(P, ml.sin(ml.ml_mtimes(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_mtimes(2, j), ml.pi), T), th)), ml.ML_COLON, ml.ml_add(ml.ml_mtimes(2, j), 1))
-        Q = ml.ml_set(Q, ml.ones(ml.length(th), 1), ml.ML_COLON, 1)
+            P = ml.ml_set_cow(P, ml.cos(ml.ml_mtimes(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_mtimes(2, j), ml.pi), T), th)), ml.ML_COLON, ml.ml_mtimes(2, j))
+            P = ml.ml_set_cow(P, ml.sin(ml.ml_mtimes(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_mtimes(2, j), ml.pi), T), th)), ml.ML_COLON, ml.ml_add(ml.ml_mtimes(2, j), 1))
+        Q = ml.ml_set_cow(Q, ml.ones(ml.length(th), 1), ml.ML_COLON, 1)
         for j in ml.ml_iter(ml.ml_colon(1, n)):
-            Q = ml.ml_set(Q, ml.cos(ml.ml_mtimes(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_mtimes(2, j), ml.pi), T), th)), ml.ML_COLON, ml.ml_mtimes(2, j))
-            Q = ml.ml_set(Q, ml.sin(ml.ml_mtimes(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_mtimes(2, j), ml.pi), T), th)), ml.ML_COLON, ml.ml_add(ml.ml_mtimes(2, j), 1))
+            Q = ml.ml_set_cow(Q, ml.cos(ml.ml_mtimes(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_mtimes(2, j), ml.pi), T), th)), ml.ML_COLON, ml.ml_mtimes(2, j))
+            Q = ml.ml_set_cow(Q, ml.sin(ml.ml_mtimes(ml.ml_mrdivide(ml.ml_mtimes(ml.ml_mtimes(2, j), ml.pi), T), th)), ml.ML_COLON, ml.ml_add(ml.ml_mtimes(2, j), 1))
         N = ml.ml_add(m, n)
         F = ml.diag(f_th)
         A = ml.ml_horzcat(P, ml.ml_mtimes(ml.ml_neg(F), Q))
@@ -253,18 +253,18 @@ def exchange(xk: Any = _UNSET, h: Any = _UNSET, method: Any = _UNSET, f: Any = _
         r = _out_0
         m = _out_1
         v = ml.ones(Npts, 1)
-        v = ml.ml_set(v, ml.ml_neg(1), ml.ml_colon(2, ml.ml_end(v, 0, 1), 2))
+        v = ml.ml_set_cow(v, ml.ml_neg(1), ml.ml_colon(2, ml.ml_end(v, 0, 1), 2))
         er = ml.ml_vertcat(ml.feval(err_handle, ml.ml_get(rr, pos)), ml.ml_mtimes(v, h))
         er = ml.ml_get(er, m)
         repeated = ml.ml_eq(ml.diff(r), 0)
-        r = ml.ml_set(r, ml.ml_empty(), repeated)
-        er = ml.ml_set(er, ml.ml_empty(), repeated)
+        r = ml.ml_set_cow(r, ml.ml_empty(), repeated)
+        er = ml.ml_set_cow(er, ml.ml_empty(), repeated)
         s = ml.ml_get(r, 1)
         es = ml.ml_get(er, 1)
         for i in ml.ml_iter(ml.ml_colon(2, ml.length(r))):
             if ml.ml_bool((ml.ml_bool(ml.ml_eq(ml.sign(ml.ml_get(er, i)), ml.sign(ml.ml_get(es, ml.ml_end(es, 0, 1))))) and ml.ml_bool(ml.ml_gt(ml.abs(ml.ml_get(er, i)), ml.abs(ml.ml_get(es, ml.ml_end(es, 0, 1))))))):
-                s = ml.ml_set(s, ml.ml_get(r, i), ml.ml_end(s, 0, 1))
-                es = ml.ml_set(es, ml.ml_get(er, i), ml.ml_end(es, 0, 1))
+                s = ml.ml_set_cow(s, ml.ml_get(r, i), ml.ml_end(s, 0, 1))
+                es = ml.ml_set_cow(es, ml.ml_get(er, i), ml.ml_end(es, 0, 1))
             elif ml.ml_bool(ml.ml_ne(ml.sign(ml.ml_get(er, i)), ml.sign(ml.ml_get(es, ml.ml_end(es, 0, 1))))):
                 s = ml.ml_vertcat(s, ml.ml_get(r, i))
                 es = ml.ml_vertcat(es, ml.ml_get(er, i))
@@ -296,7 +296,7 @@ def doPlotIter(xo: Any = _UNSET, xk: Any = _UNSET, err_handle: Any = _UNSET, dom
         pass
     ml.xlim(dom)
     ml.legend('Current Ref.', 'Next Ref.', 'Error')
-    drawnow
+    ml.drawnow()
     return None
 
 def doDisplayIter(iter: Any = _UNSET, err: Any = _UNSET, h: Any = _UNSET, delta: Any = _UNSET, normf: Any = _UNSET, diffx: Any = _UNSET) -> Any:

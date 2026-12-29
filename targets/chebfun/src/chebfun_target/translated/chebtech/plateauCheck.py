@@ -47,9 +47,9 @@ def plateauCheck(f: Any = _UNSET, values: Any = _UNSET, data: Any = _UNSET, pref
         cutOff = ml.zeros(1, numCol)
         for m in ml.ml_iter(ml.ml_colon(1, numCol)):
             _out_0, _out_1, _out_2 = ml.ml_call_nargout(3, checkColumn, ml.ml_get(absCoeff, ml.ML_COLON, m), epslevel)
-            ishappy = ml.ml_set(ishappy, _out_0, m)
-            epslevels = ml.ml_set(epslevels, _out_1, m)
-            cutOff = ml.ml_set(cutOff, _out_2, m)
+            ishappy = ml.ml_set_cow(ishappy, _out_0, m)
+            epslevels = ml.ml_set_cow(epslevels, _out_1, m)
+            cutOff = ml.ml_set_cow(cutOff, _out_2, m)
             if ml.ml_bool(ml.ml_not(ml.ml_get(ishappy, m))):
                 break
         ishappy = ml.all(ishappy)

@@ -42,7 +42,7 @@ def classicCheck(f: Any = _UNSET, values: Any = _UNSET, data: Any = _UNSET, pref
         elif ml.ml_bool(ml.any(ml.isinf(ml.ml_getfield(data, 'vscale')))):
             cutoff = n
             return ml.ml_return_n(_nargout, ishappy, cutoff)
-        _nested_tmp = ml.ml_set(ml.ml_getfield_or_empty(data, 'vscale'), ml.eps, ml.ml_eq(ml.ml_getfield(data, 'vscale'), 0))
+        _nested_tmp = ml.ml_set_cow(ml.ml_getfield_or_empty(data, 'vscale'), ml.eps, ml.ml_eq(ml.ml_getfield(data, 'vscale'), 0))
         data = ml.ml_setfield(data, 'vscale', _nested_tmp)
         if ml.ml_bool(ml.any(ml.isnan(ml.ml_get(ml.ml_getfield(f, 'coeffs', False), ml.ML_COLON)))):
             ml.error('CHEBFUN:FUN:classicCheck:NaNeval', 'Function returned NaN when evaluated.')
@@ -70,9 +70,9 @@ def classicCheck(f: Any = _UNSET, values: Any = _UNSET, data: Any = _UNSET, pref
             ac = ml.ml_get(ac, ml.ml_colon(1, Tloc), ml.ML_COLON)
             for k in ml.ml_iter(ml.ml_colon(1, ml.size(ac, 1))):
                 ind = ml.ml_lt(ml.ml_get(ac, k, ml.ML_COLON), t)
-                ac = ml.ml_set(ac, ml.ml_get(t, ind), k, ind)
+                ac = ml.ml_set_cow(ac, ml.ml_get(t, ind), k, ind)
                 ind = ml.ml_ge(ml.ml_get(ac, k, ml.ML_COLON), t)
-                t = ml.ml_set(t, ml.ml_get(ac, k, ind), ind)
+                t = ml.ml_set_cow(t, ml.ml_get(ac, k, ind), ind)
             bang = ml.log(ml.ml_mtimes(1e3, ml.bsxfun(ml.ml_rdivide, epslevel, ac)))
             buck = ml.ml_sub(n, ml.ml_transpose(ml.ml_colon(1, Tloc)))
             Tbpb = ml.bsxfun(ml.ml_rdivide, bang, buck)
